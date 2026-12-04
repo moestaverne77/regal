@@ -64,7 +64,12 @@ struct CoverPickerSheet: View {
             HStack {
                 Button("Datei wählen …", systemImage: "folder") { showFile = true }
                 Button("Einfügen", systemImage: "doc.on.clipboard") { pasteFromClipboard() }
-                Button("Im Browser suchen", systemImage: "safari") { openBrowser() }
+                Menu("Im Browser suchen", systemImage: "safari") {
+                    Button("Google Bilder") { openBrowser("https://www.google.com/search", ["tbm": "isch"], "q") }
+                    Button("DuckDuckGo Bilder") { openBrowser("https://duckduckgo.com/", ["iax": "images", "ia": "images"], "q") }
+                    Button("Bing Bilder") { openBrowser("https://www.bing.com/images/search", [:], "q") }
+                }
+                .fixedSize()
                 Spacer()
                 if item.coverData != nil {
                     Button("Cover entfernen", role: .destructive) { item.coverData = nil; dismiss() }
@@ -118,9 +123,10 @@ struct CoverPickerSheet: View {
         addOwn(png)
     }
 
-    private func openBrowser() {
-        var c = URLComponents(string: "https://www.google.com/search")!
-        c.queryItems = [URLQueryItem(name: "tbm", value: "isch"), URLQueryItem(name: "q", value: term + " Cover")]
+    private func openBrowser(_ base: String, _ extra: [String: String], _ queryKey: String) {
+        var c = URLComponents(string: base)!
+        c.queryItems = extra.map { URLQueryItem(name: $0.key, value: $0.value) }
+            + [URLQueryItem(name: queryKey, value: term + " Cover")]
         if let url = c.url { NSWorkspace.shared.open(url) }
         message = "Bild im Browser kopieren (Rechtsklick › Bild kopieren) und hier auf „Einfügen“ klicken."
     }
