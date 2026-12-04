@@ -9,7 +9,7 @@ struct ItemTable: View {
     var onDelete: (Item) -> Void
 
     var body: some View {
-        Table(items, selection: $selection) {
+        Table(of: Item.self, selection: $selection) {
             TableColumn("Titel") { item in
                 HStack(spacing: 8) {
                     CoverView(item: item).frame(height: 28)
@@ -30,6 +30,10 @@ struct ItemTable: View {
                     Text(loan.isOverdue ? "überfällig · \(loan.contactName)" : loan.contactName)
                         .foregroundStyle(loan.isOverdue ? .red : .orange)
                 }
+            }
+        } rows: {
+            ForEach(items) { item in
+                TableRow(item).draggable(ItemDrag.payload(item))
             }
         }
         .contextMenu(forSelectionType: PersistentIdentifier.self) { ids in
