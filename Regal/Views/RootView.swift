@@ -46,7 +46,6 @@ struct RootView: View {
                 .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 290)
         } detail: {
             content
-                .safeAreaInset(edge: .top, spacing: 0) { if showsViewBar { viewBar } }
                 .overlay {
                     if let viewer {
                         BookViewerOverlay(request: viewer, infoShown: showInspector,
@@ -59,8 +58,8 @@ struct RootView: View {
                 .navigationSubtitle(workStatus ?? subtitle)
         }
         .searchable(text: $query, prompt: "Regal durchsuchen")
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+        .toolbar(id: "regal.main.v2") {
+            ToolbarItem(id: "add", placement: .primaryAction) {
                 Menu {
                     Button("Einzeln scannen oder suchen …") { showAdd = true }
                     Button("Serien-Scan (ohne Bestätigung) …") { showBatch = true }
@@ -72,7 +71,25 @@ struct RootView: View {
                 }
                 .help("Artikel hinzufügen")
             }
-            ToolbarItem {
+            .defaultCustomization(.visible)
+            ToolbarItem(id: "layout.shelf", placement: .primaryAction) { layoutButton(.shelf, "Regal", "square.grid.2x2") }
+                .defaultCustomization(.visible)
+            ToolbarItem(id: "layout.shelf3D", placement: .primaryAction) { layoutButton(.shelf3D, "3D-Regal", "cube") }
+                .defaultCustomization(.visible)
+            ToolbarItem(id: "layout.spines", placement: .primaryAction) { layoutButton(.spines, "Buchrücken", "books.vertical") }
+                .defaultCustomization(.visible)
+            ToolbarItem(id: "layout.table", placement: .primaryAction) { layoutButton(.table, "Liste", "list.bullet") }
+                .defaultCustomization(.visible)
+            ToolbarItem(id: "sort", placement: .primaryAction) {
+                Menu("Sortieren", systemImage: "arrow.up.arrow.down") {
+                    Picker("Sortieren nach", selection: $sortKey) {
+                        ForEach(SortKey.allCases) { Text($0.label).tag($0) }
+                    }
+                    .pickerStyle(.inline)
+                }
+                .disabled(filter == .stats || filter == .recommendations)
+            }
+            ToolbarItem(id: "more", placement: .primaryAction) {
                 Menu("Mehr", systemImage: "ellipsis.circle") {
                     Button("Backup exportieren (JSON) …") { export(json: true) }
                     Button("Als Tabelle exportieren (CSV) …") { export(json: false) }
@@ -84,7 +101,7 @@ struct RootView: View {
                     Button("Alle Preise aktualisieren") { Task { await refreshValues(onlyStale: false) } }
                 }
             }
-            ToolbarItem {
+            ToolbarItem(id: "info", placement: .primaryAction) {
                 Button("Informationen", systemImage: "sidebar.trailing") { showInspector.toggle() }
                     .help("Informationen ein-/ausblenden")
             }
@@ -208,36 +225,13 @@ struct RootView: View {
         }
     }
 
-    private var showsViewBar: Bool { filter != .stats && filter != .recommendations }
-
-    /// Immer sichtbare Ansichtsleiste: Ansicht umschalten und sortieren.
-    private var viewBar: some View {
-        HStack(spacing: 12) {
-            Spacer()
-            Picker("Ansicht", selection: $layout) {
-                Label("Regal", systemImage: "square.grid.2x2").tag(ShelfLayout.shelf)
-                Label("3D-Regal", systemImage: "cube").tag(ShelfLayout.shelf3D)
-                Label("Buchrücken", systemImage: "books.vertical").tag(ShelfLayout.spines)
-                Label("Liste", systemImage: "list.bullet").tag(ShelfLayout.table)
-            }
-            .pickerStyle(.segmented)
+    private func layoutButton(_ target: ShelfLayout, _ title: String, _ symbol: String) -> some View {
+        Button(title, systemImage: symbol) { layout = target }
             .labelStyle(.iconOnly)
-            .labelsHidden()
-            .fixedSize()
-            .help("Ansicht: Regal, 3D-Regal, Buchrücken oder Liste")
-            Menu("Sortieren", systemImage: "arrow.up.arrow.down") {
-                Picker("Sortieren nach", selection: $sortKey) {
-                    ForEach(SortKey.allCases) { Text($0.label).tag($0) }
-                }
-                .pickerStyle(.inline)
-            }
-            .labelStyle(.iconOnly)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .help("Sortieren")
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+            .symbolVariant(layout == target ? .fill : .none)
+            .foregroundStyle(layout == target ? Color.accentColor : Color.primary)
+            .help(title)
+            .disabled(filter == .stats || filter == .recommendations)
     }
 
     private func openBook(_ item: Item, _ startX: CGFloat) {
