@@ -1,0 +1,42 @@
+import SwiftUI
+
+/// Kontextmenü für einen oder mehrere Artikel (Regal und Liste).
+struct ItemContextMenu: View {
+    let targets: [Item]
+    var onLend: (Item) -> Void
+    var onFindCover: (Item) -> Void
+    var onDelete: ([Item]) -> Void
+
+    private var allWishlist: Bool { targets.allSatisfy(\.isWishlist) }
+
+    var body: some View {
+        if targets.count == 1, let item = targets.first {
+            if item.activeLoan == nil {
+                Button("Verleihen …", systemImage: "person.crop.circle.badge.plus") { onLend(item) }
+            } else {
+                Button("Als zurückgegeben markieren", systemImage: "arrow.uturn.backward") { item.activeLoan?.markReturned() }
+            }
+            Button("Cover suchen …", systemImage: "photo.badge.magnifyingglass") { onFindCover(item) }
+        } else {
+            Button("Fehlende Cover automatisch suchen", systemImage: "photo.badge.magnifyingglass") {
+                Task { _ = await Enrichment.run(targets) { _, _ in } }
+            }
+        }
+        Menu("Typ ändern", systemImage: "square.grid.2x2") {
+            ForEach(MediaKind.allCases) { kind in
+                Button(kind.singular, systemImage: kind.symbol) { targets.forEach { $0.kind = kind } }
+            }
+        }
+        Button(allWishlist ? "In Besitz übernehmen" : "Auf die Wunschliste", systemImage: "heart") {
+            let target = !allWishlist
+            targets.forEach { $0.isWishlist = target }
+        }
+        Button("Wert aktualisieren", systemImage: "eurosign.circle") {
+            Task { for t in targets { _ = await t.refreshValue() } }
+        }
+        Divider()
+        Button(targets.count > 1 ? "\(targets.count) Artikel entfernen …" : "Entfernen …", systemImage: "trash", role: .destructive) {
+            onDelete(targets)
+        }
+    }
+}
