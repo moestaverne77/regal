@@ -22,6 +22,7 @@ targets:
       path: Regal/Info.plist
       properties:
         CFBundleDisplayName: Regal
+        CFBundleIconName: AppIcon
         LSApplicationCategoryType: public.app-category.lifestyle
         NSCameraUsageDescription: Regal liest mit der Kamera den Strichcode (EAN/ISBN) deiner Artikel.
         NSLocalNetworkUsageDescription: Regal empfängt Strichcodes von deinem iPhone (App Regal Scanner) im lokalen Netz.
