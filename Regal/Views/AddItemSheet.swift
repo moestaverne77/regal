@@ -10,6 +10,7 @@ struct AddItemSheet: View {
     @Query private var existing: [Item]
     @AppStorage("rapidScan") private var rapid = false
     @State private var asWishlist = false
+    @State private var borrowedFrom: String?   // nil = gehört mir
     @State private var recognized: [String] = []
 
     enum Mode: String, CaseIterable { case camera = "Kamera", search = "Suche" }
@@ -28,7 +29,7 @@ struct AddItemSheet: View {
 
     private func duplicate(of d: ItemDraft) -> Item? {
         existing.first { e in
-            !e.isWishlist && ((!d.barcode.isEmpty && e.barcode == d.barcode) ||
+            e.isOwned && ((!d.barcode.isEmpty && e.barcode == d.barcode) ||
                 (e.title.localizedCaseInsensitiveCompare(d.title) == .orderedSame
                  && e.creator.localizedCaseInsensitiveCompare(d.creator) == .orderedSame))
         }
@@ -80,6 +81,12 @@ struct AddItemSheet: View {
                 if isLoading { ProgressView().controlSize(.small) }
                 Spacer()
                 Toggle("Wunschliste", isOn: $asWishlist).toggleStyle(.checkbox)
+                    .disabled(borrowedFrom != nil)
+                Toggle("Geliehen", isOn: Binding(get: { borrowedFrom != nil }, set: { borrowedFrom = $0 ? "" : nil; if $0 { asWishlist = false } }))
+                    .toggleStyle(.checkbox)
+                if let from = borrowedFrom {
+                    TextField("von wem?", text: Binding(get: { from }, set: { borrowedFrom = $0 })).frame(width: 130)
+                }
                     .help("Nur vormerken, nicht im Besitz")
                 Button("Abbrechen", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Zum Regal hinzufügen") { Task { await add() } }
@@ -242,6 +249,14 @@ struct AddItemSheet: View {
         }
         let item = Item.make(from: draft, kind: kindFilter ?? draft.kind, cover: cover)
         item.isWishlist = asWishlist
+        if let from = borrowedFrom {
+            item.isBorrowed = true
+            item.borrowedFrom = from.trimmingCharacters(in: .whitespaces)
+            item.borrowedAt = .now
+            item.borrowedDue = Calendar.current.date(byAdding: .day, value: 28, to: .now)
+            Reminders.requestAuthorization()
+            Reminders.scheduleBorrowed(item)
+        }
         if item.title.isEmpty { item.title = "Ohne Titel" }
         context.insert(item)
         try? context.save()

@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 let valuableThreshold = 20.0
@@ -30,15 +31,19 @@ private extension View {
 struct SidebarView: View {
     let items: [Item]
     @Binding var filter: ShelfFilter?
+    @Query(sort: \SmartShelf.createdAt) private var smartShelves: [SmartShelf]
+    @Environment(\.modelContext) private var context
+    @State private var editing: SmartShelf?
+    @State private var editingIsNew = false
 
-    private var owned: [Item] { items.filter { !$0.isWishlist } }
+    private var owned: [Item] { items.filter(\.isOwned) }
     private var tags: [String] { Array(Set(owned.flatMap(\.tags))).sorted { $0.localizedStandardCompare($1) == .orderedAscending } }
 
     var body: some View {
         List(selection: $filter) {
             Section("Regal") {
                 Label("Alle Artikel", systemImage: "books.vertical").badge(owned.count).tag(ShelfFilter.all)
-                    .itemDrop(items) { $0.isWishlist = false }
+                    .itemDrop(items) { $0.isWishlist = false; $0.isBorrowed = false }
                 ForEach(MediaKind.allCases) { kind in
                     Label(kind.title, systemImage: kind.symbol)
                         .badge(owned.filter { $0.kind == kind }.count)
@@ -49,6 +54,8 @@ struct SidebarView: View {
             Section("Status") {
                 Label("Verliehen", systemImage: "person.crop.circle.badge.clock")
                     .badge(owned.filter { $0.activeLoan != nil }.count).tag(ShelfFilter.lent)
+                Label("Ausgeliehen", systemImage: "arrow.down.circle")
+                    .badge(items.filter(\.isBorrowed).count).tag(ShelfFilter.borrowed)
                 Label("Wunschliste", systemImage: "heart")
                     .badge(items.filter(\.isWishlist).count).tag(ShelfFilter.wishlist)
                     .itemDrop(items) { $0.isWishlist = true }
@@ -61,6 +68,22 @@ struct SidebarView: View {
                     .badge(owned.filter { ($0.valueMedian ?? 0) >= valuableThreshold }.count).tag(ShelfFilter.valuable)
                 Label("Ohne Preis", systemImage: "questionmark.circle")
                     .badge(owned.filter { $0.valueMedian == nil }.count).tag(ShelfFilter.noValue)
+            }
+            Section("Eigene Regale") {
+                ForEach(smartShelves) { shelf in
+                    Label(shelf.name, systemImage: shelf.symbol)
+                        .badge(owned.filter(shelf.matches).count)
+                        .tag(ShelfFilter.smart(shelf.uid))
+                        .contextMenu {
+                            Button("Regeln bearbeiten …") { editingIsNew = false; editing = shelf }
+                            Button("Löschen", role: .destructive) { context.delete(shelf) }
+                        }
+                }
+                Button("Neues Regal …", systemImage: "plus") {
+                    editingIsNew = true
+                    editing = SmartShelf(name: "")
+                }
+                .buttonStyle(.plain).foregroundStyle(.secondary)
             }
             if !tags.isEmpty {
                 Section("Tags") {
@@ -76,9 +99,11 @@ struct SidebarView: View {
             }
             Section("Auswertung") {
                 Label("Statistik", systemImage: "chart.bar.xaxis").tag(ShelfFilter.stats)
+                Label("Empfehlungen", systemImage: "sparkles").tag(ShelfFilter.recommendations)
             }
         }
         .listStyle(.sidebar)
         .navigationTitle("Regal")
+        .sheet(item: $editing) { SmartShelfEditor(shelf: $0, isNew: editingIsNew) }
     }
 }

@@ -173,7 +173,7 @@ struct BatchScanSheet: View {
     }
 
     private func process(_ id: UUID, _ code: String) async {
-        if skipDuplicates, sessionCodes.contains(code) || existing.contains(where: { !$0.isWishlist && $0.barcode == code }) {
+        if skipDuplicates, sessionCodes.contains(code) || existing.contains(where: { $0.isOwned && $0.barcode == code }) {
             let title = existing.first { $0.barcode == code }?.title ?? code
             update(id) { $0.state = .duplicate; $0.title = title; $0.detail = "Schon im Regal – übersprungen" }
             return

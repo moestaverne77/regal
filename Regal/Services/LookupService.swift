@@ -63,6 +63,11 @@ struct LookupService {
         return found
     }
 
+    // Für Empfehlungen
+    func booksBy(author: String) async -> [ItemDraft] { await googleBooks("inauthor:\"\(author)\"") }
+    func booksIn(subject: String) async -> [ItemDraft] { await googleBooks("subject:\"\(subject)\"") }
+    func releasesBy(artist: String) async -> [ItemDraft] { await musicBrainz("artist:\"\(artist)\"") }
+
     func coverData(from url: URL) async -> Data? {
         var secure = url
         if url.scheme == "http", var c = URLComponents(url: url, resolvingAgainstBaseURL: false) {

@@ -47,6 +47,9 @@ struct RegalApp: App {
             ToolbarCommands()
         }
 
-        Settings { SettingsView() }
+        Settings {
+            SettingsView()
+                .modelContainer(Store.container)
+        }
     }
 }

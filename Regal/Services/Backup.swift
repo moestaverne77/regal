@@ -4,7 +4,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ExportDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.json, .commaSeparatedText] }
+    static var readableContentTypes: [UTType] { [.json, .commaSeparatedText, .html, .pdf] }
     var data: Data
     init(data: Data) { self.data = data }
     init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
@@ -23,6 +23,7 @@ private struct BackupItem: Codable {
     var addedAt: Date, condition: String, purchasePrice: Double?, purchaseDate: Date?, location: String
     var tags: String, status: String, rating: Int, isWishlist: Bool, forSale: Bool
     var valueMedian: Double?, valueUpdatedAt: Date?, cover: Data?
+    var isBorrowed: Bool?, borrowedFrom: String?, borrowedAt: Date?, borrowedDue: Date?
     var loans: [BackupLoan]
 }
 
@@ -35,6 +36,7 @@ enum Backup {
                        purchaseDate: i.purchaseDate, location: i.location, tags: i.tagsRaw, status: i.statusRaw,
                        rating: i.rating, isWishlist: i.isWishlist, forSale: i.forSale, valueMedian: i.valueMedian,
                        valueUpdatedAt: i.valueUpdatedAt, cover: i.coverData,
+                       isBorrowed: i.isBorrowed, borrowedFrom: i.borrowedFrom, borrowedAt: i.borrowedAt, borrowedDue: i.borrowedDue,
                        loans: i.loans.map { BackupLoan(uid: $0.uid, contactName: $0.contactName, contactID: $0.contactID,
                                                        lentAt: $0.lentAt, dueAt: $0.dueAt, returnedAt: $0.returnedAt) })
         })
@@ -61,6 +63,8 @@ enum Backup {
             item.tagsRaw = b.tags; item.statusRaw = b.status; item.rating = b.rating; item.isWishlist = b.isWishlist
             item.forSale = b.forSale; item.valueMedian = b.valueMedian; item.valueUpdatedAt = b.valueUpdatedAt
             item.coverData = b.cover
+            item.isBorrowed = b.isBorrowed ?? false; item.borrowedFrom = b.borrowedFrom ?? ""
+            item.borrowedAt = b.borrowedAt; item.borrowedDue = b.borrowedDue
             context.insert(item)
             for l in b.loans {
                 let loan = Loan(item: item, contactName: l.contactName, contactID: l.contactID, lentAt: l.lentAt, dueAt: l.dueAt)

@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 @MainActor
 enum Store {
     static let container: ModelContainer = {
-        let schema = Schema([Item.self, Loan.self, ValueSnapshot.self])
+        let schema = Schema([Item.self, Loan.self, ValueSnapshot.self, SmartShelf.self])
         let sync = UserDefaults.standard.bool(forKey: "iCloudSync")
         if let c = try? ModelContainer(for: schema, configurations: ModelConfiguration(cloudKitDatabase: sync ? .automatic : .none)) {
             return c
@@ -20,7 +20,7 @@ enum Store {
 
 enum SpotlightIndexer {
     static func index(_ items: [Item]) {
-        let searchable = items.filter { !$0.isWishlist }.map { item -> CSSearchableItem in
+        let searchable = items.filter { $0.isOwned }.map { item -> CSSearchableItem in
             let a = CSSearchableItemAttributeSet(contentType: .content)
             a.title = item.title
             a.contentDescription = [item.creator, item.kind.singular, item.activeLoan.map { "verliehen an \($0.contactName)" }]

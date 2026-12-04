@@ -1,4 +1,6 @@
+import SwiftData
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @State private var clientID = ""
@@ -11,6 +13,14 @@ struct SettingsView: View {
     @AppStorage("ebayMarketplace") private var marketplace = "EBAY_DE"
     @AppStorage("autoRefreshValues") private var autoRefresh = true
     @AppStorage("iCloudSync") private var iCloudSync = false
+    @AppStorage("autoBackup") private var autoBackup = true
+    @AppStorage("phoneScanner") private var phoneScanner = false
+    @AppStorage("phonePairCode") private var phonePairCode = ""
+    @Query private var items: [Item]
+    @ObservedObject private var receiver = ScanReceiver.shared
+    @State private var pickFolder = false
+    @State private var folderName = AutoBackup.folder?.lastPathComponent
+    @State private var backupMessage: String?
 
     var body: some View {
         Form {
@@ -54,6 +64,34 @@ struct SettingsView: View {
                 Toggle("Preise beim Start automatisch auffrischen", isOn: $autoRefresh)
             }
             Section {
+                Toggle("Täglich automatisch sichern", isOn: $autoBackup)
+                LabeledContent("Ordner", value: folderName ?? "nicht gewählt")
+                HStack {
+                    Button("Ordner wählen …") { pickFolder = true }
+                    Button("Jetzt sichern") { backupMessage = AutoBackup.run(items, force: true) }
+                        .disabled(folderName == nil)
+                }
+                if let backupMessage { Text(backupMessage).font(.caption).foregroundStyle(.secondary) }
+            } header: {
+                Text("Backup")
+            } footer: {
+                Text("Schreibt eine JSON-Datei mit allen Artikeln, Covern und Verleihdaten in den gewählten Ordner (z. B. iCloud Drive) und behält die letzten \(AutoBackup.keep).")
+            }
+            Section {
+                Toggle("iPhone als Scanner erlauben", isOn: $phoneScanner)
+                if phoneScanner {
+                    LabeledContent("Kopplungscode") {
+                        Text(phonePairCode).font(.title3.monospacedDigit()).textSelection(.enabled)
+                    }
+                    LabeledContent("Verbunden mit", value: receiver.phoneName ?? "–")
+                    Button("Neuen Code erzeugen") { phonePairCode = ScanReceiver.newPairCode() }
+                }
+            } header: {
+                Text("iPhone-Scanner")
+            } footer: {
+                Text("Installiere die App „Regal Scanner“ (Ziel RegalScanner im Xcode-Projekt) auf dem iPhone, gib dort den Code ein – gescannte Artikel landen direkt im Regal. Beide Geräte müssen im selben WLAN sein.")
+            }
+            Section {
                 Toggle("Über iCloud synchronisieren", isOn: $iCloudSync)
             } header: {
                 Text("Synchronisierung")
@@ -62,7 +100,10 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 520, height: 760)
+        .frame(width: 520, height: 860)
+        .fileImporter(isPresented: $pickFolder, allowedContentTypes: [.folder]) { result in
+            if case .success(let url) = result { AutoBackup.setFolder(url); folderName = url.lastPathComponent }
+        }
         .onAppear {
             discogsToken = Keychain.get("discogsToken") ?? ""
             googleKey = Keychain.get("googleCSEKey") ?? ""
