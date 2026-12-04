@@ -15,7 +15,7 @@ struct CoverFinder {
 
     /// Alle brauchbaren Kandidaten (parallel geladen und geprüft) für die Auswahl.
     func candidates(barcode: String, query: String, kind: MediaKind) async -> [CoverCandidate] {
-        let urls = Array(await sourceURLs(barcode: barcode, query: query, kind: kind).prefix(16))
+        let urls = Array(await sourceURLs(barcode: barcode, query: query, kind: kind).prefix(26))
         var results: [(Int, CoverCandidate)] = []
         await withTaskGroup(of: (Int, CoverCandidate?).self) { group in
             for (i, entry) in urls.enumerated() {
@@ -29,7 +29,8 @@ struct CoverFinder {
 
     /// Das erste brauchbare Cover (für automatische Läufe).
     func best(barcode: String, query: String, kind: MediaKind) async -> Data? {
-        for entry in await sourceURLs(barcode: barcode, query: query, kind: kind).prefix(10) {
+        // Wikipedia liefert gelegentlich Fremdbilder – nur für die manuelle Auswahl, nicht für den Automatiklauf.
+        for entry in await sourceURLs(barcode: barcode, query: query, kind: kind).filter({ $0.source != "Wikipedia" }).prefix(14) {
             if let c = await download(entry.url, source: entry.source) { return c.data }
         }
         return nil
@@ -52,11 +53,17 @@ struct CoverFinder {
         async let byText: [ItemDraft] = q.isEmpty ? [] : lookup.search(q, kind: kind)
         async let deezer: [URL] = ((kind == .cd || kind == .lp) && !q.isEmpty) ? deezerCovers(q) : []
         async let itunes: [URL] = q.isEmpty ? [] : itunesCovers(q, kind)
+        async let igdb: [URL] = (kind == .game && !q.isEmpty) ? WebCovers.igdb(q) : []
+        async let google: [URL] = q.isEmpty ? [] : WebCovers.google(q, kind)
+        async let wiki: [URL] = q.isEmpty ? [] : WebCovers.wikipedia(q, kind)
 
         for d in await byCode { add(d.source, d.coverURL); d.moreCovers.forEach { add(d.source, $0) } }
+        for u in await igdb { add("IGDB", u) }
         for d in await byText { add(d.source, d.coverURL); d.moreCovers.forEach { add(d.source, $0) } }
         for u in await deezer { add("Deezer", u) }
         for u in await itunes { add("iTunes", u) }
+        for u in await google { add("Google", u) }
+        for u in await wiki { add("Wikipedia", u) }
         return out
     }
 
