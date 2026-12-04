@@ -117,6 +117,11 @@ final class Item {
     var rating: Int = 0
     var isWishlist: Bool = false
     var forSale: Bool = false
+    // Ausgeliehen von anderen
+    var isBorrowed: Bool = false
+    var borrowedFrom: String = ""
+    var borrowedAt: Date?
+    var borrowedDue: Date?
 
     // Wert
     var valueLow: Double?
@@ -150,6 +155,8 @@ final class Item {
     var tags: [String] {
         tagsRaw.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
+    /// Gehört mir: weder Wunschliste noch von jemandem ausgeliehen.
+    var isOwned: Bool { !isWishlist && !isBorrowed }
     var loans: [Loan] { loanList ?? [] }
     var snapshots: [ValueSnapshot] { snapshotList ?? [] }
     var activeLoan: Loan? { loans.first { $0.returnedAt == nil } }

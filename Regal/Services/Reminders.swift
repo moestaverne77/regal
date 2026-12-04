@@ -21,11 +21,31 @@ enum Reminders {
         UNUserNotificationCenter.current().add(request)
     }
 
+    /// Erinnerung, ein geliehenes Buch zurückzugeben.
+    static func scheduleBorrowed(_ item: Item) {
+        guard item.isBorrowed, let due = item.borrowedDue else { return }
+        var comps = Calendar.current.dateComponents([.year, .month, .day], from: due)
+        comps.hour = 9
+        guard let fire = Calendar.current.date(from: comps), fire > .now else { return }
+        let content = UNMutableNotificationContent()
+        content.title = "Zurückgeben"
+        content.body = "„\(item.title)“ sollte heute an \(item.borrowedFrom.isEmpty ? "den Besitzer" : item.borrowedFrom) zurückgehen."
+        content.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(
+            identifier: "b-\(item.uid)", content: content,
+            trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+    }
+
+    static func cancelBorrowed(_ item: Item) {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["b-\(item.uid)"])
+    }
+
     static func cancel(_ loan: Loan) {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [loan.uid])
     }
 
     static func resync(_ items: [Item]) {
         for loan in items.flatMap(\.loans) where loan.returnedAt == nil { schedule(for: loan) }
+        items.filter(\.isBorrowed).forEach(scheduleBorrowed)
     }
 }

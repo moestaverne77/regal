@@ -27,6 +27,9 @@ struct ItemContextMenu: View {
                 Button(kind.singular, systemImage: kind.symbol) { targets.forEach { $0.kind = kind } }
             }
         }
+        if targets.contains(where: \.isBorrowed) {
+            Button("In Besitz übernehmen", systemImage: "checkmark.circle") { targets.forEach { $0.isBorrowed = false } }
+        }
         Button(allWishlist ? "In Besitz übernehmen" : "Auf die Wunschliste", systemImage: "heart") {
             let target = !allWishlist
             targets.forEach { $0.isWishlist = target }

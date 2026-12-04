@@ -27,7 +27,7 @@ struct CoverPickerSheet: View {
                     ProgressView("Suche in mehreren Quellen …")
                 } else if candidates.isEmpty {
                     ContentUnavailableView("Keine Cover gefunden", systemImage: "photo",
-                                           description: Text("Ändere den Suchbegriff, wähle eine Datei oder füge ein Bild aus der Zwischenablage ein."))
+                                           description: Text("Ändere den Suchbegriff, ziehe ein Bild hierher, wähle eine Datei oder füge ein Bild aus der Zwischenablage ein."))
                 } else {
                     ScrollView {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 16)], spacing: 16) {
@@ -80,6 +80,7 @@ struct CoverPickerSheet: View {
             .padding()
         }
         .frame(width: 660, height: 540)
+        .coverDrop(onCover: { addOwn($0) }, onFail: { message = $0 })
         .task {
             term = "\(item.title) \(item.creator)".trimmingCharacters(in: .whitespaces)
             await search()

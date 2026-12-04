@@ -24,9 +24,31 @@ targets:
         CFBundleDisplayName: Regal
         LSApplicationCategoryType: public.app-category.lifestyle
         NSCameraUsageDescription: Regal liest mit der Kamera den Strichcode (EAN/ISBN) deiner Artikel.
+        NSLocalNetworkUsageDescription: Regal empfängt Strichcodes von deinem iPhone (App Regal Scanner) im lokalen Netz.
+        NSBonjourServices: ["_regal-scan._tcp", "_regal-scan._udp"]
     entitlements:
       path: Regal/Regal.entitlements
       properties:
         com.apple.security.app-sandbox: true
         com.apple.security.network.client: true
         com.apple.security.device.camera: true
+        com.apple.security.network.server: true
+        com.apple.security.files.user-selected.read-write: true
+        com.apple.security.files.bookmarks.app-scope: true
+  RegalScanner:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [RegalScanner]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.RegalScanner
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: RegalScanner/Info.plist
+      properties:
+        CFBundleDisplayName: Regal Scanner
+        UILaunchScreen: {}
+        NSCameraUsageDescription: Regal Scanner liest Strichcodes (EAN/ISBN) und schickt sie an Regal auf dem Mac.
+        NSLocalNetworkUsageDescription: Regal Scanner verbindet sich mit Regal auf deinem Mac im lokalen Netz.
+        NSBonjourServices: ["_regal-scan._tcp", "_regal-scan._udp"]

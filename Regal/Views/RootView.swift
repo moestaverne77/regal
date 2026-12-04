@@ -4,13 +4,19 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum ShelfFilter: Hashable {
-    case all, kind(MediaKind), lent, wishlist, forSale, valuable, noValue, tag(String), stats
+    case all, kind(MediaKind), lent, borrowed, wishlist, forSale, valuable, noValue, tag(String), smart(String), stats, recommendations
 }
 
 struct RootView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Item.addedAt, order: .reverse) private var items: [Item]
     @Query private var snapshots: [ValueSnapshot]
+    @Query private var smartShelves: [SmartShelf]
+    @StateObject private var receiver = ScanReceiver.shared
+    @AppStorage("phoneScanner") private var phoneScanner = false
+    @AppStorage("phonePairCode") private var phonePairCode = ""
+    @AppStorage("autoBackup") private var autoBackup = true
+    @State private var showLendScan = false
 
     @State private var filter: ShelfFilter? = .all
     @State private var selection: Set<PersistentIdentifier> = []
@@ -57,6 +63,7 @@ struct RootView: View {
                 Menu {
                     Button("Einzeln scannen oder suchen …") { showAdd = true }
                     Button("Serien-Scan (ohne Bestätigung) …") { showBatch = true }
+                    Button("Verleih-Scan (verleihen / zurücknehmen) …") { showLendScan = true }
                 } label: {
                     Label("Hinzufügen", systemImage: "plus")
                 } primaryAction: {
@@ -72,17 +79,19 @@ struct RootView: View {
                     Label("Liste", systemImage: "list.bullet").tag(ShelfLayout.table)
                 }
                 .pickerStyle(.segmented)
-                .disabled(filter == .stats)
+                .disabled(filter == .stats || filter == .recommendations)
                 Menu("Sortieren", systemImage: "arrow.up.arrow.down") {
                     Picker("Sortieren nach", selection: $sortKey) {
                         ForEach(SortKey.allCases) { Text($0.label).tag($0) }
                     }
                     .pickerStyle(.inline)
                 }
-                .disabled(filter == .stats)
+                .disabled(filter == .stats || filter == .recommendations)
                 Menu("Mehr", systemImage: "ellipsis.circle") {
                     Button("Backup exportieren (JSON) …") { export(json: true) }
                     Button("Als Tabelle exportieren (CSV) …") { export(json: false) }
+                    Button("Als Webseite exportieren (HTML) …") { exportPublished(html: true) }
+                    Button("Inventar als PDF exportieren …") { exportPublished(html: false) }
                     Button("Importieren (Backup, Goodreads, Discogs) …") { showImporter = true }
                     Divider()
                     Button("Fehlende Cover und Daten suchen") { Task { await enrich() } }
@@ -120,6 +129,7 @@ struct RootView: View {
                 Task { _ = await item.refreshValue() }
             }
         }
+        .sheet(isPresented: $showLendScan) { LendScanSheet() }
         .sheet(item: $loanTarget) { LoanSheet(item: $0) }
         .sheet(item: $coverTarget) { CoverPickerSheet(item: $0) }
         .confirmationDialog(deleteTargets.count == 1 ? "„\(deleteTargets[0].title)“ aus dem Regal entfernen?"
@@ -129,6 +139,7 @@ struct RootView: View {
             Button("Entfernen", role: .destructive) {
                 for t in deleteTargets {
                     selection.remove(t.id)
+                    Reminders.cancelBorrowed(t)
                     t.loans.forEach(Reminders.cancel)
                     CSSearchableIndex.default().deleteSearchableItems(withIdentifiers: [t.uid])
                     context.delete(t)
@@ -154,7 +165,18 @@ struct RootView: View {
                 filter = .all; query = ""; selection = [item.id]; showInspector = true
             }
         }
+        .onChange(of: receiver.lastEvent) { _, event in
+            guard let event else { return }
+            Task {
+                let (item, text) = await PhoneScan.process(event.code, existing: items, context: context)
+                receiver.reply(text)
+                if let item { SpotlightIndexer.index([item]); _ = await item.refreshValue() }
+            }
+        }
+        .onChange(of: phoneScanner) { _, on in syncReceiver(on) }
         .task {
+            syncReceiver(phoneScanner)
+            if autoBackup, let message = AutoBackup.run(items), message.hasPrefix("Backup fehlgeschlagen") { infoMessage = message }
             Reminders.resync(items)
             SpotlightIndexer.index(items)
             if autoRefresh { await refreshValues(onlyStale: true) }
@@ -165,7 +187,9 @@ struct RootView: View {
 
     @ViewBuilder private var content: some View {
         if filter == .stats {
-            StatsView(items: items.filter { !$0.isWishlist }, snapshots: snapshots)
+            StatsView(items: items.filter(\.isOwned), snapshots: snapshots)
+        } else if filter == .recommendations {
+            RecommendationsView(items: items)
         } else if visibleItems.isEmpty {
             if items.isEmpty {
                 ContentUnavailableView {
@@ -206,18 +230,20 @@ struct RootView: View {
     private var selectedItems: [Item] { items.filter { selection.contains($0.id) } }
 
     private var visibleItems: [Item] {
-        let owned = items.filter { !$0.isWishlist }
+        let owned = items.filter(\.isOwned)
         let base: [Item]
         switch filter ?? .all {
         case .all: base = owned
         case .kind(let k): base = owned.filter { $0.kind == k }
         case .lent: base = owned.filter { $0.activeLoan != nil }
+        case .borrowed: base = items.filter(\.isBorrowed)
         case .wishlist: base = items.filter(\.isWishlist)
+        case .smart(let uid): base = owned.filter { s in smartShelves.first { $0.uid == uid }?.matches(s) ?? false }
         case .forSale: base = owned.filter(\.forSale)
         case .valuable: base = owned.filter { ($0.valueMedian ?? 0) >= valuableThreshold }
         case .noValue: base = owned.filter { $0.valueMedian == nil }
         case .tag(let t): base = owned.filter { $0.tags.contains(t) }
-        case .stats: base = []
+        case .stats, .recommendations: base = []
         }
         let q = query.trimmingCharacters(in: .whitespaces)
         let filtered = q.isEmpty ? base : base.filter { $0.matches(q) }
@@ -229,6 +255,9 @@ struct RootView: View {
         case .all: "Alle Artikel"
         case .kind(let k): k.title
         case .lent: "Verliehen"
+        case .borrowed: "Ausgeliehen"
+        case .smart(let uid): smartShelves.first { $0.uid == uid }?.name ?? "Regal"
+        case .recommendations: "Empfehlungen"
         case .wishlist: "Wunschliste"
         case .forSale: "Zu verkaufen"
         case .valuable: "Wertvoll"
@@ -239,7 +268,7 @@ struct RootView: View {
     }
 
     private var subtitle: String {
-        if filter == .stats { return "" }
+        if filter == .stats || filter == .recommendations { return "" }
         let total = visibleItems.compactMap(\.valueMedian).reduce(0, +)
         let count = "\(visibleItems.count) Artikel"
         return total > 0 ? "\(count) · ca. \(total.formatted(.currency(code: "EUR").precision(.fractionLength(0))))" : count
@@ -255,6 +284,22 @@ struct RootView: View {
             exportName = "Regal-\(Date.now.formatted(.iso8601.year().month().day()))"
             showExporter = true
         } catch { infoMessage = error.localizedDescription }
+    }
+
+    private func exportPublished(html: Bool) {
+        exportDocument = ExportDocument(data: html ? Publishing.html(items) : Publishing.pdf(items))
+        exportType = html ? .html : .pdf
+        exportName = html ? "Mein-Regal" : "Regal-Inventar"
+        showExporter = true
+    }
+
+    private func syncReceiver(_ on: Bool) {
+        if on {
+            if phonePairCode.count != 6 { phonePairCode = ScanReceiver.newPairCode() }
+            receiver.start(pairCode: phonePairCode)
+        } else {
+            receiver.stop()
+        }
     }
 
     private func importFile(_ result: Result<URL, Error>) {
@@ -287,7 +332,7 @@ struct RootView: View {
             return
         }
         let cutoff = Date.now.addingTimeInterval(-7 * 86_400)
-        let todo = items.filter { !$0.isWishlist && (!onlyStale || ($0.valueUpdatedAt ?? .distantPast) < cutoff) }
+        let todo = items.filter { $0.isOwned && (!onlyStale || ($0.valueUpdatedAt ?? .distantPast) < cutoff) }
         for (n, item) in todo.prefix(onlyStale ? 15 : 200).enumerated() {
             workStatus = "Aktualisiere Preise … \(n + 1)/\(min(todo.count, onlyStale ? 15 : 200))"
             _ = await item.refreshValue()

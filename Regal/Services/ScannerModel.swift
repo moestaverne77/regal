@@ -26,6 +26,8 @@ final class ScannerModel: NSObject, ObservableObject, AVCaptureVideoDataOutputSa
     @Published var lastCode: String?
     @Published var recognizedLines: [String]?
     @Published var lastEvent: ScanEvent?
+    @Published var devices: [AVCaptureDevice] = []
+    @Published var activeDeviceID = ""
     /// Dauerbetrieb (Serien-Scan): Die Kamera bleibt an, jeder neue Code löst ein Ereignis aus.
     var continuous = false
     private var lastContinuousCode = ""
@@ -36,6 +38,40 @@ final class ScannerModel: NSObject, ObservableObject, AVCaptureVideoDataOutputSa
     private let ocrFlag = OCRRequestFlag()
     private let sessionQueue = DispatchQueue(label: "regal.scanner.session")
     private let videoQueue = DispatchQueue(label: "regal.scanner.video")
+
+    override init() {
+        super.init()
+        for name in [AVCaptureDevice.wasConnectedNotification, AVCaptureDevice.wasDisconnectedNotification] {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.refreshDevices() }
+            }
+        }
+    }
+
+    /// Eingebaute Kamera, externe Kameras und ein iPhone über „Continuity Camera“.
+    func refreshDevices() {
+        devices = AVCaptureDevice.DiscoverySession(
+            deviceTypes: [.builtInWideAngleCamera, .external, .continuityCamera],
+            mediaType: .video, position: .unspecified).devices
+    }
+
+    func selectCamera(_ id: String) {
+        UserDefaults.standard.set(id, forKey: "scannerCameraID")
+        activeDeviceID = id
+        guard configured, let device = devices.first(where: { $0.uniqueID == id }),
+              let input = try? AVCaptureDeviceInput(device: device) else { return }
+        session.beginConfiguration()
+        session.inputs.forEach { session.removeInput($0) }
+        if session.canAddInput(input) { session.addInput(input) }
+        session.commitConfiguration()
+        Self.tuneFocus(device)
+    }
+
+    private static func tuneFocus(_ device: AVCaptureDevice) {
+        guard (try? device.lockForConfiguration()) != nil else { return }
+        if device.isFocusModeSupported(.continuousAutoFocus) { device.focusMode = .continuousAutoFocus }
+        device.unlockForConfiguration()
+    }
 
     func start() async {
         lastCode = nil
@@ -69,8 +105,13 @@ final class ScannerModel: NSObject, ObservableObject, AVCaptureVideoDataOutputSa
 
     private func configureIfNeeded() -> Bool {
         if configured { return true }
-        guard let device = AVCaptureDevice.default(for: .video),
+        refreshDevices()
+        let saved = UserDefaults.standard.string(forKey: "scannerCameraID") ?? ""
+        guard let device = devices.first(where: { $0.uniqueID == saved }) ?? AVCaptureDevice.userPreferredCamera
+                ?? AVCaptureDevice.default(for: .video) ?? devices.first,
               let input = try? AVCaptureDeviceInput(device: device) else { return false }
+        activeDeviceID = device.uniqueID
+        Self.tuneFocus(device)
         session.beginConfiguration()
         defer { session.commitConfiguration() }
         guard session.canAddInput(input) else { return false }
@@ -154,4 +195,18 @@ struct CameraPreview: NSViewRepresentable {
         return v
     }
     func updateNSView(_ nsView: PreviewView, context: Context) {}
+}
+
+/// Auswahl der Kamera. Tipp: Ein iPhone (Continuity Camera) liest Strichcodes am besten.
+struct CameraMenu: View {
+    @ObservedObject var scanner: ScannerModel
+    var body: some View {
+        if scanner.devices.count > 1 {
+            Picker("Kamera", selection: Binding(get: { scanner.activeDeviceID }, set: { scanner.selectCamera($0) })) {
+                ForEach(scanner.devices, id: \.uniqueID) { Text($0.localizedName).tag($0.uniqueID) }
+            }
+            .frame(width: 220)
+            .help("Ein iPhone in der Nähe erscheint hier als Kamera (Continuity Camera) und liest Strichcodes am besten.")
+        }
+    }
 }

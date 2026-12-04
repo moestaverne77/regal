@@ -33,6 +33,7 @@ struct ItemInspector: View {
     var onFindCover: () -> Void
     @State private var isRefreshing = false
     @State private var valueError: String?
+    @State private var dropError: String?
 
     var body: some View {
         Form {
@@ -43,6 +44,8 @@ struct ItemInspector: View {
                     Spacer()
                 }
                 .listRowBackground(Color.clear)
+                if let dropError { Text(dropError).font(.caption).foregroundStyle(.red) }
+                Text("Eigenes Bild einfach hierher ziehen.").font(.caption).foregroundStyle(.secondary)
                 Button(item.coverData == nil ? "Cover suchen …" : "Anderes Cover suchen …", systemImage: "photo.badge.magnifyingglass", action: onFindCover)
                 if item.isWishlist {
                     Button("In Besitz übernehmen", systemImage: "checkmark.circle") { item.isWishlist = false }
@@ -84,7 +87,7 @@ struct ItemInspector: View {
                 }
             }
 
-            if !item.isWishlist {
+            if item.isOwned {
                 Section(item.kind == .book ? "Lesen" : "Nutzung") {
                     Picker("Status", selection: Binding(get: { item.status }, set: { item.status = $0 })) {
                         ForEach(ReadStatus.allCases) { Text($0.label(for: item.kind)).tag($0) }
@@ -126,7 +129,29 @@ struct ItemInspector: View {
                 .disabled(isRefreshing)
             }
 
-            if !item.isWishlist {
+            if item.isBorrowed {
+                Section("Ausgeliehen") {
+                    TextField("Von", text: $item.borrowedFrom)
+                    DatePicker("Seit", selection: Binding(get: { item.borrowedAt ?? .now }, set: { item.borrowedAt = $0 }),
+                               displayedComponents: .date)
+                    Toggle("Rückgabe bis", isOn: Binding(get: { item.borrowedDue != nil },
+                                                         set: { item.borrowedDue = $0 ? Calendar.current.date(byAdding: .day, value: 28, to: .now) : nil }))
+                    if item.borrowedDue != nil {
+                        DatePicker("Zurück bis", selection: Binding(get: { item.borrowedDue ?? .now }, set: { item.borrowedDue = $0 }),
+                                   displayedComponents: .date)
+                    }
+                    Button("Zurückgegeben – entfernen", systemImage: "arrow.uturn.backward", role: .destructive) {
+                        Reminders.cancelBorrowed(item)
+                        item.modelContext?.delete(item)
+                    }
+                    Button("Behalten (in Besitz übernehmen)", systemImage: "checkmark.circle") {
+                        Reminders.cancelBorrowed(item)
+                        item.isBorrowed = false
+                    }
+                }
+            }
+
+            if item.isOwned {
                 Section("Verkauf") {
                     Toggle("Zu verkaufen", isOn: $item.forSale)
                     Button("Verkaufstext kopieren", systemImage: "doc.on.doc") {
@@ -165,5 +190,6 @@ struct ItemInspector: View {
             }
         }
         .formStyle(.grouped)
+        .coverDrop(onCover: { item.coverData = $0; dropError = nil }, onFail: { dropError = $0 })
     }
 }

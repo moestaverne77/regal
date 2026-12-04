@@ -37,3 +37,14 @@ intelligente Sammlungen, Preis-Verlauf und Statistik, Verkaufstext, JSON-Backup,
 
 Ohne diese Schritte läuft die App rein lokal. Der Sync ist bewusst nicht in `project.yml` aktiviert,
 weil der Build sonst ohne bezahltes Entwicklerkonto scheitert.
+
+## Weitere Funktionen
+
+- **Kamera wählen** (Serien-/Verleih-Scan): auch ein iPhone über „Continuity Camera“ erscheint als Kamera.
+- **Verleih-Scan**: Name wählen, Bücher nacheinander scannen – oder zurückgegebene Artikel scannen.
+- **Eigene Regale**: Seitenleiste › Eigene Regale › „Neues Regal …“ mit Regeln (Genre, Wert, Bewertung …).
+- **Ausgeliehen**: Bücher, die du dir von anderen geliehen hast, mit Rückgabe-Erinnerung.
+- **Backup** in einen Ordner deiner Wahl (täglich), Export als **Webseite (HTML)** und **PDF-Inventar**.
+- **Empfehlungen** aus Lieblingsautoren/-interpreten und Genres.
+- **iPhone-Scanner**: Ziel `RegalScanner` (iOS 17) – Strichcodes per Kamera des iPhones, Kopplung über sechsstelligen Code.
+- **Eigenes Cover**: Bild auf die geöffnete Informationsleiste (oder den Cover-Dialog) ziehen.
