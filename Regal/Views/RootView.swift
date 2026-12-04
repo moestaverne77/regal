@@ -60,7 +60,7 @@ struct RootView: View {
                 .navigationTitle(title)
                 .navigationSubtitle(workStatus ?? subtitle)
         }
-        .searchable(text: $query, prompt: "Regal durchsuchen")
+        .searchable(text: $query, placement: .sidebar, prompt: "Regal durchsuchen")
         .toolbar(id: "regal.main.v2") {
             ToolbarItem(id: "add", placement: .primaryAction) {
                 Menu {
