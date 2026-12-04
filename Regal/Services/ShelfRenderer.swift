@@ -32,7 +32,7 @@ final class ShelfRenderer {
         let scene = SCNScene()
         scene.background.contents = NSColor.clear
         let node = BookModel.node(kind: kind, cover: cover, title: title, creator: creator)
-        node.eulerAngles = SCNVector3(0, CGFloat(angle * .pi / 180), 0)
+        node.eulerAngles = SCNVector3(0, CGFloat(angle * Double.pi / 180), 0)
         scene.rootNode.addChildNode(node)
 
         let camera = SCNCamera()
