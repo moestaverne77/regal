@@ -36,6 +36,11 @@ struct ItemInspector: View {
     @State private var dropError: String?
 
     var body: some View {
+        form
+            .coverDrop(onCover: { item.coverData = $0; dropError = nil }, onFail: { dropError = $0 })
+    }
+
+    private var form: some View {
         Form {
             Section {
                 HStack {
@@ -190,6 +195,5 @@ struct ItemInspector: View {
             }
         }
         .formStyle(.grouped)
-        .coverDrop(onCover: { item.coverData = $0; dropError = nil }, onFail: { dropError = $0 })
     }
 }
