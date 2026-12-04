@@ -1,0 +1,167 @@
+import AppKit
+import SwiftData
+import SwiftUI
+
+struct RatingView: View {
+    @Binding var rating: Int
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(1...5, id: \.self) { i in
+                Button { rating = (rating == i ? 0 : i) } label: {
+                    Image(systemName: i <= rating ? "star.fill" : "star")
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(i <= rating ? Color.yellow : Color.secondary)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Bewertung")
+        .accessibilityValue("\(rating) von 5 Sternen")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: rating = min(5, rating + 1)
+            case .decrement: rating = max(0, rating - 1)
+            @unknown default: break
+            }
+        }
+    }
+}
+
+struct ItemInspector: View {
+    @Bindable var item: Item
+    var onLend: () -> Void
+    @State private var isRefreshing = false
+    @State private var valueError: String?
+
+    var body: some View {
+        Form {
+            Section {
+                HStack {
+                    Spacer()
+                    CoverView(item: item).frame(maxWidth: 160, maxHeight: 220)
+                    Spacer()
+                }
+                .listRowBackground(Color.clear)
+                if item.isWishlist {
+                    Button("In Besitz übernehmen", systemImage: "checkmark.circle") { item.isWishlist = false }
+                }
+            }
+
+            Section("Details") {
+                TextField("Titel", text: $item.title, axis: .vertical)
+                TextField(item.kind == .book ? "Autor" : "Interpret / Regie", text: $item.creator)
+                Picker("Typ", selection: $item.kind) {
+                    ForEach(MediaKind.allCases) { Text($0.singular).tag($0) }
+                }
+                TextField("Genre", text: $item.genre)
+                TextField("Verlag / Label", text: $item.publisher)
+                TextField("Jahr", value: $item.year, format: .number.grouping(.never))
+                if item.kind == .book { TextField("Seiten", value: $item.pageCount, format: .number) }
+                TextField("EAN / ISBN", text: $item.barcode)
+            }
+
+            if !item.summary.isEmpty {
+                Section("Beschreibung") {
+                    Text(item.summary).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
+                }
+            }
+
+            Section("Besitz") {
+                Picker("Zustand", selection: Binding(get: { item.condition }, set: { item.condition = $0 })) {
+                    ForEach(Condition.allCases) { Text($0.label).tag($0) }
+                }
+                TextField("Standort", text: $item.location, prompt: Text("z. B. Wohnzimmer, Regal 2"))
+                TextField("Tags", text: $item.tagsRaw, prompt: Text("Komma getrennt"))
+                TextField("Kaufpreis", value: $item.purchasePrice, format: .currency(code: "EUR"))
+                Toggle("Kaufdatum angeben", isOn: Binding(get: { item.purchaseDate != nil },
+                                                          set: { item.purchaseDate = $0 ? .now : nil }))
+                if item.purchaseDate != nil {
+                    DatePicker("Gekauft am", selection: Binding(get: { item.purchaseDate ?? .now },
+                                                                set: { item.purchaseDate = $0 }),
+                               displayedComponents: .date)
+                }
+            }
+
+            if !item.isWishlist {
+                Section(item.kind == .book ? "Lesen" : "Nutzung") {
+                    Picker("Status", selection: Binding(get: { item.status }, set: { item.status = $0 })) {
+                        ForEach(ReadStatus.allCases) { Text($0.label(for: item.kind)).tag($0) }
+                    }
+                    LabeledContent("Bewertung") { RatingView(rating: $item.rating) }
+                }
+            }
+
+            Section("Wert") {
+                if let median = item.valueMedian, let low = item.valueLow, let high = item.valueHigh {
+                    LabeledContent("Schätzung", value: median.formatted(.currency(code: "EUR")))
+                    if high - low > 0.005 {
+                        LabeledContent("Spanne") {
+                            Text("\(low.formatted(.currency(code: "EUR"))) – \(high.formatted(.currency(code: "EUR")))")
+                        }
+                    }
+                    if let paid = item.purchasePrice {
+                        let diff = median - paid
+                        LabeledContent("Gegenüber Kauf") {
+                            Text(diff.formatted(.currency(code: "EUR").sign(strategy: .always())))
+                                .foregroundStyle(diff >= 0 ? Color.green : Color.red)
+                        }
+                    }
+                    if let date = item.valueUpdatedAt {
+                        Text("\(item.valueSource) · \(item.valueCount ?? 0) Treffer · \(date.formatted(date: .abbreviated, time: .omitted))")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                } else {
+                    Text("Noch kein Wert ermittelt").foregroundStyle(.secondary)
+                }
+                if let valueError { Text(valueError).font(.caption).foregroundStyle(.red) }
+                Button(isRefreshing ? "Wird ermittelt …" : "Wert aktualisieren", systemImage: "arrow.clockwise") {
+                    Task {
+                        isRefreshing = true
+                        valueError = await item.refreshValue()
+                        isRefreshing = false
+                    }
+                }
+                .disabled(isRefreshing)
+            }
+
+            if !item.isWishlist {
+                Section("Verkauf") {
+                    Toggle("Zu verkaufen", isOn: $item.forSale)
+                    Button("Verkaufstext kopieren", systemImage: "doc.on.doc") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(item.saleText, forType: .string)
+                    }
+                    ShareLink("Verkaufstext teilen …", item: item.saleText)
+                }
+
+                Section("Verleih") {
+                    if let loan = item.activeLoan {
+                        LabeledContent("Verliehen an", value: loan.contactName)
+                        LabeledContent("Seit", value: loan.lentAt.formatted(date: .abbreviated, time: .omitted))
+                        if let due = loan.dueAt {
+                            LabeledContent("Zurück bis") {
+                                Text(due.formatted(date: .abbreviated, time: .omitted))
+                                    .foregroundStyle(loan.isOverdue ? Color.red : Color.primary)
+                            }
+                        }
+                        ShareLink("Erinnerung senden …", item: loan.reminderText, subject: Text("Rückgabe"))
+                        Button("Zurückgegeben", systemImage: "arrow.uturn.backward") { loan.markReturned() }
+                    } else {
+                        Button("Verleihen …", systemImage: "person.crop.circle.badge.plus", action: onLend)
+                    }
+                    ForEach(item.pastLoans) { loan in
+                        LabeledContent(loan.contactName) {
+                            Text("\(loan.lentAt.formatted(date: .numeric, time: .omitted)) – \(loan.returnedAt?.formatted(date: .numeric, time: .omitted) ?? "")")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+
+            Section("Notizen") {
+                TextEditor(text: $item.notes).frame(minHeight: 60)
+            }
+        }
+        .formStyle(.grouped)
+    }
+}

@@ -1,0 +1,277 @@
+import AppKit
+import Foundation
+
+struct ItemDraft: Identifiable, Hashable {
+    let id = UUID()
+    var title: String
+    var kind: MediaKind
+    var creator = ""
+    var genre = ""
+    var publisher = ""
+    var year: Int?
+    var pageCount: Int?
+    var summary = ""
+    var barcode = ""
+    var coverURL: URL?
+    var discogsID: Int?
+    var source = ""
+}
+
+/// Sucht Artikel per ISBN/EAN oder Titel in offenen bzw. frei zugänglichen Katalogen.
+/// Amazon wird bewusst nicht gescrapt (Nutzungsbedingungen, instabil, keine freie API).
+struct LookupService {
+    static let session: URLSession = {
+        let c = URLSessionConfiguration.default
+        c.httpAdditionalHeaders = ["User-Agent": "Regal/1.0 (private collection app for macOS)"]
+        c.timeoutIntervalForRequest = 15
+        return URLSession(configuration: c)
+    }()
+
+    // MARK: Einstieg
+
+    func search(_ raw: String, kind: MediaKind?) async -> [ItemDraft] {
+        let q = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return [] }
+        let code = q.replacingOccurrences(of: "-", with: "").replacingOccurrences(of: " ", with: "")
+        let looksLikeCode = [8, 10, 12, 13].contains(code.count)
+            && code.dropLast().allSatisfy(\.isNumber) && (code.last?.isNumber == true || code.last == "X")
+
+        var found: [ItemDraft] = []
+        if looksLikeCode {
+            let isBook = code.count == 10 || code.hasPrefix("978") || code.hasPrefix("979")
+            if isBook, kind == nil || kind == .book {
+                found = await googleBooks("isbn:\(code)")
+                if found.isEmpty { found = await openLibrary(isbn: code) }
+            }
+            if found.isEmpty, kind == nil || kind == .cd || kind == .lp {
+                found = await discogs(["barcode": code])
+                if found.isEmpty { found = await musicBrainz("barcode:\(code)") }
+            }
+            if found.isEmpty { found = await upcItemDB(lookup: code) }
+            for i in found.indices where found[i].barcode.isEmpty { found[i].barcode = code }
+        } else {
+            async let books: [ItemDraft] = (kind == nil || kind == .book) ? googleBooks("intitle:\(q)") : []
+            async let music: [ItemDraft] = (kind == nil || kind == .cd || kind == .lp) ? musicSearch(q, kind: kind) : []
+            async let films: [ItemDraft] = (kind == nil || [.dvd, .bluray, .other].contains(kind!)) ? upcItemDB(search: q) : []
+            found = await books + music + films
+        }
+        if let kind, kind != .book {
+            // LP/CD sind bei MusicBrainz nicht immer sauber getrennt – der Nutzer-Filter gewinnt.
+            found = found.map { var d = $0; if d.kind != .book { d.kind = kind }; return d }
+        }
+        return found
+    }
+
+    func coverData(from url: URL) async -> Data? {
+        var request = URLRequest(url: url)
+        if let host = url.host, host.hasSuffix("discogs.com"), let token = Keychain.get("discogsToken"), !token.isEmpty {
+            request.setValue("Discogs token=\(token)", forHTTPHeaderField: "Authorization")
+        }
+        guard let (data, resp) = try? await Self.session.data(for: request),
+              (resp as? HTTPURLResponse)?.statusCode == 200,
+              NSImage(data: data) != nil else { return nil }
+        return data
+    }
+
+    // MARK: Google Books
+
+    private struct GBResponse: Decodable { let items: [GBVolume]? }
+    private struct GBVolume: Decodable { let volumeInfo: GBInfo }
+    private struct GBInfo: Decodable {
+        let title: String?; let subtitle: String?; let authors: [String]?
+        let publisher: String?; let publishedDate: String?; let description: String?
+        let pageCount: Int?; let categories: [String]?; let imageLinks: GBImages?
+        let industryIdentifiers: [GBId]?
+    }
+    private struct GBImages: Decodable { let thumbnail: String?; let smallThumbnail: String? }
+    private struct GBId: Decodable { let type: String; let identifier: String }
+
+    private func googleBooks(_ q: String) async -> [ItemDraft] {
+        guard let url = makeURL("https://www.googleapis.com/books/v1/volumes",
+                                ["q": q, "maxResults": "10", "printType": "books"]),
+              let res: GBResponse = await fetch(url) else { return [] }
+        return (res.items ?? []).compactMap { v in
+            let i = v.volumeInfo
+            guard let title = i.title else { return nil }
+            var d = ItemDraft(title: [title, i.subtitle].compactMap { $0 }.joined(separator: " – "), kind: .book)
+            d.creator = (i.authors ?? []).joined(separator: ", ")
+            d.publisher = i.publisher ?? ""
+            d.year = i.publishedDate.flatMap { Int($0.prefix(4)) }
+            d.summary = i.description ?? ""
+            d.pageCount = i.pageCount
+            d.genre = i.categories?.first ?? ""
+            d.barcode = i.industryIdentifiers?.first { $0.type == "ISBN_13" }?.identifier ?? ""
+            if let s = i.imageLinks?.thumbnail ?? i.imageLinks?.smallThumbnail {
+                d.coverURL = URL(string: s.replacingOccurrences(of: "http://", with: "https://")
+                    .replacingOccurrences(of: "&edge=curl", with: "")
+                    .replacingOccurrences(of: "zoom=1", with: "zoom=2"))
+            }
+            d.source = "Google Books"
+            return d
+        }
+    }
+
+    // MARK: Open Library (Fallback für ISBN)
+
+    private struct OLBook: Decodable {
+        struct Named: Decodable { let name: String }
+        struct Cover: Decodable { let large: String?; let medium: String? }
+        let title: String?; let authors: [Named]?; let publishers: [Named]?
+        let publish_date: String?; let number_of_pages: Int?
+        let subjects: [Named]?; let cover: Cover?
+    }
+
+    private func openLibrary(isbn: String) async -> [ItemDraft] {
+        guard let url = makeURL("https://openlibrary.org/api/books",
+                                ["bibkeys": "ISBN:\(isbn)", "format": "json", "jscmd": "data"]),
+              let res: [String: OLBook] = await fetch(url),
+              let b = res.values.first, let title = b.title else { return [] }
+        var d = ItemDraft(title: title, kind: .book)
+        d.creator = (b.authors ?? []).map(\.name).joined(separator: ", ")
+        d.publisher = b.publishers?.first?.name ?? ""
+        d.year = b.publish_date.flatMap { s in s.split(separator: " ").compactMap { Int($0) }.first(where: { $0 > 1400 }) }
+        d.pageCount = b.number_of_pages
+        d.genre = b.subjects?.first?.name ?? ""
+        d.coverURL = (b.cover?.large ?? b.cover?.medium).flatMap(URL.init(string:))
+        d.barcode = isbn
+        d.source = "Open Library"
+        return [d]
+    }
+
+    // MARK: Discogs (CD / LP) – braucht persönlichen Zugriffstoken
+
+    private struct DiscogsResponse: Decodable { let results: [DiscogsResult]? }
+    private struct DiscogsResult: Decodable {
+        let id: Int
+        let title: String
+        let year: String?
+        let thumb: String?
+        let cover_image: String?
+        let genre: [String]?
+        let style: [String]?
+        let label: [String]?
+        let format: [String]?
+        let barcode: [String]?
+    }
+
+    private func musicSearch(_ q: String, kind: MediaKind?) async -> [ItemDraft] {
+        var found = await discogs(["q": q, "format": kind == .lp ? "Vinyl" : (kind == .cd ? "CD" : "")])
+        if found.isEmpty { found = await musicBrainz("\"\(q)\"") }
+        return found
+    }
+
+    private func discogs(_ params: [String: String]) async -> [ItemDraft] {
+        guard let token = Keychain.get("discogsToken"), !token.isEmpty else { return [] }
+        var query = params.filter { !$0.value.isEmpty }
+        query["type"] = "release"
+        query["per_page"] = "12"
+        guard let url = makeURL("https://api.discogs.com/database/search", query) else { return [] }
+        var req = URLRequest(url: url)
+        req.setValue("Discogs token=\(token)", forHTTPHeaderField: "Authorization")
+        guard let (data, resp) = try? await Self.session.data(for: req),
+              (resp as? HTTPURLResponse)?.statusCode == 200,
+              let res = try? JSONDecoder().decode(DiscogsResponse.self, from: data) else { return [] }
+        return (res.results ?? []).map { r in
+            // Discogs liefert "Interpret - Titel"
+            let parts = r.title.components(separatedBy: " - ")
+            let formats = (r.format ?? []).joined(separator: " ").lowercased()
+            var d = ItemDraft(title: parts.count > 1 ? parts.dropFirst().joined(separator: " - ") : r.title,
+                              kind: (formats.contains("vinyl") || formats.contains("lp")) ? .lp : .cd)
+            d.creator = parts.count > 1 ? parts[0] : ""
+            d.publisher = r.label?.first ?? ""
+            d.year = r.year.flatMap(Int.init)
+            d.genre = (r.genre?.first ?? "") + ((r.style?.first).map { " / \($0)" } ?? "")
+            d.barcode = r.barcode?.first(where: { $0.allSatisfy(\.isNumber) }) ?? params["barcode"] ?? ""
+            d.coverURL = (r.cover_image ?? r.thumb).flatMap { $0.isEmpty ? nil : URL(string: $0) }
+            d.discogsID = r.id
+            d.source = "Discogs"
+            return d
+        }
+    }
+
+    // MARK: MusicBrainz + Cover Art Archive (CD / LP)
+
+    private struct MBResponse: Decodable { let releases: [MBRelease]? }
+    private struct MBRelease: Decodable {
+        struct Credit: Decodable { let name: String? }
+        struct LabelInfo: Decodable { struct Label: Decodable { let name: String? }; let label: Label? }
+        struct Media: Decodable { let format: String? }
+        struct Tag: Decodable { let name: String }
+        let id: String; let title: String; let date: String?; let barcode: String?
+        let credits: [Credit]?; let labelInfo: [LabelInfo]?; let media: [Media]?; let tags: [Tag]?
+        enum CodingKeys: String, CodingKey {
+            case id, title, date, barcode, media, tags
+            case credits = "artist-credit", labelInfo = "label-info"
+        }
+    }
+
+    private func musicBrainz(_ q: String) async -> [ItemDraft] {
+        guard let url = makeURL("https://musicbrainz.org/ws/2/release/",
+                                ["query": q, "fmt": "json", "limit": "10"]),
+              let res: MBResponse = await fetch(url) else { return [] }
+        return (res.releases ?? []).map { r in
+            let format = r.media?.first?.format?.lowercased() ?? ""
+            var d = ItemDraft(title: r.title, kind: (format.contains("vinyl") || format.contains("12")) ? .lp : .cd)
+            d.creator = (r.credits ?? []).compactMap(\.name).joined(separator: ", ")
+            d.publisher = r.labelInfo?.first?.label?.name ?? ""
+            d.year = r.date.flatMap { Int($0.prefix(4)) }
+            d.genre = r.tags?.first?.name.capitalized ?? ""
+            d.barcode = r.barcode ?? ""
+            d.coverURL = URL(string: "https://coverartarchive.org/release/\(r.id)/front-500")
+            d.source = "MusicBrainz"
+            return d
+        }
+    }
+
+    // MARK: UPCitemdb (DVD, Blu-ray, Sonstiges – kostenlose Testschnittstelle, begrenzt)
+
+    private struct UPCResponse: Decodable { let items: [UPCItem]? }
+    private struct UPCItem: Decodable {
+        let title: String?; let brand: String?; let category: String?
+        let description: String?; let images: [String]?; let ean: String?
+    }
+
+    private func upcItemDB(lookup code: String) async -> [ItemDraft] {
+        guard let url = makeURL("https://api.upcitemdb.com/prod/trial/lookup", ["upc": code]),
+              let res: UPCResponse = await fetch(url) else { return [] }
+        return (res.items ?? []).compactMap(upcDraft)
+    }
+
+    private func upcItemDB(search q: String) async -> [ItemDraft] {
+        guard let url = makeURL("https://api.upcitemdb.com/prod/trial/search", ["s": q, "type": "product"]),
+              let res: UPCResponse = await fetch(url) else { return [] }
+        return (res.items ?? []).prefix(10).compactMap(upcDraft)
+    }
+
+    private func upcDraft(_ i: UPCItem) -> ItemDraft? {
+        guard let title = i.title else { return nil }
+        let t = title.lowercased()
+        let kind: MediaKind =
+            t.contains("blu-ray") || t.contains("bluray") || t.contains("blu ray") ? .bluray :
+            t.contains("dvd") ? .dvd :
+            t.contains("vinyl") || t.contains(" lp") ? .lp :
+            t.contains(" cd") ? .cd : .other
+        var d = ItemDraft(title: title, kind: kind)
+        d.creator = i.brand ?? ""
+        d.genre = i.category?.components(separatedBy: ">").last?.trimmingCharacters(in: .whitespaces) ?? ""
+        d.summary = i.description ?? ""
+        d.barcode = i.ean ?? ""
+        d.coverURL = i.images?.first.flatMap(URL.init(string:))
+        d.source = "UPCitemdb"
+        return d
+    }
+
+    // MARK: Helfer
+
+    private func makeURL(_ base: String, _ query: [String: String]) -> URL? {
+        var c = URLComponents(string: base)
+        c?.queryItems = query.map { URLQueryItem(name: $0.key, value: $0.value) }
+        return c?.url
+    }
+
+    private func fetch<T: Decodable>(_ url: URL) async -> T? {
+        guard let (data, resp) = try? await Self.session.data(from: url),
+              (resp as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        return try? JSONDecoder().decode(T.self, from: data)
+    }
+}
