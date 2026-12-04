@@ -58,6 +58,7 @@ struct RootView: View {
             ToolbarItemGroup {
                 Picker("Ansicht", selection: $layout) {
                     Label("Regal", systemImage: "square.grid.2x2").tag(ShelfLayout.shelf)
+                    Label("3D-Regal", systemImage: "cube").tag(ShelfLayout.shelf3D)
                     Label("Liste", systemImage: "list.bullet").tag(ShelfLayout.table)
                 }
                 .pickerStyle(.segmented)
@@ -172,9 +173,10 @@ struct RootView: View {
             }
         } else {
             switch layout {
-            case .shelf:
+            case .shelf, .shelf3D:
                 ShelfGrid(items: visibleItems, selection: $selection, onOpen: { showInspector = true },
-                          onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTargets = $0 })
+                          onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTargets = $0 },
+                          perspective: layout == .shelf3D)
             case .table:
                 ItemTable(items: visibleItems, selection: $selection,
                           onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTargets = $0 })

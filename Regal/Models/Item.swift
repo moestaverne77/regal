@@ -261,6 +261,6 @@ enum SortKey: String, CaseIterable, Identifiable {
 }
 
 enum ShelfLayout: String, CaseIterable, Identifiable {
-    case shelf, table
+    case shelf, shelf3D, table
     var id: String { rawValue }
 }
