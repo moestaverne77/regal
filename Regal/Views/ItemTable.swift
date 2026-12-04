@@ -1,8 +1,9 @@
+import SwiftData
 import SwiftUI
 
 struct ItemTable: View {
     let items: [Item]
-    @Binding var selection: Item.ID?
+    @Binding var selection: PersistentIdentifier?
     var onLend: (Item) -> Void
     var onDelete: (Item) -> Void
 
@@ -30,7 +31,7 @@ struct ItemTable: View {
                 }
             }
         }
-        .contextMenu(forSelectionType: Item.ID.self) { ids in
+        .contextMenu(forSelectionType: PersistentIdentifier.self) { ids in
             if let item = items.first(where: { ids.contains($0.id) }) {
                 if item.activeLoan == nil {
                     Button("Verleihen …") { onLend(item) }
