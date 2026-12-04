@@ -13,7 +13,7 @@ struct ShelfGrid: View {
     var perspective = false
     @State private var anchor: PersistentIdentifier?
 
-    private let cellWidth: CGFloat = 130
+    private let cellWidth: CGFloat = 150
     private let spacing: CGFloat = 18
     private var selectedItems: [Item] { items.filter { selection.contains($0.id) } }
 
@@ -87,7 +87,7 @@ struct ShelfGrid: View {
     // MARK: Zelle und Auswahl
 
     private func cell(_ item: Item, tilt: Double) -> some View {
-        ShelfCell(item: item, isSelected: selection.contains(item.id), tilt: tilt, perspective: perspective)
+        ShelfCell(item: item, isSelected: selection.contains(item.id), tilt: tilt, perspective: perspective, size: cellWidth)
             .onTapGesture(count: 2) { selection = [item.id]; anchor = item.id; onOpen() }
             .onTapGesture { select(item) }
             .draggable(ItemDrag.payload(item, among: selectedItems)) { CoverView(item: item).frame(width: 70) }
@@ -120,12 +120,49 @@ private struct ShelfCell: View {
     let isSelected: Bool
     var tilt: Double = 0
     var perspective = false
+    var size: CGFloat = 130
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hovering = false
+    @State private var rendered: NSImage?
 
     private var raised: Bool { perspective && (isSelected || hovering) }
+    private var angle: Int { Int((tilt / 8).rounded()) * 8 }
 
     var body: some View {
+        Group {
+            if perspective { shelfObject } else { flatCell }
+        }
+        .onHover { hovering = $0 }
+    }
+
+    /// Echter 3D-Körper auf dem Regalboden.
+    private var shelfObject: some View {
+        ZStack(alignment: .bottom) {
+            Ellipse()                                              // Kontaktschatten auf dem Boden
+                .fill(.black.opacity(0.28))
+                .frame(width: size * 0.6, height: 9)
+                .blur(radius: 5)
+                .offset(y: 3)
+            Group {
+                if let rendered {
+                    Image(nsImage: rendered).resizable().scaledToFit()
+                } else {
+                    CoverView(item: item).frame(width: size * 0.6)      // Platzhalter, bis das 3D-Bild fertig ist
+                }
+            }
+            .frame(width: size, height: size)
+            .shadow(color: isSelected ? Color.accentColor : .clear, radius: isSelected ? 9 : 0)
+            .scaleEffect(raised ? 1.05 : 1, anchor: .bottom)
+            .animation(reduceMotion ? nil : .smooth(duration: 0.2), value: raised)
+        }
+        .frame(width: size, height: size)
+        .padding(.bottom, -size * 0.08)                           // Körper steht auf dem Boden
+        .task(id: "\(item.uid)-\(item.coverData?.count ?? 0)-\(item.kindRaw)-\(angle)") {
+            rendered = await ShelfRenderer.shared.image(kind: item.kind, cover: item.coverData, uid: item.uid, angle: angle)
+        }
+    }
+
+    private var flatCell: some View {
         VStack(spacing: 8) {
             CoverView(item: item)
                 .frame(maxWidth: .infinity)
@@ -135,25 +172,18 @@ private struct ShelfCell: View {
                             .strokeBorder(Color.accentColor, lineWidth: 3)
                     }
                 }
-                .shadow(color: .black.opacity(perspective ? 0.3 : 0), radius: perspective ? 6 : 0, y: perspective ? 6 : 0)
-                .rotation3DEffect(.degrees(perspective && !raised ? tilt : 0), axis: (x: 0, y: 1, z: 0), perspective: 0.5)
-                .scaleEffect(raised ? 1.06 : 1)
-                .animation(reduceMotion ? nil : .smooth(duration: 0.2), value: raised)
-            if !perspective {
-                VStack(spacing: 2) {
-                    Text(item.title).font(.callout).lineLimit(2).multilineTextAlignment(.center)
-                    if !item.creator.isEmpty {
-                        Text(item.creator).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                    }
-                    if let loan = item.activeLoan {
-                        Text("verliehen an \(loan.contactName)")
-                            .font(.caption)
-                            .foregroundStyle(loan.isOverdue ? .red : .orange)
-                            .lineLimit(1)
-                    }
+            VStack(spacing: 2) {
+                Text(item.title).font(.callout).lineLimit(2).multilineTextAlignment(.center)
+                if !item.creator.isEmpty {
+                    Text(item.creator).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+                if let loan = item.activeLoan {
+                    Text("verliehen an \(loan.contactName)")
+                        .font(.caption)
+                        .foregroundStyle(loan.isOverdue ? .red : .orange)
+                        .lineLimit(1)
                 }
             }
         }
-        .onHover { hovering = $0 }
     }
 }
