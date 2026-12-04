@@ -18,7 +18,7 @@ enum BookModel {
     }
 
     /// Knoten „book“: Cover vorn, Rücken und Kanten in der Cover-Farbe, Buchseiten oben und unten.
-    static func node(kind: MediaKind, cover: Data?) -> SCNNode {
+    static func node(kind: MediaKind, cover: Data?, title: String = "", creator: String = "") -> SCNNode {
         let average = cover.map(averageColor) ?? NSColor(white: 0.35, alpha: 1)
         let edge = average.blended(withFraction: 0.45, of: .black) ?? average
 
@@ -34,7 +34,7 @@ enum BookModel {
             m.diffuse.contents = contents
             return m
         }
-        let spine = plain(spineImage(color: edge))
+        let spine = plain(spineImage(color: edge, title: title, creator: creator, depth: depth(kind)))
         let back = plain(edge)
         let paper = plain(NSColor(red: 0.93, green: 0.90, blue: 0.82, alpha: 1))
         let topBottom = kind == .book ? paper : plain(edge)
@@ -75,14 +75,40 @@ enum BookModel {
         return NSColor(red: CGFloat(px[0]) / 255, green: CGFloat(px[1]) / 255, blue: CGFloat(px[2]) / 255, alpha: 1)
     }
 
-    /// Rücken: dunklere Cover-Farbe mit zwei hellen Bändern (symmetrisch, daher richtungsunabhängig).
-    static func spineImage(color: NSColor) -> NSImage {
-        NSImage(size: NSSize(width: 64, height: 512), flipped: false) { rect in
+    /// Rücken: dunklere Cover-Farbe mit hellen Bändern und dem Titel (von oben nach unten gelesen, wie bei
+    /// europäischen Büchern), dahinter der Autor in leichterer Schrift.
+    static func spineImage(color: NSColor, title: String, creator: String, depth: CGFloat) -> NSImage {
+        let width = max(48, depth * 640), height: CGFloat = 640
+        let bright = (color.usingColorSpace(.deviceRGB)?.brightnessComponent ?? 0.5) > 0.6
+        let ink = bright ? NSColor.black.withAlphaComponent(0.8) : NSColor.white.withAlphaComponent(0.95)
+        return NSImage(size: NSSize(width: width, height: height), flipped: false) { rect in
             color.setFill()
             rect.fill()
             NSColor.white.withAlphaComponent(0.16).setFill()
             NSRect(x: 0, y: rect.height * 0.07, width: rect.width, height: rect.height * 0.016).fill()
             NSRect(x: 0, y: rect.height * 0.914, width: rect.width, height: rect.height * 0.016).fill()
+
+            guard depth >= 0.06, !title.isEmpty else { return true }       // LPs sind zu dünn für Text
+            let size = min(width * 0.46, 56)
+            let text = NSMutableAttributedString(string: title, attributes: [
+                .font: NSFont.systemFont(ofSize: size, weight: .semibold), .foregroundColor: ink])
+            if !creator.isEmpty {
+                text.append(NSAttributedString(string: "    \(creator)", attributes: [
+                    .font: NSFont.systemFont(ofSize: size * 0.78, weight: .regular),
+                    .foregroundColor: ink.withAlphaComponent(0.72)]))
+            }
+            let style = NSMutableParagraphStyle()
+            style.lineBreakMode = .byTruncatingTail
+            text.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: text.length))
+
+            NSGraphicsContext.saveGraphicsState()
+            let t = NSAffineTransform()
+            t.translateX(by: rect.midX, yBy: rect.midY)
+            t.rotate(byDegrees: -90)                                       // Text läuft von oben nach unten
+            t.concat()
+            let length = rect.height - 130
+            text.draw(in: NSRect(x: -length / 2, y: -size * 0.65, width: length, height: size * 1.3))
+            NSGraphicsContext.restoreGraphicsState()
             return true
         }
     }
@@ -90,10 +116,10 @@ enum BookModel {
 
 /// Bühne für die große Ansicht: Das Buch wird aus dem Regal gezogen und dreht sich mit dem Cover nach vorn.
 enum BookStage {
-    static func scene(kind: MediaKind, cover: Data?) -> (SCNScene, SCNNode) {
+    static func scene(kind: MediaKind, cover: Data?, title: String, creator: String) -> (SCNScene, SCNNode) {
         let scene = SCNScene()
         scene.background.contents = NSColor.clear
-        let book = BookModel.node(kind: kind, cover: cover)
+        let book = BookModel.node(kind: kind, cover: cover, title: title, creator: creator)
         scene.rootNode.addChildNode(book)
 
         let camera = SCNCamera()
@@ -143,6 +169,8 @@ enum BookStage {
 struct BookSceneView: NSViewRepresentable {
     let kind: MediaKind
     let cover: Data?
+    var title = ""
+    var creator = ""
     let startX: CGFloat
     var closing: Bool
     var animated: Bool
@@ -159,7 +187,7 @@ struct BookSceneView: NSViewRepresentable {
         view.backgroundColor = .clear
         view.antialiasingMode = .multisampling4X
         view.allowsCameraControl = true                     // mit der Maus drehen, um Rücken und Rückseite zu sehen
-        let (scene, book) = BookStage.scene(kind: kind, cover: cover)
+        let (scene, book) = BookStage.scene(kind: kind, cover: cover, title: title, creator: creator)
         view.scene = scene
         context.coordinator.book = book
         if animated {
