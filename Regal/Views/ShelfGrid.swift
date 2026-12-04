@@ -5,11 +5,11 @@ import SwiftUI
 struct ShelfGrid: View {
     let items: [Item]
     @Binding var selection: Set<PersistentIdentifier>
-    var onOpen: () -> Void
+    var onOpenBook: (Item, CGFloat) -> Void
     var onLend: (Item) -> Void
     var onFindCover: (Item) -> Void
     var onDelete: ([Item]) -> Void
-    /// 3D-Regal: schräg gestellte Cover auf Regalböden. Standard ist das flache Raster.
+    /// 3D-Regal: echte 3D-Körper auf Regalböden. Standard ist das flache Raster.
     var perspective = false
     @State private var anchor: PersistentIdentifier?
 
@@ -18,31 +18,30 @@ struct ShelfGrid: View {
     private var selectedItems: [Item] { items.filter { selection.contains($0.id) } }
 
     var body: some View {
-        Group {
-            if perspective {
-                GeometryReader { geo in shelfRows(width: geo.size.width) }
-            } else {
-                flatGrid
+        GeometryReader { geo in
+            Group {
+                if perspective { shelfRows(width: geo.size.width) } else { flatGrid(width: geo.size.width) }
             }
+            .contentShape(Rectangle())
+            .onTapGesture { selection = [] }                       // Klick ins Leere hebt die Auswahl auf
+            .focusable()
+            .focusEffectDisabled()
+            .onKeyPress(.escape) { selection = []; return .handled }
+            .onDeleteCommand { if !selectedItems.isEmpty { onDelete(selectedItems) } }
+            .onCommand(#selector(NSResponder.selectAll(_:))) { selection = Set(items.map(\.id)) }
         }
-        .contentShape(Rectangle())
-        .onTapGesture { selection = [] }                       // Klick ins Leere hebt die Auswahl auf
-        .focusable()
-        .focusEffectDisabled()
-        .onKeyPress(.escape) { selection = []; return .handled }
-        .onDeleteCommand { if !selectedItems.isEmpty { onDelete(selectedItems) } }
-        .onCommand(#selector(NSResponder.selectAll(_:))) { selection = Set(items.map(\.id)) }
     }
 
     // MARK: Flaches Raster
 
-    private var flatGrid: some View {
+    private func flatGrid(width: CGFloat) -> some View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 130, maximum: 180), spacing: 24, alignment: .top)],
                       spacing: 28) {
-                ForEach(items) { item in cell(item, tilt: 0) }
+                ForEach(items) { item in cell(item, tilt: 0, width: width) }
             }
             .padding(24)
+            .coordinateSpace(name: "shelfContent")
         }
     }
 
@@ -57,7 +56,7 @@ struct ShelfGrid: View {
                     VStack(spacing: 0) {
                         HStack(alignment: .bottom, spacing: spacing) {
                             ForEach(rows[r].indices, id: \.self) { i in
-                                cell(rows[r][i], tilt: tilt(i, of: rows[r].count)).frame(width: cellWidth)
+                                cell(rows[r][i], tilt: tilt(i, of: rows[r].count), width: width).frame(width: cellWidth)
                             }
                             Spacer(minLength: 0)
                         }
@@ -66,6 +65,7 @@ struct ShelfGrid: View {
                 }
             }
             .padding(24)
+            .coordinateSpace(name: "shelfContent")
         }
     }
 
@@ -77,7 +77,7 @@ struct ShelfGrid: View {
         }
     }
 
-    /// Cover am linken Rand schauen leicht nach rechts, am rechten nach links.
+    /// Körper am linken Rand schauen leicht nach rechts, am rechten nach links.
     private func tilt(_ index: Int, of count: Int) -> Double {
         guard count > 1 else { return 0 }
         let t = (Double(index) - Double(count - 1) / 2) / (Double(count) / 2)
@@ -86,10 +86,11 @@ struct ShelfGrid: View {
 
     // MARK: Zelle und Auswahl
 
-    private func cell(_ item: Item, tilt: Double) -> some View {
+    private func cell(_ item: Item, tilt: Double, width: CGFloat) -> some View {
         ShelfCell(item: item, isSelected: selection.contains(item.id), tilt: tilt, perspective: perspective, size: cellWidth)
-            .onTapGesture(count: 2) { selection = [item.id]; anchor = item.id; onOpen() }
-            .onTapGesture { select(item) }
+            .gesture(SpatialTapGesture(coordinateSpace: .named("shelfContent")).onEnded { value in
+                tapped(item, atX: value.location.x, width: width)
+            })
             .draggable(ItemDrag.payload(item, among: selectedItems)) { CoverView(item: item).frame(width: 70) }
             .contextMenu {
                 ItemContextMenu(targets: selection.contains(item.id) ? selectedItems : [item],
@@ -98,11 +99,12 @@ struct ShelfGrid: View {
             .help(item.title)
             .accessibilityElement(children: .combine)
             .accessibilityLabel([item.title, item.creator].filter { !$0.isEmpty }.joined(separator: ", "))
+            .accessibilityHint("Öffnet die große Ansicht")
             .accessibilityAddTraits(selection.contains(item.id) ? [.isButton, .isSelected] : .isButton)
     }
 
-    /// ⌘-Klick fügt hinzu oder entfernt, ⇧-Klick wählt einen Bereich, normaler Klick wählt einen Artikel.
-    private func select(_ item: Item) {
+    /// ⌘-Klick und ⇧-Klick wählen mehrere Artikel aus, ein normaler Klick öffnet die große Buchansicht.
+    private func tapped(_ item: Item, atX x: CGFloat, width: CGFloat) {
         let flags = NSEvent.modifierFlags
         if flags.contains(.command) {
             if selection.contains(item.id) { selection.remove(item.id) } else { selection.insert(item.id); anchor = item.id }
@@ -111,6 +113,7 @@ struct ShelfGrid: View {
             selection = Set(items[min(i, j)...max(i, j)].map(\.id))
         } else {
             selection = [item.id]; anchor = item.id
+            onOpenBook(item, max(-1, min(1, (x / max(width, 1) - 0.5) * 2)))
         }
     }
 }

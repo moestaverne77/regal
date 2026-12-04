@@ -109,16 +109,12 @@ private struct ShelfBoard: View {
 struct SpineShelfView: View {
     let items: [Item]
     @Binding var selection: Set<PersistentIdentifier>
-    var onOpen: () -> Void
+    var onOpenBook: (Item, CGFloat) -> Void
     var onLend: (Item) -> Void
     var onFindCover: (Item) -> Void
     var onDelete: ([Item]) -> Void
 
-    private struct Opened: Identifiable { let item: Item; let startX: CGFloat; var id: String { item.uid } }
-    @State private var opened: Opened?
-    @State private var closing = false
     @State private var anchor: PersistentIdentifier?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var selectedItems: [Item] { items.filter { selection.contains($0.id) } }
     private let spacing: CGFloat = 2
@@ -147,15 +143,11 @@ struct SpineShelfView: View {
                 .contentShape(Rectangle())
                 .onTapGesture { selection = [] }
 
-                if let opened { viewer(opened, containerWidth: geo.size.width) }
             }
         }
         .focusable()
         .focusEffectDisabled()
-        .onKeyPress(.escape) {
-            if opened != nil { closing = true } else { selection = [] }
-            return .handled
-        }
+        .onKeyPress(.escape) { selection = []; return .handled }
         .onDeleteCommand { if !selectedItems.isEmpty { onDelete(selectedItems) } }
         .onCommand(#selector(NSResponder.selectAll(_:))) { selection = Set(items.map(\.id)) }
     }
@@ -187,7 +179,7 @@ struct SpineShelfView: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([item.title, item.creator].filter { !$0.isEmpty }.joined(separator: ", "))
-            .accessibilityHint("Zieht das Buch aus dem Regal")
+            .accessibilityHint("Zieht das Buch aus dem Regal und öffnet die große Ansicht")
             .accessibilityAddTraits(selection.contains(item.id) ? [.isButton, .isSelected] : .isButton)
     }
 
@@ -202,47 +194,7 @@ struct SpineShelfView: View {
         } else {
             selection = [item.id]; anchor = item.id
             let normalized = max(-1, min(1, (x / max(containerWidth, 1) - 0.5) * 2))
-            closing = false
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { opened = Opened(item: item, startX: normalized) }
-        }
-    }
-
-    // MARK: Große Ansicht
-
-    private func viewer(_ o: Opened, containerWidth: CGFloat) -> some View {
-        ZStack {
-            Color.black.opacity(0.42)                                    // Abdunkelung, damit das Buch im Mittelpunkt steht
-                .onTapGesture { closing = true }
-            VStack(spacing: 14) {
-                BookSceneView(kind: o.item.kind, cover: o.item.coverData, title: o.item.title, creator: o.item.creator, startX: o.startX,
-                              closing: closing, animated: !reduceMotion) {
-                    withAnimation(reduceMotion ? nil : .easeIn(duration: 0.15)) { opened = nil }
-                    closing = false
-                }
-                .frame(maxWidth: 620, maxHeight: .infinity)
-                .accessibilityLabel("\(o.item.title), große Ansicht")
-                caption(o.item)
-            }
-            .padding(24)
-        }
-        .transition(.opacity)
-    }
-
-    @ViewBuilder private func caption(_ item: Item) -> some View {
-        let content = HStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(item.title).font(.headline).lineLimit(1)
-                if !item.creator.isEmpty { Text(item.creator).font(.caption).foregroundStyle(.secondary) }
-            }
-            Button("Informationen", systemImage: "info.circle") { closing = true; onOpen() }
-            Button("Zurückstellen", systemImage: "arrow.uturn.backward") { closing = true }
-                .keyboardShortcut(.cancelAction)
-        }
-        .padding(.horizontal, 16).padding(.vertical, 9)
-        if #available(macOS 26.0, *) {
-            content.glassEffect(.regular, in: .capsule)
-        } else {
-            content.background(.regularMaterial, in: .capsule)
+            onOpenBook(item, normalized)
         }
     }
 }

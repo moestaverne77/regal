@@ -22,6 +22,7 @@ struct RootView: View {
     @State private var showAdd = false
     @State private var loanTarget: Item?
     @State private var coverTarget: Item?
+    @State private var viewer: BookViewerRequest?
     @State private var deleteTargets: [Item] = []
     @State private var showBatch = false
 
@@ -39,6 +40,14 @@ struct RootView: View {
                 .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 290)
         } detail: {
             content
+                .overlay {
+                    if let viewer {
+                        BookViewerOverlay(request: viewer, infoShown: showInspector,
+                                          onToggleInfo: { showInspector.toggle() },
+                                          onClose: { withAnimation(.easeIn(duration: 0.15)) { self.viewer = nil } })
+                            .id(viewer.id)
+                    }
+                }
                 .navigationTitle(title)
                 .navigationSubtitle(workStatus ?? subtitle)
         }
@@ -175,18 +184,23 @@ struct RootView: View {
         } else {
             switch layout {
             case .shelf, .shelf3D:
-                ShelfGrid(items: visibleItems, selection: $selection, onOpen: { showInspector = true },
+                ShelfGrid(items: visibleItems, selection: $selection, onOpenBook: openBook,
                           onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTargets = $0 },
                           perspective: layout == .shelf3D)
             case .spines:
-                SpineShelfView(items: visibleItems, selection: $selection, onOpen: { showInspector = true },
+                SpineShelfView(items: visibleItems, selection: $selection, onOpenBook: openBook,
                                onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 },
                                onDelete: { deleteTargets = $0 })
             case .table:
-                ItemTable(items: visibleItems, selection: $selection,
+                ItemTable(items: visibleItems, selection: $selection, onOpenBook: openBook,
                           onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTargets = $0 })
             }
         }
+    }
+
+    private func openBook(_ item: Item, _ startX: CGFloat) {
+        selection = [item.id]
+        withAnimation(.easeOut(duration: 0.2)) { viewer = BookViewerRequest(item: item, startX: startX) }
     }
 
     private var selectedItems: [Item] { items.filter { selection.contains($0.id) } }

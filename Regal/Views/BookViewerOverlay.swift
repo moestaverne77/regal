@@ -1,0 +1,57 @@
+import SwiftUI
+
+struct BookViewerRequest: Identifiable {
+    let item: Item
+    /// Lage des angeklickten Artikels, −1 (ganz links) bis +1 (ganz rechts); bestimmt, woher das Buch kommt.
+    let startX: CGFloat
+    var id: String { item.uid }
+}
+
+/// Große 3D-Ansicht: Das Buch wird aus dem Regal gezogen und liegt groß vor dir (mit der Maus drehbar).
+/// Gilt für alle Ansichten (Regal, 3D-Regal, Buchrücken, Liste).
+struct BookViewerOverlay: View {
+    let request: BookViewerRequest
+    let infoShown: Bool
+    var onToggleInfo: () -> Void
+    var onClose: () -> Void
+
+    @State private var closing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let item = request.item
+        ZStack {
+            Color.black.opacity(0.42)                                    // Abdunkelung, damit das Buch im Mittelpunkt steht
+                .onTapGesture { closing = true }
+            VStack(spacing: 14) {
+                BookSceneView(kind: item.kind, cover: item.coverData, title: item.title, creator: item.creator,
+                              startX: request.startX, closing: closing, animated: !reduceMotion) {
+                    onClose()
+                }
+                .frame(maxWidth: 620, maxHeight: .infinity)
+                .accessibilityLabel("\(item.title), große Ansicht")
+                caption(item)
+            }
+            .padding(24)
+        }
+        .transition(.opacity)
+    }
+
+    @ViewBuilder private func caption(_ item: Item) -> some View {
+        let content = HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(item.title).font(.headline).lineLimit(1)
+                if !item.creator.isEmpty { Text(item.creator).font(.caption).foregroundStyle(.secondary) }
+            }
+            Button(infoShown ? "Informationen ausblenden" : "Informationen", systemImage: "info.circle", action: onToggleInfo)
+            Button("Zurückstellen", systemImage: "arrow.uturn.backward") { closing = true }
+                .keyboardShortcut(.cancelAction)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 9)
+        if #available(macOS 26.0, *) {
+            content.glassEffect(.regular, in: .capsule)
+        } else {
+            content.background(.regularMaterial, in: .capsule)
+        }
+    }
+}
