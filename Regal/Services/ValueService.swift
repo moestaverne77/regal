@@ -81,9 +81,9 @@ actor EbayValueService {
         let marketplace = UserDefaults.standard.string(forKey: "ebayMarketplace") ?? "EBAY_DE"
 
         var prices: [Double] = []
-        if !barcode.isEmpty { prices = try await prices(["gtin": barcode], bearer, marketplace) }
+        if !barcode.isEmpty { prices = try await fetchPrices(["gtin": barcode], bearer, marketplace) }
         if prices.count < 3 {
-            prices = try await prices(["q": "\(title) \(creator)".trimmingCharacters(in: .whitespaces)], bearer, marketplace)
+            prices = try await fetchPrices(["q": "\(title) \(creator)".trimmingCharacters(in: .whitespaces)], bearer, marketplace)
         }
         guard prices.count >= 2 else { throw ValueError.noResults }
         prices.sort()
@@ -91,7 +91,7 @@ actor EbayValueService {
                              high: percentile(prices, 0.75), count: prices.count, source: "eBay-Angebote")
     }
 
-    private func prices(_ params: [String: String], _ bearer: String, _ marketplace: String) async throws -> [Double] {
+    private func fetchPrices(_ params: [String: String], _ bearer: String, _ marketplace: String) async throws -> [Double] {
         var c = URLComponents(string: "https://api.ebay.com/buy/browse/v1/item_summary/search")!
         c.queryItems = params.map { URLQueryItem(name: $0.key, value: $0.value) } + [URLQueryItem(name: "limit", value: "50")]
         var req = URLRequest(url: c.url!)
