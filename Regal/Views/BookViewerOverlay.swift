@@ -12,6 +12,10 @@ struct BookViewerRequest: Identifiable {
 struct BookViewerOverlay: View {
     let request: BookViewerRequest
     let infoShown: Bool
+    /// Position im aktuellen Regal (für „3 / 34“ und das Durchblättern).
+    var position: Int = 0
+    var total: Int = 1
+    var onStep: (Int) -> Void = { _ in }
     var onToggleInfo: () -> Void
     var onClose: () -> Void
 
@@ -39,10 +43,21 @@ struct BookViewerOverlay: View {
 
     @ViewBuilder private func caption(_ item: Item) -> some View {
         let content = HStack(spacing: 14) {
+            Button("Vorheriger Artikel", systemImage: "chevron.left") { onStep(-1) }
+                .labelStyle(.iconOnly)
+                .keyboardShortcut(.leftArrow, modifiers: [])
+                .disabled(position <= 0)
+                .help("Vorheriger Artikel (←)")
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.title).font(.headline).lineLimit(1)
                 if !item.creator.isEmpty { Text(item.creator).font(.caption).foregroundStyle(.secondary) }
             }
+            Text("\(position + 1) / \(total)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+            Button("Nächster Artikel", systemImage: "chevron.right") { onStep(1) }
+                .labelStyle(.iconOnly)
+                .keyboardShortcut(.rightArrow, modifiers: [])
+                .disabled(position >= total - 1)
+                .help("Nächster Artikel (→)")
             Button(infoShown ? "Informationen ausblenden" : "Informationen", systemImage: "info.circle", action: onToggleInfo)
             Button("Zurückstellen", systemImage: "arrow.uturn.backward") { closing = true }
                 .keyboardShortcut(.cancelAction)

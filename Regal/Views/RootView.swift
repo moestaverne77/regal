@@ -48,7 +48,10 @@ struct RootView: View {
             content
                 .overlay {
                     if let viewer {
+                        let list = visibleItems
                         BookViewerOverlay(request: viewer, infoShown: showInspector,
+                                          position: list.firstIndex { $0.uid == viewer.item.uid } ?? 0,
+                                          total: max(list.count, 1), onStep: stepBook,
                                           onToggleInfo: { showInspector.toggle() },
                                           onClose: { withAnimation(.easeIn(duration: 0.15)) { self.viewer = nil } })
                             .id(viewer.id)
@@ -232,6 +235,16 @@ struct RootView: View {
             .foregroundStyle(layout == target ? Color.accentColor : Color.primary)
             .help(title)
             .disabled(filter == .stats || filter == .recommendations)
+    }
+
+    /// Pfeiltasten in der großen Ansicht: zum vorherigen/nächsten Artikel des aktuellen Regals.
+    private func stepBook(_ delta: Int) {
+        guard let current = viewer else { return }
+        let list = visibleItems
+        guard let i = list.firstIndex(where: { $0.uid == current.item.uid }), list.indices.contains(i + delta) else { return }
+        let next = list[i + delta]
+        selection = [next.id]
+        viewer = BookViewerRequest(item: next, startX: delta > 0 ? 0.8 : -0.8)
     }
 
     private func openBook(_ item: Item, _ startX: CGFloat) {
