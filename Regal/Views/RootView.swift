@@ -13,7 +13,7 @@ struct RootView: View {
     @Query private var snapshots: [ValueSnapshot]
 
     @State private var filter: ShelfFilter? = .all
-    @State private var selection: PersistentIdentifier?
+    @State private var selection: Set<PersistentIdentifier> = []
     @State private var query = ""
     @AppStorage("sortKey") private var sortKey: SortKey = .addedAt
     @AppStorage("shelfLayout") private var layout: ShelfLayout = .shelf
@@ -22,7 +22,8 @@ struct RootView: View {
     @State private var showAdd = false
     @State private var loanTarget: Item?
     @State private var coverTarget: Item?
-    @State private var deleteTarget: Item?
+    @State private var deleteTargets: [Item] = []
+    @State private var showBatch = false
 
     @State private var exportDocument = ExportDocument(data: Data())
     @State private var exportType: UTType = .json
@@ -44,8 +45,15 @@ struct RootView: View {
         .searchable(text: $query, prompt: "Regal durchsuchen")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("Hinzufügen", systemImage: "plus") { showAdd = true }
-                    .help("Artikel per Kamera oder Suche hinzufügen")
+                Menu {
+                    Button("Einzeln scannen oder suchen …") { showAdd = true }
+                    Button("Serien-Scan (ohne Bestätigung) …") { showBatch = true }
+                } label: {
+                    Label("Hinzufügen", systemImage: "plus")
+                } primaryAction: {
+                    showAdd = true
+                }
+                .help("Artikel hinzufügen")
             }
             ToolbarItemGroup {
                 Picker("Ansicht", selection: $layout) {
@@ -77,8 +85,10 @@ struct RootView: View {
         }
         .inspector(isPresented: $showInspector) {
             Group {
-                if let item = items.first(where: { $0.id == selection }) {
+                if selectedItems.count == 1, let item = selectedItems.first {
                     ItemInspector(item: item, onLend: { loanTarget = item }, onFindCover: { coverTarget = item })
+                } else if selectedItems.count > 1 {
+                    BulkInspector(items: selectedItems, onDelete: { deleteTargets = selectedItems })
                 } else {
                     ContentUnavailableView("Kein Objekt gewählt", systemImage: "books.vertical",
                                            description: Text("Wähle einen Artikel im Regal."))
@@ -88,24 +98,31 @@ struct RootView: View {
         }
         .sheet(isPresented: $showAdd) {
             AddItemSheet(startAsWishlist: filter == .wishlist) { item in
-                selection = item.id
+                selection = [item.id]
+                SpotlightIndexer.index([item])
+                Task { _ = await item.refreshValue() }
+            }
+        }
+        .sheet(isPresented: $showBatch) {
+            BatchScanSheet(startAsWishlist: filter == .wishlist) { item in
                 SpotlightIndexer.index([item])
                 Task { _ = await item.refreshValue() }
             }
         }
         .sheet(item: $loanTarget) { LoanSheet(item: $0) }
         .sheet(item: $coverTarget) { CoverPickerSheet(item: $0) }
-        .confirmationDialog("„\(deleteTarget?.title ?? "")“ aus dem Regal entfernen?",
-                            isPresented: Binding(get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } }),
+        .confirmationDialog(deleteTargets.count == 1 ? "„\(deleteTargets[0].title)“ aus dem Regal entfernen?"
+                                                    : "\(deleteTargets.count) Artikel aus dem Regal entfernen?",
+                            isPresented: Binding(get: { !deleteTargets.isEmpty }, set: { if !$0 { deleteTargets = [] } }),
                             titleVisibility: .visible) {
             Button("Entfernen", role: .destructive) {
-                if let t = deleteTarget {
-                    if selection == t.id { selection = nil }
+                for t in deleteTargets {
+                    selection.remove(t.id)
                     t.loans.forEach(Reminders.cancel)
                     CSSearchableIndex.default().deleteSearchableItems(withIdentifiers: [t.uid])
                     context.delete(t)
                 }
-                deleteTarget = nil
+                deleteTargets = []
             }
         }
         .fileExporter(isPresented: $showExporter, document: exportDocument, contentType: exportType,
@@ -119,10 +136,11 @@ struct RootView: View {
             Button("OK") {}
         } message: { Text(infoMessage ?? "") }
         .focusedSceneValue(\.addItem, { showAdd = true })
+        .focusedSceneValue(\.batchScan, { showBatch = true })
         .onContinueUserActivity(CSSearchableItemActionType) { activity in
             if let uid = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String,
                let item = items.first(where: { $0.uid == uid }) {
-                filter = .all; query = ""; selection = item.id; showInspector = true
+                filter = .all; query = ""; selection = [item.id]; showInspector = true
             }
         }
         .task {
@@ -156,13 +174,15 @@ struct RootView: View {
             switch layout {
             case .shelf:
                 ShelfGrid(items: visibleItems, selection: $selection, onOpen: { showInspector = true },
-                          onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTarget = $0 })
+                          onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTargets = $0 })
             case .table:
                 ItemTable(items: visibleItems, selection: $selection,
-                          onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTarget = $0 })
+                          onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTargets = $0 })
             }
         }
     }
+
+    private var selectedItems: [Item] { items.filter { selection.contains($0.id) } }
 
     private var visibleItems: [Item] {
         let owned = items.filter { !$0.isWishlist }

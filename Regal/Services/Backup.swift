@@ -181,6 +181,7 @@ enum Enrichment {
             let q = item.barcode.isEmpty ? text : item.barcode
             if let draft = await lookup.search(q, kind: item.kind).first {
                 if let url = draft.coverURL { item.coverData = await lookup.coverData(from: url) }
+                if item.title.hasPrefix("Unbekannt (") { item.title = draft.title }
                 if item.creator.isEmpty { item.creator = draft.creator }
                 if item.genre.isEmpty { item.genre = draft.genre }
                 if item.publisher.isEmpty { item.publisher = draft.publisher }

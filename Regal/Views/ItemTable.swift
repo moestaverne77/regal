@@ -3,10 +3,12 @@ import SwiftUI
 
 struct ItemTable: View {
     let items: [Item]
-    @Binding var selection: PersistentIdentifier?
+    @Binding var selection: Set<PersistentIdentifier>
     var onLend: (Item) -> Void
     var onFindCover: (Item) -> Void
-    var onDelete: (Item) -> Void
+    var onDelete: ([Item]) -> Void
+
+    private var selectedItems: [Item] { items.filter { selection.contains($0.id) } }
 
     var body: some View {
         Table(of: Item.self, selection: $selection) {
@@ -33,20 +35,13 @@ struct ItemTable: View {
             }
         } rows: {
             ForEach(items) { item in
-                TableRow(item).draggable(ItemDrag.payload(item))
+                TableRow(item).draggable(ItemDrag.payload(item, among: selectedItems))
             }
         }
         .contextMenu(forSelectionType: PersistentIdentifier.self) { ids in
-            if let item = items.first(where: { ids.contains($0.id) }) {
-                if item.activeLoan == nil {
-                    Button("Verleihen …") { onLend(item) }
-                } else {
-                    Button("Als zurückgegeben markieren") { item.activeLoan?.markReturned() }
-                }
-                Button("Cover suchen …") { onFindCover(item) }
-                Button("Wert aktualisieren") { Task { _ = await item.refreshValue() } }
-                Divider()
-                Button("Entfernen …", role: .destructive) { onDelete(item) }
+            let targets = items.filter { ids.contains($0.id) }
+            if !targets.isEmpty {
+                ItemContextMenu(targets: targets, onLend: onLend, onFindCover: onFindCover, onDelete: onDelete)
             }
         }
     }

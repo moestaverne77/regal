@@ -10,6 +10,11 @@ private final class OCRRequestFlag: @unchecked Sendable {
     func take() -> Bool { lock.lock(); defer { lock.unlock() }; let w = wanted; wanted = false; return w }
 }
 
+struct ScanEvent: Equatable {
+    let id = UUID()
+    let code: String
+}
+
 /// Liest EAN-13/EAN-8/UPC-E (ISBN ist EAN-13) live von der Mac-Kamera
 /// und kann auf Knopfdruck den Text im Bild erkennen (Titel auf dem Cover).
 @MainActor
@@ -20,6 +25,11 @@ final class ScannerModel: NSObject, ObservableObject, AVCaptureVideoDataOutputSa
     @Published var status: Status = .idle
     @Published var lastCode: String?
     @Published var recognizedLines: [String]?
+    @Published var lastEvent: ScanEvent?
+    /// Dauerbetrieb (Serien-Scan): Die Kamera bleibt an, jeder neue Code löst ein Ereignis aus.
+    var continuous = false
+    private var lastContinuousCode = ""
+    private var lastContinuousAt = Date.distantPast
 
     private var configured = false
     private var armed = true
@@ -29,6 +39,7 @@ final class ScannerModel: NSObject, ObservableObject, AVCaptureVideoDataOutputSa
 
     func start() async {
         lastCode = nil
+        lastContinuousCode = ""
         recognizedLines = nil
         armed = true
         switch AVCaptureDevice.authorizationStatus(for: .video) {
@@ -106,6 +117,18 @@ final class ScannerModel: NSObject, ObservableObject, AVCaptureVideoDataOutputSa
     }
 
     private func handle(_ code: String) {
+        if continuous {
+            // Derselbe Code, der im Bild bleibt, zählt nur einmal.
+            let now = Date()
+            let isRepeat = code == lastContinuousCode && now.timeIntervalSince(lastContinuousAt) < 3
+            lastContinuousAt = now
+            guard !isRepeat else { return }
+            lastContinuousCode = code
+            lastEvent = ScanEvent(code: code)
+            NSSound(named: "Pop")?.play()
+            NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
+            return
+        }
         guard armed else { return }
         armed = false
         lastCode = code

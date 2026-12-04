@@ -9,13 +9,25 @@ extension FocusedValues {
     }
 }
 
+struct BatchScanActionKey: FocusedValueKey { typealias Value = () -> Void }
+extension FocusedValues {
+    var batchScan: (() -> Void)? {
+        get { self[BatchScanActionKey.self] }
+        set { self[BatchScanActionKey.self] = newValue }
+    }
+}
+
 struct AddItemCommands: Commands {
     @FocusedValue(\.addItem) private var addItem
+    @FocusedValue(\.batchScan) private var batchScan
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
             Button("Neuer Eintrag …") { addItem?() }
                 .keyboardShortcut("n")
                 .disabled(addItem == nil)
+            Button("Serien-Scan …") { batchScan?() }
+                .keyboardShortcut("n", modifiers: [.command, .shift])
+                .disabled(batchScan == nil)
         }
     }
 }

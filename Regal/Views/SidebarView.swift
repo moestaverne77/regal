@@ -5,14 +5,21 @@ let valuableThreshold = 20.0
 /// Nutzlast für Drag & Drop: Artikel werden über ihre uid weitergegeben.
 enum ItemDrag {
     static let prefix = "regal-item:"
-    static func payload(_ item: Item) -> String { prefix + item.uid }
+    /// Gehört der gezogene Artikel zur Auswahl, wandert die ganze Auswahl mit.
+    static func payload(_ item: Item, among selected: [Item]) -> String {
+        let group = selected.contains { $0.uid == item.uid } ? selected : [item]
+        return prefix + group.map(\.uid).joined(separator: ",")
+    }
 }
 
 private extension View {
     /// Macht eine Sidebar-Zeile zum Ablageziel für gezogene Artikel.
     func itemDrop(_ items: [Item], apply: @escaping (Item) -> Void) -> some View {
         dropDestination(for: String.self) { payloads, _ in
-            let uids = Set(payloads.compactMap { $0.hasPrefix(ItemDrag.prefix) ? String($0.dropFirst(ItemDrag.prefix.count)) : nil })
+            let uids = Set(payloads.flatMap { p -> [String] in
+                guard p.hasPrefix(ItemDrag.prefix) else { return [] }
+                return p.dropFirst(ItemDrag.prefix.count).split(separator: ",").map(String.init)
+            })
             let hits = items.filter { uids.contains($0.uid) }
             hits.forEach(apply)
             return !hits.isEmpty
