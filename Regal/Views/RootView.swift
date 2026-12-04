@@ -59,6 +59,7 @@ struct RootView: View {
                 Picker("Ansicht", selection: $layout) {
                     Label("Regal", systemImage: "square.grid.2x2").tag(ShelfLayout.shelf)
                     Label("3D-Regal", systemImage: "cube").tag(ShelfLayout.shelf3D)
+                    Label("Buchrücken", systemImage: "books.vertical").tag(ShelfLayout.spines)
                     Label("Liste", systemImage: "list.bullet").tag(ShelfLayout.table)
                 }
                 .pickerStyle(.segmented)
@@ -177,6 +178,10 @@ struct RootView: View {
                 ShelfGrid(items: visibleItems, selection: $selection, onOpen: { showInspector = true },
                           onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTargets = $0 },
                           perspective: layout == .shelf3D)
+            case .spines:
+                SpineShelfView(items: visibleItems, selection: $selection, onOpen: { showInspector = true },
+                               onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 },
+                               onDelete: { deleteTargets = $0 })
             case .table:
                 ItemTable(items: visibleItems, selection: $selection,
                           onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTargets = $0 })
