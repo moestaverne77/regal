@@ -2,6 +2,24 @@ import SwiftUI
 
 let valuableThreshold = 20.0
 
+/// Nutzlast für Drag & Drop: Artikel werden über ihre uid weitergegeben.
+enum ItemDrag {
+    static let prefix = "regal-item:"
+    static func payload(_ item: Item) -> String { prefix + item.uid }
+}
+
+private extension View {
+    /// Macht eine Sidebar-Zeile zum Ablageziel für gezogene Artikel.
+    func itemDrop(_ items: [Item], apply: @escaping (Item) -> Void) -> some View {
+        dropDestination(for: String.self) { payloads, _ in
+            let uids = Set(payloads.compactMap { $0.hasPrefix(ItemDrag.prefix) ? String($0.dropFirst(ItemDrag.prefix.count)) : nil })
+            let hits = items.filter { uids.contains($0.uid) }
+            hits.forEach(apply)
+            return !hits.isEmpty
+        }
+    }
+}
+
 struct SidebarView: View {
     let items: [Item]
     @Binding var filter: ShelfFilter?
@@ -13,10 +31,12 @@ struct SidebarView: View {
         List(selection: $filter) {
             Section("Regal") {
                 Label("Alle Artikel", systemImage: "books.vertical").badge(owned.count).tag(ShelfFilter.all)
+                    .itemDrop(items) { $0.isWishlist = false }
                 ForEach(MediaKind.allCases) { kind in
                     Label(kind.title, systemImage: kind.symbol)
                         .badge(owned.filter { $0.kind == kind }.count)
                         .tag(ShelfFilter.kind(kind))
+                        .itemDrop(items) { $0.kind = kind }
                 }
             }
             Section("Status") {
@@ -24,8 +44,10 @@ struct SidebarView: View {
                     .badge(owned.filter { $0.activeLoan != nil }.count).tag(ShelfFilter.lent)
                 Label("Wunschliste", systemImage: "heart")
                     .badge(items.filter(\.isWishlist).count).tag(ShelfFilter.wishlist)
+                    .itemDrop(items) { $0.isWishlist = true }
                 Label("Zu verkaufen", systemImage: "tag")
                     .badge(owned.filter(\.forSale).count).tag(ShelfFilter.forSale)
+                    .itemDrop(items) { $0.forSale = true; $0.isWishlist = false }
             }
             Section("Intelligent") {
                 Label("Wertvoll (ab \(Int(valuableThreshold)) €)", systemImage: "eurosign.circle")
@@ -37,6 +59,11 @@ struct SidebarView: View {
                 Section("Tags") {
                     ForEach(tags, id: \.self) { tag in
                         Label(tag, systemImage: "number").tag(ShelfFilter.tag(tag))
+                            .itemDrop(items) { item in
+                                if !item.tags.contains(tag) {
+                                    item.tagsRaw = (item.tags + [tag]).joined(separator: ", ")
+                                }
+                            }
                     }
                 }
             }

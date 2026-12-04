@@ -17,6 +17,7 @@ struct ShelfGrid: View {
                     ShelfCell(item: item, isSelected: selection == item.id)
                         .onTapGesture(count: 2) { selection = item.id; onOpen() }
                         .onTapGesture { selection = item.id }
+                        .draggable(ItemDrag.payload(item)) { CoverView(item: item).frame(width: 70) }
                         .contextMenu {
                             if item.activeLoan == nil {
                                 Button("Verleihen …", systemImage: "person.crop.circle.badge.plus") { onLend(item) }
