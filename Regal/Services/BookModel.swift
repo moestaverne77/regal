@@ -139,7 +139,7 @@ enum BookStage {
     static func pullOut(_ node: SCNNode, startX: CGFloat) {
         let sx = startX * 1.8
         node.position = SCNVector3(sx, 0, -2.0)
-        node.eulerAngles = SCNVector3(0, .pi / 2, 0)         // Rücken zeigt zum Betrachter
+        node.eulerAngles = SCNVector3(0, CGFloat.pi / 2, 0)         // Rücken zeigt zum Betrachter
         node.scale = SCNVector3(0.5, 0.5, 0.5)
 
         let slide = SCNAction.group([.move(to: SCNVector3(sx, 0, 0.3), duration: 0.28),
@@ -156,7 +156,7 @@ enum BookStage {
         let sx = startX * 1.8
         node.removeAllActions()
         let turn = SCNAction.group([.move(to: SCNVector3(sx, 0, 0.3), duration: 0.4),
-                                    .rotateTo(x: 0, y: .pi / 2, z: 0, duration: 0.4, usesShortestUnitArc: true),
+                                    .rotateTo(x: 0, y: CGFloat.pi / 2, z: 0, duration: 0.4, usesShortestUnitArc: true),
                                     .scale(to: 0.75, duration: 0.4)])
         turn.timingMode = .easeInEaseOut
         let slide = SCNAction.group([.move(to: SCNVector3(sx, 0, -2.0), duration: 0.22),
