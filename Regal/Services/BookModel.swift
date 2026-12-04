@@ -135,73 +135,156 @@ enum BookStage {
         return (scene, book)
     }
 
-    /// startX: Lage des angeklickten Rückens, −1 (ganz links) bis +1 (ganz rechts).
-    static func pullOut(_ node: SCNNode, startX: CGFloat) {
-        let sx = startX * 1.8
-        node.position = SCNVector3(sx, 0, -2.0)
-        node.eulerAngles = SCNVector3(0, CGFloat.pi / 2, 0)         // Rücken zeigt zum Betrachter
-        node.scale = SCNVector3(0.5, 0.5, 0.5)
+    static let cameraZ: CGFloat = 3.7
+    static let fov: CGFloat = 21
+    static let restPosition = SCNVector3(0, 0.08, 0.5)
+    static let restAngles = SCNVector3(-0.05, 0.42, 0)
 
-        let slide = SCNAction.group([.move(to: SCNVector3(sx, 0, 0.3), duration: 0.28),
-                                     .scale(to: 0.75, duration: 0.28)])
-        slide.timingMode = .easeIn
-        let turn = SCNAction.group([.move(to: SCNVector3(0, 0, 0.5), duration: 0.6),
-                                    .rotateTo(x: -0.05, y: 0.42, z: 0, duration: 0.6, usesShortestUnitArc: true),
-                                    .scale(to: 1, duration: 0.6)])
-        turn.timingMode = .easeInEaseOut
-        node.runAction(.sequence([slide, turn]))
+    /// Wo und wie groß das Buch im Regal liegt – umgerechnet in Bühnenkoordinaten.
+    struct Origin {
+        var position: SCNVector3
+        var angles: SCNVector3
+        var scale: CGFloat
     }
 
-    static func putBack(_ node: SCNNode, startX: CGFloat, completion: @escaping () -> Void) {
-        let sx = startX * 1.8
+    /// `frame` liegt in Punkten innerhalb der Fläche `container`. Das Buch wird auf der Ebene z = −0.5
+    /// so platziert und skaliert, dass es genau über dem Regalplatz liegt.
+    static func origin(frame: CGRect?, container: CGSize, spine: Bool) -> Origin {
+        let facing = SCNVector3(0, spine ? CGFloat.pi / 2 : 0, 0)
+        guard let f = frame, container.width > 1, container.height > 1 else {
+            return Origin(position: SCNVector3(0, -0.2, -2.0), angles: facing, scale: 0.5)
+        }
+        let z: CGFloat = -0.5
+        let worldHeight = 2 * (cameraZ - z) * tan(fov / 2 * CGFloat.pi / 180)
+        let perPoint = worldHeight / container.height
+        let x = (f.midX - container.width / 2) * perPoint
+        let y = -(f.midY - container.height / 2) * perPoint
+        let fill: CGFloat = spine ? 1.0 : 0.82            // Zellen im Regal haben etwas Luft um das Bild
+        return Origin(position: SCNVector3(x, y, z), angles: facing, scale: max(0.05, f.height * perPoint * fill))
+    }
+
+    /// Das Buch kommt aus seinem Regalplatz, wächst und dreht sich mit dem Cover nach vorn.
+    static func pullOut(_ node: SCNNode, from origin: Origin) {
         node.removeAllActions()
-        let turn = SCNAction.group([.move(to: SCNVector3(sx, 0, 0.3), duration: 0.4),
-                                    .rotateTo(x: 0, y: CGFloat.pi / 2, z: 0, duration: 0.4, usesShortestUnitArc: true),
-                                    .scale(to: 0.75, duration: 0.4)])
-        turn.timingMode = .easeInEaseOut
-        let slide = SCNAction.group([.move(to: SCNVector3(sx, 0, -2.0), duration: 0.22),
-                                     .scale(to: 0.5, duration: 0.22)])
-        slide.timingMode = .easeOut
-        node.runAction(.sequence([turn, slide, .run { _ in DispatchQueue.main.async(execute: completion) }]))
+        node.position = origin.position
+        node.eulerAngles = origin.angles
+        node.scale = SCNVector3(origin.scale, origin.scale, origin.scale)
+        let move = SCNAction.group([
+            .move(to: restPosition, duration: 0.65),
+            .rotateTo(x: restAngles.x, y: restAngles.y, z: restAngles.z, duration: 0.65, usesShortestUnitArc: true),
+            .scale(to: 1, duration: 0.65),
+        ])
+        move.timingMode = .easeInEaseOut
+        node.runAction(move)
+    }
+
+    /// Genau die Umkehrung: Das Buch schrumpft und kehrt an seinen Regalplatz zurück.
+    static func putBack(_ node: SCNNode, to origin: Origin, completion: @escaping () -> Void) {
+        node.removeAllActions()
+        let move = SCNAction.group([
+            .move(to: origin.position, duration: 0.65),
+            .rotateTo(x: origin.angles.x, y: origin.angles.y, z: origin.angles.z, duration: 0.65, usesShortestUnitArc: true),
+            .scale(to: origin.scale, duration: 0.65),
+        ])
+        move.timingMode = .easeInEaseOut
+        node.runAction(.sequence([move, .run { _ in DispatchQueue.main.async(execute: completion) }]))
+    }
+}
+
+/// Klicks neben das Buch schließen die Ansicht; Ziehen dreht weiterhin das Buch.
+final class StageView: SCNView {
+    var onBackgroundClick: () -> Void = {}
+    private var downPoint: NSPoint?
+
+    override func mouseDown(with event: NSEvent) {
+        downPoint = event.locationInWindow
+        super.mouseDown(with: event)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        super.mouseUp(with: event)
+        guard let down = downPoint else { return }
+        downPoint = nil
+        let up = event.locationInWindow
+        guard hypot(up.x - down.x, up.y - down.y) < 4 else { return }
+        let point = convert(up, from: nil)
+        if hitTest(point, options: nil).isEmpty { onBackgroundClick() }
     }
 }
 
 struct BookSceneView: NSViewRepresentable {
+    let itemID: String
     let kind: MediaKind
     let cover: Data?
     var title = ""
     var creator = ""
-    let startX: CGFloat
+    /// Fläche, in der die Regalrahmen angegeben sind (Größe dieser Ansicht).
+    var container: CGSize
+    var frames: () -> [String: CGRect]
+    var spineFacing: Bool
     var closing: Bool
     var animated: Bool
     var onClosed: () -> Void
+    var onBackgroundClick: () -> Void
 
     final class Coordinator {
         var book: SCNNode?
+        var currentID = ""
         var closingStarted = false
+        var scene: SCNScene?
     }
     func makeCoordinator() -> Coordinator { Coordinator() }
 
+    private func origin(for id: String) -> BookStage.Origin {
+        BookStage.origin(frame: frames()[id], container: container, spine: spineFacing)
+    }
+
     func makeNSView(context: Context) -> SCNView {
-        let view = SCNView()
+        let view = StageView()
         view.backgroundColor = .clear
         view.antialiasingMode = .multisampling4X
         view.allowsCameraControl = true                     // mit der Maus drehen, um Rücken und Rückseite zu sehen
+        view.onBackgroundClick = onBackgroundClick
         let (scene, book) = BookStage.scene(kind: kind, cover: cover, title: title, creator: creator)
         view.scene = scene
-        context.coordinator.book = book
+        let c = context.coordinator
+        c.book = book; c.scene = scene; c.currentID = itemID
         if animated {
-            BookStage.pullOut(book, startX: startX)
+            BookStage.pullOut(book, from: origin(for: itemID))
         } else {
-            book.position = SCNVector3(0, 0, 0.5)
-            book.eulerAngles = SCNVector3(-0.05, 0.42, 0)
+            book.position = BookStage.restPosition
+            book.eulerAngles = BookStage.restAngles
         }
         return view
     }
 
     func updateNSView(_ view: SCNView, context: Context) {
-        guard closing, !context.coordinator.closingStarted, let book = context.coordinator.book else { return }
-        context.coordinator.closingStarted = true
-        if animated { BookStage.putBack(book, startX: startX, completion: onClosed) } else { onClosed() }
+        let c = context.coordinator
+        (view as? StageView)?.onBackgroundClick = onBackgroundClick
+        guard let book = c.book, let scene = c.scene else { return }
+
+        if closing {
+            guard !c.closingStarted else { return }
+            c.closingStarted = true
+            if animated { BookStage.putBack(book, to: origin(for: c.currentID), completion: onClosed) } else { onClosed() }
+            return
+        }
+
+        // Durchblättern: das alte Buch geht zurück ins Regal, das neue kommt gleichzeitig heraus.
+        if itemID != c.currentID {
+            let oldOrigin = origin(for: c.currentID)
+            let next = BookModel.node(kind: kind, cover: cover, title: title, creator: creator)
+            scene.rootNode.addChildNode(next)
+            if animated {
+                BookStage.putBack(book, to: oldOrigin) { book.removeFromParentNode() }
+                BookStage.pullOut(next, from: origin(for: itemID))
+            } else {
+                book.removeFromParentNode()
+                next.position = BookStage.restPosition
+                next.eulerAngles = BookStage.restAngles
+            }
+            c.book = next
+            c.currentID = itemID
+        }
     }
 }

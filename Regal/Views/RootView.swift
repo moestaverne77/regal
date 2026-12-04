@@ -29,6 +29,7 @@ struct RootView: View {
     @State private var loanTarget: Item?
     @State private var coverTarget: Item?
     @State private var viewer: BookViewerRequest?
+    @State private var frameStore = FrameStore()
     @State private var deleteTargets: [Item] = []
     @State private var showBatch = false
 
@@ -47,15 +48,17 @@ struct RootView: View {
         } detail: {
             content
                 .safeAreaInset(edge: .top, spacing: 0) { viewBar }
+                .coordinateSpace(name: "regalContent")
+                .onPreferenceChange(ItemFramesKey.self) { frameStore.frames = $0 }
                 .overlay {
                     if let viewer {
                         let list = visibleItems
                         BookViewerOverlay(request: viewer, infoShown: showInspector,
                                           position: list.firstIndex { $0.uid == viewer.item.uid } ?? 0,
                                           total: max(list.count, 1), onStep: stepBook,
+                                          frames: { frameStore.frames }, spineFacing: layout == .spines,
                                           onToggleInfo: { showInspector.toggle() },
                                           onClose: { withAnimation(.easeIn(duration: 0.15)) { self.viewer = nil } })
-                            .id(viewer.id)
                     }
                 }
                 .navigationTitle(title)
@@ -250,12 +253,12 @@ struct RootView: View {
         guard let i = list.firstIndex(where: { $0.uid == current.item.uid }), list.indices.contains(i + delta) else { return }
         let next = list[i + delta]
         selection = [next.id]
-        viewer = BookViewerRequest(item: next, startX: delta > 0 ? 0.8 : -0.8)
+        viewer = BookViewerRequest(item: next)
     }
 
-    private func openBook(_ item: Item, _ startX: CGFloat) {
+    private func openBook(_ item: Item, _ startX: CGFloat) {   // startX wird nicht mehr gebraucht, die Regalposition kommt aus ItemFrames
         selection = [item.id]
-        withAnimation(.easeOut(duration: 0.2)) { viewer = BookViewerRequest(item: item, startX: startX) }
+        withAnimation(.easeOut(duration: 0.2)) { viewer = BookViewerRequest(item: item) }
     }
 
     private var selectedItems: [Item] { items.filter { selection.contains($0.id) } }

@@ -2,8 +2,6 @@ import SwiftUI
 
 struct BookViewerRequest: Identifiable {
     let item: Item
-    /// Lage des angeklickten Artikels, −1 (ganz links) bis +1 (ganz rechts); bestimmt, woher das Buch kommt.
-    let startX: CGFloat
     var id: String { item.uid }
 }
 
@@ -16,6 +14,8 @@ struct BookViewerOverlay: View {
     var position: Int = 0
     var total: Int = 1
     var onStep: (Int) -> Void = { _ in }
+    var frames: () -> [String: CGRect] = { [:] }
+    var spineFacing = false
     var onToggleInfo: () -> Void
     var onClose: () -> Void
 
@@ -24,20 +24,21 @@ struct BookViewerOverlay: View {
 
     var body: some View {
         let item = request.item
-        ZStack {
-            Color.black.opacity(0.42)                                    // Abdunkelung, damit das Buch im Mittelpunkt steht
-                .onTapGesture { closing = true }
-            VStack(spacing: 14) {
-                BookSceneView(kind: item.kind, cover: item.coverData, title: item.title, creator: item.creator,
-                              startX: request.startX, closing: closing, animated: !reduceMotion) {
-                    onClose()
-                }
-                .frame(maxWidth: 620, maxHeight: .infinity)
-                .accessibilityLabel("\(item.title), große Ansicht")
-                caption(item)
+        GeometryReader { geo in
+            // Rahmen der Regalplätze liegen im Raum „regalContent“; hier relativ zu dieser Fläche umrechnen.
+            let origin = geo.frame(in: .named("regalContent")).origin
+            ZStack(alignment: .bottom) {
+                Color.black.opacity(0.42)                              // Abdunkelung, damit das Buch im Mittelpunkt steht
+                BookSceneView(itemID: item.uid, kind: item.kind, cover: item.coverData, title: item.title,
+                              creator: item.creator, container: geo.size,
+                              frames: { frames().mapValues { $0.offsetBy(dx: -origin.x, dy: -origin.y) } },
+                              spineFacing: spineFacing, closing: closing, animated: !reduceMotion,
+                              onClosed: onClose, onBackgroundClick: { closing = true })
+                    .accessibilityLabel("\(item.title), große Ansicht")
+                caption(item).padding(.bottom, 24)
             }
-            .padding(24)
         }
+        .ignoresSafeArea()
         .transition(.opacity)
     }
 
