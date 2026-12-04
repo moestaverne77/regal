@@ -72,8 +72,9 @@ private struct SpineView: View {
                 Rectangle().fill(.white.opacity(0.18)).frame(height: 2).padding(.bottom, 8)
             }
             if w >= 14 {
-                Text(item.title)
-                    .font(.system(size: min(13, w * 0.52), weight: .semibold))
+                (Text(item.title).fontWeight(.semibold)
+                    + Text(item.creator.isEmpty ? "" : "   \(item.creator)").fontWeight(.regular).foregroundColor(ink.opacity(0.7)))
+                    .font(.system(size: min(13, w * 0.52)))
                     .foregroundStyle(ink)
                     .lineLimit(1)
                     .frame(width: h - 36, height: w, alignment: .leading)
@@ -213,7 +214,7 @@ struct SpineShelfView: View {
             Color.black.opacity(0.42)                                    // Abdunkelung, damit das Buch im Mittelpunkt steht
                 .onTapGesture { closing = true }
             VStack(spacing: 14) {
-                BookSceneView(kind: o.item.kind, cover: o.item.coverData, startX: o.startX,
+                BookSceneView(kind: o.item.kind, cover: o.item.coverData, title: o.item.title, creator: o.item.creator, startX: o.startX,
                               closing: closing, animated: !reduceMotion) {
                     withAnimation(reduceMotion ? nil : .easeIn(duration: 0.15)) { opened = nil }
                     closing = false

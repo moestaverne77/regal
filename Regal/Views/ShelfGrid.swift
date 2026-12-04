@@ -157,8 +157,9 @@ private struct ShelfCell: View {
         }
         .frame(width: size, height: size)
         .padding(.bottom, -size * 0.08)                           // Körper steht auf dem Boden
-        .task(id: "\(item.uid)-\(item.coverData?.count ?? 0)-\(item.kindRaw)-\(angle)") {
-            rendered = await ShelfRenderer.shared.image(kind: item.kind, cover: item.coverData, uid: item.uid, angle: angle)
+        .task(id: "\(item.uid)-\(item.coverData?.count ?? 0)-\(item.kindRaw)-\(item.title)-\(item.creator)-\(angle)") {
+            rendered = await ShelfRenderer.shared.image(kind: item.kind, cover: item.coverData, uid: item.uid,
+                                                        title: item.title, creator: item.creator, angle: angle)
         }
     }
 
