@@ -60,6 +60,17 @@ struct SettingsView: View {
             } footer: {
                 Text("Kostenlos: Twitch-Entwicklerkonto auf dev.twitch.tv, dort eine Anwendung registrieren. Liefert Box-Cover für PlayStation, Xbox, Nintendo und PC.")
             }
+            if !Support.links.isEmpty {
+                Section {
+                    ForEach(Support.links) { link in
+                        Link(destination: link.url) { Label(link.name, systemImage: link.symbol) }
+                    }
+                } header: {
+                    Text("Regal unterstützen")
+                } footer: {
+                    Text("Regal ist kostenlos und quelloffen. Wenn es dir gefällt, freue ich mich über einen Kaffee.")
+                }
+            }
             Section("Preise") {
                 Toggle("Preise beim Start automatisch auffrischen", isOn: $autoRefresh)
             }
@@ -100,7 +111,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 520, height: 860)
+        .frame(width: 520, height: 900)
         .fileImporter(isPresented: $pickFolder, allowedContentTypes: [.folder]) { result in
             if case .success(let url) = result { AutoBackup.setFolder(url); folderName = url.lastPathComponent }
         }

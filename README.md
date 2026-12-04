@@ -16,6 +16,12 @@ Glas nur in Systemleisten und schwebenden Steuerelementen).
 
 *Die Cover gehören den jeweiligen Rechteinhabern und dienen hier nur zur Veranschaulichung.*
 
+## Unterstützen
+
+Regal ist kostenlos. Wenn es dir gefällt, kannst du über den Button **Sponsor** oben im Repo
+(GitHub Sponsors) einen Kaffee spendieren. In der App steht der Link unter *Hilfe › Regal unterstützen*
+und in den Einstellungen. Eigene Konten trägst du in `Regal/Services/Support.swift` und `.github/FUNDING.yml` ein.
+
 ## Starten
 
 ```bash

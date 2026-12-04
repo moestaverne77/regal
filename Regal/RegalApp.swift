@@ -45,6 +45,16 @@ struct RegalApp: App {
             SidebarCommands()
             InspectorCommands()
             ToolbarCommands()
+            CommandGroup(after: .help) {
+                if !Support.links.isEmpty {
+                    Divider()
+                    Menu("Regal unterstützen") {
+                        ForEach(Support.links) { link in
+                            Link(destination: link.url) { Label(link.name, systemImage: link.symbol) }
+                        }
+                    }
+                }
+            }
         }
 
         Settings {
