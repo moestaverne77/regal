@@ -46,6 +46,7 @@ struct RootView: View {
                 .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 290)
         } detail: {
             content
+                .safeAreaInset(edge: .top, spacing: 0) { viewBar }
                 .overlay {
                     if let viewer {
                         let list = visibleItems
@@ -60,55 +61,7 @@ struct RootView: View {
                 .navigationTitle(title)
                 .navigationSubtitle(workStatus ?? subtitle)
         }
-        .searchable(text: $query, placement: .sidebar, prompt: "Regal durchsuchen")
-        .toolbar(id: "regal.main.v3") {
-            ToolbarItem(id: "add", placement: .primaryAction) {
-                Menu {
-                    Button("Einzeln scannen oder suchen …") { showAdd = true }
-                    Button("Serien-Scan (ohne Bestätigung) …") { showBatch = true }
-                    Button("Verleih-Scan (verleihen / zurücknehmen) …") { showLendScan = true }
-                } label: {
-                    Label("Hinzufügen", systemImage: "plus")
-                } primaryAction: {
-                    showAdd = true
-                }
-                .help("Artikel hinzufügen")
-            }
-            .defaultCustomization(.visible)
-            ToolbarItem(id: "layout.shelf", placement: .automatic) { layoutButton(.shelf, "Regal", "square.grid.2x2") }
-                .defaultCustomization(.visible)
-            ToolbarItem(id: "layout.shelf3D", placement: .automatic) { layoutButton(.shelf3D, "3D-Regal", "cube") }
-                .defaultCustomization(.visible)
-            ToolbarItem(id: "layout.spines", placement: .automatic) { layoutButton(.spines, "Buchrücken", "books.vertical") }
-                .defaultCustomization(.visible)
-            ToolbarItem(id: "layout.table", placement: .automatic) { layoutButton(.table, "Liste", "list.bullet") }
-                .defaultCustomization(.visible)
-            ToolbarItem(id: "sort", placement: .automatic) {
-                Menu("Sortieren", systemImage: "arrow.up.arrow.down") {
-                    Picker("Sortieren nach", selection: $sortKey) {
-                        ForEach(SortKey.allCases) { Text($0.label).tag($0) }
-                    }
-                    .pickerStyle(.inline)
-                }
-                .disabled(filter == .stats || filter == .recommendations)
-            }
-            ToolbarItem(id: "more", placement: .automatic) {
-                Menu("Mehr", systemImage: "ellipsis.circle") {
-                    Button("Backup exportieren (JSON) …") { export(json: true) }
-                    Button("Als Tabelle exportieren (CSV) …") { export(json: false) }
-                    Button("Als Webseite exportieren (HTML) …") { exportPublished(html: true) }
-                    Button("Inventar als PDF exportieren …") { exportPublished(html: false) }
-                    Button("Importieren (Backup, Goodreads, Discogs) …") { showImporter = true }
-                    Divider()
-                    Button("Fehlende Cover und Daten suchen") { Task { await enrich() } }
-                    Button("Alle Preise aktualisieren") { Task { await refreshValues(onlyStale: false) } }
-                }
-            }
-            ToolbarItem(id: "info", placement: .primaryAction) {
-                Button("Informationen", systemImage: "sidebar.trailing") { showInspector.toggle() }
-                    .help("Informationen ein-/ausblenden")
-            }
-        }
+        .searchable(text: $query, prompt: "Regal durchsuchen")
         .inspector(isPresented: $showInspector) {
             Group {
                 if selectedItems.count == 1, let item = selectedItems.first {
@@ -228,13 +181,66 @@ struct RootView: View {
         }
     }
 
-    private func layoutButton(_ target: ShelfLayout, _ title: String, _ symbol: String) -> some View {
-        Button(title, systemImage: symbol) { layout = target }
+    private var showsLayoutControls: Bool { filter != .stats && filter != .recommendations }
+
+    /// Immer sichtbare Leiste über dem Inhalt (die System-Toolbar blendet Symbole sonst ins Überlaufmenü aus).
+    private var viewBar: some View {
+        HStack(spacing: 12) {
+            Menu {
+                Button("Einzeln scannen oder suchen …") { showAdd = true }
+                Button("Serien-Scan (ohne Bestätigung) …") { showBatch = true }
+                Button("Verleih-Scan (verleihen / zurücknehmen) …") { showLendScan = true }
+            } label: {
+                Label("Hinzufügen", systemImage: "plus")
+            } primaryAction: {
+                showAdd = true
+            }
+            .fixedSize()
+            .help("Artikel hinzufügen")
+            Spacer()
+            if showsLayoutControls {
+                Picker("Ansicht", selection: $layout) {
+                    Label("Regal", systemImage: "square.grid.2x2").tag(ShelfLayout.shelf)
+                    Label("3D-Regal", systemImage: "cube").tag(ShelfLayout.shelf3D)
+                    Label("Buchrücken", systemImage: "books.vertical").tag(ShelfLayout.spines)
+                    Label("Liste", systemImage: "list.bullet").tag(ShelfLayout.table)
+                }
+                .pickerStyle(.segmented)
+                .labelStyle(.iconOnly)
+                .labelsHidden()
+                .fixedSize()
+                .help("Ansicht: Regal, 3D-Regal, Buchrücken oder Liste")
+                Menu("Sortieren", systemImage: "arrow.up.arrow.down") {
+                    Picker("Sortieren nach", selection: $sortKey) {
+                        ForEach(SortKey.allCases) { Text($0.label).tag($0) }
+                    }
+                    .pickerStyle(.inline)
+                }
+                .labelStyle(.iconOnly)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("Sortieren")
+            }
+            Menu("Mehr", systemImage: "ellipsis.circle") {
+                Button("Backup exportieren (JSON) …") { export(json: true) }
+                Button("Als Tabelle exportieren (CSV) …") { export(json: false) }
+                Button("Als Webseite exportieren (HTML) …") { exportPublished(html: true) }
+                Button("Inventar als PDF exportieren …") { exportPublished(html: false) }
+                Button("Importieren (Backup, Goodreads, Discogs) …") { showImporter = true }
+                Divider()
+                Button("Fehlende Cover und Daten suchen") { Task { await enrich() } }
+                Button("Alle Preise aktualisieren") { Task { await refreshValues(onlyStale: false) } }
+            }
             .labelStyle(.iconOnly)
-            .symbolVariant(layout == target ? .fill : .none)
-            .foregroundStyle(layout == target ? Color.accentColor : Color.primary)
-            .help(title)
-            .disabled(filter == .stats || filter == .recommendations)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help("Mehr")
+            Button("Informationen", systemImage: "sidebar.trailing") { showInspector.toggle() }
+                .labelStyle(.iconOnly)
+                .help("Informationen ein-/ausblenden")
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
     }
 
     /// Pfeiltasten in der großen Ansicht: zum vorherigen/nächsten Artikel des aktuellen Regals.
