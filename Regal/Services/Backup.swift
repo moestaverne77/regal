@@ -169,24 +169,31 @@ enum CSV {
 
 @MainActor
 enum Enrichment {
+    /// Ergänzt fehlende Cover (aus allen Quellen) und leere Felder.
     static func run(_ items: [Item], progress: @escaping (Int, Int) -> Void) async -> Int {
         let lookup = LookupService()
+        let finder = CoverFinder()
         let todo = items.filter { $0.coverData == nil }
         var filled = 0
         for (n, item) in todo.enumerated() {
             progress(n + 1, todo.count)
-            let q = item.barcode.isEmpty ? "\(item.title) \(item.creator)".trimmingCharacters(in: .whitespaces) : item.barcode
-            guard let draft = await lookup.search(q, kind: item.kind).first else { continue }
-            if let url = draft.coverURL { item.coverData = await lookup.coverData(from: url) }
-            if item.creator.isEmpty { item.creator = draft.creator }
-            if item.genre.isEmpty { item.genre = draft.genre }
-            if item.publisher.isEmpty { item.publisher = draft.publisher }
-            if item.summary.isEmpty { item.summary = draft.summary }
-            if item.year == nil { item.year = draft.year }
-            if item.pageCount == nil { item.pageCount = draft.pageCount }
-            if item.barcode.isEmpty { item.barcode = draft.barcode }
-            if item.discogsID == nil { item.discogsID = draft.discogsID }
-            filled += 1
+            let text = "\(item.title) \(item.creator)".trimmingCharacters(in: .whitespaces)
+            let q = item.barcode.isEmpty ? text : item.barcode
+            if let draft = await lookup.search(q, kind: item.kind).first {
+                if let url = draft.coverURL { item.coverData = await lookup.coverData(from: url) }
+                if item.creator.isEmpty { item.creator = draft.creator }
+                if item.genre.isEmpty { item.genre = draft.genre }
+                if item.publisher.isEmpty { item.publisher = draft.publisher }
+                if item.summary.isEmpty { item.summary = draft.summary }
+                if item.year == nil { item.year = draft.year }
+                if item.pageCount == nil { item.pageCount = draft.pageCount }
+                if item.barcode.isEmpty { item.barcode = draft.barcode }
+                if item.discogsID == nil { item.discogsID = draft.discogsID }
+            }
+            if item.coverData == nil {
+                item.coverData = await finder.best(barcode: item.barcode, query: text, kind: item.kind)
+            }
+            if item.coverData != nil { filled += 1 }
             try? await Task.sleep(for: .milliseconds(1100))   // API-Limits respektieren
         }
         return filled

@@ -21,6 +21,7 @@ struct RootView: View {
     @State private var showInspector = false
     @State private var showAdd = false
     @State private var loanTarget: Item?
+    @State private var coverTarget: Item?
     @State private var deleteTarget: Item?
 
     @State private var exportDocument = ExportDocument(data: Data())
@@ -65,7 +66,7 @@ struct RootView: View {
                     Button("Als Tabelle exportieren (CSV) …") { export(json: false) }
                     Button("Importieren (Backup, Goodreads, Discogs) …") { showImporter = true }
                     Divider()
-                    Button("Fehlende Cover und Daten ergänzen") { Task { await enrich() } }
+                    Button("Fehlende Cover und Daten suchen") { Task { await enrich() } }
                     Button("Alle Preise aktualisieren") { Task { await refreshValues(onlyStale: false) } }
                 }
             }
@@ -77,7 +78,7 @@ struct RootView: View {
         .inspector(isPresented: $showInspector) {
             Group {
                 if let item = items.first(where: { $0.id == selection }) {
-                    ItemInspector(item: item, onLend: { loanTarget = item })
+                    ItemInspector(item: item, onLend: { loanTarget = item }, onFindCover: { coverTarget = item })
                 } else {
                     ContentUnavailableView("Kein Objekt gewählt", systemImage: "books.vertical",
                                            description: Text("Wähle einen Artikel im Regal."))
@@ -93,6 +94,7 @@ struct RootView: View {
             }
         }
         .sheet(item: $loanTarget) { LoanSheet(item: $0) }
+        .sheet(item: $coverTarget) { CoverPickerSheet(item: $0) }
         .confirmationDialog("„\(deleteTarget?.title ?? "")“ aus dem Regal entfernen?",
                             isPresented: Binding(get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } }),
                             titleVisibility: .visible) {
@@ -154,10 +156,10 @@ struct RootView: View {
             switch layout {
             case .shelf:
                 ShelfGrid(items: visibleItems, selection: $selection, onOpen: { showInspector = true },
-                          onLend: { loanTarget = $0 }, onDelete: { deleteTarget = $0 })
+                          onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTarget = $0 })
             case .table:
                 ItemTable(items: visibleItems, selection: $selection,
-                          onLend: { loanTarget = $0 }, onDelete: { deleteTarget = $0 })
+                          onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTarget = $0 })
             }
         }
     }

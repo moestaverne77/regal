@@ -10,6 +10,7 @@ struct AddItemSheet: View {
     @Query private var existing: [Item]
     @AppStorage("rapidScan") private var rapid = false
     @State private var asWishlist = false
+    @State private var recognized: [String] = []
 
     enum Mode: String, CaseIterable { case camera = "Kamera", search = "Suche" }
 
@@ -41,7 +42,10 @@ struct AddItemSheet: View {
                 }
                 .pickerStyle(.segmented).labelsHidden().frame(width: 180)
                 if mode == .camera { Toggle("Schnell-Scan", isOn: $rapid).toggleStyle(.checkbox)
-                    .help("Fügt gefundene Artikel sofort hinzu und scannt weiter") }
+                    .help("Fügt gefundene Artikel sofort hinzu und scannt weiter")
+                    Button("Text lesen", systemImage: "text.viewfinder") { scanner.readText() }
+                        .help("Titel vom Cover per Texterkennung lesen")
+                }
                 Spacer()
                 Picker("Typ", selection: $kindFilter) {
                     Text("Alle Typen").tag(MediaKind?.none)
@@ -91,6 +95,17 @@ struct AddItemSheet: View {
         .onChange(of: scanner.lastCode) { _, code in
             if let code { Task { await runSearch(code) } }
         }
+        .onChange(of: scanner.recognizedLines) { _, lines in
+            guard let lines else { return }
+            if lines.isEmpty {
+                message = "Kein Text erkannt. Halte das Cover näher und gut beleuchtet vor die Kamera."
+            } else {
+                recognized = Array(lines.prefix(6))
+                query = lines.prefix(2).joined(separator: " ")
+                mode = .search
+                Task { await runSearch(query) }
+            }
+        }
         .onAppear { asWishlist = startAsWishlist }
         .onDisappear { scanner.stop() }
     }
@@ -124,7 +139,7 @@ struct AddItemSheet: View {
     }
 
     @ViewBuilder private var hint: some View {
-        let label = Label(isLoading ? "Suche …" : "Strichcode vor die Kamera halten", systemImage: "barcode.viewfinder")
+        let label = Label(isLoading ? "Suche …" : "Strichcode scannen – oder „Text lesen“", systemImage: "barcode.viewfinder")
             .font(.callout)
             .padding(.horizontal, 12).padding(.vertical, 7)
         // Kompaktes, schwebendes Steuerelement über Medien: legitimer Einsatz von Glas.
@@ -145,6 +160,14 @@ struct AddItemSheet: View {
                 .onSubmit { Task { await runSearch(query) } }
             Button("Suchen") { Task { await runSearch(query) } }
                 .disabled(query.trimmingCharacters(in: .whitespaces).isEmpty || isLoading)
+            if !recognized.isEmpty {
+                VStack(spacing: 4) {
+                    Text("Erkannter Text – Zeile als Suchbegriff wählen:").font(.caption).foregroundStyle(.secondary)
+                    ForEach(recognized, id: \.self) { line in
+                        Button(line) { query = line; Task { await runSearch(line) } }.buttonStyle(.link).lineLimit(1)
+                    }
+                }
+            }
             Spacer()
         }
     }
@@ -214,6 +237,9 @@ struct AddItemSheet: View {
         isLoading = true
         var cover: Data?
         if let url = draft.coverURL { cover = await lookup.coverData(from: url) }
+        if cover == nil {
+            cover = await CoverFinder().best(barcode: draft.barcode, query: "\(draft.title) \(draft.creator)", kind: kindFilter ?? draft.kind)
+        }
         let item = Item.make(from: draft, kind: kindFilter ?? draft.kind, cover: cover)
         item.isWishlist = asWishlist
         if item.title.isEmpty { item.title = "Ohne Titel" }

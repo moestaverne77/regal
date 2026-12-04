@@ -5,6 +5,7 @@ struct ItemTable: View {
     let items: [Item]
     @Binding var selection: PersistentIdentifier?
     var onLend: (Item) -> Void
+    var onFindCover: (Item) -> Void
     var onDelete: (Item) -> Void
 
     var body: some View {
@@ -38,6 +39,7 @@ struct ItemTable: View {
                 } else {
                     Button("Als zurückgegeben markieren") { item.activeLoan?.markReturned() }
                 }
+                Button("Cover suchen …") { onFindCover(item) }
                 Button("Wert aktualisieren") { Task { _ = await item.refreshValue() } }
                 Divider()
                 Button("Entfernen …", role: .destructive) { onDelete(item) }

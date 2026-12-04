@@ -3,7 +3,15 @@ import AppKit
 import SwiftUI
 import Vision
 
-/// Liest EAN-13/EAN-8/UPC-E (ISBN ist EAN-13) live von der Mac-Kamera.
+private final class OCRRequestFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var wanted = false
+    func request() { lock.lock(); wanted = true; lock.unlock() }
+    func take() -> Bool { lock.lock(); defer { lock.unlock() }; let w = wanted; wanted = false; return w }
+}
+
+/// Liest EAN-13/EAN-8/UPC-E (ISBN ist EAN-13) live von der Mac-Kamera
+/// und kann auf Knopfdruck den Text im Bild erkennen (Titel auf dem Cover).
 @MainActor
 final class ScannerModel: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     enum Status { case idle, running, denied, unavailable }
@@ -11,14 +19,17 @@ final class ScannerModel: NSObject, ObservableObject, AVCaptureVideoDataOutputSa
     let session = AVCaptureSession()
     @Published var status: Status = .idle
     @Published var lastCode: String?
+    @Published var recognizedLines: [String]?
 
     private var configured = false
     private var armed = true
+    private let ocrFlag = OCRRequestFlag()
     private let sessionQueue = DispatchQueue(label: "regal.scanner.session")
     private let videoQueue = DispatchQueue(label: "regal.scanner.video")
 
     func start() async {
         lastCode = nil
+        recognizedLines = nil
         armed = true
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized: break
@@ -37,6 +48,12 @@ final class ScannerModel: NSObject, ObservableObject, AVCaptureVideoDataOutputSa
         let s = session
         sessionQueue.async { if s.isRunning { s.stopRunning() } }
         if status == .running { status = .idle }
+    }
+
+    /// Liest den Text des nächsten Kamerabilds.
+    func readText() {
+        recognizedLines = nil
+        ocrFlag.request()
     }
 
     private func configureIfNeeded() -> Bool {
@@ -59,11 +76,33 @@ final class ScannerModel: NSObject, ObservableObject, AVCaptureVideoDataOutputSa
     nonisolated func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer,
                                    from connection: AVCaptureConnection) {
         guard let buffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+
+        if ocrFlag.take() {
+            let lines = Self.recognizeText(in: buffer)
+            Task { @MainActor in self.recognizedLines = lines }
+        }
+
         let request = VNDetectBarcodesRequest()
         request.symbologies = [.ean13, .ean8, .upce]
         try? VNImageRequestHandler(cvPixelBuffer: buffer, options: [:]).perform([request])
         guard let payload = request.results?.first?.payloadStringValue else { return }
         Task { @MainActor in self.handle(payload) }
+    }
+
+    /// Zeilen, sortiert nach Schriftgröße (große Schrift = wahrscheinlich der Titel).
+    nonisolated static func recognizeText(in buffer: CVPixelBuffer) -> [String] {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = true
+        request.recognitionLanguages = ["de-DE", "en-US"]
+        try? VNImageRequestHandler(cvPixelBuffer: buffer, options: [:]).perform([request])
+        return (request.results ?? [])
+            .compactMap { o -> (String, CGFloat)? in
+                guard let c = o.topCandidates(1).first, c.confidence > 0.4, c.string.count >= 2 else { return nil }
+                return (c.string, o.boundingBox.height)
+            }
+            .sorted { $0.1 > $1.1 }
+            .map(\.0)
     }
 
     private func handle(_ code: String) {
