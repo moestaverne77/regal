@@ -48,7 +48,6 @@ struct RootView: View {
         } detail: {
             content
                 .safeAreaInset(edge: .top, spacing: 0) { viewBar }
-                .coordinateSpace(name: "regalContent")
                 .onPreferenceChange(ItemFramesKey.self) { frameStore.frames = $0 }
                 .overlay {
                     if let viewer {

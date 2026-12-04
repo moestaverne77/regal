@@ -220,8 +220,6 @@ struct BookSceneView: NSViewRepresentable {
     let cover: Data?
     var title = ""
     var creator = ""
-    /// Fläche, in der die Regalrahmen angegeben sind (Größe dieser Ansicht).
-    var container: CGSize
     var frames: () -> [String: CGRect]
     var spineFacing: Bool
     var closing: Bool
@@ -237,8 +235,16 @@ struct BookSceneView: NSViewRepresentable {
     }
     func makeCoordinator() -> Coordinator { Coordinator() }
 
-    private func origin(for id: String) -> BookStage.Origin {
-        BookStage.origin(frame: frames()[id], container: container, spine: spineFacing)
+    /// Rechnet den Regalrahmen (Fensterkoordinaten, oben links) in die Koordinaten dieser Ansicht um –
+    /// direkt aus der Ansicht selbst, damit Seitenleiste und Titelleiste keine Rolle spielen.
+    private func origin(for id: String, in view: NSView) -> BookStage.Origin {
+        var local: CGRect?
+        if let g = frames()[id], let content = view.window?.contentView {
+            let r = view.convert(view.bounds, to: nil)                    // Ursprung unten links
+            let topLeft = CGPoint(x: r.minX, y: content.frame.height - r.maxY)
+            local = g.offsetBy(dx: -topLeft.x, dy: -topLeft.y)
+        }
+        return BookStage.origin(frame: local, container: view.bounds.size, spine: spineFacing)
     }
 
     func makeNSView(context: Context) -> SCNView {
@@ -252,7 +258,15 @@ struct BookSceneView: NSViewRepresentable {
         let c = context.coordinator
         c.book = book; c.scene = scene; c.currentID = itemID
         if animated {
-            BookStage.pullOut(book, from: origin(for: itemID))
+            // Erst nach dem ersten Layout, sonst ist die Größe der Ansicht noch 0.
+            book.isHidden = true
+            let id = itemID
+            DispatchQueue.main.async { [weak view] in
+                guard let view else { return }
+                view.layoutSubtreeIfNeeded()
+                book.isHidden = false
+                BookStage.pullOut(book, from: self.origin(for: id, in: view))
+            }
         } else {
             book.position = BookStage.restPosition
             book.eulerAngles = BookStage.restAngles
@@ -269,19 +283,19 @@ struct BookSceneView: NSViewRepresentable {
         if closing {
             guard !c.closingStarted else { return }
             c.closingStarted = true
-            if animated { BookStage.putBack(book, to: origin(for: c.currentID), completion: onClosed) } else { onClosed() }
+            if animated { BookStage.putBack(book, to: origin(for: c.currentID, in: view), completion: onClosed) } else { onClosed() }
             return
         }
 
         // Durchblättern: das alte Buch geht zurück ins Regal, das neue kommt gleichzeitig heraus.
         if itemID != c.currentID {
-            let oldOrigin = origin(for: c.currentID)
+            let oldOrigin = origin(for: c.currentID, in: view)
             let next = BookModel.node(kind: kind, cover: cover, title: title, creator: creator)
             scene.rootNode.addChildNode(next)
             if animated {
                 // Das alte Buch geht zügig zurück, das neue folgt mit kurzem Versatz – so überlappen sie kaum.
                 BookStage.putBack(book, to: oldOrigin, duration: 0.5) { book.removeFromParentNode() }
-                BookStage.pullOut(next, from: origin(for: itemID), delay: 0.22)
+                BookStage.pullOut(next, from: origin(for: itemID, in: view), delay: 0.22)
             } else {
                 book.removeFromParentNode()
                 next.position = BookStage.restPosition
