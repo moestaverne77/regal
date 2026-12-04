@@ -24,21 +24,15 @@ struct BookViewerOverlay: View {
 
     var body: some View {
         let item = request.item
-        GeometryReader { geo in
-            // Rahmen der Regalplätze liegen im Raum „regalContent“; hier relativ zu dieser Fläche umrechnen.
-            let origin = geo.frame(in: .named("regalContent")).origin
-            ZStack(alignment: .bottom) {
-                Color.black.opacity(0.42)                              // Abdunkelung, damit das Buch im Mittelpunkt steht
-                BookSceneView(itemID: item.uid, kind: item.kind, cover: item.coverData, title: item.title,
-                              creator: item.creator, container: geo.size,
-                              frames: { frames().mapValues { $0.offsetBy(dx: -origin.x, dy: -origin.y) } },
-                              spineFacing: spineFacing, closing: closing, animated: !reduceMotion,
-                              onClosed: onClose, onBackgroundClick: { closing = true })
-                    .accessibilityLabel("\(item.title), große Ansicht")
-                caption(item).padding(.bottom, 24)
-            }
+        ZStack(alignment: .bottom) {
+            Color.black.opacity(0.42)                                  // Abdunkelung, damit das Buch im Mittelpunkt steht
+            BookSceneView(itemID: item.uid, kind: item.kind, cover: item.coverData, title: item.title,
+                          creator: item.creator, frames: frames,
+                          spineFacing: spineFacing, closing: closing, animated: !reduceMotion,
+                          onClosed: onClose, onBackgroundClick: { closing = true })
+                .accessibilityLabel("\(item.title), große Ansicht")
+            caption(item).padding(.bottom, 24)
         }
-        .ignoresSafeArea()
         .transition(.opacity)
     }
 
