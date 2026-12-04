@@ -27,7 +27,7 @@ struct ContactPickerButton: NSViewRepresentable {
 
         @objc func show(_ sender: NSButton) {
             picker.delegate = self
-            picker.showRelativeToRect(sender.bounds, ofView: sender, preferredEdge: .maxY)
+            picker.showRelative(to: sender.bounds, of: sender, preferredEdge: .maxY)
         }
         func contactPicker(_ picker: CNContactPicker, didSelect contact: CNContact) { onPick(contact) }
     }
