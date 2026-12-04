@@ -1,0 +1,127 @@
+import AppKit
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// Sucht Cover neu – auch nach dem Einsortieren. Zeigt Treffer aus mehreren Quellen zur Auswahl.
+struct CoverPickerSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let item: Item
+
+    @State private var term = ""
+    @State private var candidates: [CoverCandidate] = []
+    @State private var chosen: UUID?
+    @State private var loading = false
+    @State private var showFile = false
+    @State private var message: String?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                TextField("Suchbegriff", text: $term).onSubmit { Task { await search() } }
+                Button("Suchen") { Task { await search() } }.disabled(loading)
+            }
+            .padding()
+
+            Group {
+                if loading {
+                    ProgressView("Suche in mehreren Quellen …")
+                } else if candidates.isEmpty {
+                    ContentUnavailableView("Keine Cover gefunden", systemImage: "photo",
+                                           description: Text("Ändere den Suchbegriff, wähle eine Datei oder füge ein Bild aus der Zwischenablage ein."))
+                } else {
+                    ScrollView {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 16)], spacing: 16) {
+                            ForEach(candidates) { c in
+                                VStack(spacing: 4) {
+                                    Image(nsImage: NSImage(data: c.data) ?? NSImage())
+                                        .resizable().scaledToFit()
+                                        .frame(height: 130)
+                                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                                        .overlay {
+                                            if chosen == c.id {
+                                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                                    .strokeBorder(Color.accentColor, lineWidth: 3)
+                                            }
+                                        }
+                                    Text("\(c.source) · \(Int(c.size.width))×\(Int(c.size.height))")
+                                        .font(.caption2).foregroundStyle(.secondary)
+                                }
+                                .onTapGesture(count: 2) { chosen = c.id; apply() }
+                                .onTapGesture { chosen = c.id }
+                                .accessibilityElement(children: .combine)
+                                .accessibilityLabel("Cover von \(c.source)")
+                                .accessibilityAddTraits(chosen == c.id ? [.isButton, .isSelected] : .isButton)
+                            }
+                        }
+                        .padding()
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            if let message { Text(message).font(.callout).foregroundStyle(.secondary).padding(.bottom, 8) }
+            Divider()
+            HStack {
+                Button("Datei wählen …", systemImage: "folder") { showFile = true }
+                Button("Einfügen", systemImage: "doc.on.clipboard") { pasteFromClipboard() }
+                Button("Im Browser suchen", systemImage: "safari") { openBrowser() }
+                Spacer()
+                if item.coverData != nil {
+                    Button("Cover entfernen", role: .destructive) { item.coverData = nil; dismiss() }
+                }
+                Button("Abbrechen", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Übernehmen") { apply() }.keyboardShortcut(.defaultAction).disabled(chosen == nil)
+            }
+            .padding()
+        }
+        .frame(width: 660, height: 540)
+        .task {
+            term = "\(item.title) \(item.creator)".trimmingCharacters(in: .whitespaces)
+            await search()
+        }
+        .fileImporter(isPresented: $showFile, allowedContentTypes: [.image]) { result in
+            guard case .success(let url) = result else { return }
+            let granted = url.startAccessingSecurityScopedResource()
+            defer { if granted { url.stopAccessingSecurityScopedResource() } }
+            if let data = try? Data(contentsOf: url) { addOwn(data) } else { message = "Datei konnte nicht gelesen werden." }
+        }
+    }
+
+    private func search() async {
+        loading = true; message = nil; chosen = nil
+        candidates = await CoverFinder().candidates(barcode: item.barcode, query: term, kind: item.kind)
+        chosen = candidates.first?.id
+        loading = false
+    }
+
+    private func apply() {
+        guard let c = candidates.first(where: { $0.id == chosen }) else { return }
+        item.coverData = c.data
+        dismiss()
+    }
+
+    private func addOwn(_ data: Data) {
+        guard let image = NSImage(data: data), let rep = image.representations.first else {
+            message = "Das ist kein lesbares Bild."; return
+        }
+        let c = CoverCandidate(source: "Eigenes Bild", data: data,
+                               size: CGSize(width: rep.pixelsWide, height: rep.pixelsHigh))
+        candidates.insert(c, at: 0)
+        chosen = c.id
+    }
+
+    private func pasteFromClipboard() {
+        guard let image = NSImage(pasteboard: .general), let tiff = image.tiffRepresentation,
+              let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) else {
+            message = "In der Zwischenablage liegt kein Bild."; return
+        }
+        addOwn(png)
+    }
+
+    private func openBrowser() {
+        var c = URLComponents(string: "https://www.google.com/search")!
+        c.queryItems = [URLQueryItem(name: "tbm", value: "isch"), URLQueryItem(name: "q", value: term + " Cover")]
+        if let url = c.url { NSWorkspace.shared.open(url) }
+        message = "Bild im Browser kopieren (Rechtsklick › Bild kopieren) und hier auf „Einfügen“ klicken."
+    }
+}

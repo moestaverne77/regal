@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 enum MediaKind: String, Codable, CaseIterable, Identifiable {
-    case book, lp, cd, dvd, bluray, other
+    case book, lp, cd, dvd, bluray, game, other
     var id: String { rawValue }
 
     var title: String {
@@ -12,6 +12,7 @@ enum MediaKind: String, Codable, CaseIterable, Identifiable {
         case .cd: "CDs"
         case .dvd: "DVDs"
         case .bluray: "Blu-rays"
+        case .game: "Spiele"
         case .other: "Sonstiges"
         }
     }
@@ -22,6 +23,7 @@ enum MediaKind: String, Codable, CaseIterable, Identifiable {
         case .cd: "CD"
         case .dvd: "DVD"
         case .bluray: "Blu-ray"
+        case .game: "Spiel"
         case .other: "Sonstiges"
         }
     }
@@ -32,6 +34,7 @@ enum MediaKind: String, Codable, CaseIterable, Identifiable {
         case .cd: "opticaldisc"
         case .dvd: "film"
         case .bluray: "film.stack"
+        case .game: "gamecontroller"
         case .other: "shippingbox"
         }
     }
@@ -41,6 +44,7 @@ enum MediaKind: String, Codable, CaseIterable, Identifiable {
         case .book: 0.66
         case .lp, .cd, .other: 1
         case .dvd, .bluray: 0.72
+        case .game: 0.8
         }
     }
     static func from(label: String) -> MediaKind? {
@@ -74,6 +78,7 @@ enum ReadStatus: String, CaseIterable, Identifiable {
         case .book: verb = ("Ungelesen", "Lese ich gerade", "Gelesen")
         case .lp, .cd: verb = ("Ungehört", "Höre ich gerade", "Gehört")
         case .dvd, .bluray: verb = ("Ungesehen", "Sehe ich gerade", "Gesehen")
+        case .game: verb = ("Ungespielt", "Spiele ich gerade", "Durchgespielt")
         case .other: verb = ("Offen", "In Benutzung", "Erledigt")
         }
         switch self {

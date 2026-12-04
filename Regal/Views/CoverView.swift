@@ -5,7 +5,7 @@ private enum CoverCache {
     static let cache = NSCache<NSString, NSImage>()
     static func image(for item: Item) -> NSImage? {
         guard let data = item.coverData else { return nil }
-        let key = "\(item.persistentModelID.hashValue)-\(data.count)" as NSString
+        let key = "\(item.persistentModelID.hashValue)-\(data.count)-\(data.prefix(64).hashValue)" as NSString
         if let hit = cache.object(forKey: key) { return hit }
         guard let img = NSImage(data: data) else { return nil }
         cache.setObject(img, forKey: key)

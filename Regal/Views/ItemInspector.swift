@@ -30,6 +30,7 @@ struct RatingView: View {
 struct ItemInspector: View {
     @Bindable var item: Item
     var onLend: () -> Void
+    var onFindCover: () -> Void
     @State private var isRefreshing = false
     @State private var valueError: String?
 
@@ -42,6 +43,7 @@ struct ItemInspector: View {
                     Spacer()
                 }
                 .listRowBackground(Color.clear)
+                Button(item.coverData == nil ? "Cover suchen …" : "Anderes Cover suchen …", systemImage: "photo.badge.magnifyingglass", action: onFindCover)
                 if item.isWishlist {
                     Button("In Besitz übernehmen", systemImage: "checkmark.circle") { item.isWishlist = false }
                 }

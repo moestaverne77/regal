@@ -13,6 +13,7 @@ struct ItemDraft: Identifiable, Hashable {
     var summary = ""
     var barcode = ""
     var coverURL: URL?
+    var moreCovers: [URL] = []
     var discogsID: Int?
     var source = ""
 }
@@ -52,7 +53,7 @@ struct LookupService {
         } else {
             async let books: [ItemDraft] = (kind == nil || kind == .book) ? googleBooks("intitle:\(q)") : []
             async let music: [ItemDraft] = (kind == nil || kind == .cd || kind == .lp) ? musicSearch(q, kind: kind) : []
-            async let films: [ItemDraft] = (kind == nil || [.dvd, .bluray, .other].contains(kind!)) ? upcItemDB(search: q) : []
+            async let films: [ItemDraft] = (kind == nil || [.dvd, .bluray, .game, .other].contains(kind!)) ? upcItemDB(search: q) : []
             found = await books + music + films
         }
         if let kind, kind != .book {
@@ -63,7 +64,11 @@ struct LookupService {
     }
 
     func coverData(from url: URL) async -> Data? {
-        var request = URLRequest(url: url)
+        var secure = url
+        if url.scheme == "http", var c = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+            c.scheme = "https"; secure = c.url ?? url
+        }
+        var request = URLRequest(url: secure)
         if let host = url.host, host.hasSuffix("discogs.com"), let token = Keychain.get("discogsToken"), !token.isEmpty {
             request.setValue("Discogs token=\(token)", forHTTPHeaderField: "Authorization")
         }
@@ -246,7 +251,9 @@ struct LookupService {
     private func upcDraft(_ i: UPCItem) -> ItemDraft? {
         guard let title = i.title else { return nil }
         let t = title.lowercased()
+        let platforms = ["ps2", "ps3", "ps4", "ps5", "playstation", "xbox", "nintendo", "wii", "(pc)", "pc-spiel", "pc game"]
         let kind: MediaKind =
+            platforms.contains(where: { t.contains($0) }) ? .game :
             t.contains("blu-ray") || t.contains("bluray") || t.contains("blu ray") ? .bluray :
             t.contains("dvd") ? .dvd :
             t.contains("vinyl") || t.contains(" lp") ? .lp :
@@ -256,20 +263,22 @@ struct LookupService {
         d.genre = i.category?.components(separatedBy: ">").last?.trimmingCharacters(in: .whitespaces) ?? ""
         d.summary = i.description ?? ""
         d.barcode = i.ean ?? ""
-        d.coverURL = i.images?.first.flatMap(URL.init(string:))
+        let imgs = (i.images ?? []).map { $0.replacingOccurrences(of: "http://", with: "https://") }.compactMap(URL.init(string:))
+        d.coverURL = imgs.first
+        d.moreCovers = Array(imgs.dropFirst().prefix(3))
         d.source = "UPCitemdb"
         return d
     }
 
     // MARK: Helfer
 
-    private func makeURL(_ base: String, _ query: [String: String]) -> URL? {
+    func makeURL(_ base: String, _ query: [String: String]) -> URL? {
         var c = URLComponents(string: base)
         c?.queryItems = query.map { URLQueryItem(name: $0.key, value: $0.value) }
         return c?.url
     }
 
-    private func fetch<T: Decodable>(_ url: URL) async -> T? {
+    func fetch<T: Decodable>(_ url: URL) async -> T? {
         guard let (data, resp) = try? await Self.session.data(from: url),
               (resp as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         return try? JSONDecoder().decode(T.self, from: data)

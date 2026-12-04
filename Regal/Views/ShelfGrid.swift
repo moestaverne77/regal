@@ -6,6 +6,7 @@ struct ShelfGrid: View {
     @Binding var selection: PersistentIdentifier?
     var onOpen: () -> Void
     var onLend: (Item) -> Void
+    var onFindCover: (Item) -> Void
     var onDelete: (Item) -> Void
 
     var body: some View {
@@ -24,6 +25,7 @@ struct ShelfGrid: View {
                                     item.activeLoan?.markReturned()
                                 }
                             }
+                            Button("Cover suchen …", systemImage: "photo.badge.magnifyingglass") { onFindCover(item) }
                             Button("Wert aktualisieren", systemImage: "eurosign.circle") {
                                 Task { _ = await item.refreshValue() }
                             }
