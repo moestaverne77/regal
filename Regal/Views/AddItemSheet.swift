@@ -82,12 +82,12 @@ struct AddItemSheet: View {
                 Spacer()
                 Toggle("Wunschliste", isOn: $asWishlist).toggleStyle(.checkbox)
                     .disabled(borrowedFrom != nil)
+                    .help("Nur vormerken, nicht im Besitz")
                 Toggle("Geliehen", isOn: Binding(get: { borrowedFrom != nil }, set: { borrowedFrom = $0 ? "" : nil; if $0 { asWishlist = false } }))
                     .toggleStyle(.checkbox)
                 if let from = borrowedFrom {
                     TextField("von wem?", text: Binding(get: { from }, set: { borrowedFrom = $0 })).frame(width: 130)
                 }
-                    .help("Nur vormerken, nicht im Besitz")
                 Button("Abbrechen", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Zum Regal hinzufügen") { Task { await add() } }
                     .keyboardShortcut(.defaultAction)
