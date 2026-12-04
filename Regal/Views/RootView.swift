@@ -71,7 +71,7 @@ struct RootView: View {
                 }
                 .help("Artikel hinzufügen")
             }
-            ToolbarItemGroup {
+            ToolbarItem(placement: .principal) {
                 Picker("Ansicht", selection: $layout) {
                     Label("Regal", systemImage: "square.grid.2x2").tag(ShelfLayout.shelf)
                     Label("3D-Regal", systemImage: "cube").tag(ShelfLayout.shelf3D)
@@ -79,7 +79,11 @@ struct RootView: View {
                     Label("Liste", systemImage: "list.bullet").tag(ShelfLayout.table)
                 }
                 .pickerStyle(.segmented)
+                .labelStyle(.iconOnly)
+                .help("Ansicht: Regal, 3D-Regal, Buchrücken oder Liste")
                 .disabled(filter == .stats || filter == .recommendations)
+            }
+            ToolbarItemGroup {
                 Menu("Sortieren", systemImage: "arrow.up.arrow.down") {
                     Picker("Sortieren nach", selection: $sortKey) {
                         ForEach(SortKey.allCases) { Text($0.label).tag($0) }
