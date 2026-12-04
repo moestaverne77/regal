@@ -177,6 +177,7 @@ struct SpineShelfView: View {
                 ItemContextMenu(targets: selection.contains(item.id) ? selectedItems : [item],
                                 onLend: onLend, onFindCover: onFindCover, onDelete: onDelete)
             }
+            .reportFrame(item.uid)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([item.title, item.creator].filter { !$0.isEmpty }.joined(separator: ", "))
             .accessibilityHint("Zieht das Buch aus dem Regal und öffnet die große Ansicht")

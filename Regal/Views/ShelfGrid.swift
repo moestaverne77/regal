@@ -96,6 +96,7 @@ struct ShelfGrid: View {
                 ItemContextMenu(targets: selection.contains(item.id) ? selectedItems : [item],
                                 onLend: onLend, onFindCover: onFindCover, onDelete: onDelete)
             }
+            .reportFrame(item.uid)
             .help(item.title)
             .accessibilityElement(children: .combine)
             .accessibilityLabel([item.title, item.creator].filter { !$0.isEmpty }.joined(separator: ", "))
