@@ -61,7 +61,7 @@ struct RootView: View {
                 .navigationSubtitle(workStatus ?? subtitle)
         }
         .searchable(text: $query, placement: .sidebar, prompt: "Regal durchsuchen")
-        .toolbar(id: "regal.main.v2") {
+        .toolbar(id: "regal.main.v3") {
             ToolbarItem(id: "add", placement: .primaryAction) {
                 Menu {
                     Button("Einzeln scannen oder suchen …") { showAdd = true }
@@ -75,15 +75,15 @@ struct RootView: View {
                 .help("Artikel hinzufügen")
             }
             .defaultCustomization(.visible)
-            ToolbarItem(id: "layout.shelf", placement: .primaryAction) { layoutButton(.shelf, "Regal", "square.grid.2x2") }
+            ToolbarItem(id: "layout.shelf", placement: .automatic) { layoutButton(.shelf, "Regal", "square.grid.2x2") }
                 .defaultCustomization(.visible)
-            ToolbarItem(id: "layout.shelf3D", placement: .primaryAction) { layoutButton(.shelf3D, "3D-Regal", "cube") }
+            ToolbarItem(id: "layout.shelf3D", placement: .automatic) { layoutButton(.shelf3D, "3D-Regal", "cube") }
                 .defaultCustomization(.visible)
-            ToolbarItem(id: "layout.spines", placement: .primaryAction) { layoutButton(.spines, "Buchrücken", "books.vertical") }
+            ToolbarItem(id: "layout.spines", placement: .automatic) { layoutButton(.spines, "Buchrücken", "books.vertical") }
                 .defaultCustomization(.visible)
-            ToolbarItem(id: "layout.table", placement: .primaryAction) { layoutButton(.table, "Liste", "list.bullet") }
+            ToolbarItem(id: "layout.table", placement: .automatic) { layoutButton(.table, "Liste", "list.bullet") }
                 .defaultCustomization(.visible)
-            ToolbarItem(id: "sort", placement: .primaryAction) {
+            ToolbarItem(id: "sort", placement: .automatic) {
                 Menu("Sortieren", systemImage: "arrow.up.arrow.down") {
                     Picker("Sortieren nach", selection: $sortKey) {
                         ForEach(SortKey.allCases) { Text($0.label).tag($0) }
@@ -92,7 +92,7 @@ struct RootView: View {
                 }
                 .disabled(filter == .stats || filter == .recommendations)
             }
-            ToolbarItem(id: "more", placement: .primaryAction) {
+            ToolbarItem(id: "more", placement: .automatic) {
                 Menu("Mehr", systemImage: "ellipsis.circle") {
                     Button("Backup exportieren (JSON) …") { export(json: true) }
                     Button("Als Tabelle exportieren (CSV) …") { export(json: false) }
