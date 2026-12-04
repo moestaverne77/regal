@@ -1,0 +1,226 @@
+import AppKit
+import SwiftData
+import SwiftUI
+
+struct AddItemSheet: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    var startAsWishlist = false
+    var onAdded: (Item) -> Void
+    @Query private var existing: [Item]
+    @AppStorage("rapidScan") private var rapid = false
+    @State private var asWishlist = false
+
+    enum Mode: String, CaseIterable { case camera = "Kamera", search = "Suche" }
+
+    @State private var mode: Mode = .camera
+    @State private var kindFilter: MediaKind?
+    @State private var query = ""
+    @State private var results: [ItemDraft] = []
+    @State private var chosen: ItemDraft.ID?
+    @State private var isLoading = false
+    @State private var message: String?
+    @StateObject private var scanner = ScannerModel()
+    private let lookup = LookupService()
+
+    private var selectedDraft: ItemDraft? { results.first { $0.id == chosen } }
+
+    private func duplicate(of d: ItemDraft) -> Item? {
+        existing.first { e in
+            !e.isWishlist && ((!d.barcode.isEmpty && e.barcode == d.barcode) ||
+                (e.title.localizedCaseInsensitiveCompare(d.title) == .orderedSame
+                 && e.creator.localizedCaseInsensitiveCompare(d.creator) == .orderedSame))
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Picker("Modus", selection: $mode) {
+                    ForEach(Mode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented).labelsHidden().frame(width: 180)
+                if mode == .camera { Toggle("Schnell-Scan", isOn: $rapid).toggleStyle(.checkbox)
+                    .help("Fügt gefundene Artikel sofort hinzu und scannt weiter") }
+                Spacer()
+                Picker("Typ", selection: $kindFilter) {
+                    Text("Alle Typen").tag(MediaKind?.none)
+                    ForEach(MediaKind.allCases) { Text($0.singular).tag(MediaKind?.some($0)) }
+                }
+                .frame(width: 180)
+            }
+            .padding()
+
+            Group {
+                if !results.isEmpty { resultList }
+                else if mode == .camera { cameraPane }
+                else { searchPane }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            if let d = selectedDraft, let dup = duplicate(of: d) {
+                Label("Schon im Regal: „\(dup.title)“. Du kannst es trotzdem ein zweites Mal anlegen.",
+                      systemImage: "exclamationmark.triangle")
+                    .font(.callout).foregroundStyle(.orange).padding(.bottom, 8)
+            }
+            if let message {
+                Text(message).font(.callout).foregroundStyle(.secondary).padding(.bottom, 8)
+            }
+            Divider()
+            HStack {
+                if !results.isEmpty {
+                    Button("Neue Suche") { reset() }
+                } else if message != nil {
+                    Button("Manuell anlegen") { manualDraft() }
+                }
+                if isLoading { ProgressView().controlSize(.small) }
+                Spacer()
+                Toggle("Wunschliste", isOn: $asWishlist).toggleStyle(.checkbox)
+                    .help("Nur vormerken, nicht im Besitz")
+                Button("Abbrechen", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Zum Regal hinzufügen") { Task { await add() } }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(selectedDraft == nil || isLoading)
+            }
+            .padding()
+        }
+        .frame(width: 580, height: 540)
+        .task(id: "\(mode.rawValue)-\(results.isEmpty)") {
+            if mode == .camera && results.isEmpty { await scanner.start() } else { scanner.stop() }
+        }
+        .onChange(of: scanner.lastCode) { _, code in
+            if let code { Task { await runSearch(code) } }
+        }
+        .onAppear { asWishlist = startAsWishlist }
+        .onDisappear { scanner.stop() }
+    }
+
+    // MARK: Panes
+
+    private var cameraPane: some View {
+        Group {
+            switch scanner.status {
+            case .denied:
+                ContentUnavailableView {
+                    Label("Kein Kamerazugriff", systemImage: "camera.fill")
+                } description: {
+                    Text("Erlaube Regal den Zugriff in den Systemeinstellungen unter Datenschutz & Sicherheit › Kamera.")
+                } actions: {
+                    Button("Systemeinstellungen öffnen") {
+                        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera")!)
+                    }
+                    Button("Stattdessen suchen") { mode = .search }
+                }
+            case .unavailable:
+                ContentUnavailableView("Keine Kamera gefunden", systemImage: "video.slash",
+                                       description: Text("Nutze die Suche per Titel, EAN oder ISBN."))
+            default:
+                CameraPreview(session: scanner.session)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .overlay(alignment: .bottom) { hint.padding(14) }
+                    .padding(.horizontal)
+            }
+        }
+    }
+
+    @ViewBuilder private var hint: some View {
+        let label = Label(isLoading ? "Suche …" : "Strichcode vor die Kamera halten", systemImage: "barcode.viewfinder")
+            .font(.callout)
+            .padding(.horizontal, 12).padding(.vertical, 7)
+        // Kompaktes, schwebendes Steuerelement über Medien: legitimer Einsatz von Glas.
+        if #available(macOS 26.0, *) {
+            label.glassEffect(.regular, in: .capsule)
+        } else {
+            label.background(.regularMaterial, in: .capsule)
+        }
+    }
+
+    private var searchPane: some View {
+        VStack(spacing: 12) {
+            Spacer()
+            Image(systemName: "magnifyingglass").font(.system(size: 36)).foregroundStyle(.secondary)
+            TextField("Titel, EAN oder ISBN", text: $query)
+                .textFieldStyle(.roundedBorder)
+                .frame(maxWidth: 360)
+                .onSubmit { Task { await runSearch(query) } }
+            Button("Suchen") { Task { await runSearch(query) } }
+                .disabled(query.trimmingCharacters(in: .whitespaces).isEmpty || isLoading)
+            Spacer()
+        }
+    }
+
+    private var resultList: some View {
+        List(results, selection: $chosen) { draft in
+            HStack(spacing: 12) {
+                AsyncImage(url: draft.coverURL) { phase in
+                    if let image = phase.image { image.resizable().scaledToFill() }
+                    else { Rectangle().fill(.quaternary).overlay { Image(systemName: draft.kind.symbol).foregroundStyle(.secondary) } }
+                }
+                .frame(width: 40, height: 52)
+                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(draft.title).lineLimit(2)
+                    Text([draft.creator, draft.year.map(String.init), kindFilter?.singular ?? draft.kind.singular]
+                        .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    if duplicate(of: draft) != nil {
+                        Label("Bereits im Regal", systemImage: "exclamationmark.triangle").font(.caption2).foregroundStyle(.orange)
+                    } else {
+                        Text(draft.source).font(.caption2).foregroundStyle(.tertiary)
+                    }
+                }
+            }
+            .tag(draft.id)
+        }
+        .listStyle(.inset)
+    }
+
+    // MARK: Aktionen
+
+    private func runSearch(_ text: String) async {
+        isLoading = true; message = nil
+        let found = await lookup.search(text, kind: kindFilter)
+        isLoading = false
+        if found.isEmpty {
+            query = text
+            message = "Nichts gefunden. Prüfe die Eingabe oder lege den Artikel manuell an."
+            if mode == .camera { mode = .search }
+        } else if rapid, mode == .camera, let first = found.first, duplicate(of: first) == nil {
+            await add(first, close: false)
+        } else {
+            results = found
+            chosen = found.first?.id
+        }
+    }
+
+    private func reset(message newMessage: String? = nil) {
+        results = []; chosen = nil; message = newMessage
+        if mode == .camera { Task { await scanner.start() } }
+    }
+
+    private func manualDraft() {
+        var d = ItemDraft(title: query, kind: kindFilter ?? .other)
+        if query.allSatisfy(\.isNumber) { d.title = ""; d.barcode = query }
+        d.source = "Manuell"
+        results = [d]; chosen = d.id; message = nil
+    }
+
+    private func add() async {
+        guard let draft = selectedDraft else { return }
+        await add(draft, close: true)
+    }
+
+    private func add(_ draft: ItemDraft, close: Bool) async {
+        isLoading = true
+        var cover: Data?
+        if let url = draft.coverURL { cover = await lookup.coverData(from: url) }
+        let item = Item.make(from: draft, kind: kindFilter ?? draft.kind, cover: cover)
+        item.isWishlist = asWishlist
+        if item.title.isEmpty { item.title = "Ohne Titel" }
+        context.insert(item)
+        try? context.save()
+        onAdded(item)
+        isLoading = false
+        if close { dismiss() } else { reset(message: "✓ „\(item.title)“ hinzugefügt – nächsten Code scannen") }
+    }
+}

@@ -1,0 +1,39 @@
+# Regal
+
+Virtuelles Regal für Bücher, LPs, CDs, DVDs, Blu-rays und mehr (SwiftUI, SwiftData, macOS 26+).
+Gestaltung nach den „macOS Golden Gate“-Regeln (kein App-in-der-App, keine verschachtelten Karten,
+Glas nur in Systemleisten und schwebenden Steuerelementen).
+
+## Starten
+
+```bash
+brew install xcodegen
+xcodegen generate
+open Regal.xcodeproj
+```
+
+In Xcode unter *Signing & Capabilities* ein Team wählen, dann ⌘R.
+
+## Datenquellen
+
+| Zweck | Quelle | Schlüssel nötig |
+|---|---|---|
+| Bücher (ISBN/Titel) | Google Books, Open Library | nein |
+| CD/LP (EAN/Titel) | Discogs (bevorzugt), MusicBrainz + Cover Art Archive (Fallback) | Discogs-Token, optional |
+| DVD/Blu-ray/Sonstiges | UPCitemdb (Testschnittstelle, limitiert) | nein |
+| Marktwert | eBay Browse API (aktive Angebote) | ja, in den Einstellungen |
+
+## Funktionen
+
+Kamera-Scan (mit Schnell-Scan), Suche, Duplikat-Warnung, Wunschliste, Verleih mit Rückgabe-Erinnerung
+und Nachricht an den Kontakt, Zustand/Kaufpreis/Standort/Tags, Lese- und Hörstatus mit Bewertung,
+intelligente Sammlungen, Preis-Verlauf und Statistik, Verkaufstext, JSON-Backup, CSV-Export und -Import
+(auch Goodreads und Discogs), Spotlight, Siri/Kurzbefehle („Was habe ich in Regal verliehen“).
+
+## iCloud-Sync (optional)
+
+1. In Xcode: Target *Regal* › *Signing & Capabilities* › *+ Capability* › **iCloud** › *CloudKit* ankreuzen und einen Container anlegen.
+2. In der App: Einstellungen › „Über iCloud synchronisieren“ aktivieren, App neu starten.
+
+Ohne diese Schritte läuft die App rein lokal. Der Sync ist bewusst nicht in `project.yml` aktiviert,
+weil der Build sonst ohne bezahltes Entwicklerkonto scheitert.

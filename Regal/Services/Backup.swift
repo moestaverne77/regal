@@ -1,0 +1,194 @@
+import AppKit
+import SwiftData
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct ExportDocument: FileDocument {
+    static var readableContentTypes: [UTType] { [.json, .commaSeparatedText] }
+    var data: Data
+    init(data: Data) { self.data = data }
+    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
+}
+
+// MARK: JSON-Backup (vollständig, inkl. Cover und Verleih)
+
+private struct BackupFile: Codable { var version = 1; var items: [BackupItem] }
+private struct BackupLoan: Codable {
+    var uid: String, contactName: String, contactID: String?, lentAt: Date, dueAt: Date?, returnedAt: Date?
+}
+private struct BackupItem: Codable {
+    var uid: String, title: String, kind: String, creator: String, genre: String, publisher: String
+    var barcode: String, discogsID: Int?, year: Int?, pageCount: Int?, summary: String, notes: String
+    var addedAt: Date, condition: String, purchasePrice: Double?, purchaseDate: Date?, location: String
+    var tags: String, status: String, rating: Int, isWishlist: Bool, forSale: Bool
+    var valueMedian: Double?, valueUpdatedAt: Date?, cover: Data?
+    var loans: [BackupLoan]
+}
+
+enum Backup {
+    static func exportJSON(_ items: [Item]) throws -> Data {
+        let file = BackupFile(items: items.map { i in
+            BackupItem(uid: i.uid, title: i.title, kind: i.kindRaw, creator: i.creator, genre: i.genre, publisher: i.publisher,
+                       barcode: i.barcode, discogsID: i.discogsID, year: i.year, pageCount: i.pageCount, summary: i.summary,
+                       notes: i.notes, addedAt: i.addedAt, condition: i.conditionRaw, purchasePrice: i.purchasePrice,
+                       purchaseDate: i.purchaseDate, location: i.location, tags: i.tagsRaw, status: i.statusRaw,
+                       rating: i.rating, isWishlist: i.isWishlist, forSale: i.forSale, valueMedian: i.valueMedian,
+                       valueUpdatedAt: i.valueUpdatedAt, cover: i.coverData,
+                       loans: i.loans.map { BackupLoan(uid: $0.uid, contactName: $0.contactName, contactID: $0.contactID,
+                                                       lentAt: $0.lentAt, dueAt: $0.dueAt, returnedAt: $0.returnedAt) })
+        })
+        let enc = JSONEncoder()
+        enc.dateEncodingStrategy = .iso8601
+        enc.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return try enc.encode(file)
+    }
+
+    /// Fügt nur Artikel hinzu, die es (per uid) noch nicht gibt.
+    @MainActor
+    static func importJSON(_ data: Data, existing: [Item], into context: ModelContext) throws -> Int {
+        let dec = JSONDecoder()
+        dec.dateDecodingStrategy = .iso8601
+        let file = try dec.decode(BackupFile.self, from: data)
+        let known = Set(existing.map(\.uid))
+        var added = 0
+        for b in file.items where !known.contains(b.uid) {
+            let item = Item(title: b.title, kind: MediaKind(rawValue: b.kind) ?? .other)
+            item.uid = b.uid; item.creator = b.creator; item.genre = b.genre; item.publisher = b.publisher
+            item.barcode = b.barcode; item.discogsID = b.discogsID; item.year = b.year; item.pageCount = b.pageCount
+            item.summary = b.summary; item.notes = b.notes; item.addedAt = b.addedAt; item.conditionRaw = b.condition
+            item.purchasePrice = b.purchasePrice; item.purchaseDate = b.purchaseDate; item.location = b.location
+            item.tagsRaw = b.tags; item.statusRaw = b.status; item.rating = b.rating; item.isWishlist = b.isWishlist
+            item.forSale = b.forSale; item.valueMedian = b.valueMedian; item.valueUpdatedAt = b.valueUpdatedAt
+            item.coverData = b.cover
+            context.insert(item)
+            for l in b.loans {
+                let loan = Loan(item: item, contactName: l.contactName, contactID: l.contactID, lentAt: l.lentAt, dueAt: l.dueAt)
+                loan.uid = l.uid; loan.returnedAt = l.returnedAt
+                context.insert(loan)
+            }
+            added += 1
+        }
+        return added
+    }
+}
+
+// MARK: CSV
+
+enum CSV {
+    static func escape(_ s: String) -> String {
+        s.contains(where: { [",", "\"", "\n", "\r"].contains($0) }) ? "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\"" : s
+    }
+
+    static func export(_ items: [Item]) -> Data {
+        let header = ["Title", "Creator", "Type", "Genre", "Publisher", "Barcode", "Year", "Pages", "Condition", "Location",
+                      "Tags", "PurchasePrice", "PurchaseDate", "Value", "Wishlist", "ForSale", "LentTo"]
+        var lines = [header.joined(separator: ",")]
+        for i in items {
+            let row: [String] = [i.title, i.creator, i.kind.singular, i.genre, i.publisher, i.barcode,
+                                 i.year.map(String.init) ?? "", i.pageCount.map(String.init) ?? "", i.condition.label, i.location,
+                                 i.tagsRaw, i.purchasePrice.map { String($0) } ?? "",
+                                 i.purchaseDate?.formatted(.iso8601.year().month().day()) ?? "",
+                                 i.valueMedian.map { String(format: "%.2f", $0) } ?? "", i.isWishlist ? "yes" : "",
+                                 i.forSale ? "yes" : "", i.activeLoan?.contactName ?? ""]
+            lines.append(row.map(escape).joined(separator: ","))
+        }
+        return Data(("\u{FEFF}" + lines.joined(separator: "\n")).utf8)   // BOM: Excel erkennt UTF-8
+    }
+
+    static func parse(_ text: String) -> [[String]] {
+        var rows: [[String]] = [], row: [String] = [], field = ""
+        var inQuotes = false
+        let chars = Array(text.replacingOccurrences(of: "\u{FEFF}", with: ""))
+        var i = 0
+        while i < chars.count {
+            let c = chars[i]
+            if inQuotes {
+                if c == "\"" {
+                    if i + 1 < chars.count, chars[i + 1] == "\"" { field.append("\""); i += 1 } else { inQuotes = false }
+                } else { field.append(c) }
+            } else {
+                switch c {
+                case "\"": inQuotes = true
+                case ",": row.append(field); field = ""
+                case "\n", "\r\n", "\r":
+                    row.append(field); field = ""
+                    if !(row.count == 1 && row[0].isEmpty) { rows.append(row) }
+                    row = []
+                default: field.append(c)
+                }
+            }
+            i += 1
+        }
+        if !field.isEmpty || !row.isEmpty { row.append(field); rows.append(row) }
+        return rows
+    }
+
+    /// Erkennt Goodreads-, Discogs- und eigene Exporte anhand der Spaltennamen.
+    @MainActor
+    static func importItems(_ text: String, into context: ModelContext) -> Int {
+        let rows = parse(text)
+        guard let head = rows.first else { return 0 }
+        let h = head.map { $0.lowercased().trimmingCharacters(in: .whitespaces) }
+        func val(_ names: [String], _ row: [String]) -> String {
+            for n in names { if let i = h.firstIndex(of: n), i < row.count, !row[i].isEmpty { return row[i] } }
+            return ""
+        }
+        func digits(_ s: String) -> String { s.filter { $0.isNumber || $0 == "X" } }
+        let hasAuthor = h.contains("author"), hasArtist = h.contains("artist")
+        var added = 0
+        for row in rows.dropFirst() {
+            let title = val(["title"], row)
+            guard !title.isEmpty else { continue }
+            let format = val(["format"], row).lowercased()
+            let kind = MediaKind.from(label: val(["type"], row)) ??
+                (hasAuthor ? .book : hasArtist ? (format.contains("vinyl") || format.contains("lp") ? .lp : .cd) : .other)
+            let item = Item(title: title, kind: kind)
+            item.creator = val(["creator", "author", "artist"], row)
+            item.genre = val(["genre"], row)
+            item.publisher = val(["publisher", "label"], row)
+            item.barcode = digits(val(["barcode", "isbn13", "isbn", "ean"], row))
+            item.year = Int(val(["year", "year published", "original publication year", "released"], row).prefix(4))
+            item.pageCount = Int(val(["pages", "number of pages"], row))
+            item.location = val(["location"], row)
+            item.tagsRaw = val(["tags"], row)
+            item.purchasePrice = Double(val(["purchaseprice"], row))
+            item.isWishlist = val(["wishlist"], row) == "yes" || val(["exclusive shelf"], row) == "to-read"
+            item.forSale = val(["forsale"], row) == "yes"
+            if let r = Int(val(["my rating"], row)), (1...5).contains(r) { item.rating = r }
+            if val(["exclusive shelf"], row) == "read" { item.status = .done }
+            if let c = Condition.allCases.first(where: { $0.label == val(["condition"], row) }) { item.condition = c }
+            context.insert(item)
+            added += 1
+        }
+        return added
+    }
+}
+
+// MARK: Fehlende Cover und Daten ergänzen
+
+@MainActor
+enum Enrichment {
+    static func run(_ items: [Item], progress: @escaping (Int, Int) -> Void) async -> Int {
+        let lookup = LookupService()
+        let todo = items.filter { $0.coverData == nil }
+        var filled = 0
+        for (n, item) in todo.enumerated() {
+            progress(n + 1, todo.count)
+            let q = item.barcode.isEmpty ? "\(item.title) \(item.creator)".trimmingCharacters(in: .whitespaces) : item.barcode
+            guard let draft = await lookup.search(q, kind: item.kind).first else { continue }
+            if let url = draft.coverURL { item.coverData = await lookup.coverData(from: url) }
+            if item.creator.isEmpty { item.creator = draft.creator }
+            if item.genre.isEmpty { item.genre = draft.genre }
+            if item.publisher.isEmpty { item.publisher = draft.publisher }
+            if item.summary.isEmpty { item.summary = draft.summary }
+            if item.year == nil { item.year = draft.year }
+            if item.pageCount == nil { item.pageCount = draft.pageCount }
+            if item.barcode.isEmpty { item.barcode = draft.barcode }
+            if item.discogsID == nil { item.discogsID = draft.discogsID }
+            filled += 1
+            try? await Task.sleep(for: .milliseconds(1100))   // API-Limits respektieren
+        }
+        return filled
+    }
+}

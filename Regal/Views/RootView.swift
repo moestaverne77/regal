@@ -1,0 +1,255 @@
+import CoreSpotlight
+import SwiftData
+import SwiftUI
+import UniformTypeIdentifiers
+
+enum ShelfFilter: Hashable {
+    case all, kind(MediaKind), lent, wishlist, forSale, valuable, noValue, tag(String), stats
+}
+
+struct RootView: View {
+    @Environment(\.modelContext) private var context
+    @Query(sort: \Item.addedAt, order: .reverse) private var items: [Item]
+    @Query private var snapshots: [ValueSnapshot]
+
+    @State private var filter: ShelfFilter? = .all
+    @State private var selection: Item.ID?
+    @State private var query = ""
+    @AppStorage("sortKey") private var sortKey: SortKey = .addedAt
+    @AppStorage("shelfLayout") private var layout: ShelfLayout = .shelf
+    @AppStorage("autoRefreshValues") private var autoRefresh = true
+    @State private var showInspector = false
+    @State private var showAdd = false
+    @State private var loanTarget: Item?
+    @State private var deleteTarget: Item?
+
+    @State private var exportDocument = ExportDocument(data: Data())
+    @State private var exportType: UTType = .json
+    @State private var exportName = "Regal"
+    @State private var showExporter = false
+    @State private var showImporter = false
+    @State private var infoMessage: String?
+    @State private var workStatus: String?
+
+    var body: some View {
+        NavigationSplitView {
+            SidebarView(items: items, filter: $filter)
+                .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 290)
+        } detail: {
+            content
+                .navigationTitle(title)
+                .navigationSubtitle(workStatus ?? subtitle)
+        }
+        .searchable(text: $query, prompt: "Regal durchsuchen")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Hinzufügen", systemImage: "plus") { showAdd = true }
+                    .help("Artikel per Kamera oder Suche hinzufügen")
+            }
+            ToolbarItemGroup {
+                Picker("Ansicht", selection: $layout) {
+                    Label("Regal", systemImage: "square.grid.2x2").tag(ShelfLayout.shelf)
+                    Label("Liste", systemImage: "list.bullet").tag(ShelfLayout.table)
+                }
+                .pickerStyle(.segmented)
+                .disabled(filter == .stats)
+                Menu("Sortieren", systemImage: "arrow.up.arrow.down") {
+                    Picker("Sortieren nach", selection: $sortKey) {
+                        ForEach(SortKey.allCases) { Text($0.label).tag($0) }
+                    }
+                    .pickerStyle(.inline)
+                }
+                .disabled(filter == .stats)
+                Menu("Mehr", systemImage: "ellipsis.circle") {
+                    Button("Backup exportieren (JSON) …") { export(json: true) }
+                    Button("Als Tabelle exportieren (CSV) …") { export(json: false) }
+                    Button("Importieren (Backup, Goodreads, Discogs) …") { showImporter = true }
+                    Divider()
+                    Button("Fehlende Cover und Daten ergänzen") { Task { await enrich() } }
+                    Button("Alle Preise aktualisieren") { Task { await refreshValues(onlyStale: false) } }
+                }
+            }
+            ToolbarItem {
+                Button("Informationen", systemImage: "sidebar.trailing") { showInspector.toggle() }
+                    .help("Informationen ein-/ausblenden")
+            }
+        }
+        .inspector(isPresented: $showInspector) {
+            Group {
+                if let item = items.first(where: { $0.id == selection }) {
+                    ItemInspector(item: item, onLend: { loanTarget = item })
+                } else {
+                    ContentUnavailableView("Kein Objekt gewählt", systemImage: "books.vertical",
+                                           description: Text("Wähle einen Artikel im Regal."))
+                }
+            }
+            .inspectorColumnWidth(min: 270, ideal: 320, max: 440)
+        }
+        .sheet(isPresented: $showAdd) {
+            AddItemSheet(startAsWishlist: filter == .wishlist) { item in
+                selection = item.id
+                SpotlightIndexer.index([item])
+                Task { _ = await item.refreshValue() }
+            }
+        }
+        .sheet(item: $loanTarget) { LoanSheet(item: $0) }
+        .confirmationDialog("„\(deleteTarget?.title ?? "")“ aus dem Regal entfernen?",
+                            isPresented: Binding(get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } }),
+                            titleVisibility: .visible) {
+            Button("Entfernen", role: .destructive) {
+                if let t = deleteTarget {
+                    if selection == t.id { selection = nil }
+                    t.loans.forEach(Reminders.cancel)
+                    CSSearchableIndex.default().deleteSearchableItems(withIdentifiers: [t.uid])
+                    context.delete(t)
+                }
+                deleteTarget = nil
+            }
+        }
+        .fileExporter(isPresented: $showExporter, document: exportDocument, contentType: exportType,
+                      defaultFilename: exportName) { result in
+            if case .failure(let e) = result { infoMessage = e.localizedDescription }
+        }
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json, .commaSeparatedText]) { result in
+            importFile(result)
+        }
+        .alert("Hinweis", isPresented: Binding(get: { infoMessage != nil }, set: { if !$0 { infoMessage = nil } })) {
+            Button("OK") {}
+        } message: { Text(infoMessage ?? "") }
+        .focusedSceneValue(\.addItem, { showAdd = true })
+        .onContinueUserActivity(CSSearchableItemActionType) { activity in
+            if let uid = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String,
+               let item = items.first(where: { $0.uid == uid }) {
+                filter = .all; query = ""; selection = item.id; showInspector = true
+            }
+        }
+        .task {
+            Reminders.resync(items)
+            SpotlightIndexer.index(items)
+            if autoRefresh { await refreshValues(onlyStale: true) }
+        }
+    }
+
+    // MARK: Inhalt
+
+    @ViewBuilder private var content: some View {
+        if filter == .stats {
+            StatsView(items: items.filter { !$0.isWishlist }, snapshots: snapshots)
+        } else if visibleItems.isEmpty {
+            if items.isEmpty {
+                ContentUnavailableView {
+                    Label("Dein Regal ist leer", systemImage: "books.vertical")
+                } description: {
+                    Text("Halte einen Strichcode vor die Kamera, suche nach Titel, EAN oder ISBN oder importiere eine vorhandene Liste.")
+                } actions: {
+                    Button("Ersten Artikel hinzufügen") { showAdd = true }.buttonStyle(.borderedProminent)
+                    Button("Importieren …") { showImporter = true }
+                }
+            } else if !query.isEmpty {
+                ContentUnavailableView.search(text: query)
+            } else {
+                ContentUnavailableView("Nichts in dieser Ansicht", systemImage: "tray")
+            }
+        } else {
+            switch layout {
+            case .shelf:
+                ShelfGrid(items: visibleItems, selection: $selection, onOpen: { showInspector = true },
+                          onLend: { loanTarget = $0 }, onDelete: { deleteTarget = $0 })
+            case .table:
+                ItemTable(items: visibleItems, selection: $selection,
+                          onLend: { loanTarget = $0 }, onDelete: { deleteTarget = $0 })
+            }
+        }
+    }
+
+    private var visibleItems: [Item] {
+        let owned = items.filter { !$0.isWishlist }
+        let base: [Item]
+        switch filter ?? .all {
+        case .all: base = owned
+        case .kind(let k): base = owned.filter { $0.kind == k }
+        case .lent: base = owned.filter { $0.activeLoan != nil }
+        case .wishlist: base = items.filter(\.isWishlist)
+        case .forSale: base = owned.filter(\.forSale)
+        case .valuable: base = owned.filter { ($0.valueMedian ?? 0) >= valuableThreshold }
+        case .noValue: base = owned.filter { $0.valueMedian == nil }
+        case .tag(let t): base = owned.filter { $0.tags.contains(t) }
+        case .stats: base = []
+        }
+        let q = query.trimmingCharacters(in: .whitespaces)
+        let filtered = q.isEmpty ? base : base.filter { $0.matches(q) }
+        return filtered.sorted(by: sortKey.areInIncreasingOrder)
+    }
+
+    private var title: String {
+        switch filter ?? .all {
+        case .all: "Alle Artikel"
+        case .kind(let k): k.title
+        case .lent: "Verliehen"
+        case .wishlist: "Wunschliste"
+        case .forSale: "Zu verkaufen"
+        case .valuable: "Wertvoll"
+        case .noValue: "Ohne Preis"
+        case .tag(let t): t
+        case .stats: "Statistik"
+        }
+    }
+
+    private var subtitle: String {
+        if filter == .stats { return "" }
+        let total = visibleItems.compactMap(\.valueMedian).reduce(0, +)
+        let count = "\(visibleItems.count) Artikel"
+        return total > 0 ? "\(count) · ca. \(total.formatted(.currency(code: "EUR").precision(.fractionLength(0))))" : count
+    }
+
+    // MARK: Aktionen
+
+    private func export(json: Bool) {
+        let owned = items
+        do {
+            exportDocument = ExportDocument(data: json ? try Backup.exportJSON(owned) : CSV.export(owned))
+            exportType = json ? .json : .commaSeparatedText
+            exportName = "Regal-\(Date.now.formatted(.iso8601.year().month().day()))"
+            showExporter = true
+        } catch { infoMessage = error.localizedDescription }
+    }
+
+    private func importFile(_ result: Result<URL, Error>) {
+        guard case .success(let url) = result else { return }
+        let granted = url.startAccessingSecurityScopedResource()
+        defer { if granted { url.stopAccessingSecurityScopedResource() } }
+        guard let data = try? Data(contentsOf: url) else { infoMessage = "Datei konnte nicht gelesen werden."; return }
+        do {
+            let added: Int
+            if url.pathExtension.lowercased() == "json" {
+                added = try Backup.importJSON(data, existing: items, into: context)
+            } else {
+                added = CSV.importItems(String(decoding: data, as: UTF8.self), into: context)
+            }
+            infoMessage = added == 0 ? "Keine neuen Artikel gefunden."
+                : "\(added) Artikel importiert. Über „Mehr › Fehlende Cover und Daten ergänzen“ holst du Cover und Details nach."
+        } catch { infoMessage = "Import fehlgeschlagen: \(error.localizedDescription)" }
+    }
+
+    private func enrich() async {
+        let n = await Enrichment.run(items) { done, total in workStatus = "Ergänze Daten … \(done)/\(total)" }
+        workStatus = nil
+        infoMessage = "\(n) Artikel ergänzt."
+        SpotlightIndexer.index(items)
+    }
+
+    private func refreshValues(onlyStale: Bool) async {
+        guard ValueSources.isConfigured else {
+            if !onlyStale { infoMessage = ValueError.notConfigured.errorDescription }
+            return
+        }
+        let cutoff = Date.now.addingTimeInterval(-7 * 86_400)
+        let todo = items.filter { !$0.isWishlist && (!onlyStale || ($0.valueUpdatedAt ?? .distantPast) < cutoff) }
+        for (n, item) in todo.prefix(onlyStale ? 15 : 200).enumerated() {
+            workStatus = "Aktualisiere Preise … \(n + 1)/\(min(todo.count, onlyStale ? 15 : 200))"
+            _ = await item.refreshValue()
+            try? await Task.sleep(for: .milliseconds(1100))
+        }
+        workStatus = nil
+    }
+}
