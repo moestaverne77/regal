@@ -137,7 +137,9 @@ enum BookStage {
 
     static let cameraZ: CGFloat = 3.7
     static let fov: CGFloat = 21
-    static let restPosition = SCNVector3(0, 0.08, 0.5)
+    static let restPosition = SCNVector3(0, 0.07, 0.5)
+    /// Das Buch füllt nur etwa zwei Drittel der Fläche, damit unten Platz für die Leiste bleibt.
+    static let restScale: CGFloat = 0.78
     static let restAngles = SCNVector3(-0.05, 0.42, 0)
 
     /// Wo und wie groß das Buch im Regal liegt – umgerechnet in Bühnenkoordinaten.
@@ -164,7 +166,7 @@ enum BookStage {
     }
 
     /// Das Buch kommt aus seinem Regalplatz, wächst und dreht sich mit dem Cover nach vorn.
-    static func pullOut(_ node: SCNNode, from origin: Origin) {
+    static func pullOut(_ node: SCNNode, from origin: Origin, delay: TimeInterval = 0) {
         node.removeAllActions()
         node.position = origin.position
         node.eulerAngles = origin.angles
@@ -172,19 +174,19 @@ enum BookStage {
         let move = SCNAction.group([
             .move(to: restPosition, duration: 0.65),
             .rotateTo(x: restAngles.x, y: restAngles.y, z: restAngles.z, duration: 0.65, usesShortestUnitArc: true),
-            .scale(to: 1, duration: 0.65),
+            .scale(to: restScale, duration: 0.65),
         ])
         move.timingMode = .easeInEaseOut
-        node.runAction(move)
+        node.runAction(delay > 0 ? .sequence([.wait(duration: delay), move]) : move)
     }
 
     /// Genau die Umkehrung: Das Buch schrumpft und kehrt an seinen Regalplatz zurück.
-    static func putBack(_ node: SCNNode, to origin: Origin, completion: @escaping () -> Void) {
+    static func putBack(_ node: SCNNode, to origin: Origin, duration: TimeInterval = 0.65, completion: @escaping () -> Void) {
         node.removeAllActions()
         let move = SCNAction.group([
-            .move(to: origin.position, duration: 0.65),
-            .rotateTo(x: origin.angles.x, y: origin.angles.y, z: origin.angles.z, duration: 0.65, usesShortestUnitArc: true),
-            .scale(to: origin.scale, duration: 0.65),
+            .move(to: origin.position, duration: duration),
+            .rotateTo(x: origin.angles.x, y: origin.angles.y, z: origin.angles.z, duration: duration, usesShortestUnitArc: true),
+            .scale(to: origin.scale, duration: duration),
         ])
         move.timingMode = .easeInEaseOut
         node.runAction(.sequence([move, .run { _ in DispatchQueue.main.async(execute: completion) }]))
@@ -254,6 +256,7 @@ struct BookSceneView: NSViewRepresentable {
         } else {
             book.position = BookStage.restPosition
             book.eulerAngles = BookStage.restAngles
+            book.scale = SCNVector3(BookStage.restScale, BookStage.restScale, BookStage.restScale)
         }
         return view
     }
@@ -276,12 +279,14 @@ struct BookSceneView: NSViewRepresentable {
             let next = BookModel.node(kind: kind, cover: cover, title: title, creator: creator)
             scene.rootNode.addChildNode(next)
             if animated {
-                BookStage.putBack(book, to: oldOrigin) { book.removeFromParentNode() }
-                BookStage.pullOut(next, from: origin(for: itemID))
+                // Das alte Buch geht zügig zurück, das neue folgt mit kurzem Versatz – so überlappen sie kaum.
+                BookStage.putBack(book, to: oldOrigin, duration: 0.5) { book.removeFromParentNode() }
+                BookStage.pullOut(next, from: origin(for: itemID), delay: 0.22)
             } else {
                 book.removeFromParentNode()
                 next.position = BookStage.restPosition
                 next.eulerAngles = BookStage.restAngles
+                next.scale = SCNVector3(BookStage.restScale, BookStage.restScale, BookStage.restScale)
             }
             c.book = next
             c.currentID = itemID
