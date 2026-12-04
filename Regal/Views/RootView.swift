@@ -13,7 +13,7 @@ struct RootView: View {
     @Query private var snapshots: [ValueSnapshot]
 
     @State private var filter: ShelfFilter? = .all
-    @State private var selection: Item.ID?
+    @State private var selection: PersistentIdentifier?
     @State private var query = ""
     @AppStorage("sortKey") private var sortKey: SortKey = .addedAt
     @AppStorage("shelfLayout") private var layout: ShelfLayout = .shelf

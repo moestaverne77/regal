@@ -1,8 +1,9 @@
+import SwiftData
 import SwiftUI
 
 struct ShelfGrid: View {
     let items: [Item]
-    @Binding var selection: Item.ID?
+    @Binding var selection: PersistentIdentifier?
     var onOpen: () -> Void
     var onLend: (Item) -> Void
     var onDelete: (Item) -> Void
