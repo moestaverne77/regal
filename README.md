@@ -4,6 +4,18 @@ Virtuelles Regal für Bücher, LPs, CDs, DVDs, Blu-rays und mehr (SwiftUI, Swift
 Gestaltung nach den „macOS Golden Gate“-Regeln (kein App-in-der-App, keine verschachtelten Karten,
 Glas nur in Systemleisten und schwebenden Steuerelementen).
 
+![Regal – Bücher, Spiele und mehr im Überblick](docs/screenshots/shelf-grid.png)
+
+| Buchrücken-Ansicht, Buch herausgezogen | Große 3D-Ansicht mit Informationen |
+|---|---|
+| ![Buchrücken-Ansicht](docs/screenshots/spines-viewer.png) | ![Große Buchansicht](docs/screenshots/book-viewer.png) |
+
+| Verleihen | Verliehene Artikel |
+|---|---|
+| ![Verleih-Dialog](docs/screenshots/lend-dialog.png) | ![Verliehen](docs/screenshots/lent.png) |
+
+*Die Cover gehören den jeweiligen Rechteinhabern und dienen hier nur zur Veranschaulichung.*
+
 ## Starten
 
 ```bash
