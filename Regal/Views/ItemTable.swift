@@ -4,6 +4,7 @@ import SwiftUI
 struct ItemTable: View {
     let items: [Item]
     @Binding var selection: Set<PersistentIdentifier>
+    var onOpenBook: (Item, CGFloat) -> Void
     var onLend: (Item) -> Void
     var onFindCover: (Item) -> Void
     var onDelete: ([Item]) -> Void
@@ -43,6 +44,8 @@ struct ItemTable: View {
             if !targets.isEmpty {
                 ItemContextMenu(targets: targets, onLend: onLend, onFindCover: onFindCover, onDelete: onDelete)
             }
+        } primaryAction: { ids in                              // Doppelklick auf eine Zeile
+            if ids.count == 1, let item = items.first(where: { ids.contains($0.id) }) { onOpenBook(item, 0) }
         }
     }
 }
