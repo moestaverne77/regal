@@ -11,7 +11,6 @@ struct CoverPickerSheet: View {
     @State private var candidates: [CoverCandidate] = []
     @State private var chosen: UUID?
     @State private var loading = false
-    @State private var showFile = false
     @State private var message: String?
 
     var body: some View {
@@ -62,7 +61,7 @@ struct CoverPickerSheet: View {
             if let message { Text(message).font(.callout).foregroundStyle(.secondary).padding(.bottom, 8) }
             Divider()
             HStack {
-                Button("Datei wählen …", systemImage: "folder") { showFile = true }
+                Button("Datei wählen …", systemImage: "folder") { chooseFile() }
                 Button("Einfügen", systemImage: "doc.on.clipboard") { pasteFromClipboard() }
                 Menu("Im Browser suchen", systemImage: "safari") {
                     Button("Google Bilder") { openBrowser("https://www.google.com/search", ["tbm": "isch"], "q") }
@@ -85,10 +84,16 @@ struct CoverPickerSheet: View {
             term = "\(item.title) \(item.creator)".trimmingCharacters(in: .whitespaces)
             await search()
         }
-        .fileImporter(isPresented: $showFile, allowedContentTypes: [.image]) { result in
-            guard case .success(let url) = result else { return }
-            let granted = url.startAccessingSecurityScopedResource()
-            defer { if granted { url.stopAccessingSecurityScopedResource() } }
+    }
+
+    /// Direkt über das Öffnen-Fenster (zuverlässiger als fileImporter innerhalb eines Dialogs).
+    private func chooseFile() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image]
+        panel.allowsMultipleSelection = false
+        panel.message = "Wähle ein Bild als Cover"
+        panel.begin { response in
+            guard response == .OK, let url = panel.url else { return }
             if let data = try? Data(contentsOf: url) { addOwn(data) } else { message = "Datei konnte nicht gelesen werden." }
         }
     }

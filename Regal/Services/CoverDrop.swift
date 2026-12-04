@@ -26,27 +26,33 @@ struct CoverDropModifier: ViewModifier {
 
     private func handle(_ providers: [NSItemProvider]) -> Bool {
         guard let p = providers.first else { return false }
-        if p.canLoadObject(ofClass: NSImage.self) {
-            _ = p.loadObject(ofClass: NSImage.self) { object, _ in
-                let png = (object as? NSImage).flatMap(Self.png)
+        // 1. Bilddaten direkt (Finder, Vorschau, Safari liefern meist PNG/JPEG/TIFF)
+        if let id = p.registeredTypeIdentifiers.first(where: { UTType($0)?.conforms(to: .image) == true }) {
+            p.loadDataRepresentation(forTypeIdentifier: id) { data, _ in
+                let png = data.flatMap { NSImage(data: $0) }.flatMap(Self.png)
                 DispatchQueue.main.async { png.map(onCover) ?? onFail("Das Bild konnte nicht gelesen werden.") }
             }
             return true
         }
+        // 2. Datei oder Link
         if p.canLoadObject(ofClass: URL.self) {
             _ = p.loadObject(ofClass: URL.self) { url, _ in
                 Task {
                     var data: Data?
                     if let url {
-                        if url.isFileURL { data = try? Data(contentsOf: url) }
-                        else if let (d, _) = try? await URLSession.shared.data(from: url) { data = d }
+                        if url.isFileURL {
+                            let granted = url.startAccessingSecurityScopedResource()
+                            data = try? Data(contentsOf: url)
+                            if granted { url.stopAccessingSecurityScopedResource() }
+                        } else if let (d, _) = try? await URLSession.shared.data(from: url) { data = d }
                     }
                     let png = data.flatMap { NSImage(data: $0) }.flatMap(Self.png)
-                    await MainActor.run { png.map(onCover) ?? onFail("Unter diesem Link liegt kein Bild.") }
+                    await MainActor.run { png.map(onCover) ?? onFail("Hier liegt kein lesbares Bild.") }
                 }
             }
             return true
         }
+        onFail("Dieses Ziehen wird nicht unterstützt.")
         return false
     }
 
