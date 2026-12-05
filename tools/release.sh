@@ -10,7 +10,7 @@ NOTES="${2:-}"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Aufruf: tools/release.sh 0.2.0 [\"Hinweise\"]"; exit 1; }
 command -v gh >/dev/null || { echo "gh fehlt: brew install gh && gh auth login"; exit 1; }
 command -v xcodegen >/dev/null || { echo "xcodegen fehlt: brew install xcodegen"; exit 1; }
-[[ -z "$(git status --porcelain)" ]] || { echo "Es gibt ungesicherte Änderungen. Erst committen."; exit 1; }
+if [[ -n "$(git status --porcelain)" ]]; then echo "Es gibt ungesicherte Änderungen. Erst committen:"; git status --short; exit 1; fi
 git pull --ff-only
 
 # Build-Nummer hochzählen, Version setzen
