@@ -49,6 +49,7 @@ struct HelpCommands: Commands {
             Divider()
             Link("Fehler melden …", destination: Support.issuesURL)
             Link("Projektseite auf GitHub", destination: Support.repositoryURL)
+            Link("Impressum", destination: Support.impressumURL)
             if !Support.links.isEmpty {
                 Divider()
                 ForEach(Support.links) { link in
