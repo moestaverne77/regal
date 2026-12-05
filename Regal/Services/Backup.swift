@@ -62,7 +62,7 @@ enum Backup {
             item.purchasePrice = b.purchasePrice; item.purchaseDate = b.purchaseDate; item.location = b.location
             item.tagsRaw = b.tags; item.statusRaw = b.status; item.rating = b.rating; item.isWishlist = b.isWishlist
             item.forSale = b.forSale; item.valueMedian = b.valueMedian; item.valueUpdatedAt = b.valueUpdatedAt
-            item.coverData = b.cover
+            item.coverData = b.cover.map(CoverImage.optimized)
             item.isBorrowed = b.isBorrowed ?? false; item.borrowedFrom = b.borrowedFrom ?? ""
             item.borrowedAt = b.borrowedAt; item.borrowedDue = b.borrowedDue
             context.insert(item)

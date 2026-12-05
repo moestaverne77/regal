@@ -56,7 +56,7 @@ struct CoverDropModifier: ViewModifier {
         return false
     }
 
-    /// PNG, höchstens 1400 Pixel an der langen Seite.
+    /// Komprimiertes JPEG, höchstens 640 Pixel an der langen Seite.
     static func png(_ image: NSImage) -> Data? {
         guard let rep = image.representations.first else { return nil }
         let w = CGFloat(rep.pixelsWide > 0 ? rep.pixelsWide : Int(image.size.width))
@@ -69,7 +69,7 @@ struct CoverDropModifier: ViewModifier {
         image.draw(in: NSRect(origin: .zero, size: size))
         out.unlockFocus()
         guard let tiff = out.tiffRepresentation else { return nil }
-        return NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])
+        return CoverImage.compress(tiff)
     }
 }
 
