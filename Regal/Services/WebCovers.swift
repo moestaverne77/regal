@@ -101,6 +101,85 @@ enum WebCovers {
             .compactMap { URL(string: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/\($0).jpg") }
     }
 
+    // MARK: IGDB (Spielesuche nach Titel: Game Boy, NES, PlayStation …)
+
+    private struct IGDBFull: Decodable {
+        struct Named: Decodable { let name: String? }
+        struct Company: Decodable { struct C: Decodable { let name: String? }; let company: C?; let developer: Bool?; let publisher: Bool? }
+        struct Cover: Decodable { let image_id: String? }
+        let name: String
+        let first_release_date: Double?
+        let summary: String?
+        let genres: [Named]?
+        let platforms: [Named]?
+        let involved_companies: [Company]?
+        let cover: Cover?
+    }
+
+    /// Schlagwörter im Suchtext, die eine Plattform meinen (und aus dem Titel entfernt werden).
+    private static let platformHints: [(words: [String], platform: String)] = [
+        (["game boy advance", "gameboy advance", "gba"], "Game Boy Advance"),
+        (["game boy color", "gameboy color", "gbc"], "Game Boy Color"),
+        (["game boy", "gameboy"], "Game Boy"),
+        (["super nintendo", "snes"], "Super Nintendo"),
+        (["nintendo 64", "n64"], "Nintendo 64"),
+        (["nes"], "Nintendo Entertainment System"),
+        (["nintendo ds", "nds"], "Nintendo DS"),
+        (["gamecube"], "GameCube"), (["wii u"], "Wii U"), (["wii"], "Wii"),
+        (["mega drive", "genesis"], "Mega Drive"), (["master system"], "Master System"),
+        (["playstation 2", "ps2"], "PlayStation 2"), (["playstation 3", "ps3"], "PlayStation 3"),
+        (["playstation 4", "ps4"], "PlayStation 4"), (["playstation 5", "ps5"], "PlayStation 5"),
+        (["playstation", "psx", "ps1"], "PlayStation"), (["xbox"], "Xbox"), (["switch"], "Switch"),
+    ]
+
+    /// Spiele per Titel (optional mit Plattform, z. B. „Tetris Game Boy“). Braucht den IGDB-Zugang aus den Einstellungen.
+    static func igdbGames(_ raw: String) async -> [ItemDraft] {
+        guard let id = Keychain.get("twitchClientID"), let secret = Keychain.get("twitchClientSecret"),
+              !id.isEmpty, !secret.isEmpty,
+              let token = await TwitchToken.shared.token(id: id, secret: secret) else { return [] }
+        var term = raw.lowercased()
+        var hint: String?
+        for (words, platform) in platformHints {
+            if let w = words.first(where: { term.range(of: "\\b\\(NSRegularExpression.escapedPattern(for: $0))\\b", options: .regularExpression) != nil }) {
+                hint = platform
+                term = term.replacingOccurrences(of: "\\b\\(NSRegularExpression.escapedPattern(for: w))\\b", with: " ", options: .regularExpression)
+                break
+            }
+        }
+        term = term.replacingOccurrences(of: "\"", with: "").trimmingCharacters(in: .whitespaces)
+        if term.isEmpty { term = raw }
+        var req = URLRequest(url: URL(string: "https://api.igdb.com/v4/games")!)
+        req.httpMethod = "POST"
+        req.setValue(id, forHTTPHeaderField: "Client-ID")
+        req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        req.httpBody = Data(("search \"\(term)\"; fields name,first_release_date,summary,genres.name,platforms.name,"
+                             + "involved_companies.company.name,involved_companies.developer,involved_companies.publisher,cover.image_id;"
+                             + " limit 20;").utf8)
+        guard let (data, resp) = try? await URLSession.shared.data(for: req),
+              (resp as? HTTPURLResponse)?.statusCode == 200,
+              let games = try? JSONDecoder().decode([IGDBFull].self, from: data) else { return [] }
+
+        func onHint(_ g: IGDBFull) -> Bool {
+            guard let hint else { return false }
+            return (g.platforms ?? []).contains { ($0.name ?? "").localizedCaseInsensitiveContains(hint) }
+        }
+        let ordered = hint == nil ? games : games.filter(onHint) + games.filter { !onHint($0) }
+        return ordered.prefix(10).map { g in
+            var d = ItemDraft(title: g.name, kind: .game)
+            d.creator = g.involved_companies?.first { $0.developer == true }?.company?.name ?? ""
+            d.publisher = g.involved_companies?.first { $0.publisher == true }?.company?.name ?? ""
+            d.genre = (g.genres ?? []).compactMap(\.name).prefix(2).joined(separator: " / ")
+            d.year = g.first_release_date.map { Calendar(identifier: .gregorian).component(.year, from: Date(timeIntervalSince1970: $0)) }
+            d.summary = g.summary ?? ""
+            if let img = g.cover?.image_id {
+                d.coverURL = URL(string: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/\(img).jpg")
+            }
+            let platforms = (g.platforms ?? []).compactMap(\.name)
+            d.source = "IGDB" + (platforms.isEmpty ? "" : " · " + platforms.prefix(3).joined(separator: ", "))
+            return d
+        }
+    }
+
     // MARK: Wikipedia (ohne Schlüssel; liefert oft das Cover aus dem Artikel)
 
     static func wikipedia(_ q: String, _ kind: MediaKind) async -> [URL] {

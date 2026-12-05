@@ -54,7 +54,9 @@ struct LookupService {
             async let books: [ItemDraft] = (kind == nil || kind == .book) ? googleBooks("intitle:\(q)") : []
             async let music: [ItemDraft] = (kind == nil || kind == .cd || kind == .lp) ? musicSearch(q, kind: kind) : []
             async let films: [ItemDraft] = (kind == nil || [.dvd, .bluray, .game, .other].contains(kind!)) ? upcItemDB(search: q) : []
-            found = await books + music + films
+            async let games: [ItemDraft] = (kind == nil || kind == .game || kind == .other) ? WebCovers.igdbGames(q) : []
+            // Bei gewähltem Typ „Spiel“ stehen die IGDB-Treffer vorn.
+            found = kind == .game ? await games + films : await books + music + films + games
         }
         if let kind, kind != .book {
             // LP/CD sind bei MusicBrainz nicht immer sauber getrennt – der Nutzer-Filter gewinnt.
