@@ -26,10 +26,19 @@ struct SettingsView: View {
     @State private var folderName = AutoBackup.folder?.lastPathComponent
     @State private var backupMessage: String?
 
+    /// Link zur Anmeldung oder Schlüsselvergabe eines Dienstes.
+    private func signupLink(_ title: String, _ url: String) -> some View {
+        Link(destination: URL(string: url)!) {
+            Label(title, systemImage: "arrow.up.right.square")
+        }
+    }
+
     var body: some View {
         Form {
             Section {
                 SecureField("Persönlicher Zugriffstoken", text: $discogsToken)
+                signupLink("Discogs-Konto erstellen", "https://www.discogs.com/users/create")
+                signupLink("Token erzeugen (Developers)", "https://www.discogs.com/settings/developers")
             } header: {
                 Text("Discogs (LPs und CDs)")
             } footer: {
@@ -43,6 +52,8 @@ struct SettingsView: View {
                     Text("eBay Österreich").tag("EBAY_AT")
                     Text("eBay Schweiz").tag("EBAY_CH")
                 }
+                signupLink("Als eBay-Entwickler registrieren", "https://developer.ebay.com/signin?tab=register")
+                signupLink("Schlüssel abrufen (Application Keys)", "https://developer.ebay.com/my/keys")
             } header: {
                 Text("eBay-Wertermittlung")
             } footer: {
@@ -51,6 +62,8 @@ struct SettingsView: View {
             Section {
                 SecureField("API-Schlüssel", text: $googleKey)
                 TextField("Suchmaschinen-ID (cx)", text: $googleCX)
+                signupLink("Suchmaschine anlegen (Programmable Search)", "https://programmablesearchengine.google.com/controlpanel/create")
+                signupLink("API-Schlüssel erzeugen (Google Cloud)", "https://console.cloud.google.com/apis/credentials")
             } header: {
                 Text("Google-Bildersuche (Cover)")
             } footer: {
@@ -59,6 +72,8 @@ struct SettingsView: View {
             Section {
                 TextField("Twitch Client-ID", text: $twitchID)
                 SecureField("Twitch Client-Secret", text: $twitchSecret)
+                signupLink("Twitch-Entwicklerkonto anlegen", "https://dev.twitch.tv/login")
+                signupLink("Anwendung registrieren (Client-ID und Secret)", "https://dev.twitch.tv/console/apps")
             } header: {
                 Text("IGDB (Spiele-Cover)")
             } footer: {
@@ -66,6 +81,7 @@ struct SettingsView: View {
             }
             Section {
                 SecureField("RAWG API-Schlüssel", text: $rawgKey)
+                signupLink("Kostenlosen Schlüssel bei RAWG holen", "https://rawg.io/apidocs")
             } header: {
                 Text("RAWG (Spiele-Suche)")
             } footer: {
