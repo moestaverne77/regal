@@ -9,6 +9,7 @@ struct SettingsView: View {
     @State private var discogsToken = ""
     @State private var googleKey = ""
     @State private var googleCX = ""
+    @State private var rawgKey = ""
     @State private var twitchID = ""
     @State private var twitchSecret = ""
     @AppStorage("ebayMarketplace") private var marketplace = "EBAY_DE"
@@ -62,6 +63,13 @@ struct SettingsView: View {
                 Text("IGDB (Spiele-Cover)")
             } footer: {
                 Text("Kostenlos: Twitch-Entwicklerkonto auf dev.twitch.tv, dort eine Anwendung registrieren. Liefert Box-Cover für PlayStation, Xbox, Nintendo und PC.")
+            }
+            Section {
+                SecureField("RAWG API-Schlüssel", text: $rawgKey)
+            } header: {
+                Text("RAWG (Spiele-Suche)")
+            } footer: {
+                Text("Zweite Quelle für Spiele, auch ältere Plattformen. Kostenloser Schlüssel für nicht-kommerzielle Nutzung unter [rawg.io/apidocs](https://rawg.io/apidocs). Daten von [RAWG](https://rawg.io).")
             }
             if !Support.links.isEmpty {
                 Section {
@@ -137,6 +145,7 @@ struct SettingsView: View {
             discogsToken = Keychain.get("discogsToken") ?? ""
             googleKey = Keychain.get("googleCSEKey") ?? ""
             googleCX = Keychain.get("googleCSEID") ?? ""
+            rawgKey = Keychain.get("rawgKey") ?? ""
             twitchID = Keychain.get("twitchClientID") ?? ""
             twitchSecret = Keychain.get("twitchClientSecret") ?? ""
             clientID = Keychain.get("ebayClientID") ?? ""
@@ -145,6 +154,7 @@ struct SettingsView: View {
         .onChange(of: discogsToken) { _, v in Keychain.set(v, for: "discogsToken") }
         .onChange(of: googleKey) { _, v in Keychain.set(v, for: "googleCSEKey") }
         .onChange(of: googleCX) { _, v in Keychain.set(v, for: "googleCSEID") }
+        .onChange(of: rawgKey) { _, v in Keychain.set(v, for: "rawgKey") }
         .onChange(of: twitchID) { _, v in Keychain.set(v, for: "twitchClientID") }
         .onChange(of: twitchSecret) { _, v in Keychain.set(v, for: "twitchClientSecret") }
         .onChange(of: clientID) { _, v in Keychain.set(v, for: "ebayClientID") }

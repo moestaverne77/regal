@@ -54,9 +54,14 @@ struct LookupService {
             async let books: [ItemDraft] = (kind == nil || kind == .book) ? googleBooks("intitle:\(q)") : []
             async let music: [ItemDraft] = (kind == nil || kind == .cd || kind == .lp) ? musicSearch(q, kind: kind) : []
             async let films: [ItemDraft] = (kind == nil || [.dvd, .bluray, .game, .other].contains(kind!)) ? upcItemDB(search: q) : []
-            async let games: [ItemDraft] = (kind == nil || kind == .game || kind == .other) ? WebCovers.igdbGames(q) : []
-            // Bei gewähltem Typ „Spiel“ stehen die IGDB-Treffer vorn.
-            found = kind == .game ? await games + films : await books + music + films + games
+            async let igdb: [ItemDraft] = (kind == nil || kind == .game || kind == .other) ? WebCovers.igdbGames(q) : []
+            async let rawg: [ItemDraft] = (kind == nil || kind == .game || kind == .other) ? WebCovers.rawgGames(q) : []
+            var games = await igdb
+            // RAWG ergänzt nur, was IGDB nicht kennt (gleicher Titel und Jahr = gleiches Spiel).
+            let known = Set(games.map { "\($0.title.lowercased())|\($0.year ?? 0)" })
+            games += await rawg.filter { !known.contains("\($0.title.lowercased())|\($0.year ?? 0)") }
+            // Bei gewähltem Typ „Spiel“ stehen die Spiele-Treffer vorn.
+            found = kind == .game ? games + await films : await books + music + films + games
         }
         if let kind, kind != .book {
             // LP/CD sind bei MusicBrainz nicht immer sauber getrennt – der Nutzer-Filter gewinnt.
