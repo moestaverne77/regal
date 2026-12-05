@@ -37,7 +37,7 @@ struct PhotoCaptureSheet: View {
             .padding()
             Divider()
             Group {
-                if let result = camera.result { review(result) } else { live }
+                if let result = camera.result { review(result) } else if camera.frozen != nil { adjust } else { live }
             }
             Divider()
             footer
@@ -80,11 +80,48 @@ struct PhotoCaptureSheet: View {
                      : "Buch erkannt – kurz ruhig halten …")
                     .font(.callout).foregroundStyle(.secondary)
                 Spacer()
-                Button("Jetzt aufnehmen", systemImage: "camera.shutter.button") { camera.captureNow() }
+                Button("Manuell aufnehmen", systemImage: "camera.shutter.button") { camera.captureNow() }
+                    .help("Bild einfrieren und den Rahmen selbst zurechtziehen")
             }
             if addedCount > 0 { Text("\(addedCount) hinzugefügt").font(.caption).foregroundStyle(.secondary) }
         }
         .padding()
+    }
+
+    // MARK: Rahmen von Hand ziehen
+
+    @State private var editQuad: [CGPoint] = []
+
+    private var adjust: some View {
+        VStack(spacing: 10) {
+            if let f = camera.frozen {
+                GeometryReader { geo in
+                    let aspect = CGFloat(f.image.width) / CGFloat(f.image.height)
+                    let fit = fitted(aspect, in: geo.size)
+                    ZStack {
+                        Image(decorative: f.image, scale: 1).resizable().frame(width: fit.width, height: fit.height)
+                        QuadEditor(quad: $editQuad, size: fit)
+                    }
+                    .frame(width: fit.width, height: fit.height)
+                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .onAppear { editQuad = f.quad }
+            }
+            HStack {
+                Text("Ziehe die vier Ecken auf die Ränder des Buchs.").font(.callout).foregroundStyle(.secondary)
+                Spacer()
+                Button("Abbrechen") { camera.rearm() }
+                Button("Ausschneiden", systemImage: "crop") { camera.finishManual(quad: editQuad) }
+                    .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding()
+    }
+
+    private func fitted(_ aspect: CGFloat, in size: CGSize) -> CGSize {
+        size.width / size.height > aspect ? CGSize(width: size.height * aspect, height: size.height)
+                                          : CGSize(width: size.width, height: size.width / aspect)
     }
 
     // MARK: Prüfen
@@ -221,5 +258,37 @@ private struct QuadOverlay: View {
             }
         }
         .allowsHitTesting(false)
+    }
+}
+
+/// Vier Ziehpunkte auf dem eingefrorenen Bild. Die Punkte sind normiert (Ursprung unten links).
+private struct QuadEditor: View {
+    @Binding var quad: [CGPoint]
+    let size: CGSize
+
+    private func screen(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x * size.width, y: (1 - p.y) * size.height) }
+
+    var body: some View {
+        ZStack {
+            if quad.count == 4 {
+                Path { p in
+                    let pts = quad.map(screen)
+                    p.move(to: pts[0]); pts.dropFirst().forEach { p.addLine(to: $0) }; p.closeSubpath()
+                }
+                .stroke(Color.yellow, lineWidth: 3)
+                ForEach(0..<4, id: \.self) { i in
+                    Circle().fill(.yellow).frame(width: 22, height: 22)
+                        .overlay(Circle().strokeBorder(.black.opacity(0.5), lineWidth: 1.5))
+                        .contentShape(Circle().inset(by: -8))
+                        .position(screen(quad[i]))
+                        .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .named("quadSpace")).onChanged { v in
+                            quad[i] = CGPoint(x: min(1, max(0, v.location.x / size.width)),
+                                              y: min(1, max(0, 1 - v.location.y / size.height)))
+                        })
+                }
+            }
+        }
+        .coordinateSpace(name: "quadSpace")
+        .frame(width: size.width, height: size.height)
     }
 }

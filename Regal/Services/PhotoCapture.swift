@@ -4,6 +4,13 @@ import Vision
 import SwiftUI
 
 /// Ergebnis einer Aufnahme: ausgeschnittenes, geradegezogenes Bild plus erkannte Textzeilen.
+/// Eingefrorenes Kamerabild zum händischen Zurechtziehen des Rahmens.
+struct FrozenFrame {
+    let image: CGImage
+    /// Ecken oben links, oben rechts, unten rechts, unten links (normiert, Ursprung unten links).
+    var quad: [CGPoint]
+}
+
 struct PhotoResult {
     let image: CGImage
     /// Textzeilen, größte Schrift zuerst.
@@ -40,6 +47,7 @@ final class PhotoCaptureModel: NSObject, ObservableObject, AVCaptureVideoDataOut
     @Published var progress: Double = 0
     @Published var frameAspect: CGFloat = 16.0 / 9.0
     @Published var result: PhotoResult?
+    @Published var frozen: FrozenFrame?
     @Published var devices: [AVCaptureDevice] = []
     @Published var activeDeviceID = ""
 
@@ -70,7 +78,7 @@ final class PhotoCaptureModel: NSObject, ObservableObject, AVCaptureVideoDataOut
     }
 
     func start() async {
-        result = nil; quad = nil; progress = 0
+        result = nil; quad = nil; progress = 0; frozen = nil
         active.value = true
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized: break
@@ -92,7 +100,7 @@ final class PhotoCaptureModel: NSObject, ObservableObject, AVCaptureVideoDataOut
 
     /// Nach „Verwerfen“ oder „Hinzufügen & weiter“: wieder nach dem nächsten Buch suchen.
     func rearm() {
-        result = nil; quad = nil; progress = 0
+        result = nil; quad = nil; progress = 0; frozen = nil
         queue.async { [tracker] in tracker.stable = 0; tracker.last = nil }
         active.value = true
     }
@@ -171,9 +179,20 @@ final class PhotoCaptureModel: NSObject, ObservableObject, AVCaptureVideoDataOut
         guard ready || wantsManual else { return }
 
         active.value = false
-        let corners = obs.map { ($0.topLeft, $0.topRight, $0.bottomRight, $0.bottomLeft) }
-        let produced = Self.cut(buffer, corners: corners)
         tracker.stable = 0
+        if wantsManual && !ready {
+            // Von Hand: Bild einfrieren, der Rahmen wird danach per Hand zurechtgezogen.
+            let start = points ?? [CGPoint(x: 0.22, y: 0.9), CGPoint(x: 0.78, y: 0.9),
+                                   CGPoint(x: 0.78, y: 0.1), CGPoint(x: 0.22, y: 0.1)]
+            let ci = CIImage(cvPixelBuffer: buffer)
+            let still = Self.ciContext.createCGImage(ci, from: ci.extent)
+            Task { @MainActor in
+                if let still { self.frozen = FrozenFrame(image: still, quad: start) } else { self.active.value = true }
+            }
+            return
+        }
+        let corners = obs.map { ($0.topLeft, $0.topRight, $0.bottomRight, $0.bottomLeft) }
+        let produced = Self.cut(CIImage(cvPixelBuffer: buffer), corners: corners)
         Task { @MainActor in
             if let produced {
                 self.result = produced
@@ -184,9 +203,24 @@ final class PhotoCaptureModel: NSObject, ObservableObject, AVCaptureVideoDataOut
     }
 
     /// Schneidet das Viereck aus, entzerrt es, dreht es hochkant und liest den Text.
-    nonisolated static func cut(_ buffer: CVPixelBuffer,
+    /// Übernimmt den von Hand gezogenen Rahmen.
+    func finishManual(quad q: [CGPoint]) {
+        guard let f = frozen, q.count == 4 else { return }
+        frozen = nil
+        let image = CIImage(cgImage: f.image)
+        Task.detached {
+            let produced = Self.cut(image, corners: (q[0], q[1], q[2], q[3]))
+            await MainActor.run {
+                if let produced {
+                    self.result = produced
+                    NSSound(named: "Pop")?.play()
+                } else { self.rearm() }
+            }
+        }
+    }
+
+    nonisolated static func cut(_ image: CIImage,
                                 corners: (CGPoint, CGPoint, CGPoint, CGPoint)?) -> PhotoResult? {
-        let image = CIImage(cvPixelBuffer: buffer)
         let w = image.extent.width, h = image.extent.height
         var cropped: CIImage
         if let c = corners {
