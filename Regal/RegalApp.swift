@@ -33,7 +33,13 @@ struct AddItemCommands: Commands {
 }
 
 struct AppMenuCommands: Commands {
+    @Environment(\.openWindow) private var openWindow
     var body: some Commands {
+        // Die Einstellungen sind ein normales Fenster (nicht die Settings-Szene), damit sie in der Größe änderbar sind.
+        CommandGroup(replacing: .appSettings) {
+            Button("Einstellungen …") { openWindow(id: "settings") }
+                .keyboardShortcut(",", modifiers: .command)
+        }
         CommandGroup(after: .appInfo) {
             Button("Nach Updates suchen …") { Task { await UpdateChecker.shared.check(silent: false) } }
         }
@@ -81,10 +87,13 @@ struct RegalApp: App {
             HelpView()
         }
         .defaultSize(width: 860, height: 560)
+        .windowResizability(.contentMinSize)
 
-        Settings {
+        Window("Einstellungen", id: "settings") {
             SettingsView()
                 .modelContainer(Store.container)
         }
+        .defaultSize(width: 520, height: 720)
+        .windowResizability(.contentMinSize)
     }
 }
