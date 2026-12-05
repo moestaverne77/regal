@@ -35,6 +35,7 @@ struct RootView: View {
     @State private var deleteTargets: [Item] = []
     @State private var showBatch = false
     @State private var showPhoto = false
+    @State private var addMode: AddItemSheet.Mode = .camera
     @State private var scrollRequest: ScrollRequest?
     @AppStorage(ShelfZoom.key) private var shelfZoom = 1.0
 
@@ -83,8 +84,8 @@ struct RootView: View {
             }
             .inspectorColumnWidth(min: 270, ideal: 320, max: 440)
         }
-        .sheet(isPresented: $showAdd) {
-            AddItemSheet(startAsWishlist: filter == .wishlist) { item in
+        .sheet(isPresented: $showAdd, onDismiss: { addMode = .camera }) {
+            AddItemSheet(startAsWishlist: filter == .wishlist, startMode: addMode) { item in
                 selection = [item.id]
                 SpotlightIndexer.index([item])
                 Task { _ = await item.refreshValue() }
@@ -226,7 +227,8 @@ struct RootView: View {
     private var viewBar: some View {
         HStack(spacing: 12) {
             Menu {
-                Button("Einzeln scannen oder suchen …") { showAdd = true }
+                Button("Einzeln scannen oder suchen …") { addMode = .camera; showAdd = true }
+                Button("Manuell anlegen …") { addMode = .manual; showAdd = true }
                 Button("Serien-Scan (ohne Bestätigung) …") { showBatch = true }
                 Button("Buch fotografieren (ohne Strichcode) …") { showPhoto = true }
                 Button("Verleih-Scan (verleihen / zurücknehmen) …") { showLendScan = true }
