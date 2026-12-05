@@ -73,6 +73,27 @@ actor EbayValueService {
         return ValueEstimate(low: low, median: low, high: low, count: r.num_for_sale ?? 1, source: "Discogs (günstigstes Angebot)")
     }
 
+    /// Alle Preisquellen nebeneinander (Discogs-Mindestpreis und eBay-Angebote), für den Preisvergleich.
+    func quotes(title: String, creator: String, barcode: String, discogsID: Int?) async -> [ValueEstimate] {
+        var result: [ValueEstimate] = []
+        if let discogsID, let d = await discogsFloor(releaseID: discogsID) { result.append(d) }
+        if let id = Keychain.get("ebayClientID"), let secret = Keychain.get("ebayClientSecret"), !id.isEmpty, !secret.isEmpty,
+           let bearer = try? await accessToken(id: id, secret: secret) {
+            let marketplace = UserDefaults.standard.string(forKey: "ebayMarketplace") ?? "EBAY_DE"
+            var prices: [Double] = []
+            if !barcode.isEmpty { prices = (try? await fetchPrices(["gtin": barcode], bearer, marketplace)) ?? [] }
+            if prices.count < 3 {
+                prices = (try? await fetchPrices(["q": "\(title) \(creator)".trimmingCharacters(in: .whitespaces)], bearer, marketplace)) ?? []
+            }
+            if prices.count >= 2 {
+                prices.sort()
+                result.append(ValueEstimate(low: percentile(prices, 0.25), median: percentile(prices, 0.5),
+                                            high: percentile(prices, 0.75), count: prices.count, source: "eBay-Angebote"))
+            }
+        }
+        return result
+    }
+
     func estimate(title: String, creator: String, barcode: String, discogsID: Int?) async throws -> ValueEstimate {
         if let discogsID, let d = await discogsFloor(releaseID: discogsID) { return d }
         guard let id = Keychain.get("ebayClientID"), let secret = Keychain.get("ebayClientSecret"),

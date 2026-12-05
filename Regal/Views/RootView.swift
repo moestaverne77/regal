@@ -4,7 +4,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum ShelfFilter: Hashable {
-    case all, kind(MediaKind), lent, borrowed, wishlist, forSale, valuable, noValue, tag(String), smart(String), stats, recommendations
+    case all, kind(MediaKind), lent, borrowed, wishlist, forSale, valuable, noValue, tag(String), smart(String), stats, recommendations, sell
 }
 
 struct RootView: View {
@@ -185,6 +185,8 @@ struct RootView: View {
             StatsView(items: items.filter(\.isOwned), snapshots: snapshots)
         } else if filter == .recommendations {
             RecommendationsView(items: items)
+        } else if filter == .sell {
+            SellView(items: items.filter(\.isOwned))
         } else if visibleItems.isEmpty {
             if items.isEmpty {
                 ContentUnavailableView {
@@ -217,7 +219,7 @@ struct RootView: View {
         }
     }
 
-    private var showsLayoutControls: Bool { filter != .stats && filter != .recommendations }
+    private var showsLayoutControls: Bool { filter != .stats && filter != .recommendations && filter != .sell }
 
     /// Immer sichtbare Leiste über dem Inhalt (die System-Toolbar blendet Symbole sonst ins Überlaufmenü aus).
     private var viewBar: some View {
@@ -321,7 +323,7 @@ struct RootView: View {
         case .valuable: base = owned.filter { ($0.valueMedian ?? 0) >= valuableThreshold }
         case .noValue: base = owned.filter { $0.valueMedian == nil }
         case .tag(let t): base = owned.filter { $0.tags.contains(t) }
-        case .stats, .recommendations: base = []
+        case .stats, .recommendations, .sell: base = []
         }
         let q = query.trimmingCharacters(in: .whitespaces)
         let filtered = q.isEmpty ? base : base.filter { $0.matches(q) }
@@ -336,6 +338,7 @@ struct RootView: View {
         case .borrowed: "Ausgeliehen"
         case .smart(let uid): smartShelves.first { $0.uid == uid }?.name ?? "Regal"
         case .recommendations: "Empfehlungen"
+        case .sell: "Verkaufssuche"
         case .wishlist: "Wunschliste"
         case .forSale: "Zu verkaufen"
         case .valuable: "Wertvoll"
@@ -346,7 +349,7 @@ struct RootView: View {
     }
 
     private var subtitle: String {
-        if filter == .stats || filter == .recommendations { return "" }
+        if filter == .stats || filter == .recommendations || filter == .sell { return "" }
         let total = visibleItems.compactMap(\.valueMedian).reduce(0, +)
         let count = "\(visibleItems.count) Artikel"
         return total > 0 ? "\(count) · ca. \(total.formatted(.currency(code: "EUR").precision(.fractionLength(0))))" : count
