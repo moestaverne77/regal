@@ -36,6 +36,7 @@ struct RootView: View {
     @State private var showBatch = false
     @State private var showPhoto = false
     @State private var scrollRequest: ScrollRequest?
+    @AppStorage(ShelfZoom.key) private var shelfZoom = 1.0
 
     @State private var exportDocument = ExportDocument(data: Data())
     @State private var exportType: UTType = .json
@@ -249,6 +250,19 @@ struct RootView: View {
                 .labelsHidden()
                 .fixedSize()
                 .help("Ansicht: Regal, 3D-Regal, Buchrücken oder Liste")
+                if layout != .table {
+                    HStack(spacing: 4) {
+                        Image(systemName: "photo").imageScale(.small).foregroundStyle(.secondary)
+                        Slider(value: $shelfZoom, in: ShelfZoom.range).frame(width: 100).controlSize(.small)
+                        Image(systemName: "photo").imageScale(.large).foregroundStyle(.secondary)
+                    }
+                    .help("Größe der Darstellung (auch mit Zwei-Finger-Zoom auf dem Trackpad, ⌘+ und ⌘−)")
+                    .onTapGesture(count: 2) { shelfZoom = 1 }
+                    Button("Größer") { shelfZoom = ShelfZoom.clamp(shelfZoom + 0.15) }
+                        .keyboardShortcut("+", modifiers: .command).frame(width: 0, height: 0).opacity(0)
+                    Button("Kleiner") { shelfZoom = ShelfZoom.clamp(shelfZoom - 0.15) }
+                        .keyboardShortcut("-", modifiers: .command).frame(width: 0, height: 0).opacity(0)
+                }
                 Menu("Sortieren", systemImage: "arrow.up.arrow.down") {
                     Picker("Sortieren nach", selection: $sortKey) {
                         ForEach(SortKey.allCases) { Text($0.label).tag($0) }
