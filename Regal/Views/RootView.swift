@@ -281,6 +281,9 @@ struct RootView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
+        // Inhalt läuft unter der Leiste durch: eigener Materialhintergrund, damit Buttons lesbar bleiben.
+        .background(.bar)
+        .overlay(alignment: .bottom) { Divider() }
     }
 
     /// Pfeiltasten in der großen Ansicht: zum vorherigen/nächsten Artikel des aktuellen Regals.
