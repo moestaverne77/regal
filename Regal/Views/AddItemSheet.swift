@@ -6,6 +6,7 @@ struct AddItemSheet: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     var startAsWishlist = false
+    var startMode: Mode = .camera
     var onAdded: (Item) -> Void
     @Query private var existing: [Item]
     @AppStorage("rapidScan") private var rapid = false
@@ -13,9 +14,15 @@ struct AddItemSheet: View {
     @State private var borrowedFrom: String?   // nil = gehört mir
     @State private var recognized: [String] = []
 
-    enum Mode: String, CaseIterable { case camera = "Kamera", search = "Suche" }
+    enum Mode: String, CaseIterable { case camera = "Kamera", search = "Suche", manual = "Manuell" }
 
     @State private var mode: Mode = .camera
+    @State private var mTitle = ""
+    @State private var mCreator = ""
+    @State private var mPublisher = ""
+    @State private var mYear = ""
+    @State private var mBarcode = ""
+    @State private var mKind: MediaKind = .book
     @State private var kindFilter: MediaKind?
     @State private var query = ""
     @State private var results: [ItemDraft] = []
@@ -41,7 +48,7 @@ struct AddItemSheet: View {
                 Picker("Modus", selection: $mode) {
                     ForEach(Mode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 }
-                .pickerStyle(.segmented).labelsHidden().frame(width: 180)
+                .pickerStyle(.segmented).labelsHidden().frame(width: 260)
                 if mode == .camera { Toggle("Schnell-Scan", isOn: $rapid).toggleStyle(.checkbox)
                     .help("Fügt gefundene Artikel sofort hinzu und scannt weiter")
                     Button("Text lesen", systemImage: "text.viewfinder") { scanner.readText() }
@@ -66,6 +73,7 @@ struct AddItemSheet: View {
                     .accessibilityHidden(!showCamera)
                 if !results.isEmpty { resultList }
                 else if mode == .search { searchPane }
+                else if mode == .manual { manualPane }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
@@ -95,9 +103,13 @@ struct AddItemSheet: View {
                     TextField("von wem?", text: Binding(get: { from }, set: { borrowedFrom = $0 })).frame(width: 130)
                 }
                 Button("Abbrechen", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Zum Regal hinzufügen") { Task { await add() } }
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(selectedDraft == nil || isLoading)
+                Button("Zum Regal hinzufügen") {
+                    Task { if mode == .manual { await add(manualFieldsDraft(), close: true) } else { await add() } }
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(isLoading || (mode == .manual
+                                        ? mTitle.trimmingCharacters(in: .whitespaces).isEmpty
+                                        : selectedDraft == nil))
             }
             .padding()
         }
@@ -119,7 +131,7 @@ struct AddItemSheet: View {
                 Task { await runSearch(query) }
             }
         }
-        .onAppear { asWishlist = startAsWishlist }
+        .onAppear { asWishlist = startAsWishlist; mode = startMode }
         .onDisappear { scanner.stop() }
     }
 
@@ -232,6 +244,34 @@ struct AddItemSheet: View {
     private func reset(message newMessage: String? = nil) {
         results = []; chosen = nil; message = newMessage
         if mode == .camera { Task { await scanner.start() } }
+    }
+
+    private var manualPane: some View {
+        Form {
+            Picker("Art", selection: $mKind) {
+                ForEach(MediaKind.allCases) { Text($0.singular).tag($0) }
+            }
+            TextField("Titel", text: $mTitle)
+            TextField(mKind == .book ? "Autor" : "Künstler / Hersteller", text: $mCreator)
+            TextField("Verlag / Label", text: $mPublisher)
+            TextField("Jahr", text: $mYear)
+            TextField("EAN / ISBN (optional)", text: $mBarcode)
+            Text("Ein Cover wird automatisch gesucht, sobald du Titel oder Code angegeben hast. Eigene Bilder kannst du später auf das Cover im Infobereich ziehen.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .formStyle(.grouped)
+        .padding(.horizontal)
+    }
+
+    private func manualFieldsDraft() -> ItemDraft {
+        var d = ItemDraft(title: mTitle.trimmingCharacters(in: .whitespaces), kind: mKind)
+        d.creator = mCreator.trimmingCharacters(in: .whitespaces)
+        d.publisher = mPublisher.trimmingCharacters(in: .whitespaces)
+        d.year = Int(mYear.trimmingCharacters(in: .whitespaces))
+        d.barcode = mBarcode.filter(\.isNumber)
+        d.source = "Manuell"
+        kindFilter = mKind
+        return d
     }
 
     private func manualDraft() {
