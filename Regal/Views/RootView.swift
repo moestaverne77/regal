@@ -17,6 +17,7 @@ struct RootView: View {
     @AppStorage("phonePairCode") private var phonePairCode = ""
     @AppStorage("autoBackup") private var autoBackup = true
     @State private var showLendScan = false
+    @StateObject private var updater = UpdateChecker.shared
 
     @State private var filter: ShelfFilter? = .all
     @State private var selection: Set<PersistentIdentifier> = []
@@ -118,6 +119,15 @@ struct RootView: View {
         .alert("Hinweis", isPresented: Binding(get: { infoMessage != nil }, set: { if !$0 { infoMessage = nil } })) {
             Button("OK") {}
         } message: { Text(infoMessage ?? "") }
+        .alert(updater.message?.title ?? "", isPresented: Binding(get: { updater.message != nil }, set: { if !$0 { updater.message = nil } }),
+               presenting: updater.message) { message in
+            if let url = message.downloadURL {
+                Button("Herunterladen") { NSWorkspace.shared.open(url) }
+                Button("Später", role: .cancel) {}
+            } else {
+                Button("OK") {}
+            }
+        } message: { Text($0.text) }
         .focusedSceneValue(\.addItem, { showAdd = true })
         .focusedSceneValue(\.batchScan, { showBatch = true })
         .onContinueUserActivity(CSSearchableItemActionType) { activity in
@@ -137,6 +147,7 @@ struct RootView: View {
         .onChange(of: phoneScanner) { _, on in syncReceiver(on) }
         .task {
             syncReceiver(phoneScanner)
+            Task { await updater.checkOnLaunchIfDue() }
             if autoBackup, let message = AutoBackup.run(items), message.hasPrefix("Backup fehlgeschlagen") { infoMessage = message }
             Reminders.resync(items)
             SpotlightIndexer.index(items)

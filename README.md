@@ -16,11 +16,19 @@ Glas nur in Systemleisten und schwebenden Steuerelementen).
 
 *Die Cover gehören den jeweiligen Rechteinhabern und dienen hier nur zur Veranschaulichung.*
 
+## Herunterladen und aktualisieren
+
+Fertige Versionen findest du unter **Releases** (ZIP entpacken, nach *Programme* ziehen). Beim ersten Start:
+Rechtsklick › Öffnen, da die App noch nicht von Apple notarisiert ist. Updates meldet die App selbst
+(*Regal › Nach Updates suchen …*); sie öffnen den Download – nichts muss gebaut werden.
+Hilfe gibt es in der App unter *Hilfe › Regal Hilfe*, Fehler meldest du über *Hilfe › Fehler melden …*.
+Datenschutz: siehe [PRIVACY.md](PRIVACY.md).
+
 ## Unterstützen
 
-Regal ist kostenlos. Wenn es dir gefällt, kannst du über den Button **Sponsor** oben im Repo
-(GitHub Sponsors) einen Kaffee spendieren. In der App steht der Link unter *Hilfe › Regal unterstützen*
-und in den Einstellungen. Eigene Konten trägst du in `Regal/Services/Support.swift` und `.github/FUNDING.yml` ein.
+Regal ist kostenlos. Wenn es dir gefällt, spendiere gern einen Kaffee über
+[PayPal](https://paypal.me/moestaverne) – in der App unter *Hilfe › Regal unterstützen* und
+unten in der Seitenleiste.
 
 ## Starten
 

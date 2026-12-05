@@ -1,5 +1,2 @@
-# Zeigt oben im Repo den Button „Sponsor“. Nicht benötigte Zeilen leer lassen.
-github: [moestaverne77]
-# ko_fi: DEIN_KOFI_NAME
-# buy_me_a_coffee: DEIN_BMC_NAME
-# custom: ["https://paypal.me/DEIN_NAME"]
+# Zeigt oben im Repo den Button „Sponsor“.
+custom: ["https://paypal.me/moestaverne"]

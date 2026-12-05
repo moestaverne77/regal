@@ -14,6 +14,8 @@ struct SettingsView: View {
     @AppStorage("autoRefreshValues") private var autoRefresh = true
     @AppStorage("iCloudSync") private var iCloudSync = false
     @AppStorage("autoBackup") private var autoBackup = true
+    @AppStorage("autoUpdateCheck") private var autoUpdateCheck = true
+    @ObservedObject private var updater = UpdateChecker.shared
     @AppStorage("phoneScanner") private var phoneScanner = false
     @AppStorage("phonePairCode") private var phonePairCode = ""
     @Query private var items: [Item]
@@ -71,6 +73,18 @@ struct SettingsView: View {
                     Text("Regal ist kostenlos und quelloffen. Wenn es dir gefällt, freue ich mich über einen Kaffee.")
                 }
             }
+            Section {
+                Toggle("Beim Start nach Updates suchen", isOn: $autoUpdateCheck)
+                LabeledContent("Installierte Version", value: UpdateChecker.currentVersion)
+                Button(updater.isChecking ? "Suche …" : "Jetzt nach Updates suchen") {
+                    Task { await updater.check(silent: false) }
+                }
+                .disabled(updater.isChecking)
+            } header: {
+                Text("Updates")
+            } footer: {
+                Text("Neue Versionen erscheinen als Download auf GitHub – du musst nichts selbst bauen.")
+            }
             Section("Preise") {
                 Toggle("Preise beim Start automatisch auffrischen", isOn: $autoRefresh)
             }
@@ -111,7 +125,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 520, height: 900)
+        .frame(width: 520, height: 980)
         .fileImporter(isPresented: $pickFolder, allowedContentTypes: [.folder]) { result in
             if case .success(let url) = result { AutoBackup.setFolder(url); folderName = url.lastPathComponent }
         }
