@@ -11,6 +11,9 @@ struct ItemTable: View {
 
     @State private var sortOrder: [KeyPathComparator<Item>] = []
     @State private var filters: [Column: String] = [:]
+    /// Gemessene Lage der Spalten (Fensterkoordinaten), damit die Filterfelder exakt darüber sitzen.
+    @State private var columnFrames: [Column: CGRect] = [:]
+    @State private var filterOriginX: CGFloat = 0
 
     /// Spalten, in denen gesucht werden kann.
     enum Column: String, CaseIterable, Identifiable {
@@ -57,58 +60,94 @@ struct ItemTable: View {
     // MARK: Spaltensuche
 
     private var filterRow: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "line.3.horizontal.decrease").foregroundStyle(.secondary)
-            ForEach(Column.allCases) { col in
-                HStack(spacing: 2) {
-                    TextField(col.rawValue, text: Binding(get: { filters[col] ?? "" }, set: { filters[col] = $0 }))
-                        .textFieldStyle(.plain)
-                        .font(.callout)
-                    if !(filters[col] ?? "").isEmpty {
-                        Button { filters[col] = nil } label: {
-                            Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                        .help("Filter in „\(col.rawValue)“ löschen")
+        let measured = Column.allCases.allSatisfy { columnFrames[$0] != nil }
+        return Group {
+            if measured {
+                ZStack(alignment: .topLeading) {
+                    ForEach(Column.allCases) { col in
+                        let f = fieldFrame(col)
+                        filterField(col).frame(width: f.width).offset(x: f.minX)
                     }
                 }
-                .padding(.horizontal, 8).padding(.vertical, 4)
-                .background(.quaternary.opacity((filters[col] ?? "").isEmpty ? 0.5 : 1), in: .rect(cornerRadius: 6))
-                .overlay {
-                    if !(filters[col] ?? "").isEmpty {
-                        RoundedRectangle(cornerRadius: 6).strokeBorder(Color.accentColor.opacity(0.7))
-                    }
-                }
-            }
-            if filters.values.contains(where: { !$0.isEmpty }) {
-                Button("Alle löschen") { filters = [:] }.buttonStyle(.link).font(.callout)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+            } else {
+                HStack(spacing: 0) { ForEach(Column.allCases) { filterField($0) } }
             }
         }
-        .padding(.horizontal, 12).padding(.vertical, 6)
+        .padding(.vertical, 6)
+        .overlay(alignment: .trailing) {
+            if filters.values.contains(where: { !$0.isEmpty }) {
+                Button("Alle löschen") { filters = [:] }.buttonStyle(.link).font(.callout)
+                    .padding(.horizontal, 8).background(.bar)
+            }
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minX } action: { filterOriginX = $0 }
+    }
+
+    /// Von der linken Kante dieser Spalte bis zur linken Kante der nächsten (die Zellen haben links/rechts Innenabstand).
+    private func fieldFrame(_ col: Column) -> (minX: CGFloat, width: CGFloat) {
+        let all = Column.allCases
+        guard let f = columnFrames[col], let i = all.firstIndex(of: col) else { return (0, 80) }
+        let inset: CGFloat = 6
+        let x = f.minX - filterOriginX - inset
+        if i + 1 < all.count, let next = columnFrames[all[i + 1]] {
+            return (x, max(40, next.minX - f.minX))
+        }
+        return (x, max(40, f.width + inset * 2))
+    }
+
+    private func filterField(_ col: Column) -> some View {
+        let text = Binding(get: { filters[col] ?? "" }, set: { filters[col] = $0 })
+        let active = !text.wrappedValue.isEmpty
+        return HStack(spacing: 2) {
+            TextField(col.rawValue, text: text).textFieldStyle(.plain).font(.callout)
+            if active {
+                Button { filters[col] = nil } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                    .buttonStyle(.plain)
+                    .help("Filter in „\(col.rawValue)“ löschen")
+            }
+        }
+        .padding(.horizontal, 6).padding(.vertical, 4)
+        .background(.quaternary.opacity(active ? 1 : 0.5), in: .rect(cornerRadius: 6))
+        .overlay { if active { RoundedRectangle(cornerRadius: 6).strokeBorder(Color.accentColor.opacity(0.7)) } }
+        .padding(.horizontal, 2)
+    }
+
+    /// Meldet Lage und Breite einer Spalte anhand ihrer Zellen (bei jeder Größenänderung).
+    private func measured<V: View>(_ col: Column, _ content: V) -> some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { f in
+                if let old = columnFrames[col], abs(old.minX - f.minX) < 0.5, abs(old.width - f.width) < 0.5 { return }
+                columnFrames[col] = f
+            }
     }
 
     private var table: some View {
         Table(of: Item.self, selection: $selection, sortOrder: $sortOrder) {
             TableColumn("Titel", value: \.title) { item in
-                HStack(spacing: 8) {
+                measured(.title, HStack(spacing: 8) {
                     CoverView(item: item).frame(height: 28)
                     Text(item.title).lineLimit(1)
-                }
+                })
             }
-            TableColumn("Typ", value: \.kindLabel) { Text($0.kind.singular) }.width(70)
-            TableColumn("Autor / Interpret", value: \.creator) { Text($0.creator).foregroundStyle(.secondary) }
-            TableColumn("Genre", value: \.genre) { Text($0.genre).foregroundStyle(.secondary) }
+            TableColumn("Typ", value: \.kindLabel) { measured(.kind, Text($0.kind.singular)) }
+                .width(min: 50, ideal: 70, max: 200)
+            TableColumn("Autor / Interpret", value: \.creator) { measured(.creator, Text($0.creator).foregroundStyle(.secondary)) }
+            TableColumn("Genre", value: \.genre) { measured(.genre, Text($0.genre).foregroundStyle(.secondary)) }
             TableColumn("Jahr", value: \.sortYear) { item in
-                Text(item.year.map(String.init) ?? "–").foregroundStyle(.secondary)
-            }.width(50)
+                measured(.year, Text(item.year.map(String.init) ?? "–").foregroundStyle(.secondary))
+            }.width(min: 40, ideal: 60, max: 200)
             TableColumn("Wert", value: \.sortValue) { item in
-                Text(item.valueMedian?.formatted(.currency(code: "EUR")) ?? "–").monospacedDigit()
-            }.width(80)
+                measured(.value, Text(item.valueMedian?.formatted(.currency(code: "EUR")) ?? "–").monospacedDigit())
+            }.width(min: 50, ideal: 90, max: 250)
             TableColumn("Status", value: \.statusLabel) { item in
-                if let loan = item.activeLoan {
-                    Text(loan.isOverdue ? "überfällig · \(loan.contactName)" : loan.contactName)
-                        .foregroundStyle(loan.isOverdue ? .red : .orange)
-                }
+                measured(.status, Group {
+                    if let loan = item.activeLoan {
+                        Text(loan.isOverdue ? "überfällig · \(loan.contactName)" : loan.contactName)
+                            .foregroundStyle(loan.isOverdue ? .red : .orange)
+                    } else { Text("") }
+                })
             }
         } rows: {
             ForEach(shown) { item in
