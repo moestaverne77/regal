@@ -140,9 +140,9 @@ enum WebCovers {
         var term = raw.lowercased()
         var hint: String?
         for (words, platform) in platformHints {
-            if let w = words.first(where: { term.range(of: "\\b\\(NSRegularExpression.escapedPattern(for: $0))\\b", options: .regularExpression) != nil }) {
+            if let w = words.first(where: { term.range(of: "\\b\(NSRegularExpression.escapedPattern(for: $0))\\b", options: .regularExpression) != nil }) {
                 hint = platform
-                term = term.replacingOccurrences(of: "\\b\\(NSRegularExpression.escapedPattern(for: w))\\b", with: " ", options: .regularExpression)
+                term = term.replacingOccurrences(of: "\\b\(NSRegularExpression.escapedPattern(for: w))\\b", with: " ", options: .regularExpression)
                 break
             }
         }
