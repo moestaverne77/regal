@@ -127,14 +127,16 @@ struct SettingsView: View {
                 LabeledContent("Ordner", value: folderName ?? "nicht gewählt")
                 HStack {
                     Button("Ordner wählen …") { pickFolder = true }
-                    Button("Jetzt sichern") { backupMessage = AutoBackup.run(items, force: true) }
-                        .disabled(folderName == nil)
+                    Button("Jetzt sichern") {
+                        if folderName == nil { pickFolder = true }          // erst einen Ordner wählen lassen
+                        else { backupMessage = AutoBackup.run(items, force: true) }
+                    }
                 }
                 if let backupMessage { Text(backupMessage).font(.caption).foregroundStyle(.secondary) }
             } header: {
                 Text("Backup")
             } footer: {
-                Text("Schreibt eine JSON-Datei mit allen Artikeln, Covern und Verleihdaten in den gewählten Ordner (z. B. iCloud Drive) und behält die letzten \(AutoBackup.keep).")
+                Text("Wähle zuerst einen Ordner, am besten in iCloud Drive. Schreibt eine JSON-Datei mit allen Artikeln, Covern und Verleihdaten in den gewählten Ordner (z. B. iCloud Drive) und behält die letzten \(AutoBackup.keep).")
             }
             Section {
                 Toggle("iPhone als Scanner erlauben", isOn: $phoneScanner)
