@@ -61,6 +61,7 @@ enum WebCovers {
     private static func suffix(for kind: MediaKind) -> String {
         switch kind {
         case .game: "Spiel Cover"
+        case .boardgame: "Brettspiel Schachtel"
         case .book: "Buchcover"
         case .lp, .cd: "Album Cover"
         case .dvd, .bluray: "Film Cover"
@@ -228,6 +229,7 @@ enum WebCovers {
         let hint: String
         switch kind {
         case .game: hint = "video game"
+        case .boardgame: hint = "board game"
         case .lp, .cd: hint = "album"
         case .dvd, .bluray: hint = "film"
         case .book: hint = "novel"

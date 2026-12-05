@@ -53,20 +53,24 @@ struct LookupService {
         } else {
             async let books: [ItemDraft] = (kind == nil || kind == .book) ? googleBooks("intitle:\(q)") : []
             async let music: [ItemDraft] = (kind == nil || kind == .cd || kind == .lp) ? musicSearch(q, kind: kind) : []
-            async let films: [ItemDraft] = (kind == nil || [.dvd, .bluray, .game, .other].contains(kind!)) ? upcItemDB(search: q) : []
+            async let films: [ItemDraft] = (kind == nil || [.dvd, .bluray, .game, .boardgame, .other].contains(kind!)) ? upcItemDB(search: q) : []
             async let igdb: [ItemDraft] = (kind == nil || kind == .game || kind == .other) ? WebCovers.igdbGames(q) : []
             async let rawg: [ItemDraft] = (kind == nil || kind == .game || kind == .other) ? WebCovers.rawgGames(q) : []
+            async let bgg: [ItemDraft] = (kind == nil || kind == .boardgame || kind == .other) ? BoardGameGeek.search(q) : []
+            let boardGames = await bgg
             var games = await igdb
             // RAWG ergänzt nur, was IGDB nicht kennt (gleicher Titel und Jahr = gleiches Spiel).
             let known = Set(games.map { "\($0.title.lowercased())|\($0.year ?? 0)" })
             games += await rawg.filter { !known.contains("\($0.title.lowercased())|\($0.year ?? 0)") }
             // Bei gewähltem Typ „Spiel“ stehen die Spiele-Treffer vorn.
             let filmList = await films
-            if kind == .game {
+            if kind == .boardgame {
+                found = boardGames + filmList
+            } else if kind == .game {
                 found = games + filmList
             } else {
                 let bookList = await books, musicList = await music
-                found = bookList + musicList + filmList + games
+                found = bookList + musicList + filmList + games + boardGames
             }
         }
         if let kind, kind != .book {
@@ -270,7 +274,9 @@ struct LookupService {
         guard let title = i.title else { return nil }
         let t = title.lowercased()
         let platforms = ["ps2", "ps3", "ps4", "ps5", "playstation", "xbox", "nintendo", "wii", "(pc)", "pc-spiel", "pc game"]
+        let boardTerms = ["brettspiel", "gesellschaftsspiel", "board game", "kartenspiel", "card game", "familienspiel"]
         let kind: MediaKind =
+            boardTerms.contains(where: { t.contains($0) }) ? .boardgame :
             platforms.contains(where: { t.contains($0) }) ? .game :
             t.contains("blu-ray") || t.contains("bluray") || t.contains("blu ray") ? .bluray :
             t.contains("dvd") ? .dvd :

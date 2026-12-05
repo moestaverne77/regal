@@ -16,6 +16,7 @@ private enum SpineStyle {
         case .lp: 19            // breit genug, damit Titel und Interpret lesbar bleiben
         case .cd: 19
         case .dvd, .game: 21
+        case .boardgame: 38
         case .bluray: 20
         case .other: 38
         }
@@ -30,6 +31,7 @@ private enum SpineStyle {
         case .dvd: return 172
         case .bluray: return 160
         case .game: return 168
+        case .boardgame: return 175
         case .other: return 120 + variation
         }
     }

@@ -9,6 +9,7 @@ struct SettingsView: View {
     @State private var discogsToken = ""
     @State private var googleKey = ""
     @State private var googleCX = ""
+    @State private var bggToken = ""
     @State private var rawgKey = ""
     @State private var twitchID = ""
     @State private var twitchSecret = ""
@@ -100,6 +101,14 @@ struct SettingsView: View {
                 Text("Kostenlos: Twitch-Entwicklerkonto auf dev.twitch.tv, dort eine Anwendung registrieren. Liefert Box-Cover für PlayStation, Xbox, Nintendo und PC.")
             }
             Section {
+                SecureField("BoardGameGeek-Token", text: $bggToken)
+                signupLink("Anwendung bei BoardGameGeek registrieren", "https://boardgamegeek.com/applications")
+            } header: {
+                Text("BoardGameGeek (Brettspiele)")
+            } footer: {
+                Text("Für die Titelsuche nach Brett- und Gesellschaftsspielen. Kostenloser Token für nicht-kommerzielle Nutzung. Daten von [BoardGameGeek](https://boardgamegeek.com). Ohne Token geht die Suche per Strichcode, manuell oder per Foto.")
+            }
+            Section {
                 SecureField("RAWG API-Schlüssel", text: $rawgKey)
                 signupLink("Kostenlosen Schlüssel bei RAWG holen", "https://rawg.io/apidocs")
             } header: {
@@ -172,6 +181,7 @@ struct SettingsView: View {
             discogsToken = Keychain.get("discogsToken") ?? ""
             googleKey = Keychain.get("googleCSEKey") ?? ""
             googleCX = Keychain.get("googleCSEID") ?? ""
+            bggToken = Keychain.get("bggToken") ?? ""
             rawgKey = Keychain.get("rawgKey") ?? ""
             twitchID = Keychain.get("twitchClientID") ?? ""
             twitchSecret = Keychain.get("twitchClientSecret") ?? ""
@@ -181,6 +191,7 @@ struct SettingsView: View {
         .onChange(of: discogsToken) { _, v in Keychain.set(v, for: "discogsToken") }
         .onChange(of: googleKey) { _, v in Keychain.set(v, for: "googleCSEKey") }
         .onChange(of: googleCX) { _, v in Keychain.set(v, for: "googleCSEID") }
+        .onChange(of: bggToken) { _, v in Keychain.set(v, for: "bggToken") }
         .onChange(of: rawgKey) { _, v in Keychain.set(v, for: "rawgKey") }
         .onChange(of: twitchID) { _, v in Keychain.set(v, for: "twitchClientID") }
         .onChange(of: twitchSecret) { _, v in Keychain.set(v, for: "twitchClientSecret") }

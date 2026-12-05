@@ -13,6 +13,7 @@ enum BookModel {
         case .dvd: 0.10
         case .bluray: 0.09
         case .game: 0.10
+        case .boardgame: 0.22
         case .other: 0.30
         }
     }

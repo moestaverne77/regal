@@ -56,6 +56,9 @@ final class UpdateChecker: ObservableObject {
         }
         let latest = release.tag_name.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
         if Self.isNewer(latest, than: Self.currentVersion), !release.prerelease {
+            // Beim automatischen Prüfen jede Version nur einmal melden (manuelle Suche meldet immer).
+            if silent, UserDefaults.standard.string(forKey: "lastNotifiedVersion") == latest { return }
+            UserDefaults.standard.set(latest, forKey: "lastNotifiedVersion")
             let zip = release.assets.first { $0.name.lowercased().hasSuffix(".zip") }?.browser_download_url
             let notes = (release.body ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             message = Message(title: "Version \(latest) ist verfügbar",
@@ -76,11 +79,9 @@ final class UpdateChecker: ObservableObject {
         return false
     }
 
-    /// Beim Start höchstens einmal am Tag.
+    /// Bei jedem Start; eine neue Version wird nur einmal gemeldet.
     func checkOnLaunchIfDue() async {
         guard UserDefaults.standard.object(forKey: "autoUpdateCheck") as? Bool ?? true else { return }
-        if let last = UserDefaults.standard.object(forKey: "lastUpdateCheck") as? Date,
-           Calendar.current.isDateInToday(last) { return }
         await check(silent: true)
     }
 }
