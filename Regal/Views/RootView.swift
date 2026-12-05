@@ -33,6 +33,7 @@ struct RootView: View {
     @State private var frameStore = FrameStore()
     @State private var deleteTargets: [Item] = []
     @State private var showBatch = false
+    @State private var showPhoto = false
 
     @State private var exportDocument = ExportDocument(data: Data())
     @State private var exportType: UTType = .json
@@ -89,6 +90,12 @@ struct RootView: View {
             BatchScanSheet(startAsWishlist: filter == .wishlist) { item in
                 SpotlightIndexer.index([item])
                 Task { _ = await item.refreshValue() }
+            }
+        }
+        .sheet(isPresented: $showPhoto) {
+            PhotoCaptureSheet(startAsWishlist: filter == .wishlist) { item in
+                selection = [item.id]
+                SpotlightIndexer.index([item])
             }
         }
         .sheet(isPresented: $showLendScan) { LendScanSheet() }
@@ -151,6 +158,10 @@ struct RootView: View {
             if autoBackup, let message = AutoBackup.run(items), message.hasPrefix("Backup fehlgeschlagen") { infoMessage = message }
             Reminders.resync(items)
             SpotlightIndexer.index(items)
+            if !UserDefaults.standard.bool(forKey: "coversShrunkV1") {
+                _ = CoverImage.shrinkAll(items)
+                UserDefaults.standard.set(true, forKey: "coversShrunkV1")
+            }
             if autoRefresh { await refreshValues(onlyStale: true) }
         }
     }
@@ -202,6 +213,7 @@ struct RootView: View {
             Menu {
                 Button("Einzeln scannen oder suchen …") { showAdd = true }
                 Button("Serien-Scan (ohne Bestätigung) …") { showBatch = true }
+                Button("Buch fotografieren (ohne Strichcode) …") { showPhoto = true }
                 Button("Verleih-Scan (verleihen / zurücknehmen) …") { showLendScan = true }
             } label: {
                 Label("Hinzufügen", systemImage: "plus")
@@ -243,6 +255,7 @@ struct RootView: View {
                 Divider()
                 Button("Fehlende Cover und Daten suchen") { Task { await enrich() } }
                 Button("Alle Preise aktualisieren") { Task { await refreshValues(onlyStale: false) } }
+                Button("Speicher optimieren (Cover verkleinern)") { shrinkCovers() }
             }
             .labelStyle(.iconOnly)
             .menuIndicator(.hidden)
@@ -361,6 +374,13 @@ struct RootView: View {
             infoMessage = added == 0 ? "Keine neuen Artikel gefunden."
                 : "\(added) Artikel importiert. Über „Mehr › Fehlende Cover und Daten ergänzen“ holst du Cover und Details nach."
         } catch { infoMessage = "Import fehlgeschlagen: \(error.localizedDescription)" }
+    }
+
+    private func shrinkCovers() {
+        let saved = CoverImage.shrinkAll(items)
+        infoMessage = saved > 0
+            ? String(format: "Cover verkleinert: %.1f MB gespart.", Double(saved) / 1_048_576)
+            : "Die Cover sind bereits klein genug."
     }
 
     private func enrich() async {

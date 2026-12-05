@@ -115,7 +115,7 @@ struct CoverPickerSheet: View {
         guard let image = NSImage(data: data), let rep = image.representations.first else {
             message = "Das ist kein lesbares Bild."; return
         }
-        let c = CoverCandidate(source: "Eigenes Bild", data: data,
+        let c = CoverCandidate(source: "Eigenes Bild", data: CoverImage.optimized(data),
                                size: CGSize(width: rep.pixelsWide, height: rep.pixelsHigh))
         candidates.insert(c, at: 0)
         chosen = c.id

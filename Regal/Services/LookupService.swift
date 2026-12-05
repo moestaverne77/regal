@@ -80,7 +80,7 @@ struct LookupService {
         guard let (data, resp) = try? await Self.session.data(for: request),
               (resp as? HTTPURLResponse)?.statusCode == 200,
               NSImage(data: data) != nil else { return nil }
-        return data
+        return CoverImage.optimized(data)
     }
 
     // MARK: Google Books
