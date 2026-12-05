@@ -53,6 +53,7 @@ struct RootView: View {
                 .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 290)
         } detail: {
             content
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frameStore.viewport = $0 }
                 .safeAreaInset(edge: .top, spacing: 0) { viewBar }
                 .onPreferenceChange(ItemFramesKey.self) { frameStore.frames = $0 }
@@ -190,6 +191,13 @@ struct RootView: View {
         } else if filter == .sell {
             SellView(items: items.filter(\.isOwned))
         } else if visibleItems.isEmpty {
+            emptyState.frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            shelfContent
+        }
+    }
+
+    @ViewBuilder private var emptyState: some View {
             if items.isEmpty {
                 ContentUnavailableView {
                     Label("Dein Regal ist leer", systemImage: "books.vertical")
@@ -204,7 +212,9 @@ struct RootView: View {
             } else {
                 ContentUnavailableView("Nichts in dieser Ansicht", systemImage: "tray")
             }
-        } else {
+    }
+
+    @ViewBuilder private var shelfContent: some View {
             switch layout {
             case .shelf, .shelf3D:
                 ShelfGrid(items: visibleItems, selection: $selection, onOpenBook: openBook,
@@ -218,7 +228,6 @@ struct RootView: View {
                 ItemTable(items: visibleItems, selection: $selection, onOpenBook: openBook,
                           onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTargets = $0 })
             }
-        }
     }
 
     private var showsLayoutControls: Bool { filter != .stats && filter != .recommendations && filter != .sell }
