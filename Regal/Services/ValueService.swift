@@ -1,23 +1,65 @@
 import Foundation
 import Security
 
+/// Alle Zugangsdaten liegen in EINEM Schlüsselbund-Eintrag (JSON) und werden pro Programmstart nur einmal gelesen.
+/// So fragt macOS höchstens einmal statt für jeden Schlüssel einzeln nach dem Passwort.
 enum Keychain {
     private static let service = "de.moestaverne.Regal"
-    static func get(_ key: String) -> String? {
-        let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
-                                kSecAttrAccount as String: key, kSecReturnData as String: true]
+    private static let bundleAccount = "bundle"
+    private static let legacyKeys = ["discogsToken", "ebayClientID", "ebayClientSecret", "googleCSEKey", "googleCSEID",
+                                     "twitchClientID", "twitchClientSecret"]
+    nonisolated(unsafe) private static var cache: [String: String]?
+    private static let lock = NSLock()
+
+    private static func query(_ account: String) -> [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account]
+    }
+
+    private static func read(_ account: String) -> String? {
+        var q = query(account)
+        q[kSecReturnData as String] = true
         var out: CFTypeRef?
         guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data else { return nil }
         return String(data: d, encoding: .utf8)
     }
-    static func set(_ value: String, for key: String) {
-        let base: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
-                                   kSecAttrAccount as String: key]
+
+    private static func write(_ value: String, _ account: String) {
+        let base = query(account)
         SecItemDelete(base as CFDictionary)
-        guard !value.isEmpty else { return }
         var add = base
         add[kSecValueData as String] = Data(value.utf8)
         SecItemAdd(add as CFDictionary, nil)
+    }
+
+    private static func loaded() -> [String: String] {
+        if let cache { return cache }
+        var dict: [String: String] = [:]
+        if let json = read(bundleAccount), let d = try? JSONDecoder().decode([String: String].self, from: Data(json.utf8)) {
+            dict = d
+        } else {
+            // Einmalige Übernahme der früheren Einzel-Einträge.
+            for key in legacyKeys { if let v = read(key), !v.isEmpty { dict[key] = v } }
+            if !dict.isEmpty { save(dict); legacyKeys.forEach { SecItemDelete(query($0) as CFDictionary) } }
+        }
+        cache = dict
+        return dict
+    }
+
+    private static func save(_ dict: [String: String]) {
+        if let d = try? JSONEncoder().encode(dict), let s = String(data: d, encoding: .utf8) { write(s, bundleAccount) }
+    }
+
+    static func get(_ key: String) -> String? {
+        lock.lock(); defer { lock.unlock() }
+        return loaded()[key]
+    }
+
+    static func set(_ value: String, for key: String) {
+        lock.lock(); defer { lock.unlock() }
+        var dict = loaded()
+        if value.isEmpty { dict.removeValue(forKey: key) } else { dict[key] = value }
+        cache = dict
+        save(dict)
     }
 }
 
