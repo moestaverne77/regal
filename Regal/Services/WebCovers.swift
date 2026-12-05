@@ -132,11 +132,8 @@ enum WebCovers {
         (["playstation", "psx", "ps1"], "PlayStation"), (["xbox"], "Xbox"), (["switch"], "Switch"),
     ]
 
-    /// Spiele per Titel (optional mit Plattform, z. B. „Tetris Game Boy“). Braucht den IGDB-Zugang aus den Einstellungen.
-    static func igdbGames(_ raw: String) async -> [ItemDraft] {
-        guard let id = Keychain.get("twitchClientID"), let secret = Keychain.get("twitchClientSecret"),
-              !id.isEmpty, !secret.isEmpty,
-              let token = await TwitchToken.shared.token(id: id, secret: secret) else { return [] }
+    /// Trennt eine Plattform-Angabe („… Game Boy“) vom Titel.
+    static func splitPlatform(_ raw: String) -> (term: String, hint: String?) {
         var term = raw.lowercased()
         var hint: String?
         for (words, platform) in platformHints {
@@ -148,6 +145,15 @@ enum WebCovers {
         }
         term = term.replacingOccurrences(of: "\"", with: "").trimmingCharacters(in: .whitespaces)
         if term.isEmpty { term = raw }
+        return (term, hint)
+    }
+
+    /// Spiele per Titel (optional mit Plattform, z. B. „Tetris Game Boy“). Braucht den IGDB-Zugang aus den Einstellungen.
+    static func igdbGames(_ raw: String) async -> [ItemDraft] {
+        guard let id = Keychain.get("twitchClientID"), let secret = Keychain.get("twitchClientSecret"),
+              !id.isEmpty, !secret.isEmpty,
+              let token = await TwitchToken.shared.token(id: id, secret: secret) else { return [] }
+        let (term, hint) = splitPlatform(raw)
         var req = URLRequest(url: URL(string: "https://api.igdb.com/v4/games")!)
         req.httpMethod = "POST"
         req.setValue(id, forHTTPHeaderField: "Client-ID")
@@ -177,6 +183,42 @@ enum WebCovers {
             let platforms = (g.platforms ?? []).compactMap(\.name)
             d.source = "IGDB" + (platforms.isEmpty ? "" : " · " + platforms.prefix(3).joined(separator: ", "))
             return d
+        }
+    }
+
+    // MARK: RAWG (zweite Spielequelle; kostenloser Schlüssel, Rückverweis auf rawg.io erforderlich)
+
+    private struct RAWGResponse: Decodable {
+        struct Game: Decodable {
+            struct P: Decodable { struct Inner: Decodable { let name: String? }; let platform: Inner? }
+            struct G: Decodable { let name: String? }
+            let name: String
+            let released: String?
+            let platforms: [P]?
+            let genres: [G]?
+        }
+        let results: [Game]?
+    }
+
+    static func rawgGames(_ raw: String) async -> [ItemDraft] {
+        guard let key = Keychain.get("rawgKey"), !key.isEmpty else { return [] }
+        let (term, hint) = splitPlatform(raw)
+        guard let url = lookup.makeURL("https://api.rawg.io/api/games",
+                                       ["key": key, "search": term, "search_precise": "true", "page_size": "15"]),
+              let r: RAWGResponse = await lookup.fetch(url) else { return [] }
+        let games = r.results ?? []
+        func onHint(_ g: RAWGResponse.Game) -> Bool {
+            guard let hint else { return false }
+            return (g.platforms ?? []).contains { ($0.platform?.name ?? "").localizedCaseInsensitiveContains(hint) }
+        }
+        let ordered = hint == nil ? games : games.filter(onHint) + games.filter { !onHint($0) }
+        return ordered.prefix(10).map { g in
+            var d = ItemDraft(title: g.name, kind: .game)
+            d.genre = (g.genres ?? []).compactMap(\.name).prefix(2).joined(separator: " / ")
+            d.year = g.released.flatMap { Int($0.prefix(4)) }
+            let platforms = (g.platforms ?? []).compactMap { $0.platform?.name }
+            d.source = "RAWG" + (platforms.isEmpty ? "" : " · " + platforms.prefix(3).joined(separator: ", "))
+            return d    // RAWG liefert nur Screenshots als Bild; das Cover kommt aus den Cover-Quellen
         }
     }
 
