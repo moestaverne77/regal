@@ -30,11 +30,12 @@ struct SellView: View {
                     ContentUnavailableView(onlyMarked ? "Nichts zum Verkauf markiert" : "Keine Treffer",
                                            systemImage: "tag",
                                            description: Text(onlyMarked ? "Schalte „Alle Artikel“ ein und hake an, was du verkaufen möchtest." : ""))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     List(list, selection: $selectedID) { item in row(item).tag(item.id) }
                 }
             }
-            .frame(minWidth: 320, idealWidth: 380, maxWidth: 460)
+            .frame(minWidth: 320, idealWidth: 380, maxWidth: 460, maxHeight: .infinity, alignment: .top)
             Divider()
             Group {
                 if let item = selected { detail(item) }
@@ -43,8 +44,9 @@ struct SellView: View {
                                            description: Text("Wähle links einen Artikel, um Preise und Verkaufsorte zu vergleichen."))
                 }
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     // MARK: Liste
