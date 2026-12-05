@@ -37,6 +37,7 @@ struct RootView: View {
     @State private var showPhoto = false
     @State private var addMode: AddItemSheet.Mode = .camera
     @State private var scrollRequest: ScrollRequest?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(ShelfZoom.key) private var shelfZoom = 1.0
 
     @State private var exportDocument = ExportDocument(data: Data())
@@ -215,6 +216,12 @@ struct RootView: View {
     }
 
     @ViewBuilder private var shelfContent: some View {
+        shelfLayout
+            // Beim Tippen in der Suche gleiten Artikel weich an ihren neuen Platz, statt umzuspringen.
+            .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: visibleItems.map(\.uid))
+    }
+
+    @ViewBuilder private var shelfLayout: some View {
             switch layout {
             case .shelf, .shelf3D:
                 ShelfGrid(items: visibleItems, selection: $selection, onOpenBook: openBook,
