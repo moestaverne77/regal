@@ -74,3 +74,7 @@ weil der Build sonst ohne bezahltes Entwicklerkonto scheitert.
 - **Empfehlungen** aus Lieblingsautoren/-interpreten und Genres.
 - **iPhone-Scanner**: Ziel `RegalScanner` (iOS 17) – Strichcodes per Kamera des iPhones, Kopplung über sechsstelligen Code.
 - **Eigenes Cover**: Bild auf die geöffnete Informationsleiste (oder den Cover-Dialog) ziehen.
+
+## Lizenz
+
+[MIT](LICENSE). Die in den Screenshots gezeigten Cover gehören den jeweiligen Rechteinhabern und sind nicht Teil der Lizenz.
