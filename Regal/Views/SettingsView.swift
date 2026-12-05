@@ -35,6 +35,26 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            if !Support.links.isEmpty {
+                Section {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Label("Gefällt dir Regal?", systemImage: "heart.fill")
+                            .font(.title3.bold()).foregroundStyle(.pink)
+                        Text("Regal ist kostenlos und quelloffen und wird in der Freizeit gepflegt. Wenn dir die App gefällt, freue ich mich über einen Kaffee.")
+                            .font(.callout).foregroundStyle(.secondary)
+                        HStack {
+                            ForEach(Support.links) { link in
+                                Link(destination: link.url) {
+                                    Label(link.name + (link.name == "PayPal" ? " – Kaffee spendieren" : ""), systemImage: link.symbol)
+                                }
+                                .buttonStyle(.borderedProminent).tint(.pink)
+                                .controlSize(.large)
+                            }
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
             Section {
                 SecureField("Persönlicher Zugriffstoken", text: $discogsToken)
                 signupLink("Discogs-Konto erstellen", "https://www.discogs.com/users/create")
@@ -86,17 +106,6 @@ struct SettingsView: View {
                 Text("RAWG (Spiele-Suche)")
             } footer: {
                 Text("Zweite Quelle für Spiele, auch ältere Plattformen. Kostenloser Schlüssel für nicht-kommerzielle Nutzung unter [rawg.io/apidocs](https://rawg.io/apidocs). Daten von [RAWG](https://rawg.io).")
-            }
-            if !Support.links.isEmpty {
-                Section {
-                    ForEach(Support.links) { link in
-                        Link(destination: link.url) { Label(link.name, systemImage: link.symbol) }
-                    }
-                } header: {
-                    Text("Regal unterstützen")
-                } footer: {
-                    Text("Regal ist kostenlos und quelloffen. Wenn es dir gefällt, freue ich mich über einen Kaffee.")
-                }
             }
             Section {
                 Toggle("Beim Start nach Updates suchen", isOn: $autoUpdateCheck)
