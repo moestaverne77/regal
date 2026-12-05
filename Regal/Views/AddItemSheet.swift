@@ -17,6 +17,8 @@ struct AddItemSheet: View {
     enum Mode: String, CaseIterable { case camera = "Kamera", search = "Suche", manual = "Manuell" }
 
     @State private var mode: Mode = .camera
+    @FocusState private var focus: Field?
+    private enum Field { case search, title }
     @State private var mTitle = ""
     @State private var mCreator = ""
     @State private var mPublisher = ""
@@ -131,7 +133,8 @@ struct AddItemSheet: View {
                 Task { await runSearch(query) }
             }
         }
-        .onAppear { asWishlist = startAsWishlist; mode = startMode }
+        .onAppear { asWishlist = startAsWishlist; mode = startMode; focusField() }
+        .onChange(of: mode) { _, _ in focusField() }
         .onDisappear { scanner.stop() }
     }
 
@@ -180,6 +183,7 @@ struct AddItemSheet: View {
             Spacer()
             Image(systemName: "magnifyingglass").font(.system(size: 36)).foregroundStyle(.secondary)
             TextField("Titel, EAN oder ISBN", text: $query)
+                .focused($focus, equals: .search)
                 .textFieldStyle(.roundedBorder)
                 .frame(maxWidth: 360)
                 .onSubmit { Task { await runSearch(query) } }
@@ -251,7 +255,7 @@ struct AddItemSheet: View {
             Picker("Art", selection: $mKind) {
                 ForEach(MediaKind.allCases) { Text($0.singular).tag($0) }
             }
-            TextField("Titel", text: $mTitle)
+            TextField("Titel", text: $mTitle).focused($focus, equals: .title)
             TextField(mKind == .book ? "Autor" : "Künstler / Hersteller", text: $mCreator)
             TextField("Verlag / Label", text: $mPublisher)
             TextField("Jahr", text: $mYear)
@@ -272,6 +276,13 @@ struct AddItemSheet: View {
         d.source = "Manuell"
         kindFilter = mKind
         return d
+    }
+
+    /// Cursor direkt ins passende Feld, damit man sofort lostippen kann.
+    private func focusField() {
+        let target: Field? = mode == .search ? .search : mode == .manual ? .title : nil
+        // Das Feld entsteht erst mit dem Moduswechsel, deshalb einen Moment später fokussieren.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { focus = target }
     }
 
     private func manualDraft() {
