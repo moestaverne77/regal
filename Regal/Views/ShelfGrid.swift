@@ -11,6 +11,7 @@ struct ShelfGrid: View {
     var onDelete: ([Item]) -> Void
     /// 3D-Regal: echte 3D-Körper auf Regalböden. Standard ist das flache Raster.
     var perspective = false
+    var scrollRequest: ScrollRequest?
     @State private var anchor: PersistentIdentifier?
 
     private let cellWidth: CGFloat = 150
@@ -35,13 +36,19 @@ struct ShelfGrid: View {
     // MARK: Flaches Raster
 
     private func flatGrid(width: CGFloat) -> some View {
-        ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 130, maximum: 180), spacing: 24, alignment: .top)],
-                      spacing: 28) {
-                ForEach(items) { item in cell(item, tilt: 0, width: width) }
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 130, maximum: 180), spacing: 24, alignment: .top)],
+                          spacing: 28) {
+                    ForEach(items) { item in cell(item, tilt: 0, width: width).id(item.uid) }
+                }
+                .padding(24)
+                .coordinateSpace(name: "shelfContent")
             }
-            .padding(24)
-            .coordinateSpace(name: "shelfContent")
+            .onChange(of: scrollRequest) { _, r in
+                guard let r else { return }
+                withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(r.uid, anchor: .center) }
+            }
         }
     }
 
@@ -50,7 +57,8 @@ struct ShelfGrid: View {
     private func shelfRows(width: CGFloat) -> some View {
         let perRow = max(1, Int((width - 48 + spacing) / (cellWidth + spacing)))
         let rows = stride(from: 0, to: items.count, by: perRow).map { Array(items[$0..<min($0 + perRow, items.count)]) }
-        return ScrollView {
+        return ScrollViewReader { proxy in
+        ScrollView {
             LazyVStack(spacing: 30) {
                 ForEach(rows.indices, id: \.self) { r in
                     VStack(spacing: 0) {
@@ -62,10 +70,16 @@ struct ShelfGrid: View {
                         }
                         shelfBoard
                     }
+                    .id("row\(r)")
                 }
             }
             .padding(24)
             .coordinateSpace(name: "shelfContent")
+        }
+        .onChange(of: scrollRequest) { _, r in
+            guard let r, let i = items.firstIndex(where: { $0.uid == r.uid }) else { return }
+            withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo("row\(i / perRow)", anchor: .center) }
+        }
         }
     }
 

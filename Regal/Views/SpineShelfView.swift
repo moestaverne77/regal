@@ -114,6 +114,7 @@ struct SpineShelfView: View {
     var onFindCover: (Item) -> Void
     var onDelete: ([Item]) -> Void
 
+    var scrollRequest: ScrollRequest?
     @State private var anchor: PersistentIdentifier?
 
     private var selectedItems: [Item] { items.filter { selection.contains($0.id) } }
@@ -123,6 +124,7 @@ struct SpineShelfView: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
+                ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: 26) {
                         ForEach(rows(width: geo.size.width - padding * 2).indices, id: \.self) { r in
@@ -135,10 +137,18 @@ struct SpineShelfView: View {
                                 .frame(height: 200, alignment: .bottom)
                                 ShelfBoard()
                             }
+                            .id("row\(r)")
                         }
                     }
                     .padding(padding)
                     .coordinateSpace(name: "shelf")
+                }
+                .onChange(of: scrollRequest) { _, req in
+                    guard let req else { return }
+                    let all = rows(width: geo.size.width - padding * 2)
+                    guard let r = all.firstIndex(where: { row in row.contains { $0.uid == req.uid } }) else { return }
+                    withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo("row\(r)", anchor: .center) }
+                }
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { selection = [] }
