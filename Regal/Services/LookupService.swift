@@ -61,7 +61,13 @@ struct LookupService {
             let known = Set(games.map { "\($0.title.lowercased())|\($0.year ?? 0)" })
             games += await rawg.filter { !known.contains("\($0.title.lowercased())|\($0.year ?? 0)") }
             // Bei gewähltem Typ „Spiel“ stehen die Spiele-Treffer vorn.
-            found = kind == .game ? games + await films : await books + music + films + games
+            let filmList = await films
+            if kind == .game {
+                found = games + filmList
+            } else {
+                let bookList = await books, musicList = await music
+                found = bookList + musicList + filmList + games
+            }
         }
         if let kind, kind != .book {
             // LP/CD sind bei MusicBrainz nicht immer sauber getrennt – der Nutzer-Filter gewinnt.
