@@ -32,6 +32,33 @@ struct AddItemCommands: Commands {
     }
 }
 
+struct AppMenuCommands: Commands {
+    var body: some Commands {
+        CommandGroup(after: .appInfo) {
+            Button("Nach Updates suchen …") { Task { await UpdateChecker.shared.check(silent: false) } }
+        }
+    }
+}
+
+struct HelpCommands: Commands {
+    @Environment(\.openWindow) private var openWindow
+    var body: some Commands {
+        CommandGroup(replacing: .help) {
+            Button("Regal Hilfe") { openWindow(id: "help") }
+                .keyboardShortcut("?", modifiers: .command)
+            Divider()
+            Link("Fehler melden …", destination: Support.issuesURL)
+            Link("Projektseite auf GitHub", destination: Support.repositoryURL)
+            if !Support.links.isEmpty {
+                Divider()
+                ForEach(Support.links) { link in
+                    Link(destination: link.url) { Label("Regal unterstützen – \(link.name)", systemImage: link.symbol) }
+                }
+            }
+        }
+    }
+}
+
 @main
 struct RegalApp: App {
     var body: some Scene {
@@ -45,17 +72,14 @@ struct RegalApp: App {
             SidebarCommands()
             InspectorCommands()
             ToolbarCommands()
-            CommandGroup(after: .help) {
-                if !Support.links.isEmpty {
-                    Divider()
-                    Menu("Regal unterstützen") {
-                        ForEach(Support.links) { link in
-                            Link(destination: link.url) { Label(link.name, systemImage: link.symbol) }
-                        }
-                    }
-                }
-            }
+            AppMenuCommands()
+            HelpCommands()
         }
+
+        Window("Regal Hilfe", id: "help") {
+            HelpView()
+        }
+        .defaultSize(width: 860, height: 560)
 
         Settings {
             SettingsView()

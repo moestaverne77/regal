@@ -1,0 +1,31 @@
+name: Release
+
+# Läuft, wenn ein Tag wie v0.2.0 gepusht wird: baut die App und hängt sie als ZIP an eine Veröffentlichung.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen installieren
+        run: brew install xcodegen
+      - name: Projekt erzeugen
+        run: xcodegen generate
+      - name: Bauen
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          xcodebuild -scheme Regal -destination 'platform=macOS' -configuration Release \
+            -derivedDataPath build CODE_SIGN_IDENTITY="-" \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" build
+      - name: ZIP erstellen
+        run: ditto -c -k --keepParent build/Build/Products/Release/Regal.app Regal.zip
+      - name: Veröffentlichung anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" Regal.zip --generate-notes --title "Regal $GITHUB_REF_NAME"

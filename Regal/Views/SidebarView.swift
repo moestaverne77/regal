@@ -103,6 +103,20 @@ struct SidebarView: View {
             }
         }
         .listStyle(.sidebar)
+        .safeAreaInset(edge: .bottom) {
+            if let donate = Support.donateURL {
+                Link(destination: donate) {
+                    Label("Regal unterstützen", systemImage: "heart.fill")
+                        .font(.callout)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.regular)
+                .tint(.pink)
+                .padding(10)
+                .help("Gefällt dir Regal? Spendiere einen Kaffee über PayPal.")
+            }
+        }
         .navigationTitle("Regal")
         .sheet(item: $editing) { SmartShelfEditor(shelf: $0, isNew: editingIsNew) }
     }
