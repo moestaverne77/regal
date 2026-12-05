@@ -24,6 +24,8 @@ targets:
       path: Regal/Info.plist
       properties:
         CFBundleDisplayName: Regal
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleIconName: AppIcon
         LSApplicationCategoryType: public.app-category.lifestyle
         NSCameraUsageDescription: Regal liest mit der Kamera den Strichcode (EAN/ISBN) deiner Artikel.
