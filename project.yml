@@ -1,6 +1,6 @@
 name: Regal
 options:
-  bundleIdPrefix: com.example
+  bundleIdPrefix: de.moestaverne
   deploymentTarget:
     macOS: "26.0"
 settings:
@@ -18,7 +18,7 @@ targets:
     sources: [Regal]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.Regal
+        PRODUCT_BUNDLE_IDENTIFIER: de.moestaverne.Regal
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     info:
       path: Regal/Info.plist
@@ -45,7 +45,7 @@ targets:
     sources: [RegalScanner]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.RegalScanner
+        PRODUCT_BUNDLE_IDENTIFIER: de.moestaverne.RegalScanner
         TARGETED_DEVICE_FAMILY: "1"
     info:
       path: RegalScanner/Info.plist
