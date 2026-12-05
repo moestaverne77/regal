@@ -56,10 +56,16 @@ struct AddItemSheet: View {
             }
             .padding()
 
-            Group {
+            // Die Kameraansicht bleibt im Baum (nur unsichtbar): Sie abzubauen, während die Kamera noch
+            // anhält, blockiert den Hauptthread (Beachball).
+            ZStack {
+                let showCamera = results.isEmpty && mode == .camera
+                cameraPane
+                    .opacity(showCamera ? 1 : 0)
+                    .allowsHitTesting(showCamera)
+                    .accessibilityHidden(!showCamera)
                 if !results.isEmpty { resultList }
-                else if mode == .camera { cameraPane }
-                else { searchPane }
+                else if mode == .search { searchPane }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
