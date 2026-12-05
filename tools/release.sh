@@ -18,12 +18,35 @@ git pull --ff-only
 BUILD=$(( $(grep -E 'CURRENT_PROJECT_VERSION' project.yml | head -1 | grep -oE '[0-9]+') + 1 ))
 sed -i '' -E "s/(MARKETING_VERSION: )\"[^\"]*\"/\1\"$VERSION\"/; s/(CURRENT_PROJECT_VERSION: )\"[^\"]*\"/\1\"$BUILD\"/" project.yml
 
+# Team-ID (developer.apple.com › Membership). Ohne sie wird wie bisher ad-hoc signiert (ohne Notarisierung).
+TEAM_ID="${TEAM_ID:-$(grep -E '^\s*DEVELOPMENT_TEAM:' project.yml | head -1 | sed -E 's/.*"([^"]*)".*/\1/')}"
+PROFILE="${NOTARY_PROFILE:-regal-notary}"
+
 xcodegen generate
 rm -rf build/Build/Products/Release
+if [[ -n "$TEAM_ID" ]]; then
+  echo "Signiere mit Developer ID (Team $TEAM_ID) …"
+  SIGN_ARGS=(CODE_SIGN_STYLE=Manual "CODE_SIGN_IDENTITY=Developer ID Application" "DEVELOPMENT_TEAM=$TEAM_ID" \
+             OTHER_CODE_SIGN_FLAGS=--timestamp ENABLE_HARDENED_RUNTIME=YES)
+else
+  echo "Keine Team-ID gefunden – ad-hoc signiert, nicht notarisiert."
+  SIGN_ARGS=(CODE_SIGN_IDENTITY="-")
+fi
 xcodebuild -scheme Regal -destination 'platform=macOS' -configuration Release \
-  -derivedDataPath build CODE_SIGN_IDENTITY="-" build | grep -E "error:|BUILD" || true
+  -derivedDataPath build "${SIGN_ARGS[@]}" build | grep -E "error:|BUILD" || true
 APP="build/Build/Products/Release/Regal.app"
 [[ -d "$APP" ]] || { echo "Build fehlgeschlagen."; git checkout project.yml; exit 1; }
+
+if [[ -n "$TEAM_ID" ]]; then
+  codesign --verify --deep --strict --verbose=2 "$APP"
+  echo "Notarisiere bei Apple (dauert meist 1–5 Minuten) …"
+  TMP="build/notarize.zip"; rm -f "$TMP"
+  ditto -c -k --keepParent "$APP" "$TMP"
+  xcrun notarytool submit "$TMP" --keychain-profile "$PROFILE" --wait \
+    || { echo "Notarisierung fehlgeschlagen. Einmalig einrichten: xcrun notarytool store-credentials $PROFILE"; git checkout project.yml; exit 1; }
+  xcrun stapler staple "$APP"
+  spctl --assess --type execute -v "$APP" || { echo "Gatekeeper lehnt die App ab."; git checkout project.yml; exit 1; }
+fi
 
 ZIP="build/Regal-$VERSION.zip"
 rm -f "$ZIP"
