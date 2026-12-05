@@ -1,3 +1,4 @@
+import AppKit
 import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
@@ -125,7 +126,10 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 520, height: 980)
+        // Größe frei änderbar; die Anfangshöhe richtet sich nach dem Bildschirm, der Inhalt scrollt.
+        .frame(minWidth: 460, idealWidth: 520, maxWidth: 800,
+               minHeight: 320, idealHeight: min(780, (NSScreen.main?.visibleFrame.height ?? 800) - 60), maxHeight: .infinity)
+        .background(ScreenFit())
         .fileImporter(isPresented: $pickFolder, allowedContentTypes: [.folder]) { result in
             if case .success(let url) = result { AutoBackup.setFolder(url); folderName = url.lastPathComponent }
         }
