@@ -4,6 +4,8 @@ Virtuelles Regal für Bücher, LPs, CDs, DVDs, Blu-rays und mehr (SwiftUI, Swift
 Gestaltung nach den „macOS Golden Gate“-Regeln (kein App-in-der-App, keine verschachtelten Karten,
 Glas nur in Systemleisten und schwebenden Steuerelementen).
 
+> **⬇️ [Regal herunterladen (neueste Version)](https://github.com/moestaverne77/regal/releases/latest)** – fertige App für den Mac, nichts muss selbst gebaut werden.
+
 ![Regal – Bücher, Spiele und mehr im Überblick](docs/screenshots/shelf-grid.png)
 
 | Buchrücken-Ansicht, Buch herausgezogen | Große 3D-Ansicht mit Informationen |
@@ -18,7 +20,7 @@ Glas nur in Systemleisten und schwebenden Steuerelementen).
 
 ## Herunterladen und aktualisieren
 
-Fertige Versionen findest du unter **Releases** (ZIP entpacken, nach *Programme* ziehen). Beim ersten Start:
+Fertige Versionen findest du unter [**Releases**](https://github.com/moestaverne77/regal/releases/latest) (ZIP entpacken, nach *Programme* ziehen). Beim ersten Start:
 Rechtsklick › Öffnen, da die App noch nicht von Apple notarisiert ist. Updates meldet die App selbst
 (*Regal › Nach Updates suchen …*); sie öffnen den Download – nichts muss gebaut werden.
 Hilfe gibt es in der App unter *Hilfe › Regal Hilfe*, Fehler meldest du über *Hilfe › Fehler melden …*.
