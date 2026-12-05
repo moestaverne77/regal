@@ -1,9 +1,13 @@
 name: Release
 
-# Läuft, wenn ein Tag wie v0.2.0 gepusht wird: baut die App und hängt sie als ZIP an eine Veröffentlichung.
+# Nur auf Knopfdruck (Actions › Release › Run workflow) mit Tag wie v0.2.0.
+# Normalerweise veröffentlichst du lokal mit tools/release.sh.
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag, z. B. v0.2.0"
+        required: true
 
 permissions:
   contents: write
@@ -11,6 +15,8 @@ permissions:
 jobs:
   build:
     runs-on: macos-26
+    env:
+      TAG_NAME: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - name: XcodeGen installieren
@@ -19,7 +25,7 @@ jobs:
         run: xcodegen generate
       - name: Bauen
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${TAG_NAME#v}"
           xcodebuild -scheme Regal -destination 'platform=macOS' -configuration Release \
             -derivedDataPath build CODE_SIGN_IDENTITY="-" \
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" build
@@ -28,4 +34,4 @@ jobs:
       - name: Veröffentlichung anlegen
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" Regal.zip --generate-notes --title "Regal $GITHUB_REF_NAME"
+        run: gh release create "$TAG_NAME" Regal.zip --generate-notes --title "Regal $TAG_NAME"
