@@ -12,6 +12,20 @@ struct ItemFramesKey: PreferenceKey {
 /// Bewusst keine @State-Werte: Beim Scrollen ändern sich die Rahmen ständig, das darf nichts neu zeichnen.
 final class FrameStore {
     var frames: [String: CGRect] = [:]
+    /// Sichtbarer Bereich des Regals (globale Koordinaten).
+    var viewport: CGRect = .zero
+
+    /// Liegt der Artikel vollständig im sichtbaren Bereich (mit Rand für Leiste und Schatten)?
+    func isVisible(_ uid: String) -> Bool {
+        guard let f = frames[uid], viewport != .zero else { return false }
+        return viewport.insetBy(dx: 0, dy: 56).contains(f)
+    }
+}
+
+/// Bitte an das Regal, zu einem Artikel zu scrollen.
+struct ScrollRequest: Equatable {
+    let uid: String
+    let nonce = UUID()
 }
 
 extension View {

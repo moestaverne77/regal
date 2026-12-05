@@ -34,6 +34,7 @@ struct RootView: View {
     @State private var deleteTargets: [Item] = []
     @State private var showBatch = false
     @State private var showPhoto = false
+    @State private var scrollRequest: ScrollRequest?
 
     @State private var exportDocument = ExportDocument(data: Data())
     @State private var exportType: UTType = .json
@@ -49,6 +50,7 @@ struct RootView: View {
                 .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 290)
         } detail: {
             content
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frameStore.viewport = $0 }
                 .safeAreaInset(edge: .top, spacing: 0) { viewBar }
                 .onPreferenceChange(ItemFramesKey.self) { frameStore.frames = $0 }
                 .overlay {
@@ -193,11 +195,11 @@ struct RootView: View {
             case .shelf, .shelf3D:
                 ShelfGrid(items: visibleItems, selection: $selection, onOpenBook: openBook,
                           onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTargets = $0 },
-                          perspective: layout == .shelf3D)
+                          perspective: layout == .shelf3D, scrollRequest: scrollRequest)
             case .spines:
                 SpineShelfView(items: visibleItems, selection: $selection, onOpenBook: openBook,
                                onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 },
-                               onDelete: { deleteTargets = $0 })
+                               onDelete: { deleteTargets = $0 }, scrollRequest: scrollRequest)
             case .table:
                 ItemTable(items: visibleItems, selection: $selection, onOpenBook: openBook,
                           onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTargets = $0 })
@@ -276,7 +278,16 @@ struct RootView: View {
         guard let i = list.firstIndex(where: { $0.uid == current.item.uid }), list.indices.contains(i + delta) else { return }
         let next = list[i + delta]
         selection = [next.id]
-        viewer = BookViewerRequest(item: next)
+        // Liegt das nächste Buch (oder das aktuelle) außerhalb des Sichtbereichs, erst das Regal dorthin
+        // scrollen, damit Zurückstellen und Herausholen vollständig sichtbar sind.
+        if frameStore.isVisible(next.uid) {
+            viewer = BookViewerRequest(item: next)
+        } else {
+            scrollRequest = ScrollRequest(uid: next.uid)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                if self.viewer?.item.uid == current.item.uid { self.viewer = BookViewerRequest(item: next) }
+            }
+        }
     }
 
     private func openBook(_ item: Item, _ startX: CGFloat) {   // startX wird nicht mehr gebraucht, die Regalposition kommt aus ItemFrames
