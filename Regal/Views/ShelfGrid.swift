@@ -14,7 +14,8 @@ struct ShelfGrid: View {
     var scrollRequest: ScrollRequest?
     @State private var anchor: PersistentIdentifier?
 
-    private let cellWidth: CGFloat = 150
+    @AppStorage(ShelfZoom.key) private var zoom = 1.0
+    private var cellWidth: CGFloat { 150 * zoom }
     private let spacing: CGFloat = 18
     private var selectedItems: [Item] { items.filter { selection.contains($0.id) } }
 
@@ -29,6 +30,7 @@ struct ShelfGrid: View {
             .focusEffectDisabled()
             .onKeyPress(.escape) { selection = []; return .handled }
             .onDeleteCommand { if !selectedItems.isEmpty { onDelete(selectedItems) } }
+            .pinchZoom()
             .onCommand(#selector(NSResponder.selectAll(_:))) { selection = Set(items.map(\.id)) }
         }
     }
@@ -38,7 +40,7 @@ struct ShelfGrid: View {
     private func flatGrid(width: CGFloat) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 130, maximum: 180), spacing: 24, alignment: .top)],
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 130 * zoom, maximum: 180 * zoom), spacing: 24, alignment: .top)],
                           spacing: 28) {
                     ForEach(items) { item in cell(item, tilt: 0, width: width).id(item.uid) }
                 }

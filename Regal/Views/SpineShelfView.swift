@@ -52,11 +52,12 @@ private enum SpineStyle {
 private struct SpineView: View {
     let item: Item
     let isSelected: Bool
+    var zoom: Double = 1
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hovering = false
 
     var body: some View {
-        let w = SpineStyle.width(item), h = SpineStyle.height(item)
+        let w = SpineStyle.width(item) * zoom, h = SpineStyle.height(item) * zoom
         let base = SpineStyle.color(item)
         let color = Color(nsColor: base)
         let light = (base.usingColorSpace(.deviceRGB)?.brightnessComponent ?? 0.5) > 0.62
@@ -115,6 +116,7 @@ struct SpineShelfView: View {
     var onDelete: ([Item]) -> Void
 
     var scrollRequest: ScrollRequest?
+    @AppStorage(ShelfZoom.key) private var zoom = 1.0
     @State private var anchor: PersistentIdentifier?
 
     private var selectedItems: [Item] { items.filter { selection.contains($0.id) } }
@@ -134,7 +136,7 @@ struct SpineShelfView: View {
                                     ForEach(row) { item in spine(item, containerWidth: geo.size.width) }
                                     Spacer(minLength: 0)
                                 }
-                                .frame(height: 200, alignment: .bottom)
+                                .frame(height: 200 * zoom, alignment: .bottom)
                                 ShelfBoard()
                             }
                             .id("row\(r)")
@@ -159,6 +161,7 @@ struct SpineShelfView: View {
         .focusEffectDisabled()
         .onKeyPress(.escape) { selection = []; return .handled }
         .onDeleteCommand { if !selectedItems.isEmpty { onDelete(selectedItems) } }
+        .pinchZoom()
         .onCommand(#selector(NSResponder.selectAll(_:))) { selection = Set(items.map(\.id)) }
     }
 
@@ -168,7 +171,7 @@ struct SpineShelfView: View {
         var result: [[Item]] = [], current: [Item] = []
         var used: CGFloat = 0
         for item in items {
-            let w = SpineStyle.width(item) + spacing
+            let w = SpineStyle.width(item) * zoom + spacing
             if used + w > width, !current.isEmpty { result.append(current); current = []; used = 0 }
             current.append(item)
             used += w
@@ -178,7 +181,7 @@ struct SpineShelfView: View {
     }
 
     private func spine(_ item: Item, containerWidth: CGFloat) -> some View {
-        SpineView(item: item, isSelected: selection.contains(item.id))
+        SpineView(item: item, isSelected: selection.contains(item.id), zoom: zoom)
             .gesture(SpatialTapGesture(coordinateSpace: .named("shelf")).onEnded { value in
                 tapped(item, atX: value.location.x, containerWidth: containerWidth)
             })
