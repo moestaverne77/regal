@@ -113,6 +113,7 @@ struct ShelfGrid: View {
                                 onLend: onLend, onFindCover: onFindCover, onDelete: onDelete)
             }
             .reportFrame(item.uid)
+            .transition(.opacity.combined(with: .scale(scale: 0.9)))
             .help(item.title)
             .accessibilityElement(children: .combine)
             .accessibilityLabel([item.title, item.creator].filter { !$0.isEmpty }.joined(separator: ", "))
