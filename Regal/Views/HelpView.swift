@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct HelpTopic: Identifiable, Hashable {
@@ -34,7 +35,8 @@ struct HelpView: View {
                 }
             }
         }
-        .frame(minWidth: 760, minHeight: 480)
+        .frame(minWidth: 640, minHeight: 400)
+        .background(ScreenFit(minSize: NSSize(width: 640, height: 400)))
     }
 
     static let topics: [HelpTopic] = [
