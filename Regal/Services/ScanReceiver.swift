@@ -95,6 +95,7 @@ enum PhoneScan {
         if item.title.isEmpty { item.title = "Ohne Titel" }
         context.insert(item)
         try? context.save()
+        DonationPrompt.shared.registerScan()
         return (item, "✓ \(item.title)")
     }
 }
