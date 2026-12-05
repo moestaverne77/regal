@@ -13,10 +13,10 @@ private enum SpineStyle {
     static func width(_ item: Item) -> CGFloat {
         switch item.kind {
         case .book: min(48, max(18, CGFloat(item.pageCount ?? 280) / 11))
-        case .lp: 9
-        case .cd: 15
-        case .dvd, .game: 17
-        case .bluray: 16
+        case .lp: 19            // breit genug, damit Titel und Interpret lesbar bleiben
+        case .cd: 19
+        case .dvd, .game: 21
+        case .bluray: 20
         case .other: 38
         }
     }
@@ -26,7 +26,7 @@ private enum SpineStyle {
         switch item.kind {
         case .book: return 150 + variation
         case .lp: return 190
-        case .cd: return 118
+        case .cd: return 142
         case .dvd: return 172
         case .bluray: return 160
         case .game: return 168
@@ -75,7 +75,7 @@ private struct SpineView: View {
             if w >= 14 {
                 (Text(item.title).fontWeight(.semibold)
                     + Text(item.creator.isEmpty ? "" : "   \(item.creator)").fontWeight(.regular).foregroundColor(ink.opacity(0.7)))
-                    .font(.system(size: min(13, w * 0.52)))
+                    .font(.system(size: min(13, max(10, w * 0.52))))
                     .foregroundStyle(ink)
                     .lineLimit(1)
                     .frame(width: h - 36, height: w, alignment: .leading)
