@@ -200,6 +200,7 @@ struct PhotoCaptureSheet: View {
         try? context.save()
         onAdded(item)
         addedCount += 1
+        DonationPrompt.shared.registerScan()
         if close { dismiss() } else { camera.rearm() }
     }
 }

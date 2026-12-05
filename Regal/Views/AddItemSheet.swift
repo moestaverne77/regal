@@ -261,6 +261,7 @@ struct AddItemSheet: View {
         context.insert(item)
         try? context.save()
         onAdded(item)
+        if mode == .camera { DonationPrompt.shared.registerScan() }
         isLoading = false
         if close { dismiss() } else { reset(message: "✓ „\(item.title)“ hinzugefügt – nächsten Code scannen") }
     }

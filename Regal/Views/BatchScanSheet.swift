@@ -208,6 +208,7 @@ struct BatchScanSheet: View {
         try? context.save()
         sessionCodes.insert(code)
         onAdded(item)
+        DonationPrompt.shared.registerScan()
         update(id) {
             $0.state = .added
             $0.title = item.title
