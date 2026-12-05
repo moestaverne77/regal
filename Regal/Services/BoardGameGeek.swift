@@ -76,7 +76,7 @@ enum BoardGameGeek {
         let hits = await fetchXML("search", ["query": q, "type": "boardgame"]).prefix(8)
         guard !hits.isEmpty else { return [] }
         let details = await fetchXML("thing", ["id": hits.map(\.id).joined(separator: ",")])
-        let byID = Dictionary(uniqueKeysWithValues: details.map { ($0.id, $0) })
+        let byID = Dictionary(details.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return hits.map { hit in
             let t = byID[hit.id] ?? hit
             var d = ItemDraft(title: t.name, kind: .boardgame)
