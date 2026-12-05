@@ -66,6 +66,7 @@ struct HelpCommands: Commands {
             Button("Regal Hilfe") { openWindow(id: "help") }
                 .keyboardShortcut("?", modifiers: .command)
             Divider()
+            Link("Feedback senden …", destination: Support.feedbackURL)
             Link("Fehler melden …", destination: Support.issuesURL)
             Link("Projektseite auf GitHub", destination: Support.repositoryURL)
             Link("Impressum", destination: Support.impressumURL)
