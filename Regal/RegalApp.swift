@@ -40,6 +40,19 @@ struct AppMenuCommands: Commands {
             Button("Einstellungen …") { openWindow(id: "settings") }
                 .keyboardShortcut(",", modifiers: .command)
         }
+        CommandGroup(replacing: .appInfo) {
+            Button("Über Regal") {
+                let credits = NSMutableAttributedString(
+                    string: "Entwickelt von \(Support.author)\n\(Support.repositoryURL.absoluteString)",
+                    attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor])
+                let para = NSMutableParagraphStyle(); para.alignment = .center
+                credits.addAttribute(.paragraphStyle, value: para, range: NSRange(location: 0, length: credits.length))
+                NSApp.orderFrontStandardAboutPanel(options: [
+                    .credits: credits,
+                    NSApplication.AboutPanelOptionKey(rawValue: "Copyright"): "© 2026 \(Support.author)",
+                ])
+            }
+        }
         CommandGroup(after: .appInfo) {
             Button("Nach Updates suchen …") { Task { await UpdateChecker.shared.check(silent: false) } }
         }

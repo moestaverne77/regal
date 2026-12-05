@@ -9,6 +9,9 @@ enum Support {
         var id: String { name }
     }
 
+    /// Name im „Über Regal“-Fenster.
+    static let author = "Moritz Hertel"
+
     static let payPalMe = "moestaverne"
     static let githubSponsors = ""
     static let koFi = ""
