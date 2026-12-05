@@ -17,6 +17,7 @@ enum Support {
     /// GitHub-Repository für Updates, Hilfe und Fehlermeldungen.
     static let repository = "moestaverne77/regal"
     static var repositoryURL: URL { URL(string: "https://github.com/\(repository)")! }
+    static var impressumURL: URL { URL(string: "https://www.moestaverne.eu")! }
     static var issuesURL: URL { URL(string: "https://github.com/\(repository)/issues/new/choose")! }
     static var donateURL: URL? { payPalMe.isEmpty ? nil : URL(string: "https://paypal.me/\(payPalMe)") }
 

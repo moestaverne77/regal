@@ -22,7 +22,7 @@ Fertige Versionen findest du unter **Releases** (ZIP entpacken, nach *Programme*
 Rechtsklick › Öffnen, da die App noch nicht von Apple notarisiert ist. Updates meldet die App selbst
 (*Regal › Nach Updates suchen …*); sie öffnen den Download – nichts muss gebaut werden.
 Hilfe gibt es in der App unter *Hilfe › Regal Hilfe*, Fehler meldest du über *Hilfe › Fehler melden …*.
-Datenschutz: siehe [PRIVACY.md](PRIVACY.md).
+Datenschutz: siehe [PRIVACY.md](PRIVACY.md). [Impressum](IMPRESSUM.md).
 
 ## Unterstützen
 
