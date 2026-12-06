@@ -8,13 +8,17 @@ Glas nur in Systemleisten und schwebenden Steuerelementen).
 
 ![Regal – Bücher, Spiele und mehr im Überblick](docs/screenshots/shelf-grid.png)
 
-| Buchrücken-Ansicht, Buch herausgezogen | Große 3D-Ansicht mit Informationen |
+| 3D-Regal mit Schallplatten | Große 3D-Ansicht mit Informationen |
 |---|---|
-| ![Buchrücken-Ansicht](docs/screenshots/spines-viewer.png) | ![Große Buchansicht](docs/screenshots/book-viewer.png) |
+| ![3D-Regal](docs/screenshots/shelf-3d.png) | ![Große Buchansicht](docs/screenshots/book-viewer.png) |
 
-| Verleihen | Verliehene Artikel |
+| Tabelle mit Spaltensuche und Sortierung | Verkaufssuche mit Preisvergleich |
 |---|---|
-| ![Verleih-Dialog](docs/screenshots/lend-dialog.png) | ![Verliehen](docs/screenshots/lent.png) |
+| ![Tabelle](docs/screenshots/table-filters.png) | ![Verkaufssuche](docs/screenshots/sell-search.png) |
+
+| Statistik |
+|---|
+| ![Statistik](docs/screenshots/statistics.png) |
 
 *Die Cover gehören den jeweiligen Rechteinhabern und dienen hier nur zur Veranschaulichung.*
 
