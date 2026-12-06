@@ -9,6 +9,9 @@ struct WorkProgress: Equatable {
     var current = ""          // Artikel, der gerade abgefragt wird
     var source = ""           // Quelle der laufenden Abfrage
     var failed = 0
+    var added = 0             // Artikel, die erstmals einen Preis bekamen
+    var updated = 0           // Artikel, deren Preis sich geändert hat
+    var unchanged = 0
     var start = Date.now
     var cancelled = false
 
@@ -47,7 +50,16 @@ final class WorkTracker {
             if progress?.cancelled == true { break }
             progress?.current = label(item)
             progress?.source = ""
-            if await item.refreshValue(status: { [self] in progress?.source = $0 }) != nil { progress?.failed += 1 }
+            let before = item.valueMedian
+            if await item.refreshValue(status: { [self] in progress?.source = $0 }) != nil {
+                progress?.failed += 1
+            } else if before == nil {
+                progress?.added += 1
+            } else if abs((item.valueMedian ?? 0) - (before ?? 0)) >= 0.005 {
+                progress?.updated += 1
+            } else {
+                progress?.unchanged += 1
+            }
             progress?.done += 1
             if items.count > 1 { try? await Task.sleep(for: .milliseconds(1100)) }
         }
@@ -80,6 +92,9 @@ struct WorkProgressBar: View {
                     if let r = progress.remaining {
                         Text("· noch ca. \(WorkProgress.clock(r))").foregroundStyle(.secondary).monospacedDigit()
                     }
+                    if progress.added > 0 { Text("· \(progress.added) neu").foregroundStyle(.green) }
+                    if progress.updated > 0 { Text("· \(progress.updated) aktualisiert").foregroundStyle(.blue) }
+                    if progress.unchanged > 0 { Text("· \(progress.unchanged) unverändert").foregroundStyle(.secondary) }
                     if progress.failed > 0 { Text("· \(progress.failed) ohne Ergebnis").foregroundStyle(.orange) }
                     Spacer()
                     if let onCancel { Button("Abbrechen", action: onCancel).buttonStyle(.borderless) }
