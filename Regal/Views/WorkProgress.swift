@@ -7,6 +7,7 @@ struct WorkProgress: Equatable {
     var done = 0
     var total: Int
     var current = ""          // Artikel, der gerade abgefragt wird
+    var source = ""           // Quelle der laufenden Abfrage
     var failed = 0
     var start = Date.now
     var cancelled = false
@@ -45,7 +46,8 @@ final class WorkTracker {
         for item in items {
             if progress?.cancelled == true { break }
             progress?.current = label(item)
-            if await item.refreshValue() != nil { progress?.failed += 1 }
+            progress?.source = ""
+            if await item.refreshValue(status: { [self] in progress?.source = $0 }) != nil { progress?.failed += 1 }
             progress?.done += 1
             if items.count > 1 { try? await Task.sleep(for: .milliseconds(1100)) }
         }
@@ -83,7 +85,8 @@ struct WorkProgressBar: View {
                     if let onCancel { Button("Abbrechen", action: onCancel).buttonStyle(.borderless) }
                 }
                 if !progress.current.isEmpty {
-                    Label("Gerade: \(progress.current)", systemImage: "arrow.right.circle")
+                    Label("Gerade: \(progress.current)" + (progress.source.isEmpty ? "" : " · Quelle: \(progress.source)"),
+                          systemImage: "arrow.right.circle")
                         .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                 }
             }

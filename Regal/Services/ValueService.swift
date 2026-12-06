@@ -125,6 +125,7 @@ actor EbayValueService {
             var prices: [Double] = []
             if !barcode.isEmpty { prices = (try? await fetchPrices(["gtin": barcode], bearer, marketplace)) ?? [] }
             if prices.count < 3 {
+            await status?("eBay (Titel und Autor)")
                 prices = (try? await fetchPrices(["q": "\(title) \(creator)".trimmingCharacters(in: .whitespaces)], bearer, marketplace)) ?? []
             }
             if prices.count >= 2 {
@@ -136,15 +137,19 @@ actor EbayValueService {
         return result
     }
 
-    func estimate(title: String, creator: String, barcode: String, discogsID: Int?) async throws -> ValueEstimate {
-        if let discogsID, let d = await discogsFloor(releaseID: discogsID) { return d }
+    func estimate(title: String, creator: String, barcode: String, discogsID: Int?,
+                  status: (@MainActor (String) -> Void)? = nil) async throws -> ValueEstimate {
+        if let discogsID {
+            await status?("Discogs-Marktplatz")
+            if let d = await discogsFloor(releaseID: discogsID) { return d }
+        }
         guard let id = Keychain.get("ebayClientID"), let secret = Keychain.get("ebayClientSecret"),
               !id.isEmpty, !secret.isEmpty else { throw ValueError.notConfigured }
         let bearer = try await accessToken(id: id, secret: secret)
         let marketplace = UserDefaults.standard.string(forKey: "ebayMarketplace") ?? "EBAY_DE"
 
         var prices: [Double] = []
-        if !barcode.isEmpty { prices = try await fetchPrices(["gtin": barcode], bearer, marketplace) }
+        if !barcode.isEmpty { await status?("eBay (Strichcode)"); prices = try await fetchPrices(["gtin": barcode], bearer, marketplace) }
         if prices.count < 3 {
             prices = try await fetchPrices(["q": "\(title) \(creator)".trimmingCharacters(in: .whitespaces)], bearer, marketplace)
         }
@@ -193,9 +198,9 @@ actor EbayValueService {
 extension Item {
     /// Gibt eine Fehlermeldung zurück oder nil bei Erfolg.
     @MainActor
-    func refreshValue() async -> String? {
+    func refreshValue(status: (@MainActor (String) -> Void)? = nil) async -> String? {
         do {
-            let e = try await EbayValueService.shared.estimate(title: title, creator: creator, barcode: barcode, discogsID: discogsID)
+            let e = try await EbayValueService.shared.estimate(title: title, creator: creator, barcode: barcode, discogsID: discogsID, status: status)
             valueLow = e.low; valueMedian = e.median; valueHigh = e.high
             valueCount = e.count; valueSource = e.source; valueUpdatedAt = .now
             let day = Calendar.current.startOfDay(for: .now)
