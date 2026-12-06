@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct BookViewerRequest: Identifiable {
@@ -34,13 +35,13 @@ struct BookViewerOverlay: View {
             caption(item).padding(.bottom, 24)
         }
         .transition(.opacity)
+        .arrowKeysStep(canStep: { $0 < 0 ? position > 0 : position < total - 1 }, onStep: onStep)
     }
 
     @ViewBuilder private func caption(_ item: Item) -> some View {
         let content = HStack(spacing: 14) {
             Button("Vorheriger Artikel", systemImage: "chevron.left") { onStep(-1) }
                 .labelStyle(.iconOnly)
-                .keyboardShortcut(.leftArrow, modifiers: [])
                 .disabled(position <= 0)
                 .help("Vorheriger Artikel (←)")
             VStack(alignment: .leading, spacing: 1) {
@@ -50,7 +51,6 @@ struct BookViewerOverlay: View {
             Text("\(position + 1) / \(total)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
             Button("Nächster Artikel", systemImage: "chevron.right") { onStep(1) }
                 .labelStyle(.iconOnly)
-                .keyboardShortcut(.rightArrow, modifiers: [])
                 .disabled(position >= total - 1)
                 .help("Nächster Artikel (→)")
             Button(infoShown ? String(localized: "Informationen ausblenden") : String(localized: "Informationen"), systemImage: "info.circle", action: onToggleInfo)
@@ -63,5 +63,38 @@ struct BookViewerOverlay: View {
         } else {
             content.background(.regularMaterial, in: .capsule)
         }
+    }
+}
+
+/// Pfeiltasten blättern durch die Artikel, aber nur solange kein Eingabefeld den Fokus hat.
+/// In einem Textfeld (z. B. im Informationsbereich) bewegen die Pfeile weiter den Cursor.
+private struct ArrowKeyStepper: ViewModifier {
+    let canStep: (Int) -> Bool
+    let onStep: (Int) -> Void
+    @State private var monitor: Any?
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+                    guard event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty,
+                          event.keyCode == 123 || event.keyCode == 124 else { return event }
+                    // Eingabefeld aktiv? Dann ist der Feld-Editor (NSText) der First Responder.
+                    if NSApp.keyWindow?.firstResponder is NSText { return event }
+                    let direction = event.keyCode == 123 ? -1 : 1
+                    if canStep(direction) { onStep(direction) }
+                    return nil
+                }
+            }
+            .onDisappear {
+                if let monitor { NSEvent.removeMonitor(monitor) }
+                monitor = nil
+            }
+    }
+}
+
+private extension View {
+    func arrowKeysStep(canStep: @escaping (Int) -> Bool, onStep: @escaping (Int) -> Void) -> some View {
+        modifier(ArrowKeyStepper(canStep: canStep, onStep: onStep))
     }
 }
