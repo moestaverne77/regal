@@ -1,56 +1,98 @@
-"""Erzeugt das App-Icon (Buchstabe R aus bunten Buchrücken) und den AppIcon-Katalog. Aufruf: python3 tools/make_icon.py"""
+"""Erzeugt das App-Icon (Bücherregal mit Buchrücken) und den AppIcon-Katalog. Aufruf: python3 tools/make_icon.py"""
 import json, os
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
-import math
-S=2048; M=200; R=370
-def vgrad(size, top, bot):
-    w,h=size; img=Image.new("RGBA",size); d=ImageDraw.Draw(img)
+from PIL import Image, ImageDraw, ImageFilter
+
+S = 2048                      # Arbeitsfläche (2x), wird auf 1024 verkleinert
+M, R = 200, 370               # Rand und Eckenradius des Icon-Körpers (macOS-Raster: 824 von 1024)
+
+def vgrad(size, top, bottom):
+    w, h = size
+    img = Image.new("RGBA", size)
+    px = img.load()
     for y in range(h):
-        t=y/(h-1); d.line([(0,y),(w,y)], fill=tuple(int(top[i]+(bot[i]-top[i])*t) for i in range(3))+(255,))
+        t = y / (h - 1)
+        c = tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3)) + (255,)
+        for x in range(w):
+            px[x, y] = c
     return img
-def frame(top,bot,draw_art,name):
-    canvas=Image.new("RGBA",(S,S),(0,0,0,0))
-    sh=Image.new("RGBA",(S,S),(0,0,0,0))
-    ImageDraw.Draw(sh).rounded_rectangle((M,M+28,S-M,S-M+28),R,fill=(0,0,0,110))
-    canvas.alpha_composite(sh.filter(ImageFilter.GaussianBlur(30)))
-    body=vgrad((S-2*M,S-2*M),top,bot)
-    mask=Image.new("L",body.size,0); ImageDraw.Draw(mask).rounded_rectangle((0,0,body.width-1,body.height-1),R,fill=255)
-    art=Image.new("RGBA",body.size,(0,0,0,0)); draw_art(art,body.size)
-    body.alpha_composite(art)
-    g=Image.new("RGBA",body.size,(0,0,0,0)); gd=ImageDraw.Draw(g); H=body.height
-    for y in range(int(H*.45)): gd.line([(0,y),(body.width,y)],fill=(255,255,255,int(40*(1-y/(H*.45)))))
-    body.alpha_composite(g)
-    canvas.paste(body,(M,M),mask)
-    return canvas.resize((1024,1024),Image.LANCZOS)
 
-def shade(c,f): return tuple(max(0,min(255,int(v*f))) for v in c)
+canvas = Image.new("RGBA", (S, S), (0, 0, 0, 0))
 
+# Schatten unter dem Icon
+shadow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+ImageDraw.Draw(shadow).rounded_rectangle((M, M + 28, S - M, S - M + 28), R, fill=(0, 0, 0, 110))
+canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(30)))
 
-FONT = next(p for p in ("/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf",
-                        "/System/Library/Fonts/Helvetica.ttc",
-                        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf") if os.path.exists(p))
-def art_b(img,size):
-    W,H=size
-    font=ImageFont.truetype(FONT,1250)
-    m=Image.new("L",size,0); d=ImageDraw.Draw(m)
-    bb=d.textbbox((0,0),"R",font=font)
-    tw,th=bb[2]-bb[0],bb[3]-bb[1]
-    d.text(((W-tw)/2-bb[0],(H-th)/2-bb[1]),"R",font=font,fill=255)
-    fill=Image.new("RGBA",size,(0,0,0,0)); fd=ImageDraw.Draw(fill)
-    cols=[(228,87,46),(243,167,18),(41,182,168),(74,163,223),(142,94,162),(232,119,140),(112,196,120)]
-    x0=(W-tw)//2; sw=tw//len(cols)+1
-    for i,c in enumerate(cols):
-        fd.rectangle((x0+i*sw,0,x0+(i+1)*sw-8,H),fill=c+(255,))
-    out=Image.new("RGBA",size,(0,0,0,0)); out.paste(fill,(0,0),m)
-    s=Image.new("RGBA",size,(0,0,0,0)); s.paste((0,0,0,90),(0,22),m)
-    img.alpha_composite(s.filter(ImageFilter.GaussianBlur(12))); img.alpha_composite(out)
+# Körper
+body = vgrad((S - 2 * M, S - 2 * M), (52, 70, 128), (24, 28, 58))
+mask = Image.new("L", body.size, 0)
+ImageDraw.Draw(mask).rounded_rectangle((0, 0, body.width - 1, body.height - 1), R, fill=255)
 
-icon = frame((250, 242, 226), (224, 205, 170), art_b, None)
+art = Image.new("RGBA", body.size, (0, 0, 0, 0))
+d = ImageDraw.Draw(art)
+W, H = body.size
+
+# Bücher
+shelf_y = int(H * 0.74)
+books = [  # (Breite, Höhe, Farbe)
+    (190, 640, (228, 87, 46)), (150, 520, (243, 167, 18)), (210, 700, (41, 182, 168)),
+    (140, 560, (241, 233, 218)), (200, 620, (74, 163, 223)), (160, 690, (142, 94, 162)),
+    (180, 540, (232, 119, 140)),
+]
+gap = 14
+
+def draw_book(img, x, y_bottom, w, h, color):
+    top = y_bottom - h
+    ImageDraw.Draw(img).rounded_rectangle((x, top, x + w, y_bottom), 16, fill=color + (255,))
+    dark = tuple(int(c * 0.72) for c in color)
+    light = tuple(min(255, int(c * 1.18)) for c in color)
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))     # Überlagerungen werden gemischt, nicht überschrieben
+    ld = ImageDraw.Draw(layer)
+    ld.rectangle((x, top + 16, x + 20, y_bottom), fill=dark + (150,))
+    ld.rectangle((x + w - 12, top + 16, x + w, y_bottom), fill=light + (110,))
+    for off in (40, 58):
+        ld.rectangle((x + 8, top + off, x + w - 8, top + off + 9), fill=(255, 255, 255, 80))
+    ld.rectangle((x + 8, y_bottom - 80, x + w - 8, y_bottom - 71), fill=(255, 255, 255, 80))
+    ld.rounded_rectangle((x + w * 0.22, top + 110, x + w * 0.78, top + 110 + h * 0.2), 10, fill=(255, 255, 255, 60))
+    img.alpha_composite(layer)
+
+LEAN_W, LEAN_H, LEAN_ANGLE = 150, 560, 14
+tmp = Image.new("RGBA", (LEAN_W + 20, LEAN_H + 20), (0, 0, 0, 0))
+draw_book(tmp, 10, LEAN_H + 10, LEAN_W, LEAN_H, (112, 196, 120))
+tmp = tmp.rotate(LEAN_ANGLE, resample=Image.BICUBIC, expand=True)
+
+books = [(w * 0.76, h, c) for w, h, c in books]
+total = sum(b[0] for b in books) + gap * len(books) + tmp.width - 30
+x = int((W - total) / 2)
+for w, h, color in books:
+    draw_book(art, int(x), shelf_y, int(w), h, color)
+    x += w + gap
+art.alpha_composite(tmp, (int(x - 10), shelf_y - tmp.height + 10))
+
+# Regalbrett
+d = ImageDraw.Draw(art)
+d.rounded_rectangle((int(W * 0.08), shelf_y, int(W * 0.92), shelf_y + 78), 22, fill=(232, 213, 176, 255))
+d.rounded_rectangle((int(W * 0.08), shelf_y + 60, int(W * 0.92), shelf_y + 78), 10, fill=(190, 165, 125, 255))
+
+body.alpha_composite(art)
+
+# sanfter Glanz oben
+gloss = Image.new("RGBA", body.size, (0, 0, 0, 0))
+gp = gloss.load()
+for yy in range(int(H * 0.5)):
+    a = int(46 * (1 - yy / (H * 0.5)))
+    for xx in range(W):
+        gp[xx, yy] = (255, 255, 255, a)
+body.alpha_composite(gloss)
+
+canvas.paste(body, (M, M), mask)
+icon = canvas.resize((1024, 1024), Image.LANCZOS)
 
 out = "Regal/Assets.xcassets"
 iconset = f"{out}/AppIcon.appiconset"
 os.makedirs(iconset, exist_ok=True)
 json.dump({"info": {"version": 1, "author": "xcode"}}, open(f"{out}/Contents.json", "w"), indent=2)
+
 images = []
 for pt in (16, 32, 128, 256, 512):
     for scale in (1, 2):
