@@ -1,0 +1,112 @@
+import AppKit
+import Foundation
+
+struct ListingFailure: LocalizedError {
+    let text: String
+    init(_ text: String) { self.text = text }
+    var errorDescription: String? { text }
+}
+
+/// Entwurf für ein Inserat: Text, Preis und Zustand lassen sich vor dem Einstellen ändern.
+struct ListingDraft {
+    var title: String
+    var description: String
+    var price: Double
+    var condition: Condition
+
+    var priceText: String { String(format: "%.2f", price).replacingOccurrences(of: ".", with: ",") }
+    /// Alles zusammen für die Zwischenablage (Titel, Preis, Zustand, Beschreibung).
+    var clipboardText: String {
+        "\(title)\n\nPreis: \(priceText) €\nZustand: \(ListingBuilder.conditionText(condition))\n\n\(description)"
+    }
+}
+
+enum ListingBuilder {
+    static func conditionText(_ c: Condition) -> String {
+        switch c {
+        case .unknown: "gebraucht"
+        case .sealed: "neu, originalverpackt"
+        case .mint: "neuwertig"
+        case .veryGood: "sehr gut"
+        case .good: "gut"
+        case .fair: "akzeptabel, Gebrauchsspuren"
+        case .worn: "stark gebraucht"
+        }
+    }
+
+    static func draft(for item: Item, price: Double?) -> ListingDraft {
+        let condition = item.condition == .unknown ? .veryGood : item.condition
+        var lines: [String] = []
+        lines.append(item.creator.isEmpty ? item.title : "\(item.title) – \(item.creator)")
+        var facts: [String] = [item.kind.singular]
+        if !item.publisher.isEmpty { facts.append(item.publisher) }
+        if let y = item.year { facts.append(String(y)) }
+        if item.kind == .book, let p = item.pageCount { facts.append("\(p) Seiten") }
+        lines.append(facts.joined(separator: " · "))
+        if !item.barcode.isEmpty { lines.append((item.kind == .book ? "ISBN " : "EAN ") + item.barcode) }
+        lines.append("Zustand: \(conditionText(condition)).")
+        if !item.summary.isEmpty { lines.append(String(item.summary.prefix(400))) }
+        lines.append("Privatverkauf, daher keine Garantie und keine Rücknahme. Versand möglich.")
+        let title = item.creator.isEmpty ? item.title : "\(item.title) – \(item.creator)"
+        return ListingDraft(title: String(title.prefix(80)), description: lines.joined(separator: "\n\n"),
+                            price: price ?? item.valueMedian ?? 0, condition: condition)
+    }
+
+    /// Strichcodes zum Einfügen bei Ankaufsportalen (rebuy, momox), eine pro Zeile.
+    static func barcodeList(_ items: [Item]) -> String {
+        items.map { $0.barcode.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: "\n")
+    }
+
+    static func copy(_ text: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+    }
+}
+
+// MARK: Discogs
+
+/// Legt über die Discogs-Marktplatz-Schnittstelle einen Eintrag im eigenen Inventar an.
+enum DiscogsListing {
+    struct Created { let id: Int; let url: URL }
+
+    static func condition(_ c: Condition) -> String {
+        switch c {
+        case .sealed: "Mint (M)"
+        case .mint: "Near Mint (NM or M-)"
+        case .veryGood, .unknown: "Very Good Plus (VG+)"
+        case .good: "Very Good (VG)"
+        case .fair: "Good (G)"
+        case .worn: "Fair (F)"
+        }
+    }
+
+    static var isConfigured: Bool { !(Keychain.get("discogsToken") ?? "").isEmpty }
+
+    static func create(releaseID: Int, draft: ListingDraft, publish: Bool) async throws -> Created {
+        guard let token = Keychain.get("discogsToken"), !token.isEmpty else { throw ListingFailure("Discogs-Token fehlt (Einstellungen).") }
+        var req = URLRequest(url: URL(string: "https://api.discogs.com/marketplace/listings")!)
+        req.httpMethod = "POST"
+        req.setValue("Discogs token=\(token)", forHTTPHeaderField: "Authorization")
+        req.setValue("Regal/1.0 (private collection app for macOS)", forHTTPHeaderField: "User-Agent")
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        let cond = condition(draft.condition)
+        let body: [String: Any] = [
+            "release_id": releaseID,
+            "condition": cond,
+            "sleeve_condition": cond,
+            "price": (draft.price * 100).rounded() / 100,
+            "comments": draft.description,
+            "status": publish ? "For Sale" : "Draft",
+            "allow_offers": false,
+        ]
+        req.httpBody = try JSONSerialization.data(withJSONObject: body)
+        let (data, resp) = try await URLSession.shared.data(for: req)
+        let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+        let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        guard code == 201 || code == 200, let id = json?["listing_id"] as? Int else {
+            let msg = json?["message"] as? String ?? "Code \(code)"
+            throw ListingFailure("Discogs hat den Eintrag abgelehnt: \(msg)")
+        }
+        return Created(id: id, url: URL(string: "https://www.discogs.com/sell/item/\(id)")!)
+    }
+}

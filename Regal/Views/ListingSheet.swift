@@ -1,0 +1,248 @@
+import AppKit
+import SwiftUI
+
+/// Verkaufs-Assistent: bereitet das Inserat vor, kopiert es für jede Plattform und stellt bei Discogs und eBay direkt ein.
+struct ListingSheet: View {
+    @Bindable var item: Item
+    let suggestedPrice: Double?
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft: ListingDraft
+    @State private var priceField: String
+    @State private var web: WebPreview.Request?
+    @State private var busy = false
+    @State private var status: String?
+    @State private var error: String?
+    @State private var confirmEbay = false
+    @State private var confirmDiscogs = false
+    @State private var asDraft = true
+    @AppStorage("ebayPostalCode") private var postalCode = ""
+
+    init(item: Item, suggestedPrice: Double?) {
+        self.item = item
+        self.suggestedPrice = suggestedPrice
+        let d = ListingBuilder.draft(for: item, price: suggestedPrice)
+        _draft = State(initialValue: d)
+        _priceField = State(initialValue: d.price > 0 ? String(format: "%.2f", d.price).replacingOccurrences(of: ".", with: ",") : "")
+    }
+
+    private var price: Double { Double(priceField.replacingOccurrences(of: ",", with: ".")) ?? 0 }
+    private var current: ListingDraft { var d = draft; d.price = price; return d }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                CoverView(item: item).frame(width: 40, height: 56)
+                VStack(alignment: .leading) {
+                    Text("Inserat vorbereiten").font(.headline)
+                    Text(item.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+                Spacer()
+                Button("Fertig") { dismiss() }.keyboardShortcut(.defaultAction)
+            }
+            .padding()
+            Divider()
+            Form {
+                Section("Inserat") {
+                    TextField("Titel", text: $draft.title)
+                    TextField("Preis in €", text: $priceField)
+                    Picker("Zustand", selection: $draft.condition) {
+                        ForEach(Condition.allCases.filter { $0 != .unknown }) { Text($0.label).tag($0) }
+                    }
+                    TextEditor(text: $draft.description).frame(minHeight: 110).font(.body)
+                }
+
+                Section("Kopieren") {
+                    HStack {
+                        Button("Alles kopieren", systemImage: "doc.on.doc") { ListingBuilder.copy(current.clipboardText) }
+                        Button("Titel") { ListingBuilder.copy(draft.title) }
+                        Button("Beschreibung") { ListingBuilder.copy(draft.description) }
+                        Button("Preis") { ListingBuilder.copy(current.priceText) }
+                    }
+                    HStack {
+                        Button("Cover kopieren", systemImage: "photo.on.rectangle") { copyCover() }
+                            .disabled(item.coverData == nil)
+                        Button("Cover als Datei sichern …", systemImage: "square.and.arrow.down") { saveCover() }
+                            .disabled(item.coverData == nil)
+                    }
+                }
+
+                Section {
+                    ForEach(targets, id: \.name) { t in
+                        Button { open(t) } label: {
+                            HStack {
+                                Label(t.name, systemImage: t.symbol)
+                                Spacer()
+                                Text(t.hint).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                } header: {
+                    Text("Seite öffnen")
+                } footer: {
+                    Text("Der fertige Text liegt dabei schon in der Zwischenablage: auf der Seite nur noch einfügen (⌘V). Bei rebuy und momox liegt der Strichcode in der Zwischenablage.")
+                }
+
+                Section("Direkt aus Regal einstellen") {
+                    discogsRow
+                    ebayRow
+                    if let status { HStack { if busy { ProgressView().controlSize(.small) }; Text(status).font(.callout) } }
+                    if let error { Text(error).font(.callout).foregroundStyle(.red).textSelection(.enabled) }
+                }
+            }
+            .formStyle(.grouped)
+        }
+        .frame(width: 640, height: 720)
+        .sheet(item: $web) { WebPreviewSheet(request: $0) }
+        .confirmationDialog("Bei eBay veröffentlichen?", isPresented: $confirmEbay) {
+            Button("Jetzt bei eBay einstellen") { Task { await listOnEbay() } }
+        } message: {
+            Text("Das Angebot geht sofort live (\(current.priceText) €). eBay kann Gebühren berechnen.")
+        }
+        .confirmationDialog("Bei Discogs einstellen?", isPresented: $confirmDiscogs) {
+            Button("Jetzt veröffentlichen") { Task { await listOnDiscogs(publish: true) } }
+        } message: {
+            Text("Der Eintrag ist sofort im Marktplatz sichtbar.")
+        }
+    }
+
+    // MARK: Zielseiten
+
+    private struct Target { let name: String; let symbol: String; let hint: String; let url: URL; let copyBarcode: Bool }
+
+    private var targets: [Target] {
+        var t: [Target] = []
+        func add(_ n: String, _ s: String, _ h: String, _ u: String, barcode: Bool = false) {
+            if let url = URL(string: u) { t.append(Target(name: n, symbol: s, hint: h, url: url, copyBarcode: barcode)) }
+        }
+        add("Kleinanzeigen", "megaphone", "Anzeige aufgeben", "https://www.kleinanzeigen.de/p-anzeige-aufgeben.html")
+        add("eBay", "cart", "Verkaufen", "https://www.\(EbayListing.siteDomain)/sl/sell")
+        if let id = item.discogsID { add("Discogs", "opticaldisc", "Eintrag erstellen", "https://www.discogs.com/sell/post/\(id)") }
+        if item.kind == .book { add("Booklooker", "books.vertical", "Anmelden und einstellen", "https://www.booklooker.de/") }
+        if [.book, .cd, .lp, .dvd, .bluray, .game].contains(item.kind) {
+            add("rebuy", "shippingbox", "Ankauf, Strichcode", "https://www.rebuy.de/verkaufen", barcode: true)
+            add("momox", "shippingbox", "Ankauf, Strichcode", "https://www.momox.de/verkaufen/", barcode: true)
+        }
+        return t
+    }
+
+    private func open(_ t: Target) {
+        if t.copyBarcode, !item.barcode.isEmpty { ListingBuilder.copy(item.barcode) } else { ListingBuilder.copy(current.clipboardText) }
+        web = WebPreview.Request(url: t.url, title: t.name)
+    }
+
+    // MARK: Cover
+
+    private func copyCover() {
+        guard let d = item.coverData, let img = NSImage(data: d) else { return }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.writeObjects([img])
+    }
+
+    private func saveCover() {
+        guard let d = item.coverData else { return }
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "\(item.title).jpg"
+        panel.allowedContentTypes = [.jpeg]
+        if panel.runModal() == .OK, let url = panel.url { try? d.write(to: url) }
+    }
+
+    // MARK: Discogs
+
+    @ViewBuilder private var discogsRow: some View {
+        if let id = item.discogsID {
+            if let listing = item.discogsListingID {
+                HStack {
+                    Label("Bei Discogs eingetragen", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                    Spacer()
+                    Button("Ansehen") { web = WebPreview.Request(url: URL(string: "https://www.discogs.com/sell/item/\(listing)")!, title: "Discogs") }
+                }
+            } else if DiscogsListing.isConfigured {
+                Toggle("Zuerst als Entwurf anlegen (empfohlen)", isOn: $asDraft)
+                Button("Bei Discogs einstellen", systemImage: "opticaldisc") {
+                    if asDraft { Task { await listOnDiscogs(publish: false) } } else { confirmDiscogs = true }
+                }
+                .disabled(busy || price <= 0)
+            } else {
+                Text("Discogs: Token in den Einstellungen eintragen.").font(.callout).foregroundStyle(.secondary)
+            }
+            _ = id
+        } else if item.kind == .lp || item.kind == .cd {
+            Text("Discogs: Dieser Artikel hat noch keine Discogs-Nummer (über „Fehlende Daten suchen“ oder eine erneute Suche per Strichcode).")
+                .font(.callout).foregroundStyle(.secondary)
+        }
+    }
+
+    private func listOnDiscogs(publish: Bool) async {
+        guard let id = item.discogsID else { return }
+        busy = true; error = nil; status = "Discogs: Eintrag wird angelegt …"
+        defer { busy = false }
+        do {
+            let r = try await DiscogsListing.create(releaseID: id, draft: current, publish: publish)
+            item.discogsListingID = r.id
+            item.forSale = true
+            status = publish ? "Bei Discogs veröffentlicht." : "Entwurf bei Discogs angelegt. Prüfe ihn dort und veröffentliche ihn."
+            web = WebPreview.Request(url: r.url, title: "Discogs")
+        } catch {
+            status = nil; self.error = error.localizedDescription
+        }
+    }
+
+    // MARK: eBay
+
+    @ViewBuilder private var ebayRow: some View {
+        if !EbayListing.isConfigured {
+            Text("eBay: Client-ID, Secret und RuName in den Einstellungen eintragen (siehe Hilfe › eBay-Verkauf einrichten).")
+                .font(.callout).foregroundStyle(.secondary)
+        } else if !EbayListing.isConnected {
+            Button("Mit eBay verbinden", systemImage: "link") { connectEbay() }
+            Text("Einmalige Anmeldung bei eBay, damit Regal in deinem Namen Angebote anlegen darf.").font(.caption).foregroundStyle(.secondary)
+        } else if let id = item.ebayListingID {
+            HStack {
+                Label("Bei eBay eingestellt", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                Spacer()
+                Button("Ansehen") {
+                    web = WebPreview.Request(url: URL(string: "https://www.\(EbayListing.siteDomain)/itm/\(id)")!, title: "eBay")
+                }
+            }
+        } else {
+            TextField("Postleitzahl (nur beim ersten Mal nötig)", text: $postalCode)
+            Button("Bei eBay einstellen", systemImage: "cart") { confirmEbay = true }
+                .disabled(busy || price <= 0)
+            Button("eBay-Verbindung trennen") { EbayListing.disconnect(); status = "Getrennt."; error = nil }
+                .buttonStyle(.link).font(.caption)
+        }
+    }
+
+    private func connectEbay() {
+        guard let url = EbayListing.consentURL else { return }
+        error = nil
+        var req = WebPreview.Request(url: url, title: "eBay-Anmeldung")
+        req.interceptor = { visited in
+            guard let code = EbayListing.authCode(from: visited) else { return false }
+            Task {
+                do {
+                    try await EbayListing.shared.connect(code: code)
+                    status = "Mit eBay verbunden."
+                } catch { self.error = error.localizedDescription }
+            }
+            return true
+        }
+        web = req
+    }
+
+    private func listOnEbay() async {
+        busy = true; error = nil; status = "eBay: Vorbereitung …"
+        defer { busy = false }
+        do {
+            let r = try await EbayListing.shared.publish(item: item, draft: current, imageData: item.coverData,
+                                                         postalCode: postalCode) { status = "eBay: \($0)" }
+            item.ebayListingID = r.listingID
+            item.forSale = true
+            status = "Bei eBay veröffentlicht."
+            web = WebPreview.Request(url: r.url, title: "eBay")
+        } catch {
+            status = nil; self.error = error.localizedDescription
+        }
+    }
+}

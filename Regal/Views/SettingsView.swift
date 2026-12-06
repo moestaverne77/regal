@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 struct SettingsView: View {
     @State private var clientID = ""
     @State private var clientSecret = ""
+    @State private var ruName = ""
     @State private var discogsToken = ""
     @State private var googleKey = ""
     @State private var googleCX = ""
@@ -80,6 +81,7 @@ struct SettingsView: View {
                     Text("eBay Österreich").tag("EBAY_AT")
                     Text("eBay Schweiz").tag("EBAY_CH")
                 }
+                TextField("RuName (nur zum Einstellen von Angeboten)", text: $ruName)
                 signupLink("Als eBay-Entwickler registrieren", "https://developer.ebay.com/signin?tab=register")
                 signupLink("Schlüssel abrufen (Application Keys)", "https://developer.ebay.com/my/keys")
             } header: {
@@ -194,6 +196,7 @@ struct SettingsView: View {
             twitchSecret = Keychain.get("twitchClientSecret") ?? ""
             clientID = Keychain.get("ebayClientID") ?? ""
             clientSecret = Keychain.get("ebayClientSecret") ?? ""
+            ruName = Keychain.get("ebayRuName") ?? ""
         }
         .onChange(of: discogsToken) { _, v in Keychain.set(v, for: "discogsToken") }
         .onChange(of: googleKey) { _, v in Keychain.set(v, for: "googleCSEKey") }
@@ -204,5 +207,6 @@ struct SettingsView: View {
         .onChange(of: twitchSecret) { _, v in Keychain.set(v, for: "twitchClientSecret") }
         .onChange(of: clientID) { _, v in Keychain.set(v, for: "ebayClientID") }
         .onChange(of: clientSecret) { _, v in Keychain.set(v, for: "ebayClientSecret") }
+        .onChange(of: ruName) { _, v in Keychain.set(v.trimmingCharacters(in: .whitespaces), for: "ebayRuName") }
     }
 }

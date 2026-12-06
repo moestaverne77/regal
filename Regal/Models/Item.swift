@@ -112,6 +112,9 @@ final class Item {
     var addedAt: Date = Date.now
     /// Eigene Reihenfolge (Sortierung „Eigene Reihenfolge“). Kleinere Werte stehen weiter vorn.
     var manualOrder: Double = 0
+    /// Discogs-Inserat, falls aus Regal eingestellt.
+    var discogsListingID: Int?
+    var ebayListingID: String?
     @Attribute(.externalStorage) var coverData: Data?
 
     // Besitz

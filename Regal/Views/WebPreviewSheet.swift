@@ -7,7 +7,11 @@ import WebKit
 @MainActor @Observable
 final class WebPreview {
     static let shared = WebPreview()
-    struct Request: Identifiable { let id = UUID(); let url: URL; let title: String }
+    struct Request: Identifiable {
+        let id = UUID(); let url: URL; let title: String
+        /// Sieht jede besuchte Adresse; gibt true zurück, wenn die Vorschau sich schließen soll (z. B. nach einer Anmeldung).
+        var interceptor: ((URL) -> Bool)?
+    }
     var request: Request?
     func open(_ url: URL, title: String) { request = Request(url: url, title: title) }
 }
@@ -42,6 +46,9 @@ struct WebPreviewSheet: View {
             .padding(10)
             if nav.isLoading { ProgressView(value: nav.progress).progressViewStyle(.linear) } else { Divider() }
             WebViewRepresentable(url: request.url, nav: nav)
+        }
+        .onChange(of: nav.url) { _, u in
+            if let u, request.interceptor?(u) == true { dismiss() }
         }
         .frame(minWidth: 860, idealWidth: 960, minHeight: 600, idealHeight: 700)
     }

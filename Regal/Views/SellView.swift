@@ -10,6 +10,7 @@ struct SellView: View {
     @State private var quotes: [String: [ValueEstimate]] = [:]
     @State private var loading: Set<String> = []
     @State private var status: String?
+    @State private var listingItem: Item?
 
     private var list: [Item] {
         let q = search.trimmingCharacters(in: .whitespaces)
@@ -47,6 +48,7 @@ struct SellView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(maxHeight: .infinity, alignment: .top)
+        .sheet(item: $listingItem) { ListingSheet(item: $0, suggestedPrice: bestPrice(for: $0)) }
     }
 
     // MARK: Liste
@@ -64,6 +66,11 @@ struct SellView: View {
                     .disabled(marked.isEmpty || !loading.isEmpty)
                 if let status { Text(status).font(.caption).foregroundStyle(.secondary) }
             }
+            Button("Strichcodes der markierten kopieren (für rebuy / momox)", systemImage: "barcode") {
+                ListingBuilder.copy(ListingBuilder.barcodeList(marked))
+                status = "\(marked.filter { !$0.barcode.isEmpty }.count) Strichcodes in der Zwischenablage."
+            }
+            .disabled(marked.isEmpty)
         }
         .padding(12)
     }
@@ -145,6 +152,9 @@ struct SellView: View {
                         Divider()
                     }
                 }
+
+                Button("Inserat vorbereiten und einstellen …", systemImage: "square.and.arrow.up") { listingItem = item }
+                    .buttonStyle(.borderedProminent)
 
                 Button("Verkaufstext kopieren", systemImage: "doc.on.doc") {
                     NSPasteboard.general.clearContents()
