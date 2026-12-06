@@ -73,6 +73,30 @@ targets:
         NSLocalNetworkUsageDescription: Regal Scanner verbindet sich mit Regal auf deinem Mac im lokalen Netz.
         NSBonjourServices: ["_regal-scan._tcp", "_regal-scan._udp"]
 schemes:
+  Regal:
+    build:
+      targets:
+        Regal: all
+    run:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+  RegalScanner:
+    build:
+      targets:
+        RegalScanner: all
+    run:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
   Regal-AppStore:
     build:
       targets:
