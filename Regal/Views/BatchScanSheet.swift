@@ -121,8 +121,8 @@ struct BatchScanSheet: View {
     }
 
     @ViewBuilder private func thumbnail(_ entry: ScanLogEntry) -> some View {
-        if let data = entry.cover, let image = NSImage(data: data) {
-            Image(nsImage: image).resizable().scaledToFill()
+        if let data = entry.cover, let image = PlatformImage(data: data) {
+            Image(platform: image).resizable().scaledToFill()
                 .frame(width: 32, height: 42)
                 .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
         } else {

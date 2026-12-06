@@ -2,12 +2,12 @@ import AppKit
 import SwiftUI
 
 private enum CoverCache {
-    static let cache = NSCache<NSString, NSImage>()
-    static func image(for item: Item) -> NSImage? {
+    static let cache = NSCache<NSString, PlatformImage>()
+    static func image(for item: Item) -> PlatformImage? {
         guard let data = item.coverData else { return nil }
         let key = "\(item.persistentModelID.hashValue)-\(data.count)-\(data.prefix(64).hashValue)" as NSString
         if let hit = cache.object(forKey: key) { return hit }
-        guard let img = NSImage(data: data) else { return nil }
+        guard let img = PlatformImage(data: data) else { return nil }
         cache.setObject(img, forKey: key)
         return img
     }
@@ -21,7 +21,7 @@ struct CoverView: View {
             .aspectRatio(item.kind.coverAspect, contentMode: .fit)
             .overlay {
                 if let image = CoverCache.image(for: item) {
-                    Image(nsImage: image).resizable().scaledToFill()
+                    Image(platform: image).resizable().scaledToFill()
                 } else {
                     ZStack {
                         Rectangle().fill(.quaternary)

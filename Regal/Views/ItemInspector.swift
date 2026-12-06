@@ -277,8 +277,7 @@ struct ItemInspector: View {
                 Section("Verkauf") {
                     Toggle("Zu verkaufen", isOn: $item.forSale)
                     Button("Verkaufstext kopieren", systemImage: "doc.on.doc") {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(item.saleText, forType: .string)
+                        Clipboard.copy(item.saleText)
                     }
                     ShareLink("Verkaufstext teilen …", item: item.saleText)
                 }

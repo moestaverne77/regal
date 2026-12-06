@@ -157,8 +157,7 @@ struct SellView: View {
                     .buttonStyle(.borderedProminent)
 
                 Button("Verkaufstext kopieren", systemImage: "doc.on.doc") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(item.saleText, forType: .string)
+                    Clipboard.copy(item.saleText)
                 }
             }
             .padding(20)

@@ -49,7 +49,7 @@ struct ImportLinkSheet: View {
                     Section("Gefunden") {
                         HStack(alignment: .top, spacing: 12) {
                             Group {
-                                if let cover, let img = NSImage(data: cover) { Image(nsImage: img).resizable().scaledToFit() }
+                                if let cover, let img = PlatformImage(data: cover) { Image(platform: img).resizable().scaledToFit() }
                                 else { RoundedRectangle(cornerRadius: 4).fill(.quaternary).overlay { Image(systemName: "photo").foregroundStyle(.secondary) } }
                             }
                             .frame(width: 90, height: 126)
@@ -91,7 +91,7 @@ struct ImportLinkSheet: View {
         .frame(width: 560, height: 560)
         .task {
             if let info { await apply(info) }
-            else if let s = NSPasteboard.general.string(forType: .string)?.trimmingCharacters(in: .whitespacesAndNewlines),
+            else if let s = Clipboard.string()?.trimmingCharacters(in: .whitespacesAndNewlines),
                     s.lowercased().hasPrefix("http"), URL(string: s)?.host != nil {
                 urlText = s
                 await load()

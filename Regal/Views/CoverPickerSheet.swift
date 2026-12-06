@@ -32,7 +32,7 @@ struct CoverPickerSheet: View {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 16)], spacing: 16) {
                             ForEach(candidates) { c in
                                 VStack(spacing: 4) {
-                                    Image(nsImage: NSImage(data: c.data) ?? NSImage())
+                                    Image(platform: PlatformImage(data: c.data) ?? PlatformImage())
                                         .resizable().scaledToFit()
                                         .frame(height: 130)
                                         .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
