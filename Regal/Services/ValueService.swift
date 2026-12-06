@@ -125,7 +125,6 @@ actor EbayValueService {
             var prices: [Double] = []
             if !barcode.isEmpty { prices = (try? await fetchPrices(["gtin": barcode], bearer, marketplace)) ?? [] }
             if prices.count < 3 {
-            await status?("eBay (Titel und Autor)")
                 prices = (try? await fetchPrices(["q": "\(title) \(creator)".trimmingCharacters(in: .whitespaces)], bearer, marketplace)) ?? []
             }
             if prices.count >= 2 {
@@ -151,6 +150,7 @@ actor EbayValueService {
         var prices: [Double] = []
         if !barcode.isEmpty { await status?("eBay (Strichcode)"); prices = try await fetchPrices(["gtin": barcode], bearer, marketplace) }
         if prices.count < 3 {
+            await status?("eBay (Titel und Autor)")
             prices = try await fetchPrices(["q": "\(title) \(creator)".trimmingCharacters(in: .whitespaces)], bearer, marketplace)
         }
         guard prices.count >= 2 else { throw ValueError.noResults }
