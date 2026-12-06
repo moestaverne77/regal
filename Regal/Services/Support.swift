@@ -29,15 +29,15 @@ enum Support {
         let version = info?["CFBundleShortVersionString"] as? String ?? "?"
         let build = info?["CFBundleVersion"] as? String ?? "?"
         let os = ProcessInfo.processInfo.operatingSystemVersionString
-        let body = """
+        let body = String(localized: """
         **Was gefällt dir? Was fehlt oder funktioniert nicht?**
 
 
         ---
         Regal \(version) (\(build)) · macOS \(os)
-        """
+        """)
         var c = URLComponents(string: "https://github.com/\(repository)/issues/new")!
-        c.queryItems = [URLQueryItem(name: "title", value: "Feedback: "),
+        c.queryItems = [URLQueryItem(name: "title", value: String(localized: "Feedback: ")),
                         URLQueryItem(name: "body", value: body),
                         URLQueryItem(name: "labels", value: "feedback")]
         return c.url!

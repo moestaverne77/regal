@@ -28,9 +28,9 @@ struct SellView: View {
                 controls
                 Divider()
                 if list.isEmpty {
-                    ContentUnavailableView(onlyMarked ? "Nichts zum Verkauf markiert" : "Keine Treffer",
+                    ContentUnavailableView(onlyMarked ? String(localized: "Nichts zum Verkauf markiert") : String(localized: "Keine Treffer"),
                                            systemImage: "tag",
-                                           description: Text(onlyMarked ? "Schalte „Alle Artikel“ ein und hake an, was du verkaufen möchtest." : ""))
+                                           description: Text(onlyMarked ? String(localized: "Schalte „Alle Artikel“ ein und hake an, was du verkaufen möchtest.") : ""))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     List(list, selection: $selectedID) { item in row(item).tag(item.id) }
@@ -68,7 +68,7 @@ struct SellView: View {
             }
             Button("Strichcodes der markierten kopieren (für rebuy / momox)", systemImage: "barcode") {
                 ListingBuilder.copy(ListingBuilder.barcodeList(marked))
-                status = "\(marked.filter { !$0.barcode.isEmpty }.count) Strichcodes in der Zwischenablage."
+                status = String(localized: "\(marked.filter { !$0.barcode.isEmpty }.count) Strichcodes in der Zwischenablage.")
             }
             .disabled(marked.isEmpty)
         }
@@ -113,7 +113,7 @@ struct SellView: View {
                     HStack {
                         Text("Aktuelle Marktpreise").font(.headline)
                         Spacer()
-                        Button(loading.contains(item.uid) ? "Suche läuft …" : "Preise abrufen", systemImage: "magnifyingglass") {
+                        Button(loading.contains(item.uid) ? String(localized: "Suche läuft …") : String(localized: "Preise abrufen"), systemImage: "magnifyingglass") {
                             Task { await compare(item) }
                         }
                         .disabled(loading.contains(item.uid))
@@ -122,7 +122,7 @@ struct SellView: View {
                         Text("Für Live-Preise trage in den Einstellungen einen eBay-Zugang oder Discogs-Token ein. Die Vergleichslinks unten funktionieren auch ohne.")
                             .font(.callout).foregroundStyle(.secondary)
                     } else if q.isEmpty {
-                        Text(quotes[item.uid] == nil ? "Noch nicht abgefragt." : "Keine passenden Angebote gefunden.")
+                        Text(quotes[item.uid] == nil ? String(localized: "Noch nicht abgefragt.") : String(localized: "Keine passenden Angebote gefunden."))
                             .font(.callout).foregroundStyle(.secondary)
                     }
                     ForEach(Array(q.enumerated()), id: \.offset) { _, e in quoteRow(e) }
@@ -169,7 +169,7 @@ struct SellView: View {
         HStack {
             VStack(alignment: .leading) {
                 Text(e.source)
-                Text("\(e.count) Angebot\(e.count == 1 ? "" : "e")").font(.caption).foregroundStyle(.secondary)
+                Text(e.count == 1 ? String(localized: "1 Angebot") : String(localized: "\(e.count) Angebote")).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
             if e.low == e.high {
@@ -192,7 +192,7 @@ struct SellView: View {
 
     private func recommendation(_ q: [ValueEstimate]) -> String? {
         guard let best = q.max(by: { $0.median < $1.median }) else { return nil }
-        return "Beste Aussicht: \(best.source) – etwa \(best.median.formatted(.currency(code: "EUR")))"
+        return String(localized: "Beste Aussicht: \(best.source) – etwa \(best.median.formatted(.currency(code: "EUR")))")
     }
 
     private func compare(_ item: Item) async {
@@ -214,7 +214,7 @@ struct SellView: View {
             await compare(item)
             try? await Task.sleep(for: .milliseconds(1100))
         }
-        status = "Fertig"
+        status = String(localized: "Fertig")
     }
 }
 
@@ -236,33 +236,33 @@ enum SellLinks {
         var l: [Link?] = []
         switch item.kind {
         case .book:
-            l += [link("momox", "Ankauf zum Festpreis – Barcode eingeben, sofort Preis", "shippingbox", "https://www.momox.de/verkaufen/"),
-                  link("rebuy", "Ankauf zum Festpreis", "shippingbox", "https://www.rebuy.de/verkaufen/suchen?q=\(enc(key))")]
+            l += [link("momox", String(localized: "Ankauf zum Festpreis – Barcode eingeben, sofort Preis"), "shippingbox", "https://www.momox.de/verkaufen/"),
+                  link("rebuy", String(localized: "Ankauf zum Festpreis"), "shippingbox", "https://www.rebuy.de/verkaufen/suchen?q=\(enc(key))")]
         case .cd, .lp, .dvd, .bluray, .game:
-            l += [link("rebuy", "Ankauf zum Festpreis", "shippingbox", "https://www.rebuy.de/verkaufen/suchen?q=\(enc(key))"),
-                  link("momox", "Ankauf zum Festpreis", "shippingbox", "https://www.momox.de/verkaufen/")]
+            l += [link("rebuy", String(localized: "Ankauf zum Festpreis"), "shippingbox", "https://www.rebuy.de/verkaufen/suchen?q=\(enc(key))"),
+                  link("momox", String(localized: "Ankauf zum Festpreis"), "shippingbox", "https://www.momox.de/verkaufen/")]
         default: break
         }
         if [.book, .cd, .lp, .dvd, .bluray, .game].contains(item.kind) {
-            l += [link("medimops", "Gebrauchtshop: zeigt, wofür andere dasselbe verkaufen (Orientierung für deinen Preis)", "tag",
+            l += [link("medimops", String(localized: "Gebrauchtshop: zeigt, wofür andere dasselbe verkaufen (Orientierung für deinen Preis)"), "tag",
                        "https://www.medimops.de/produkte-C0/?fcIsSearch=1&searchValue=\(enc(key))")]
         }
-        l += [link("eBay – verkaufte Artikel", "Was andere wirklich bezahlt haben", "checkmark.seal",
+        l += [link(String(localized: "eBay – verkaufte Artikel"), String(localized: "Was andere wirklich bezahlt haben"), "checkmark.seal",
                    "https://www.ebay.de/sch/i.html?_nkw=\(enc(key))&LH_Sold=1&LH_Complete=1"),
-              link("eBay – aktuelle Angebote", "Konkurrenz und Startpreise", "cart",
+              link(String(localized: "eBay – aktuelle Angebote"), String(localized: "Konkurrenz und Startpreise"), "cart",
                    "https://www.ebay.de/sch/i.html?_nkw=\(enc(key))"),
-              link("Kleinanzeigen", "Privat, ohne Gebühren, Abholung möglich", "megaphone",
+              link("Kleinanzeigen", String(localized: "Privat, ohne Gebühren, Abholung möglich"), "megaphone",
                    "https://www.kleinanzeigen.de/s-suchanfrage.html?keywords=\(enc(key))"),
-              link("Amazon Marketplace", "Gebrauchtpreise der Händler", "shippingbox.circle",
+              link("Amazon Marketplace", String(localized: "Gebrauchtpreise der Händler"), "shippingbox.circle",
                    "https://www.amazon.de/s?k=\(enc(key))")]
         if item.kind == .book {
-            l += [link("Booklooker", "Bücher-Marktplatz", "books.vertical",
+            l += [link("Booklooker", String(localized: "Bücher-Marktplatz"), "books.vertical",
                        "https://www.booklooker.de/B%C3%BCcher/Angebote/\(code.isEmpty ? "titel=\(enc(item.title))" : "isbn=\(enc(code))")"),
-                  link("ZVAB", "Antiquariat, gut für Älteres und Seltenes", "book.closed",
+                  link("ZVAB", String(localized: "Antiquariat, gut für Älteres und Seltenes"), "book.closed",
                        "https://www.zvab.com/servlet/SearchResults?\(code.isEmpty ? "tn=\(enc(item.title))" : "isbn=\(enc(code))")")]
         }
         if item.kind == .lp || item.kind == .cd {
-            l += [link("Discogs Marktplatz", "Für Platten und CDs oft der beste Preis", "opticaldisc",
+            l += [link(String(localized: "Discogs Marktplatz"), String(localized: "Für Platten und CDs oft der beste Preis"), "opticaldisc",
                        "https://www.discogs.com/sell/list?q=\(enc(key))")]
         }
         return l.compactMap { $0 }

@@ -7,26 +7,26 @@ enum MediaKind: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .book: "Bücher"
+        case .book: String(localized: "Bücher")
         case .lp: "LPs"
         case .cd: "CDs"
         case .dvd: "DVDs"
-        case .bluray: "Blu-rays"
-        case .game: "Spiele"
-        case .boardgame: "Brettspiele"
-        case .other: "Sonstiges"
+        case .bluray: String(localized: "Blu-rays")
+        case .game: String(localized: "Spiele")
+        case .boardgame: String(localized: "Brettspiele")
+        case .other: String(localized: "Sonstiges")
         }
     }
     var singular: String {
         switch self {
-        case .book: "Buch"
+        case .book: String(localized: "Buch")
         case .lp: "LP"
         case .cd: "CD"
         case .dvd: "DVD"
-        case .bluray: "Blu-ray"
-        case .game: "Spiel"
-        case .boardgame: "Brettspiel"
-        case .other: "Sonstiges"
+        case .bluray: String(localized: "Blu-ray")
+        case .game: String(localized: "Spiel")
+        case .boardgame: String(localized: "Brettspiel")
+        case .other: String(localized: "Sonstiges")
         }
     }
     var symbol: String {
@@ -62,13 +62,13 @@ enum Condition: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .unknown: "Nicht angegeben"
-        case .sealed: "Neu / eingeschweißt"
-        case .mint: "Neuwertig (M / NM)"
-        case .veryGood: "Sehr gut (VG+)"
-        case .good: "Gut (VG)"
-        case .fair: "Akzeptabel (G)"
-        case .worn: "Abgenutzt"
+        case .unknown: String(localized: "Nicht angegeben")
+        case .sealed: String(localized: "Neu / eingeschweißt")
+        case .mint: String(localized: "Neuwertig (M / NM)")
+        case .veryGood: String(localized: "Sehr gut (VG+)")
+        case .good: String(localized: "Gut (VG)")
+        case .fair: String(localized: "Akzeptabel (G)")
+        case .worn: String(localized: "Abgenutzt")
         }
     }
 }
@@ -79,12 +79,12 @@ enum ReadStatus: String, CaseIterable, Identifiable {
     func label(for kind: MediaKind) -> String {
         let verb: (String, String, String)
         switch kind {
-        case .book: verb = ("Ungelesen", "Lese ich gerade", "Gelesen")
-        case .lp, .cd: verb = ("Ungehört", "Höre ich gerade", "Gehört")
-        case .dvd, .bluray: verb = ("Ungesehen", "Sehe ich gerade", "Gesehen")
-        case .game: verb = ("Ungespielt", "Spiele ich gerade", "Durchgespielt")
-        case .boardgame: verb = ("Ungespielt", "Spiele ich gerade", "Gespielt")
-        case .other: verb = ("Offen", "In Benutzung", "Erledigt")
+        case .book: verb = (String(localized: "Ungelesen"), String(localized: "Lese ich gerade"), String(localized: "Gelesen"))
+        case .lp, .cd: verb = (String(localized: "Ungehört"), String(localized: "Höre ich gerade"), String(localized: "Gehört"))
+        case .dvd, .bluray: verb = (String(localized: "Ungesehen"), String(localized: "Sehe ich gerade"), String(localized: "Gesehen"))
+        case .game: verb = (String(localized: "Ungespielt"), String(localized: "Spiele ich gerade"), String(localized: "Durchgespielt"))
+        case .boardgame: verb = (String(localized: "Ungespielt"), String(localized: "Spiele ich gerade"), String(localized: "Gespielt"))
+        case .other: verb = (String(localized: "Offen"), String(localized: "In Benutzung"), String(localized: "Erledigt"))
         }
         switch self {
         case .none: return "–"
@@ -232,11 +232,11 @@ final class Item {
         if !creator.isEmpty { lines.append(creator) }
         let meta = [publisher, year.map(String.init) ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
         if !meta.isEmpty { lines.append(meta) }
-        if condition != .unknown { lines.append("Zustand: \(condition.label)") }
-        if !barcode.isEmpty { lines.append("EAN/ISBN: \(barcode)") }
+        if condition != .unknown { lines.append(String(localized: "Zustand: \(condition.label)")) }
+        if !barcode.isEmpty { lines.append(String(localized: "EAN/ISBN: \(barcode)")) }
         if !summary.isEmpty { lines.append("\n" + String(summary.prefix(400))) }
-        if let m = valueMedian { lines.append("\nPreisvorschlag: ca. \(m.formatted(.currency(code: "EUR")))") }
-        lines.append("\nPrivatverkauf, keine Garantie und keine Rücknahme. Versand möglich.")
+        if let m = valueMedian { lines.append(String(localized: "\nPreisvorschlag: ca. \(m.formatted(.currency(code: "EUR")))")) }
+        lines.append(String(localized: "\nPrivatverkauf, keine Garantie und keine Rücknahme. Versand möglich."))
         return lines.joined(separator: "\n")
     }
 
@@ -284,7 +284,7 @@ final class Loan {
     }
 
     var reminderText: String {
-        "Hallo \(contactName), ich wollte dich an „\(item?.title ?? "")“ erinnern, das ich dir am \(lentAt.formatted(date: .long, time: .omitted)) geliehen habe. Magst du es mir bald zurückgeben? Danke!"
+        String(localized: "Hallo \(contactName), ich wollte dich an „\(item?.title ?? "")“ erinnern, das ich dir am \(lentAt.formatted(date: .long, time: .omitted)) geliehen habe. Magst du es mir bald zurückgeben? Danke!")
     }
 }
 
@@ -306,13 +306,13 @@ enum SortKey: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .addedAt: "Zuletzt hinzugefügt"
-        case .title: "Titel"
-        case .creator: "Autor / Interpret (Nachname)"
-        case .series: "Reihe und Band"
-        case .year: "Jahr"
-        case .value: "Wert"
-        case .manual: "Eigene Reihenfolge"
+        case .addedAt: String(localized: "Zuletzt hinzugefügt")
+        case .title: String(localized: "Titel")
+        case .creator: String(localized: "Autor / Interpret (Nachname)")
+        case .series: String(localized: "Reihe und Band")
+        case .year: String(localized: "Jahr")
+        case .value: String(localized: "Wert")
+        case .manual: String(localized: "Eigene Reihenfolge")
         }
     }
     func areInIncreasingOrder(_ a: Item, _ b: Item) -> Bool {

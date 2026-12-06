@@ -43,7 +43,7 @@ struct AppMenuCommands: Commands {
         CommandGroup(replacing: .appInfo) {
             Button("Über Regal") {
                 let credits = NSMutableAttributedString(
-                    string: "Entwickelt von \(Support.author)\n\(Support.repositoryURL.absoluteString)",
+                    string: String(localized: "Entwickelt von \(Support.author)\n\(Support.repositoryURL.absoluteString)"),
                     attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor])
                 let para = NSMutableParagraphStyle(); para.alignment = .center
                 credits.addAttribute(.paragraphStyle, value: para, range: NSRange(location: 0, length: credits.length))
@@ -97,13 +97,13 @@ struct RegalApp: App {
             HelpCommands()
         }
 
-        Window("Regal Hilfe", id: "help") {
+        Window(String(localized: "Regal Hilfe"), id: "help") {
             HelpView()
         }
         .defaultSize(width: 860, height: 560)
         .windowResizability(.contentMinSize)
 
-        Window("Einstellungen", id: "settings") {
+        Window(String(localized: "Einstellungen"), id: "settings") {
             SettingsView()
                 .modelContainer(Store.container)
         }

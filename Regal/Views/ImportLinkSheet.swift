@@ -72,8 +72,8 @@ struct ImportLinkSheet: View {
                             TextField("Zielpreis in € (optional)", text: $priceText, prompt: Text("z. B. 12,00"))
                         }
                     } footer: {
-                        Text(wishlist ? "Der Link bleibt am Artikel gespeichert. Mit „Preis prüfen“ siehst du später, ob der Zielpreis erreicht ist."
-                                      : "Der Artikel wird direkt in dein Regal gelegt.")
+                        Text(wishlist ? String(localized: "Der Link bleibt am Artikel gespeichert. Mit „Preis prüfen“ siehst du später, ob der Zielpreis erreicht ist.")
+                                      : String(localized: "Der Artikel wird direkt in dein Regal gelegt."))
                     }
                 }
             }

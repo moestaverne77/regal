@@ -1,0 +1,196 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "Am Mac: Regal › Einstellungen › iPhone-Scanner einschalten. Dort steht der sechsstellige Code. Beide Geräte müssen im selben WLAN sein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the Mac: turn on Regal › Settings › iPhone scanner. The six-digit code is shown there. Both devices must be on the same Wi-Fi network."
+          }
+        }
+      }
+    },
+    "Fehler: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error: %1$@"
+          }
+        }
+      }
+    },
+    "Fehler: %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error: %1$lf"
+          }
+        }
+      }
+    },
+    "Fehler: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error: %1$lld"
+          }
+        }
+      }
+    },
+    "Gesendet: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent: %1$@"
+          }
+        }
+      }
+    },
+    "Gesendet: %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent: %1$lf"
+          }
+        }
+      }
+    },
+    "Gesendet: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent: %1$lld"
+          }
+        }
+      }
+    },
+    "Kopplungscode vom Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairing code from the Mac"
+          }
+        }
+      }
+    },
+    "Nicht verbunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not connected"
+          }
+        }
+      }
+    },
+    "Regal Scanner": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal Scanner"
+          }
+        }
+      }
+    },
+    "Strichcode vor die Kamera halten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold a barcode in front of the camera"
+          }
+        }
+      }
+    },
+    "Suche Mac …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for Mac …"
+          }
+        }
+      }
+    },
+    "Suche Mac … (Code und Einstellung am Mac prüfen)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for Mac … (check code and setting on the Mac)"
+          }
+        }
+      }
+    },
+    "Trennen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect"
+          }
+        }
+      }
+    },
+    "Verbinde …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting …"
+          }
+        }
+      }
+    },
+    "Verbinden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect"
+          }
+        }
+      }
+    },
+    "Verbunden mit %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected to %1$@"
+          }
+        }
+      }
+    },
+    "Verbunden mit %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected to %1$lf"
+          }
+        }
+      }
+    },
+    "Verbunden mit %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected to %1$lld"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

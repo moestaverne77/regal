@@ -19,7 +19,7 @@ struct ItemContextMenu: View {
             }
             Button("Cover suchen …", systemImage: "photo.badge.magnifyingglass") { onFindCover(item) }
             Button("Inserat vorbereiten …", systemImage: "square.and.arrow.up") { SellRouter.shared.listing = item }
-            Button(item.isSold ? "Verkauf bearbeiten …" : "Als verkauft eintragen …", systemImage: "eurosign.circle") { SellRouter.shared.sold = item }
+            Button(item.isSold ? String(localized: "Verkauf bearbeiten …") : String(localized: "Als verkauft eintragen …"), systemImage: "eurosign.circle") { SellRouter.shared.sold = item }
             Menu("Online suchen", systemImage: "globe") {
                 ForEach(SellLinks.all(for: item)) { link in
                     Button(link.name, systemImage: link.symbol) { WebPreview.shared.open(link.url, title: link.name, item: item) }
@@ -37,7 +37,7 @@ struct ItemContextMenu: View {
         }
         Menu("Status setzen", systemImage: "bookmark") {
             ForEach(ReadStatus.allCases) { st in
-                Button(targets.count == 1 ? st.label(for: targets[0].kind) : st.label(for: .other).replacingOccurrences(of: "Offen", with: "Noch offen")) {
+                Button(targets.count == 1 ? st.label(for: targets[0].kind) : st.label(for: .other).replacingOccurrences(of: String(localized: "Offen"), with: String(localized: "Noch offen"))) {
                     targets.forEach { $0.apply(status: st) }
                 }
             }
@@ -48,7 +48,7 @@ struct ItemContextMenu: View {
         if targets.contains(where: \.isBorrowed) {
             Button("In Besitz übernehmen", systemImage: "checkmark.circle") { targets.forEach { $0.isBorrowed = false } }
         }
-        Button(allWishlist ? "In Besitz übernehmen" : "Auf die Wunschliste", systemImage: "heart") {
+        Button(allWishlist ? String(localized: "In Besitz übernehmen") : String(localized: "Auf die Wunschliste"), systemImage: "heart") {
             let target = !allWishlist
             targets.forEach { $0.isWishlist = target }
         }
@@ -56,7 +56,7 @@ struct ItemContextMenu: View {
             Task { await WorkTracker.shared.refreshValues(targets) }
         }
         Divider()
-        Button(targets.count > 1 ? "\(targets.count) Artikel entfernen …" : "Entfernen …", systemImage: "trash", role: .destructive) {
+        Button(targets.count > 1 ? String(localized: "\(targets.count) Artikel entfernen …") : String(localized: "Entfernen …"), systemImage: "trash", role: .destructive) {
             onDelete(targets)
         }
     }

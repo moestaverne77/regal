@@ -62,14 +62,14 @@ actor EbayListing {
         let (data, resp) = try await URLSession.shared.data(for: req)
         let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
         guard (resp as? HTTPURLResponse)?.statusCode == 200 else {
-            throw ListingFailure("eBay-Anmeldung abgelehnt: \((json["error_description"] as? String) ?? (json["error"] as? String) ?? "unbekannt")")
+            throw ListingFailure(String(localized: "eBay-Anmeldung abgelehnt: \((json["error_description"] as? String) ?? (json["error"] as? String) ?? "unbekannt")"))
         }
         return json
     }
 
     func connect(code: String) async throws {
         let j = try await tokenRequest([("grant_type", "authorization_code"), ("code", code), ("redirect_uri", Self.ruName)])
-        guard let refresh = j["refresh_token"] as? String else { throw ListingFailure("eBay hat kein Anmelde-Token geliefert.") }
+        guard let refresh = j["refresh_token"] as? String else { throw ListingFailure(String(localized: "eBay hat kein Anmelde-Token geliefert.")) }
         Keychain.set(refresh, for: "ebayRefreshToken")
         if let t = j["access_token"] as? String, let e = j["expires_in"] as? Double { access = (t, .now.addingTimeInterval(e - 60)) }
     }
@@ -78,16 +78,16 @@ actor EbayListing {
 
     private func userToken() async throws -> String {
         if let access, access.expires > .now { return access.value }
-        guard let refresh = Keychain.get("ebayRefreshToken"), !refresh.isEmpty else { throw ListingFailure("Nicht bei eBay angemeldet.") }
+        guard let refresh = Keychain.get("ebayRefreshToken"), !refresh.isEmpty else { throw ListingFailure(String(localized: "Nicht bei eBay angemeldet.")) }
         let j = try await tokenRequest([("grant_type", "refresh_token"), ("refresh_token", refresh), ("scope", Self.scopes)])
-        guard let t = j["access_token"] as? String, let e = j["expires_in"] as? Double else { throw ListingFailure("eBay hat kein Token geliefert.") }
+        guard let t = j["access_token"] as? String, let e = j["expires_in"] as? Double else { throw ListingFailure(String(localized: "eBay hat kein Token geliefert.")) }
         access = (t, .now.addingTimeInterval(e - 60))
         return t
     }
 
     private func appToken() async throws -> String {
         let j = try await tokenRequest([("grant_type", "client_credentials"), ("scope", "https://api.ebay.com/oauth/api_scope")])
-        guard let t = j["access_token"] as? String else { throw ListingFailure("eBay hat kein Token geliefert.") }
+        guard let t = j["access_token"] as? String else { throw ListingFailure(String(localized: "eBay hat kein Token geliefert.")) }
         return t
     }
 
@@ -95,7 +95,7 @@ actor EbayListing {
 
     private func call(_ method: String, _ url: String, token: String, json: Any? = nil, body: Data? = nil,
                       headers: [String: String] = [:], expect: Set<Int> = [200, 201, 204]) async throws -> (Data, HTTPURLResponse) {
-        guard let u = URL(string: url) else { throw ListingFailure("Ungültige Adresse.") }
+        guard let u = URL(string: url) else { throw ListingFailure(String(localized: "Ungültige Adresse.")) }
         var req = URLRequest(url: u, timeoutInterval: 60)
         req.httpMethod = method
         req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -115,9 +115,9 @@ actor EbayListing {
     private static func errorText(_ data: Data, _ code: Int) -> String {
         if let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let errs = j["errors"] as? [[String: Any]], !errs.isEmpty {
             let texts = errs.compactMap { $0["longMessage"] as? String ?? $0["message"] as? String }
-            if !texts.isEmpty { return "eBay (\(code)): " + texts.joined(separator: " · ") }
+            if !texts.isEmpty { return String(localized: "eBay (\(code)): ") + texts.joined(separator: " · ") }
         }
-        return "eBay antwortete mit Fehler \(code)."
+        return String(localized: "eBay antwortete mit Fehler \(code).")
     }
 
     private func json(_ d: Data) -> [String: Any] { (try? JSONSerialization.jsonObject(with: d) as? [String: Any]) ?? [:] }
@@ -142,25 +142,25 @@ actor EbayListing {
         let base = "https://api.ebay.com/sell"
         let mp = Self.marketplace
 
-        await progress("Versand- und Rückgaberichtlinien prüfen …")
+        await progress(String(localized: "Versand- und Rückgaberichtlinien prüfen …"))
         func firstID(_ path: String, _ listKey: String, _ idKey: String, _ name: String) async throws -> String {
             let (d, _) = try await call("GET", "\(base)/account/v1/\(path)?marketplace_id=\(mp)", token: token)
             guard let first = (json(d)[listKey] as? [[String: Any]])?.first, let id = first[idKey] as? String else {
-                throw ListingFailure("Bei eBay fehlt eine \(name). Lege sie einmalig im Verkäufercenter unter „Konto › Geschäftsrichtlinien“ an.")
+                throw ListingFailure(String(localized: "Bei eBay fehlt eine \(name). Lege sie einmalig im Verkäufercenter unter „Konto › Geschäftsrichtlinien“ an."))
             }
             return id
         }
-        let fulfillment = try await firstID("fulfillment_policy", "fulfillmentPolicies", "fulfillmentPolicyId", "Versandrichtlinie")
-        let payment = try await firstID("payment_policy", "paymentPolicies", "paymentPolicyId", "Zahlungsrichtlinie")
-        let returns = try await firstID("return_policy", "returnPolicies", "returnPolicyId", "Rückgaberichtlinie")
+        let fulfillment = try await firstID("fulfillment_policy", "fulfillmentPolicies", "fulfillmentPolicyId", String(localized: "Versandrichtlinie"))
+        let payment = try await firstID("payment_policy", "paymentPolicies", "paymentPolicyId", String(localized: "Zahlungsrichtlinie"))
+        let returns = try await firstID("return_policy", "returnPolicies", "returnPolicyId", String(localized: "Rückgaberichtlinie"))
 
-        await progress("Standort prüfen …")
+        await progress(String(localized: "Standort prüfen …"))
         var locationKey: String
         let (ld, _) = try await call("GET", "\(base)/inventory/v1/location", token: token)
         if let k = (json(ld)["locations"] as? [[String: Any]])?.first?["merchantLocationKey"] as? String {
             locationKey = k
         } else {
-            guard !postalCode.trimmingCharacters(in: .whitespaces).isEmpty else { throw ListingFailure("Bitte gib deine Postleitzahl an (Standort des Artikels).") }
+            guard !postalCode.trimmingCharacters(in: .whitespaces).isEmpty else { throw ListingFailure(String(localized: "Bitte gib deine Postleitzahl an (Standort des Artikels).")) }
             locationKey = "regal-standort"
             let country = String(mp.suffix(2))
             _ = try await call("POST", "\(base)/inventory/v1/location/\(locationKey)", token: token, json: [
@@ -168,21 +168,21 @@ actor EbayListing {
                 "locationTypes": ["WAREHOUSE"], "name": "Regal", "merchantLocationStatus": "ENABLED"])
         }
 
-        await progress("Kategorie suchen …")
+        await progress(String(localized: "Kategorie suchen …"))
         let app = try await appToken()
         let q = draft.title.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? draft.title
         let (cd, _) = try await call("GET", "https://api.ebay.com/commerce/taxonomy/v1/category_tree/\(Self.taxonomyTree)/get_category_suggestions?q=\(q)", token: app)
         guard let cat = ((json(cd)["categorySuggestions"] as? [[String: Any]])?.first?["category"] as? [String: Any])?["categoryId"] as? String else {
-            throw ListingFailure("eBay hat keine passende Kategorie vorgeschlagen.")
+            throw ListingFailure(String(localized: "eBay hat keine passende Kategorie vorgeschlagen."))
         }
 
         var imageURLs: [String] = []
         if let imageData {
-            await progress("Bild hochladen …")
+            await progress(String(localized: "Bild hochladen …"))
             imageURLs = [try await uploadImage(imageData, token: token)]
         }
 
-        await progress("Artikel anlegen …")
+        await progress(String(localized: "Artikel anlegen …"))
         let sku = "regal-" + String(item.uid.filter { $0.isLetter || $0.isNumber }.prefix(40))
         var product: [String: Any] = ["title": draft.title, "description": draft.fullDescription.replacingOccurrences(of: "\n", with: "<br>")]
         if !imageURLs.isEmpty { product["imageUrls"] = imageURLs }
@@ -197,18 +197,18 @@ actor EbayListing {
             "condition": Self.conditionValue(draft.condition),
             "product": product])
 
-        await progress("Angebot anlegen …")
+        await progress(String(localized: "Angebot anlegen …"))
         let (od, _) = try await call("POST", "\(base)/inventory/v1/offer", token: token, json: [
             "sku": sku, "marketplaceId": mp, "format": "FIXED_PRICE", "availableQuantity": 1,
             "categoryId": cat, "listingDescription": draft.fullDescription.replacingOccurrences(of: "\n", with: "<br>"),
             "listingPolicies": ["fulfillmentPolicyId": fulfillment, "paymentPolicyId": payment, "returnPolicyId": returns],
             "merchantLocationKey": locationKey,
             "pricingSummary": ["price": ["value": String(format: "%.2f", draft.price), "currency": mp == "EBAY_GB" ? "GBP" : (mp == "EBAY_US" ? "USD" : (mp == "EBAY_CH" ? "CHF" : "EUR"))]]])
-        guard let offerID = json(od)["offerId"] as? String else { throw ListingFailure("eBay hat keine Angebotsnummer geliefert.") }
+        guard let offerID = json(od)["offerId"] as? String else { throw ListingFailure(String(localized: "eBay hat keine Angebotsnummer geliefert.")) }
 
-        await progress("Veröffentlichen …")
+        await progress(String(localized: "Veröffentlichen …"))
         let (pd, _) = try await call("POST", "\(base)/inventory/v1/offer/\(offerID)/publish", token: token, expect: [200])
-        guard let listing = json(pd)["listingId"] as? String else { throw ListingFailure("eBay hat keine Artikelnummer geliefert.") }
+        guard let listing = json(pd)["listingId"] as? String else { throw ListingFailure(String(localized: "eBay hat keine Artikelnummer geliefert.")) }
         return Published(listingID: listing, url: URL(string: "https://www.\(Self.siteDomain)/itm/\(listing)")!)
     }
 
@@ -221,9 +221,9 @@ actor EbayListing {
         body.append(Data("\r\n--\(boundary)--\r\n".utf8))
         let (_, http) = try await call("POST", "https://apim.ebay.com/commerce/media/v1_beta/image/create_image_from_file", token: token,
                                        body: body, headers: ["Content-Type": "multipart/form-data; boundary=\(boundary)"], expect: [200, 201])
-        guard let loc = http.value(forHTTPHeaderField: "Location") else { throw ListingFailure("eBay hat das Bild nicht angenommen.") }
+        guard let loc = http.value(forHTTPHeaderField: "Location") else { throw ListingFailure(String(localized: "eBay hat das Bild nicht angenommen.")) }
         let (d, _) = try await call("GET", loc, token: token)
-        guard let url = json(d)["imageUrl"] as? String else { throw ListingFailure("eBay hat keine Bildadresse geliefert.") }
+        guard let url = json(d)["imageUrl"] as? String else { throw ListingFailure(String(localized: "eBay hat keine Bildadresse geliefert.")) }
         return url
     }
 }

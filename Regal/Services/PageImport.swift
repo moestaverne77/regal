@@ -23,8 +23,8 @@ enum PageImport {
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(code) else {
             throw ListingFailure(code == 403 || code == 429 || code == 503
-                                 ? "Die Seite lässt keine Abfrage durch Programme zu (Code \(code)). Öffne sie in der Browser-Vorschau und nimm sie dort mit „Zur Wunschliste“ auf."
-                                 : "Die Seite antwortete mit Fehler \(code).")
+                                 ? String(localized: "Die Seite lässt keine Abfrage durch Programme zu (Code \(code)). Öffne sie in der Browser-Vorschau und nimm sie dort mit „Zur Wunschliste“ auf.")
+                                 : String(localized: "Die Seite antwortete mit Fehler \(code)."))
         }
         let html = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) ?? ""
         return parse(html: html, url: resp.url ?? url)
@@ -41,7 +41,7 @@ enum PageImport {
                                          "IndividualProduct", "MusicRecording", "Audiobook", "CreativeWork", "TVSeries"]
         let node = nodes.first { n in types(of: n).contains { productTypes.contains($0) } } ?? [:]
 
-        var title = text(node["name"]) ?? meta("og:title", in: html) ?? tagTitle(html) ?? url.host ?? "Unbenannt"
+        var title = text(node["name"]) ?? meta("og:title", in: html) ?? tagTitle(html) ?? url.host ?? String(localized: "Unbenannt")
         title = decode(title)
         if let cut = title.range(of: " | ") { title = String(title[..<cut.lowerBound]) }
         title = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -195,10 +195,10 @@ enum WishPrice {
     /// Liefert eine kurze Meldung (nil = alles gut).
     @MainActor
     static func check(_ item: Item) async -> String? {
-        guard let url = URL(string: item.sourceURL), url.host != nil else { return "Keine gültige Fundstelle." }
+        guard let url = URL(string: item.sourceURL), url.host != nil else { return String(localized: "Keine gültige Fundstelle.") }
         do {
             let info = try await PageImport.fetch(url)
-            guard let p = info.price else { return "Auf der Seite ist kein Preis zu erkennen." }
+            guard let p = info.price else { return String(localized: "Auf der Seite ist kein Preis zu erkennen.") }
             item.foundPrice = p
             item.foundPriceAt = .now
             return nil

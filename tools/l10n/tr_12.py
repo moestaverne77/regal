@@ -1,0 +1,25 @@
+T = {
+2711:"Searching …", 1827:"Add item", 2457:"Regal", 2178:None, 2179:None, 2500:"Regal", 2526:None,
+2515:{"one":"{} item","other":"{} items"},
+2491:{"one":"{} wishlist item has reached the target price.","other":"{} wishlist items have reached the target price."},
+2528:{"one":"{} item completed.","other":"{} items completed."},
+2524:{"one":"{} item imported. Use “More › Find missing covers and data” to fetch covers and details.","other":"{} items imported. Use “More › Find missing covers and data” to fetch covers and details."},
+2546:{"one":"{} barcode on the clipboard.","other":"{} barcodes on the clipboard."},
+2539:"Marked for sale ({})",
+}
+EXTRA = {
+    "Regalansicht": "Shelf",
+    "tpl.items": {"de": "Artikel", "en": "items"},
+    "tpl.asof": {"de": "Stand", "en": "as of"},
+    "tpl.search": {"de": "Suchen …", "en": "Search …"},
+    "tpl.title": {"de": "Titel", "en": "Title"},
+    "tpl.creator": {"de": "Autor / Interpret", "en": "Author / Artist"},
+    "tpl.series": {"de": "Reihe", "en": "Series"},
+    "tpl.year": {"de": "Jahr", "en": "Year"},
+    "tpl.rating": {"de": "Bewertung", "en": "Rating"},
+    "tpl.value": {"de": "Wert", "en": "Value"},
+    "tpl.estimated": {"de": "geschätzter Wert", "en": "estimated value"},
+    "tpl.finished": {"de": "Beendet am", "en": "Finished on"},
+    "tpl.started": {"de": "begonnen am", "en": "started on"},
+    "tpl.lang": {"de": "de", "en": "en"},
+}

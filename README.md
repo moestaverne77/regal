@@ -88,6 +88,10 @@ weil der Build sonst ohne bezahltes Entwicklerkonto scheitert.
 - **iPhone-Scanner**: Ziel `RegalScanner` (iOS 17) – Strichcodes per Kamera des iPhones, Kopplung über sechsstelligen Code.
 - **Eigenes Cover**: Bild auf die geöffnete Informationsleiste (oder den Cover-Dialog) ziehen.
 
+## Sprachen
+
+Regal gibt es auf Deutsch und Englisch. Beim Start gilt die Systemsprache des Macs (Deutsch, sonst Englisch). Unter Einstellungen › Sprache lässt sie sich festlegen; die Änderung gilt nach einem Neustart. Die Texte stehen in `Regal/Localizable.xcstrings` (String Catalog, Schlüssel sind die deutschen Texte). Dafür braucht `xcodegen` eine aktuelle Version.
+
 ## Lizenz
 
 [MIT](LICENSE). Die in den Screenshots gezeigten Cover gehören den jeweiligen Rechteinhabern und sind nicht Teil der Lizenz.

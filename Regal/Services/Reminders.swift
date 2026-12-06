@@ -13,8 +13,8 @@ enum Reminders {
         comps.hour = 9
         guard let fire = Calendar.current.date(from: comps), fire > .now else { return }
         let content = UNMutableNotificationContent()
-        content.title = "Rückgabe fällig"
-        content.body = "„\(item.title)“ sollte heute von \(loan.contactName) zurückkommen."
+        content.title = String(localized: "Rückgabe fällig")
+        content.body = String(localized: "„\(item.title)“ sollte heute von \(loan.contactName) zurückkommen.")
         content.sound = .default
         let request = UNNotificationRequest(identifier: loan.uid, content: content,
                                             trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false))
@@ -28,8 +28,9 @@ enum Reminders {
         comps.hour = 9
         guard let fire = Calendar.current.date(from: comps), fire > .now else { return }
         let content = UNMutableNotificationContent()
-        content.title = "Zurückgeben"
-        content.body = "„\(item.title)“ sollte heute an \(item.borrowedFrom.isEmpty ? "den Besitzer" : item.borrowedFrom) zurückgehen."
+        content.title = String(localized: "Zurückgeben")
+        let owner = item.borrowedFrom.isEmpty ? String(localized: "den Besitzer") : item.borrowedFrom
+        content.body = String(localized: "„\(item.title)“ sollte heute an \(owner) zurückgehen.")
         content.sound = .default
         UNUserNotificationCenter.current().add(UNNotificationRequest(
             identifier: "b-\(item.uid)", content: content,

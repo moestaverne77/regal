@@ -1,0 +1,18 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Regal liest mit der Kamera den Strichcode (EAN/ISBN) deiner Artikel." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Regal uses the camera to read the barcode (EAN/ISBN) of your items." } }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Regal empfängt Strichcodes von deinem iPhone (App Regal Scanner) im lokalen Netz." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Regal receives barcodes from your iPhone (Regal Scanner app) on the local network." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

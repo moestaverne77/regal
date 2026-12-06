@@ -4,7 +4,7 @@ import UIKit
 
 /// Verbindet das iPhone mit Regal auf dem Mac und schickt gescannte Codes hinüber.
 final class MacLink: NSObject, ObservableObject, MCSessionDelegate, MCNearbyServiceBrowserDelegate {
-    @Published var status = "Nicht verbunden"
+    @Published var status = String(localized: "Nicht verbunden")
     @Published var connected = false
     @Published var feedback = ""
 
@@ -22,7 +22,7 @@ final class MacLink: NSObject, ObservableObject, MCSessionDelegate, MCNearbyServ
     func connect(pairCode: String) {
         disconnect()
         self.pairCode = pairCode
-        status = "Suche Mac …"
+        status = String(localized: "Suche Mac …")
         let b = MCNearbyServiceBrowser(peer: peer, serviceType: "regal-scan")
         b.delegate = self
         b.startBrowsingForPeers()
@@ -34,7 +34,7 @@ final class MacLink: NSObject, ObservableObject, MCSessionDelegate, MCNearbyServ
         browser = nil
         session.disconnect()
         connected = false
-        status = "Nicht verbunden"
+        status = String(localized: "Nicht verbunden")
     }
 
     func send(_ code: String) {
@@ -43,7 +43,7 @@ final class MacLink: NSObject, ObservableObject, MCSessionDelegate, MCNearbyServ
               connected, let data = code.data(using: .utf8) else { return }
         lastCode = code; lastAt = .now
         try? session.send(data, toPeers: session.connectedPeers, with: .reliable)
-        feedback = "Gesendet: \(code)"
+        feedback = String(localized: "Gesendet: \(code)")
     }
 
     // MARK: Browser
@@ -55,7 +55,7 @@ final class MacLink: NSObject, ObservableObject, MCSessionDelegate, MCNearbyServ
     func browser(_ browser: MCNearbyServiceBrowser, lostPeer peerID: MCPeerID) {}
 
     func browser(_ browser: MCNearbyServiceBrowser, didNotStartBrowsingForPeers error: Error) {
-        DispatchQueue.main.async { self.status = "Fehler: \(error.localizedDescription)" }
+        DispatchQueue.main.async { self.status = String(localized: "Fehler: \(error.localizedDescription)") }
     }
 
     // MARK: Session
@@ -63,11 +63,11 @@ final class MacLink: NSObject, ObservableObject, MCSessionDelegate, MCNearbyServ
     func session(_ session: MCSession, peer peerID: MCPeerID, didChange state: MCSessionState) {
         DispatchQueue.main.async {
             switch state {
-            case .connected: self.connected = true; self.status = "Verbunden mit \(peerID.displayName)"
-            case .connecting: self.status = "Verbinde …"
+            case .connected: self.connected = true; self.status = String(localized: "Verbunden mit \(peerID.displayName)")
+            case .connecting: self.status = String(localized: "Verbinde …")
             case .notConnected:
                 self.connected = false
-                if self.browser != nil { self.status = "Suche Mac … (Code und Einstellung am Mac prüfen)" }
+                if self.browser != nil { self.status = String(localized: "Suche Mac … (Code und Einstellung am Mac prüfen)") }
             @unknown default: break
             }
         }

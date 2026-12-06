@@ -13,10 +13,10 @@ struct ExportTemplateSheet: View {
         var id: String { rawValue }
         var label: String {
             switch self {
-            case .owned: "Alles im Regal"
-            case .current: "Aktuelle Ansicht"
-            case .wishlist: "Wunschliste"
-            case .done: "Erledigte (gelesen, gespielt …)"
+            case .owned: String(localized: "Alles im Regal")
+            case .current: String(localized: "Aktuelle Ansicht")
+            case .wishlist: String(localized: "Wunschliste")
+            case .done: String(localized: "Erledigte (gelesen, gespielt …)")
             }
         }
     }
@@ -26,12 +26,12 @@ struct ExportTemplateSheet: View {
         var id: String { rawValue }
         var label: String {
             switch self {
-            case .title: "Titel"
-            case .creator: "Autor / Interpret (Nachname)"
-            case .series: "Reihe und Band"
-            case .added: "Zuletzt hinzugefügt"
-            case .finished: "Beendet am"
-            case .value: "Wert"
+            case .title: String(localized: "Titel")
+            case .creator: String(localized: "Autor / Interpret (Nachname)")
+            case .series: String(localized: "Reihe und Band")
+            case .added: String(localized: "Zuletzt hinzugefügt")
+            case .finished: String(localized: "Beendet am")
+            case .value: String(localized: "Wert")
             }
         }
     }
@@ -42,7 +42,7 @@ struct ExportTemplateSheet: View {
     @AppStorage("exportScope") private var scope = Scope.owned
     @AppStorage("exportOrder") private var order = Order.title
     @AppStorage("exportGroup") private var group = true
-    @State private var title = "Mein Regal"
+    @State private var title = String(localized: "Mein Regal")
     @State private var working = false
     @State private var message: String?
     @State private var document = ExportDocument(data: Data())
@@ -53,7 +53,7 @@ struct ExportTemplateSheet: View {
     private var isCustom: Bool { templateID == ExportTemplate.customID }
     private var template: ExportTemplate {
         if isCustom {
-            return ExportTemplate(id: ExportTemplate.customID, name: "Eigene Vorlage", ext: customExt, blurb: "", body: customBody)
+            return ExportTemplate(id: ExportTemplate.customID, name: String(localized: "Eigene Vorlage"), ext: customExt, blurb: "", body: customBody)
         }
         return ExportTemplate.find(templateID) ?? .grid
     }
@@ -146,14 +146,14 @@ struct ExportTemplateSheet: View {
         .frame(width: 560, height: isCustom ? 640 : 420)
         .fileExporter(isPresented: $showExporter, document: document,
                       contentType: template.isHTML ? .html : .plainText,
-                      defaultFilename: title.isEmpty ? "Regal" : title) { result in
+                      defaultFilename: title.isEmpty ? String(localized: "Regal") : title) { result in
             if case .failure(let e) = result { message = e.localizedDescription }
         }
         .fileImporter(isPresented: $showLoader, allowedContentTypes: [.item]) { result in
             guard case .success(let url) = result else { return }
             let granted = url.startAccessingSecurityScopedResource()
             defer { if granted { url.stopAccessingSecurityScopedResource() } }
-            guard let data = try? Data(contentsOf: url) else { message = "Datei konnte nicht gelesen werden."; return }
+            guard let data = try? Data(contentsOf: url) else { message = String(localized: "Datei konnte nicht gelesen werden."); return }
             customBody = String(decoding: data, as: UTF8.self)
             let ext = url.pathExtension.lowercased()
             customExt = ["md", "markdown"].contains(ext) ? "md" : ext == "txt" ? "txt" : "html"
@@ -166,7 +166,7 @@ struct ExportTemplateSheet: View {
         message = nil
         await Task.yield()
         let t = template
-        let text = TemplateRenderer.render(t.body, items: chosen, title: title.isEmpty ? "Mein Regal" : title,
+        let text = TemplateRenderer.render(t.body, items: chosen, title: title.isEmpty ? String(localized: "Mein Regal") : title,
                                            escapeHTML: t.escapes, groupByKind: group)
         let data = Data(text.utf8)
         working = false

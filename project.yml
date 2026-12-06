@@ -1,6 +1,7 @@
 name: Regal
 options:
   bundleIdPrefix: de.moestaverne
+  developmentLanguage: en
   deploymentTarget:
     macOS: "26.0"
 settings:
@@ -27,6 +28,8 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleIconName: AppIcon
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [de, en]
         LSApplicationCategoryType: public.app-category.lifestyle
         NSCameraUsageDescription: Regal liest mit der Kamera den Strichcode (EAN/ISBN) deiner Artikel.
         NSLocalNetworkUsageDescription: Regal empfängt Strichcodes von deinem iPhone (App Regal Scanner) im lokalen Netz.
@@ -53,6 +56,8 @@ targets:
       path: RegalScanner/Info.plist
       properties:
         CFBundleDisplayName: Regal Scanner
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [de, en]
         UILaunchScreen: {}
         NSCameraUsageDescription: Regal Scanner liest Strichcodes (EAN/ISBN) und schickt sie an Regal auf dem Mac.
         NSLocalNetworkUsageDescription: Regal Scanner verbindet sich mit Regal auf deinem Mac im lokalen Netz.

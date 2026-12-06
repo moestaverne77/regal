@@ -14,10 +14,10 @@ struct LabelLayout: Identifiable, Hashable {
     var perPage: Int { columns * rows }
 
     static let all: [LabelLayout] = [
-        LabelLayout(id: "3x8", name: "3 × 8 · 63,5 × 33,9 mm", columns: 3, rows: 8, width: 63.5, height: 33.9),
-        LabelLayout(id: "3x7", name: "3 × 7 · 63,5 × 38,1 mm", columns: 3, rows: 7, width: 63.5, height: 38.1),
-        LabelLayout(id: "2x7", name: "2 × 7 · 99,1 × 38,1 mm", columns: 2, rows: 7, width: 99.1, height: 38.1),
-        LabelLayout(id: "4x11", name: "4 × 11 · 48,5 × 25,4 mm", columns: 4, rows: 11, width: 48.5, height: 25.4),
+        LabelLayout(id: "3x8", name: String(localized: "3 × 8 · 63,5 × 33,9 mm"), columns: 3, rows: 8, width: 63.5, height: 33.9),
+        LabelLayout(id: "3x7", name: String(localized: "3 × 7 · 63,5 × 38,1 mm"), columns: 3, rows: 7, width: 63.5, height: 38.1),
+        LabelLayout(id: "2x7", name: String(localized: "2 × 7 · 99,1 × 38,1 mm"), columns: 2, rows: 7, width: 99.1, height: 38.1),
+        LabelLayout(id: "4x11", name: String(localized: "4 × 11 · 48,5 × 25,4 mm"), columns: 4, rows: 11, width: 48.5, height: 25.4),
     ]
 }
 
@@ -26,9 +26,9 @@ enum CodeStyle: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .qr: "QR-Code"
-        case .barcode: "Strichcode (Code 128)"
-        case .none: "Ohne Code"
+        case .qr: String(localized: "QR-Code")
+        case .barcode: String(localized: "Strichcode (Code 128)")
+        case .none: String(localized: "Ohne Code")
         }
     }
 }
@@ -61,7 +61,7 @@ enum LabelPDF {
             $0.location.trimmingCharacters(in: .whitespaces)
         }
         return groups.keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending }.map { name in
-            LabelEntry(code: "regal-ort:" + name, title: name, line2: "\(groups[name]?.count ?? 0) Artikel", big: true)
+            LabelEntry(code: "regal-ort:" + name, title: name, line2: String(localized: "\(groups[name]?.count ?? 0) Artikel"), big: true)
         }
     }
 

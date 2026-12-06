@@ -60,9 +60,9 @@ enum InsuranceReport {
             NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
         }
         func end() {
-            text("Regal · Inventarverzeichnis\(o.holder.isEmpty ? "" : " · \(o.holder)")", CGRect(x: margin, y: 22, width: 360, height: 12),
+            text(String(localized: "Regal · Inventarverzeichnis\(o.holder.isEmpty ? "" : " · \(o.holder)")"), CGRect(x: margin, y: 22, width: 360, height: 12),
                  size: 8, color: .gray)
-            text("Seite \(pageNumber) von \(totalPages)", CGRect(x: box.width - margin - 120, y: 22, width: 120, height: 12),
+            text(String(localized: "Seite \(pageNumber) von \(totalPages)"), CGRect(x: box.width - margin - 120, y: 22, width: 120, height: 12),
                  size: 8, color: .gray, align: .right)
             NSGraphicsContext.restoreGraphicsState()
             ctx.endPDFPage()
@@ -78,16 +78,16 @@ enum InsuranceReport {
         // MARK: Deckblatt
         begin()
         var y = box.height - margin - 20
-        text("Inventarverzeichnis", CGRect(x: margin, y: y - 10, width: 400, height: 30), size: 24, bold: true)
+        text(String(localized: "Inventarverzeichnis"), CGRect(x: margin, y: y - 10, width: 400, height: 30), size: 24, bold: true)
         y -= 30
-        text("Bücher, Tonträger, Filme, Spiele und weitere Sammlungsstücke", CGRect(x: margin, y: y - 6, width: 480, height: 16),
+        text(String(localized: "Bücher, Tonträger, Filme, Spiele und weitere Sammlungsstücke"), CGRect(x: margin, y: y - 6, width: 480, height: 16),
              size: 11, color: .darkGray)
         y -= 44
         let info: [(String, String)] = [
-            ("Eigentümer", o.holder.isEmpty ? "–" : o.holder),
-            ("Anschrift", o.address.isEmpty ? "–" : o.address),
-            ("Stand", Date.now.formatted(date: .long, time: .omitted)),
-            ("Erfasste Artikel", String(list.count)),
+            (String(localized: "Eigentümer"), o.holder.isEmpty ? "–" : o.holder),
+            (String(localized: "Anschrift"), o.address.isEmpty ? "–" : o.address),
+            (String(localized: "Stand"), Date.now.formatted(date: .long, time: .omitted)),
+            (String(localized: "Erfasste Artikel"), String(list.count)),
         ]
         for (label, value) in info {
             text(label, CGRect(x: margin, y: y, width: 110, height: 14), size: 10, color: .darkGray)
@@ -95,10 +95,10 @@ enum InsuranceReport {
             y -= 20
         }
         y -= 20
-        text("Typ", CGRect(x: margin, y: y, width: 160, height: 14), size: 9, bold: true)
-        text("Anzahl", CGRect(x: margin + 170, y: y, width: 60, height: 14), size: 9, bold: true, align: .right)
-        text("Kaufpreise", CGRect(x: margin + 260, y: y, width: 110, height: 14), size: 9, bold: true, align: .right)
-        text("Geschätzter Wert", CGRect(x: margin + 390, y: y, width: 125, height: 14), size: 9, bold: true, align: .right)
+        text(String(localized: "Typ"), CGRect(x: margin, y: y, width: 160, height: 14), size: 9, bold: true)
+        text(String(localized: "Anzahl"), CGRect(x: margin + 170, y: y, width: 60, height: 14), size: 9, bold: true, align: .right)
+        text(String(localized: "Kaufpreise"), CGRect(x: margin + 260, y: y, width: 110, height: 14), size: 9, bold: true, align: .right)
+        text(String(localized: "Geschätzter Wert"), CGRect(x: margin + 390, y: y, width: 125, height: 14), size: 9, bold: true, align: .right)
         y -= 6
         rule(y: y, gray: 0.5)
         y -= 18
@@ -113,35 +113,35 @@ enum InsuranceReport {
         }
         rule(y: y + 12, gray: 0.5)
         y -= 4
-        text("Gesamt", CGRect(x: margin, y: y, width: 160, height: 14), size: 10, bold: true)
+        text(String(localized: "Gesamt"), CGRect(x: margin, y: y, width: 160, height: 14), size: 10, bold: true)
         text(String(list.count), CGRect(x: margin + 170, y: y, width: 60, height: 14), size: 10, bold: true, align: .right)
         text(euro(list.compactMap(\.purchasePrice).reduce(0, +)), CGRect(x: margin + 260, y: y, width: 110, height: 14), size: 10, bold: true, align: .right)
         text(euro(list.compactMap(\.valueMedian).reduce(0, +)), CGRect(x: margin + 390, y: y, width: 125, height: 14), size: 10, bold: true, align: .right)
         y -= 50
-        let note = """
+        let note = String(localized: """
         Hinweise: Die Kaufpreise sind die in Regal eingetragenen Anschaffungspreise; Artikel ohne Kaufpreis fehlen in dieser Summe. \
         Der geschätzte Wert ist ein Marktpreis aus aktuellen Angeboten (eBay, Discogs) zum jeweils genannten Stand. \
         Er ist kein Gutachten und kein Verkaufspreis. Zu den Artikeln gehören, soweit vorhanden, Titel, Strichcode, \
         Zustand, Standort und ein Foto des Covers. Bewahre zusätzlich Kaufbelege auf.
-        """
+        """)
         text(note, CGRect(x: margin, y: y - 60, width: box.width - margin * 2, height: 70), size: 9, color: .darkGray)
         end()
 
         // MARK: Artikel
         func signature(at signY: CGFloat) {
             rule(y: signY, gray: 0.3)
-            text("Ort, Datum", CGRect(x: margin, y: signY - 14, width: 200, height: 12), size: 8.5, color: .darkGray)
+            text(String(localized: "Ort, Datum"), CGRect(x: margin, y: signY - 14, width: 200, height: 12), size: 8.5, color: .darkGray)
             ctx.move(to: CGPoint(x: margin + 280, y: signY))
             ctx.addLine(to: CGPoint(x: box.width - margin, y: signY))
             ctx.strokePath()
-            text("Unterschrift", CGRect(x: margin + 280, y: signY - 14, width: 200, height: 12), size: 8.5, color: .darkGray)
+            text(String(localized: "Unterschrift"), CGRect(x: margin + 280, y: signY - 14, width: 200, height: 12), size: 8.5, color: .darkGray)
         }
         var signed = false
         var index = 0
         while index < list.count || pageNumber == 1 {
             begin()
             var top = box.height - margin
-            text("Artikel", CGRect(x: margin, y: top - 14, width: 200, height: 16), size: 13, bold: true)
+            text(String(localized: "Artikel"), CGRect(x: margin, y: top - 14, width: 200, height: 16), size: 13, bold: true)
             top -= 30
             rule(y: top + 4, gray: 0.5)
             var count = 0
@@ -168,23 +168,23 @@ enum InsuranceReport {
                 let sub = [item.kind.singular, item.creator, item.publisher, item.year.map(String.init) ?? ""]
                     .filter { !$0.isEmpty }.joined(separator: " · ")
                 text(sub, CGRect(x: textX, y: rowTop - 32, width: leftWidth, height: 12), size: 8.5, color: .darkGray)
-                let details = [item.barcode.isEmpty ? "" : "EAN/ISBN \(item.barcode)",
+                let details = [item.barcode.isEmpty ? "" : String(localized: "EAN/ISBN \(item.barcode)"),
                                item.condition == .unknown ? "" : item.condition.label,
-                               item.location.isEmpty ? "" : "Standort: \(item.location)"]
+                               item.location.isEmpty ? "" : String(localized: "Standort: \(item.location)")]
                     .filter { !$0.isEmpty }.joined(separator: " · ")
                 text(details, CGRect(x: textX, y: rowTop - 45, width: leftWidth, height: 12), size: 8.5, color: .darkGray)
                 if !item.seriesLabel.isEmpty {
-                    text("Reihe: \(item.seriesLabel)", CGRect(x: textX, y: rowTop - 57, width: leftWidth, height: 12), size: 8.5, color: .darkGray)
+                    text(String(localized: "Reihe: \(item.seriesLabel)"), CGRect(x: textX, y: rowTop - 57, width: leftWidth, height: 12), size: 8.5, color: .darkGray)
                 }
 
-                text("Kaufpreis", CGRect(x: rightX, y: rowTop - 18, width: 60, height: 12), size: 8.5, color: .darkGray)
+                text(String(localized: "Kaufpreis"), CGRect(x: rightX, y: rowTop - 18, width: 60, height: 12), size: 8.5, color: .darkGray)
                 text(euro(item.purchasePrice), CGRect(x: rightX + 55, y: rowTop - 18, width: 95, height: 12), size: 9, align: .right)
-                text("gekauft am", CGRect(x: rightX, y: rowTop - 31, width: 60, height: 12), size: 8.5, color: .darkGray)
+                text(String(localized: "gekauft am"), CGRect(x: rightX, y: rowTop - 31, width: 60, height: 12), size: 8.5, color: .darkGray)
                 text(day(item.purchaseDate), CGRect(x: rightX + 55, y: rowTop - 31, width: 95, height: 12), size: 9, align: .right)
-                text("Schätzwert", CGRect(x: rightX, y: rowTop - 44, width: 60, height: 12), size: 8.5, color: .darkGray)
+                text(String(localized: "Schätzwert"), CGRect(x: rightX, y: rowTop - 44, width: 60, height: 12), size: 8.5, color: .darkGray)
                 text(euro(item.valueMedian), CGRect(x: rightX + 55, y: rowTop - 44, width: 95, height: 12), size: 9, bold: true, align: .right)
                 if let updated = item.valueUpdatedAt {
-                    text("Stand \(day(updated))", CGRect(x: rightX, y: rowTop - 57, width: 150, height: 12), size: 7.5, color: .gray, align: .right)
+                    text(String(localized: "Stand \(day(updated))"), CGRect(x: rightX, y: rowTop - 57, width: 150, height: 12), size: 7.5, color: .gray, align: .right)
                 }
                 rule(y: rowBottom + 2)
                 index += 1

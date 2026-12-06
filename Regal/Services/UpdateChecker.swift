@@ -43,14 +43,14 @@ final class UpdateChecker: ObservableObject {
         request.setValue("Regal/\(Self.currentVersion)", forHTTPHeaderField: "User-Agent")
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               let http = response as? HTTPURLResponse else {
-            if !silent { message = Message(title: "Keine Verbindung", text: "Die Suche nach Updates ist fehlgeschlagen. Bitte prüfe deine Internetverbindung.") }
+            if !silent { message = Message(title: String(localized: "Keine Verbindung"), text: String(localized: "Die Suche nach Updates ist fehlgeschlagen. Bitte prüfe deine Internetverbindung.")) }
             return
         }
         guard http.statusCode == 200, let release = try? JSONDecoder().decode(Release.self, from: data) else {
             if !silent {
-                message = Message(title: "Noch keine Veröffentlichung",
-                                  text: http.statusCode == 404 ? "Es gibt bisher keine fertige Version zum Herunterladen."
-                                                               : "GitHub hat nicht geantwortet (Code \(http.statusCode)).")
+                message = Message(title: String(localized: "Noch keine Veröffentlichung"),
+                                  text: http.statusCode == 404 ? String(localized: "Es gibt bisher keine fertige Version zum Herunterladen.")
+                                                               : String(localized: "GitHub hat nicht geantwortet (Code \(http.statusCode))."))
             }
             return
         }
@@ -61,11 +61,11 @@ final class UpdateChecker: ObservableObject {
             UserDefaults.standard.set(latest, forKey: "lastNotifiedVersion")
             let zip = release.assets.first { $0.name.lowercased().hasSuffix(".zip") }?.browser_download_url
             let notes = (release.body ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            message = Message(title: "Version \(latest) ist verfügbar",
-                              text: "Du nutzt Version \(Self.currentVersion).\n\n" + (notes.isEmpty ? "" : String(notes.prefix(600))),
+            message = Message(title: String(localized: "Version \(latest) ist verfügbar"),
+                              text: String(localized: "Du nutzt Version \(Self.currentVersion).\n\n") + (notes.isEmpty ? "" : String(notes.prefix(600))),
                               downloadURL: zip ?? release.html_url)
         } else if !silent {
-            message = Message(title: "Regal ist aktuell", text: "Du nutzt die neueste Version (\(Self.currentVersion)).")
+            message = Message(title: String(localized: "Regal ist aktuell"), text: String(localized: "Du nutzt die neueste Version (\(Self.currentVersion))."))
         }
     }
 

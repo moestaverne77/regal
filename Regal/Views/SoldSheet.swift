@@ -21,7 +21,7 @@ struct SoldSheet: View {
             HStack {
                 CoverView(item: item).frame(width: 40, height: 56)
                 VStack(alignment: .leading) {
-                    Text(item.isSold ? "Verkauf bearbeiten" : "Als verkauft eintragen").font(.headline)
+                    Text(item.isSold ? String(localized: "Verkauf bearbeiten") : String(localized: "Als verkauft eintragen")).font(.headline)
                     Text(item.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer()

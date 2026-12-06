@@ -24,7 +24,7 @@ enum Publishing {
 
     // MARK: Webseite
 
-    static func html(_ items: [Item], title: String = "Mein Regal") -> Data {
+    static func html(_ items: [Item], title: String = String(localized: "Mein Regal")) -> Data {
         let owned = items.filter(\.isOwned)
         var cards = ""
         for kind in MediaKind.allCases {
@@ -41,7 +41,7 @@ enum Publishing {
             cards += "</div>"
         }
         let page = """
-        <!doctype html><html lang="de"><head><meta charset="utf-8">
+        <!doctype html><html lang="\(String(localized: "tpl.lang"))"><head><meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1"><title>\(esc(title))</title>
         <style>
         :root{color-scheme:light dark;font-family:-apple-system,system-ui,sans-serif}
@@ -52,8 +52,8 @@ enum Publishing {
         figure{margin:0}img,.ph{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;background:#8883;display:block}
         figcaption{font-size:.8rem;margin-top:6px;display:flex;flex-direction:column}figcaption span{color:gray}
         </style></head><body>
-        <h1>\(esc(title))</h1><p>\(owned.count) Artikel · Stand \(Date.now.formatted(date: .long, time: .omitted))</p>
-        <input id="q" placeholder="Suchen …" oninput="for(const f of document.querySelectorAll('figure'))f.hidden=!f.dataset.q.includes(this.value.toLowerCase())">
+        <h1>\(esc(title))</h1><p>\(owned.count) \(String(localized: "tpl.items")) · \(String(localized: "tpl.asof")) \(Date.now.formatted(date: .long, time: .omitted))</p>
+        <input id="q" placeholder="\(String(localized: "tpl.search"))" oninput="for(const f of document.querySelectorAll('figure'))f.hidden=!f.dataset.q.includes(this.value.toLowerCase())">
         \(cards)
         </body></html>
         """
@@ -62,7 +62,7 @@ enum Publishing {
 
     // MARK: PDF-Inventar
 
-    static func pdf(_ items: [Item], title: String = "Inventar – Regal") -> Data {
+    static func pdf(_ items: [Item], title: String = String(localized: "Inventar – Regal")) -> Data {
         let owned = items.filter(\.isOwned).sorted {
             ($0.kind.title, $0.title.lowercased()) < ($1.kind.title, $1.title.lowercased())
         }
@@ -81,7 +81,7 @@ enum Publishing {
             ctx.beginPDFPage(nil)
             y = box.height - margin
             draw(title, x: margin, y: y - 12, font: .boldSystemFont(ofSize: 15))
-            draw("Seite \(page) · \(Date.now.formatted(date: .abbreviated, time: .omitted))", x: box.width - margin - 140, y: y - 10, font: font, color: .gray)
+            draw(String(localized: "Seite \(page) · \(Date.now.formatted(date: .abbreviated, time: .omitted))"), x: box.width - margin - 140, y: y - 10, font: font, color: .gray)
             y -= 34
         }
         func draw(_ text: String, x: CGFloat, y: CGFloat, font: NSFont, color: NSColor = .black, width: CGFloat = 300) {
@@ -113,7 +113,7 @@ enum Publishing {
         let total = owned.compactMap(\.valueMedian).reduce(0, +)
         if y < margin + lineHeight * 3 { ctx.endPDFPage(); begin() }
         y -= 10
-        draw("\(owned.count) Artikel · geschätzter Gesamtwert \(euro(total))", x: margin, y: y, font: bold, width: 500)
+        draw(String(localized: "\(owned.count) Artikel · geschätzter Gesamtwert \(euro(total))"), x: margin, y: y, font: bold, width: 500)
         ctx.endPDFPage()
         ctx.closePDF()
         return data as Data
@@ -146,7 +146,7 @@ enum AutoBackup {
     /// Schreibt höchstens einmal pro Tag (sofern `force` nicht gesetzt ist) und behält die letzten 10 Dateien.
     @discardableResult
     static func run(_ items: [Item], force: Bool = false) -> String? {
-        guard let folder else { return force ? "Kein Backup-Ordner gewählt." : nil }
+        guard let folder else { return force ? String(localized: "Kein Backup-Ordner gewählt.") : nil }
         if !force, let last = lastRun, Calendar.current.isDateInToday(last) { return nil }
         let granted = folder.startAccessingSecurityScopedResource()
         defer { if granted { folder.stopAccessingSecurityScopedResource() } }
@@ -158,9 +158,9 @@ enum AutoBackup {
                 .sorted { $0.lastPathComponent > $1.lastPathComponent }
             files.dropFirst(keep).forEach { try? FileManager.default.removeItem(at: $0) }
             UserDefaults.standard.set(Date.now, forKey: lastKey)
-            return "Backup gespeichert: \(name)"
+            return String(localized: "Backup gespeichert: \(name)")
         } catch {
-            return "Backup fehlgeschlagen: \(error.localizedDescription)"
+            return String(localized: "Backup fehlgeschlagen: \(error.localizedDescription)")
         }
     }
 }

@@ -29,7 +29,7 @@ struct StatsView: View {
     }
     private var byDecade: [Point] {
         Dictionary(grouping: items.compactMap(\.year).filter { $0 > 1000 }, by: { $0 / 10 * 10 })
-            .map { Point(label: "\($0.key)er", value: Double($0.value.count)) }
+            .map { Point(label: String(localized: "\($0.key)er"), value: Double($0.value.count)) }
             .sorted { $0.label < $1.label }
     }
     private var topGenres: [Point] {
@@ -95,11 +95,11 @@ struct StatsView: View {
 
             if !byKind.isEmpty {
                 Section("Nach Typ") {
-                    bars(byKind, axis: "Anzahl")
-                    if !valueByKind.isEmpty { bars(valueByKind, axis: "Wert in €") }
+                    bars(byKind, axis: String(localized: "Anzahl"))
+                    if !valueByKind.isEmpty { bars(valueByKind, axis: String(localized: "Wert in €")) }
                 }
             }
-            if !byDecade.isEmpty { Section("Nach Jahrzehnt") { bars(byDecade, axis: "Anzahl") } }
+            if !byDecade.isEmpty { Section("Nach Jahrzehnt") { bars(byDecade, axis: String(localized: "Anzahl")) } }
             if !topGenres.isEmpty {
                 Section("Häufigste Genres") {
                     ForEach(topGenres) { LabeledContent($0.label, value: "\(Int($0.value))") }

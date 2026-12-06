@@ -82,10 +82,10 @@ enum ValueError: LocalizedError {
     case notConfigured, noResults, http(Int), auth
     var errorDescription: String? {
         switch self {
-        case .notConfigured: "Kein Preisdienst eingerichtet. Trage Discogs-Token oder eBay-Zugang in den Einstellungen ein."
-        case .noResults: "Keine passenden eBay-Angebote gefunden."
-        case .http(let c): "eBay antwortete mit Fehler \(c)."
-        case .auth: "eBay-Anmeldung fehlgeschlagen. Prüfe Client-ID und Secret."
+        case .notConfigured: String(localized: "Kein Preisdienst eingerichtet. Trage Discogs-Token oder eBay-Zugang in den Einstellungen ein.")
+        case .noResults: String(localized: "Keine passenden eBay-Angebote gefunden.")
+        case .http(let c): String(localized: "eBay antwortete mit Fehler \(c).")
+        case .auth: String(localized: "eBay-Anmeldung fehlgeschlagen. Prüfe Client-ID und Secret.")
         }
     }
 }
@@ -112,7 +112,7 @@ actor EbayValueService {
             let num_for_sale: Int?
         }
         guard let r = try? JSONDecoder().decode(R.self, from: data), let low = r.lowest_price?.value else { return nil }
-        return ValueEstimate(low: low, median: low, high: low, count: r.num_for_sale ?? 1, source: "Discogs (günstigstes Angebot)")
+        return ValueEstimate(low: low, median: low, high: low, count: r.num_for_sale ?? 1, source: String(localized: "Discogs (günstigstes Angebot)"))
     }
 
     /// Alle Preisquellen nebeneinander (Discogs-Mindestpreis und eBay-Angebote), für den Preisvergleich.
@@ -130,7 +130,7 @@ actor EbayValueService {
             if prices.count >= 2 {
                 prices.sort()
                 result.append(ValueEstimate(low: percentile(prices, 0.25), median: percentile(prices, 0.5),
-                                            high: percentile(prices, 0.75), count: prices.count, source: "eBay-Angebote"))
+                                            high: percentile(prices, 0.75), count: prices.count, source: String(localized: "eBay-Angebote")))
             }
         }
         return result
@@ -139,7 +139,7 @@ actor EbayValueService {
     func estimate(title: String, creator: String, barcode: String, discogsID: Int?,
                   status: (@MainActor (String) -> Void)? = nil) async throws -> ValueEstimate {
         if let discogsID {
-            await status?("Discogs-Marktplatz")
+            await status?(String(localized: "Discogs-Marktplatz"))
             if let d = await discogsFloor(releaseID: discogsID) { return d }
         }
         guard let id = Keychain.get("ebayClientID"), let secret = Keychain.get("ebayClientSecret"),
@@ -148,9 +148,9 @@ actor EbayValueService {
         let marketplace = UserDefaults.standard.string(forKey: "ebayMarketplace") ?? "EBAY_DE"
 
         var prices: [Double] = []
-        if !barcode.isEmpty { await status?("eBay (Strichcode)"); prices = try await fetchPrices(["gtin": barcode], bearer, marketplace) }
+        if !barcode.isEmpty { await status?(String(localized: "eBay (Strichcode)")); prices = try await fetchPrices(["gtin": barcode], bearer, marketplace) }
         if prices.count < 3 {
-            await status?("eBay (Titel und Autor)")
+            await status?(String(localized: "eBay (Titel und Autor)"))
             prices = try await fetchPrices(["q": "\(title) \(creator)".trimmingCharacters(in: .whitespaces)], bearer, marketplace)
         }
         guard prices.count >= 2 else { throw ValueError.noResults }

@@ -84,8 +84,8 @@ enum BoardGameGeek {
             d.publisher = t.publishers.first ?? ""
             d.year = t.year ?? hit.year
             var facts: [String] = []
-            if let lo = t.minPlayers, let hi = t.maxPlayers { facts.append(lo == hi ? "\(lo) Spieler" : "\(lo)–\(hi) Spieler") }
-            if let m = t.playingTime, m > 0 { facts.append("\(m) Min.") }
+            if let lo = t.minPlayers, let hi = t.maxPlayers { facts.append(lo == hi ? String(localized: "\(lo) Spieler") : String(localized: "\(lo)–\(hi) Spieler")) }
+            if let m = t.playingTime, m > 0 { facts.append(String(localized: "\(m) Min.")) }
             d.genre = facts.joined(separator: " · ")
             d.summary = String(t.description.prefix(600))
             d.coverURL = URL(string: t.image)

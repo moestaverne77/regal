@@ -69,7 +69,7 @@ struct InsuranceSheet: View {
         }
         .frame(width: 520, height: 560)
         .fileExporter(isPresented: $showExporter, document: document, contentType: .pdf,
-                      defaultFilename: "Regal-Inventarverzeichnis") { result in
+                      defaultFilename: String(localized: "Regal-Inventarverzeichnis")) { result in
             if case .failure(let e) = result { message = e.localizedDescription }
         }
     }
@@ -81,7 +81,7 @@ struct InsuranceSheet: View {
         let data = InsuranceReport.pdf(items, options: options)
         working = false
         if preview {
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("Regal-Inventarverzeichnis.pdf")
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent(String(localized: "Regal-Inventarverzeichnis.pdf"))
             do {
                 try data.write(to: url, options: .atomic)
                 NSWorkspace.shared.open(url)

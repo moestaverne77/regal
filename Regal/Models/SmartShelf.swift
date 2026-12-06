@@ -6,18 +6,18 @@ enum RuleField: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .kind: "Typ"
-        case .genre: "Genre"
-        case .creator: "Autor / Interpret"
-        case .title: "Titel"
-        case .year: "Jahr"
-        case .value: "Wert (€)"
-        case .rating: "Bewertung (Sterne)"
-        case .condition: "Zustand"
-        case .tag: "Tag"
-        case .location: "Standort"
-        case .lent: "Verliehen"
-        case .forSale: "Zu verkaufen"
+        case .kind: String(localized: "Typ")
+        case .genre: String(localized: "Genre")
+        case .creator: String(localized: "Autor / Interpret")
+        case .title: String(localized: "Titel")
+        case .year: String(localized: "Jahr")
+        case .value: String(localized: "Wert (€)")
+        case .rating: String(localized: "Bewertung (Sterne)")
+        case .condition: String(localized: "Zustand")
+        case .tag: String(localized: "Tag")
+        case .location: String(localized: "Standort")
+        case .lent: String(localized: "Verliehen")
+        case .forSale: String(localized: "Zu verkaufen")
         }
     }
     var ops: [RuleOp] {
@@ -43,11 +43,11 @@ enum RuleOp: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .equals: "ist"
-        case .notEquals: "ist nicht"
-        case .contains: "enthält"
-        case .greater: "größer als"
-        case .less: "kleiner als"
+        case .equals: String(localized: "ist")
+        case .notEquals: String(localized: "ist nicht")
+        case .contains: String(localized: "enthält")
+        case .greater: String(localized: "größer als")
+        case .less: String(localized: "kleiner als")
         }
     }
 }

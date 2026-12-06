@@ -64,7 +64,7 @@ struct ItemInspector: View {
             }
             if let priceMessage { Text(priceMessage).font(.caption).foregroundStyle(.secondary) }
             HStack {
-                Button(checkingPrice ? "Prüfe …" : "Preis prüfen", systemImage: "arrow.clockwise") {
+                Button(checkingPrice ? String(localized: "Prüfe …") : String(localized: "Preis prüfen"), systemImage: "arrow.clockwise") {
                     Task { checkingPrice = true; priceMessage = await WishPrice.check(item); checkingPrice = false }
                 }
                 .disabled(checkingPrice || URL(string: item.sourceURL)?.host == nil)
@@ -93,7 +93,7 @@ struct ItemInspector: View {
                         item.seriesNumber = found.number
                         seriesMessage = nil
                     } else {
-                        seriesMessage = "Im Titel steht kein „Band 3“, „Teil 2“ oder „#4“."
+                        seriesMessage = String(localized: "Im Titel steht kein „Band 3“, „Teil 2“ oder „#4“.")
                     }
                 }
             }
@@ -122,7 +122,7 @@ struct ItemInspector: View {
     private func addMissing(_ numbers: [Int]) {
         guard let context = item.modelContext else { return }
         for n in numbers {
-            let wish = Item(title: "\(item.series) – Band \(n)", kind: item.kind)
+            let wish = Item(title: String(localized: "\(item.series) – Band \(n)"), kind: item.kind)
             wish.creator = item.creator
             wish.publisher = item.publisher
             wish.series = item.series
@@ -143,7 +143,7 @@ struct ItemInspector: View {
                 .listRowBackground(Color.clear)
                 if let dropError { Text(dropError).font(.caption).foregroundStyle(.red) }
                 Text("Eigenes Bild einfach hierher ziehen.").font(.caption).foregroundStyle(.secondary)
-                Button(item.coverData == nil ? "Cover suchen …" : "Anderes Cover suchen …", systemImage: "photo.badge.magnifyingglass", action: onFindCover)
+                Button(item.coverData == nil ? String(localized: "Cover suchen …") : String(localized: "Anderes Cover suchen …"), systemImage: "photo.badge.magnifyingglass", action: onFindCover)
                 Button("Cover fotografieren …", systemImage: "camera", action: onPhotoCover)
                 if let data = item.coverData {
                     HStack {
@@ -164,7 +164,7 @@ struct ItemInspector: View {
 
             Section("Details") {
                 TextField("Titel", text: $item.title, axis: .vertical)
-                TextField(item.kind == .book ? "Autor" : "Interpret / Regie", text: $item.creator)
+                TextField(item.kind == .book ? String(localized: "Autor") : String(localized: "Interpret / Regie"), text: $item.creator)
                 Picker("Typ", selection: $item.kind) {
                     ForEach(MediaKind.allCases) { Text($0.singular).tag($0) }
                 }
@@ -200,7 +200,7 @@ struct ItemInspector: View {
             }
 
             if item.isOwned {
-                Section(item.kind == .book ? "Lesen" : "Nutzung") {
+                Section(item.kind == .book ? String(localized: "Lesen") : String(localized: "Nutzung")) {
                     Picker("Status", selection: Binding(get: { item.status }, set: { item.apply(status: $0) })) {
                         ForEach(ReadStatus.allCases) { Text($0.label(for: item.kind)).tag($0) }
                     }
@@ -241,7 +241,7 @@ struct ItemInspector: View {
                     Text("Noch kein Wert ermittelt").foregroundStyle(.secondary)
                 }
                 if let valueError { Text(valueError).font(.caption).foregroundStyle(.red) }
-                Button(isRefreshing ? "Wird ermittelt …" : "Wert aktualisieren", systemImage: "arrow.clockwise") {
+                Button(isRefreshing ? String(localized: "Wird ermittelt …") : String(localized: "Wert aktualisieren"), systemImage: "arrow.clockwise") {
                     Task {
                         isRefreshing = true
                         valueError = await item.refreshValue()

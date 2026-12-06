@@ -12,7 +12,7 @@ struct LabelSheet: View {
     enum Mode: String, CaseIterable, Identifiable {
         case items, locations
         var id: String { rawValue }
-        var label: String { self == .items ? "Artikel-Etiketten" : "Standort-Schilder" }
+        var label: String { self == .items ? String(localized: "Artikel-Etiketten") : String(localized: "Standort-Schilder") }
     }
     enum Scope: String, CaseIterable, Identifiable {
         case selection, current, owned
@@ -83,7 +83,7 @@ struct LabelSheet: View {
                 Section {
                     let n = entries.count
                     let pages = LabelPDF.pageCount(entries: n, skip: skip, layout: layout)
-                    Text(n == 0 ? "Keine Etiketten zu drucken." : "\(n) Etiketten auf \(pages) \(pages == 1 ? "Seite" : "Seiten")")
+                    Text(n == 0 ? String(localized: "Keine Etiketten zu drucken.") : (pages == 1 ? String(localized: "\(n) Etiketten auf 1 Seite") : String(localized: "\(n) Etiketten auf \(pages) Seiten")))
                         .foregroundStyle(.secondary)
                     Text("Die Maße gelten für gängige A4-Etikettenbögen (Avery Zweckform und ähnliche). Drucke zuerst auf normalem Papier und prüfe mit dem Bogen gegen das Licht. Beim Drucken „Tatsächliche Größe“ wählen.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -109,7 +109,7 @@ struct LabelSheet: View {
         }
         .frame(width: 520, height: 600)
         .fileExporter(isPresented: $showExporter, document: document, contentType: .pdf,
-                      defaultFilename: mode == .items ? "Regal-Etiketten" : "Regal-Standorte") { result in
+                      defaultFilename: mode == .items ? String(localized: "Regal-Etiketten") : String(localized: "Regal-Standorte")) { result in
             if case .failure(let e) = result { message = e.localizedDescription }
         }
         .onChange(of: layoutID) { _, _ in skip = min(skip, layout.perPage - 1) }

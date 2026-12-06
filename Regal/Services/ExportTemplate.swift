@@ -16,9 +16,9 @@ struct ExportTemplate: Identifiable, Hashable {
 
     static let builtIn: [ExportTemplate] = [grid, table, markdown, diary]
 
-    static let grid = ExportTemplate(id: "grid", name: "Webseite mit Covern", ext: "html",
-        blurb: "Cover-Raster mit Suchfeld, nach Typ gruppiert. Zum Teilen oder als Webseite.", body: """
-        <!doctype html><html lang="de"><head><meta charset="utf-8">
+    static let grid = ExportTemplate(id: "grid", name: String(localized: "Webseite mit Covern"), ext: "html",
+        blurb: String(localized: "Cover-Raster mit Suchfeld, nach Typ gruppiert. Zum Teilen oder als Webseite."), body: """
+        <!doctype html><html lang="{{lang}}"><head><meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1"><title>{{name}}</title>
         <style>
         :root{color-scheme:light dark;font-family:-apple-system,system-ui,sans-serif}
@@ -29,8 +29,8 @@ struct ExportTemplate: Identifiable, Hashable {
         figure{margin:0}img,.ph{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;background:#8883;display:block}
         figcaption{font-size:.8rem;margin-top:6px;display:flex;flex-direction:column}figcaption span{color:gray}
         </style></head><body>
-        <h1>{{name}}</h1><p>{{count}} Artikel · Stand {{date}}</p>
-        <input placeholder="Suchen …" oninput="for(const f of document.querySelectorAll('figure'))f.hidden=!f.dataset.q.includes(this.value.toLowerCase())">
+        <h1>{{name}}</h1><p>{{count}} {{t_items}} · {{t_asof}} {{date}}</p>
+        <input placeholder="{{t_search}}" oninput="for(const f of document.querySelectorAll('figure'))f.hidden=!f.dataset.q.includes(this.value.toLowerCase())">
         <div class="grid">
         {{#items}}{{#groupHeader}}<h2>{{groupHeader}}</h2>{{/groupHeader}}
         <figure data-q="{{search}}">{{#cover}}<img src="{{cover}}" alt="">{{/cover}}{{^cover}}<div class="ph"></div>{{/cover}}<figcaption><b>{{title}}</b><span>{{creator}}{{#year}} · {{year}}{{/year}}</span>{{#seriesLabel}}<span>{{seriesLabel}}</span>{{/seriesLabel}}</figcaption></figure>
@@ -38,29 +38,29 @@ struct ExportTemplate: Identifiable, Hashable {
         </div></body></html>
         """)
 
-    static let table = ExportTemplate(id: "table", name: "Tabelle zum Ausdrucken", ext: "html",
-        blurb: "Schlichte Liste mit Titel, Autor, Reihe, Jahr, Bewertung und Wert. Druckt sich gut.", body: """
-        <!doctype html><html lang="de"><head><meta charset="utf-8"><title>{{name}}</title>
+    static let table = ExportTemplate(id: "table", name: String(localized: "Tabelle zum Ausdrucken"), ext: "html",
+        blurb: String(localized: "Schlichte Liste mit Titel, Autor, Reihe, Jahr, Bewertung und Wert. Druckt sich gut."), body: """
+        <!doctype html><html lang="{{lang}}"><head><meta charset="utf-8"><title>{{name}}</title>
         <style>
         body{font:13px -apple-system,system-ui,sans-serif;margin:24px;color:#111}
         h1{margin:0}p{color:#666}h2{margin:22px 0 6px;font-size:15px}
         table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid #ddd}
         th{font-size:11px;text-transform:uppercase;color:#666}td.r{text-align:right;white-space:nowrap}
         </style></head><body>
-        <h1>{{name}}</h1><p>{{count}} Artikel · Stand {{date}}{{#totalValue}} · geschätzter Wert {{totalValue}}{{/totalValue}}</p>
+        <h1>{{name}}</h1><p>{{count}} {{t_items}} · {{t_asof}} {{date}}{{#totalValue}} · {{t_estimated}} {{totalValue}}{{/totalValue}}</p>
         <table>
-        <tr><th>Titel</th><th>Autor / Interpret</th><th>Reihe</th><th>Jahr</th><th>Bewertung</th><th class="r">Wert</th></tr>
+        <tr><th>{{t_title}}</th><th>{{t_creator}}</th><th>{{t_series}}</th><th>{{t_year}}</th><th>{{t_rating}}</th><th class="r">{{t_value}}</th></tr>
         {{#items}}{{#groupHeader}}<tr><td colspan="6"><h2>{{groupHeader}}</h2></td></tr>{{/groupHeader}}
         <tr><td>{{title}}</td><td>{{creator}}</td><td>{{seriesLabel}}</td><td>{{year}}</td><td>{{rating}}</td><td class="r">{{value}}</td></tr>
         {{/items}}
         </table></body></html>
         """)
 
-    static let markdown = ExportTemplate(id: "markdown", name: "Textliste (Markdown)", ext: "md",
-        blurb: "Einfache Liste als Text – für Notizen, Foren oder E-Mails.", body: """
+    static let markdown = ExportTemplate(id: "markdown", name: String(localized: "Textliste (Markdown)"), ext: "md",
+        blurb: String(localized: "Einfache Liste als Text – für Notizen, Foren oder E-Mails."), body: """
         # {{name}}
 
-        {{count}} Artikel · Stand {{date}}
+        {{count}} {{t_items}} · {{t_asof}} {{date}}
 
         {{#items}}{{#groupHeader}}
         ## {{groupHeader}}
@@ -69,12 +69,12 @@ struct ExportTemplate: Identifiable, Hashable {
         {{/items}}
         """)
 
-    static let diary = ExportTemplate(id: "diary", name: "Lese- und Spieltagebuch (Markdown)", ext: "md",
-        blurb: "Erledigte Artikel mit Datum, Bewertung und Kurzkritik. Am besten mit „Erledigte“ und Sortierung „Beendet am“.", body: """
+    static let diary = ExportTemplate(id: "diary", name: String(localized: "Lese- und Spieltagebuch (Markdown)"), ext: "md",
+        blurb: String(localized: "Erledigte Artikel mit Datum, Bewertung und Kurzkritik. Am besten mit „Erledigte“ und Sortierung „Beendet am“."), body: """
         # {{name}}
 
         {{#items}}## {{title}}{{#creator}} – {{creator}}{{/creator}}
-        {{#finished}}Beendet am {{finished}}{{/finished}}{{#started}} (begonnen am {{started}}){{/started}} {{rating}}
+        {{#finished}}{{t_finished}} {{finished}}{{/finished}}{{#started}} ({{t_started}} {{started}}){{/started}} {{rating}}
         {{#review}}
         {{review}}
         {{/review}}
@@ -85,7 +85,7 @@ struct ExportTemplate: Identifiable, Hashable {
     static func find(_ id: String) -> ExportTemplate? { builtIn.first { $0.id == id } }
 
     /// Platzhalter für die Hilfe im Editor.
-    static let placeholderHelp = """
+    static let placeholderHelp = String(localized: """
     Pro Artikel (zwischen {{#items}} und {{/items}}): {{title}}, {{creator}}, {{kind}}, {{year}}, {{genre}}, {{publisher}}, \
     {{barcode}}, {{condition}}, {{location}}, {{tags}}, {{series}}, {{seriesNumber}}, {{seriesLabel}}, {{rating}} (Sterne), \
     {{status}}, {{started}}, {{finished}}, {{review}}, {{notes}}, {{summary}}, {{pages}}, {{value}}, {{purchasePrice}}, \
@@ -93,7 +93,7 @@ struct ExportTemplate: Identifiable, Hashable {
     Überall: {{name}}, {{count}}, {{date}}, {{totalValue}}, {{totalPurchase}}.
     Bedingt: {{#year}}…{{/year}} erscheint nur, wenn ein Jahr da ist. {{^year}}…{{/year}} nur, wenn keins da ist.
     Mit drei Klammern {{{notes}}} bleibt HTML im Text unverändert.
-    """
+    """)
 }
 
 enum TemplateRenderer {
@@ -108,6 +108,11 @@ enum TemplateRenderer {
         let globals: [String: String] = [
             "name": title, "count": String(items.count),
             "date": Date.now.formatted(date: .long, time: .omitted),
+            "lang": String(localized: "tpl.lang"), "t_items": String(localized: "tpl.items"), "t_asof": String(localized: "tpl.asof"),
+            "t_search": String(localized: "tpl.search"), "t_title": String(localized: "tpl.title"), "t_creator": String(localized: "tpl.creator"),
+            "t_series": String(localized: "tpl.series"), "t_year": String(localized: "tpl.year"), "t_rating": String(localized: "tpl.rating"),
+            "t_value": String(localized: "tpl.value"), "t_estimated": String(localized: "tpl.estimated"),
+            "t_finished": String(localized: "tpl.finished"), "t_started": String(localized: "tpl.started"),
             "totalValue": total > 0 ? money(total) : "", "totalPurchase": paid > 0 ? money(paid) : "",
         ]
 

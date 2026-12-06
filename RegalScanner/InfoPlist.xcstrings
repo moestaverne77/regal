@@ -1,0 +1,18 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Regal Scanner liest Strichcodes (EAN/ISBN) und schickt sie an Regal auf dem Mac." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Regal Scanner reads barcodes (EAN/ISBN) and sends them to Regal on your Mac." } }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Regal Scanner verbindet sich mit Regal auf deinem Mac im lokalen Netz." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Regal Scanner connects to Regal on your Mac over the local network." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

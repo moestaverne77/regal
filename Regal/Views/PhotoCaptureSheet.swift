@@ -29,7 +29,7 @@ struct PhotoCaptureSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text(coverFor == nil ? "Buch fotografieren" : "Cover fotografieren").font(.headline)
+                Text(coverFor == nil ? String(localized: "Buch fotografieren") : String(localized: "Cover fotografieren")).font(.headline)
                 Spacer()
                 if camera.devices.count > 1 {
                     Picker("Kamera", selection: Binding(get: { camera.activeDeviceID }, set: { camera.selectCamera($0) })) {
@@ -79,8 +79,8 @@ struct PhotoCaptureSheet: View {
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             HStack {
                 ProgressView(value: camera.progress).frame(width: 140)
-                Text(camera.quad == nil ? "Halte das Buch ganz ins Bild, möglichst vor ruhigem Hintergrund."
-                     : "Buch erkannt – kurz ruhig halten …")
+                Text(camera.quad == nil ? String(localized: "Halte das Buch ganz ins Bild, möglichst vor ruhigem Hintergrund.")
+                     : String(localized: "Buch erkannt – kurz ruhig halten …"))
                     .font(.callout).foregroundStyle(.secondary)
                 Spacer()
                 Button("Manuell aufnehmen", systemImage: "camera.shutter.button") { camera.captureNow() }
@@ -242,7 +242,7 @@ struct PhotoCaptureSheet: View {
         searching = true
         matches = await lookup.search(q, kind: kind)
         searching = false
-        if matches.isEmpty { message = "Kein Treffer online – das Buch wird mit deinen Angaben und dem Foto angelegt." }
+        if matches.isEmpty { message = String(localized: "Kein Treffer online – das Buch wird mit deinen Angaben und dem Foto angelegt.") }
         else { message = nil }
     }
 
@@ -262,7 +262,7 @@ struct PhotoCaptureSheet: View {
         if useOnlineCover, let url = picked?.coverURL, let online = await lookup.coverData(from: url) { cover = online }
         let item = Item.make(from: draft, kind: kind, cover: cover)
         item.isWishlist = wishlist
-        if item.title.isEmpty { item.title = "Ohne Titel" }
+        if item.title.isEmpty { item.title = String(localized: "Ohne Titel") }
         context.insert(item)
         try? context.save()
         onAdded(item)

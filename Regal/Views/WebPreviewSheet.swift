@@ -34,7 +34,7 @@ struct WebPreviewSheet: View {
                     .disabled(!nav.canGoBack)
                 Button("Vor", systemImage: "chevron.right") { nav.view?.goForward() }
                     .disabled(!nav.canGoForward)
-                Button(nav.isLoading ? "Stopp" : "Neu laden", systemImage: nav.isLoading ? "xmark" : "arrow.clockwise") {
+                Button(nav.isLoading ? String(localized: "Stopp") : String(localized: "Neu laden"), systemImage: nav.isLoading ? "xmark" : "arrow.clockwise") {
                     if nav.isLoading { nav.view?.stopLoading() } else { nav.view?.reload() }
                 }
                 VStack(alignment: .leading, spacing: 0) {
@@ -183,7 +183,7 @@ struct TakePriceSheet: View {
             }
             TextField("Preis in €", text: $text)
             Picker("Gilt als", selection: $target) {
-                ForEach(Target.allCases) { Text($0.rawValue).tag($0) }
+                ForEach(Target.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
             }
             .pickerStyle(.segmented)
             Text(note).font(.caption).foregroundStyle(.secondary)
@@ -201,9 +201,9 @@ struct TakePriceSheet: View {
 
     private var note: String {
         switch target {
-        case .value: "Ersetzt den geschätzten Wert (Quelle: \(pick.host)). Die Statistik und der Verlauf nutzen ihn."
-        case .paid: "Trägt den Preis als Einkaufspreis ein."
-        case .ask: "Merkt den Preis als Verkaufspreis vor und markiert den Artikel „Zu verkaufen“."
+        case .value: String(localized: "Ersetzt den geschätzten Wert (Quelle: \(pick.host)). Die Statistik und der Verlauf nutzen ihn.")
+        case .paid: String(localized: "Trägt den Preis als Einkaufspreis ein.")
+        case .ask: String(localized: "Merkt den Preis als Verkaufspreis vor und markiert den Artikel „Zu verkaufen“.")
         }
     }
 
@@ -220,7 +220,7 @@ struct TakePriceSheet: View {
             item.purchasePrice = p
         case .ask:
             item.valueMedian = p
-            item.valueSource = "Eigener Preis"; item.valueUpdatedAt = .now
+            item.valueSource = String(localized: "Eigener Preis"); item.valueUpdatedAt = .now
             item.forSale = true
         }
     }

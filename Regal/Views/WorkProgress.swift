@@ -45,7 +45,7 @@ final class WorkTracker {
     /// Fragt Preise ab. Bei mehreren Artikeln mit Pause zwischen den Anfragen (API-Limits).
     func refreshValues(_ items: [Item]) async {
         guard progress == nil, !items.isEmpty else { return }
-        progress = WorkProgress(title: "Preise", total: items.count)
+        progress = WorkProgress(title: String(localized: "Preise"), total: items.count)
         for item in items {
             if progress?.cancelled == true { break }
             progress?.current = label(item)
@@ -71,7 +71,7 @@ final class WorkTracker {
         guard progress == nil else { return 0 }
         let todo = items.filter { $0.isWishlist && URL(string: $0.sourceURL)?.host != nil }
         guard !todo.isEmpty else { return 0 }
-        progress = WorkProgress(title: "Wunschlisten-Preise", total: todo.count)
+        progress = WorkProgress(title: String(localized: "Wunschlisten-Preise"), total: todo.count)
         var reached = 0
         for item in todo {
             if progress?.cancelled == true { break }
@@ -93,7 +93,7 @@ final class WorkTracker {
     /// Sucht fehlende Cover und Daten.
     func enrich(_ items: [Item]) async -> Int {
         guard progress == nil else { return 0 }
-        progress = WorkProgress(title: "Cover und Daten", total: items.filter { $0.coverData == nil }.count)
+        progress = WorkProgress(title: String(localized: "Cover und Daten"), total: items.filter { $0.coverData == nil }.count)
         let n = await Enrichment.run(items) { [self] done, total, name in
             progress?.total = total; progress?.done = done; progress?.current = name
         }
@@ -124,7 +124,7 @@ struct WorkProgressBar: View {
                     if let onCancel { Button("Abbrechen", action: onCancel).buttonStyle(.borderless) }
                 }
                 if !progress.current.isEmpty {
-                    Label("Gerade: \(progress.current)" + (progress.source.isEmpty ? "" : " · Quelle: \(progress.source)"),
+                    Label("Gerade: \(progress.current)" + (progress.source.isEmpty ? "" : String(localized: " · Quelle: \(progress.source)")),
                           systemImage: "arrow.right.circle")
                         .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                 }

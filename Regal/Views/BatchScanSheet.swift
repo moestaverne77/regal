@@ -61,7 +61,7 @@ struct BatchScanSheet: View {
                         thumbnail(entry)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(entry.title.isEmpty ? entry.code : entry.title).lineLimit(1)
-                            Text(entry.detail.isEmpty ? "Suche …" : entry.detail)
+                            Text(entry.detail.isEmpty ? String(localized: "Suche …") : entry.detail)
                                 .font(.caption).foregroundStyle(color(entry.state)).lineLimit(2)
                         }
                         Spacer()
@@ -111,7 +111,7 @@ struct BatchScanSheet: View {
     }
 
     @ViewBuilder private var hint: some View {
-        let label = Label(draining ? "Suche …" : "Nächsten Strichcode vor die Kamera halten", systemImage: "barcode.viewfinder")
+        let label = Label(draining ? String(localized: "Suche …") : String(localized: "Nächsten Strichcode vor die Kamera halten"), systemImage: "barcode.viewfinder")
             .font(.callout).padding(.horizontal, 12).padding(.vertical, 7)
         if #available(macOS 26.0, *) {
             label.glassEffect(.regular, in: .capsule)
@@ -175,12 +175,12 @@ struct BatchScanSheet: View {
     private func process(_ id: UUID, _ code: String) async {
         if skipDuplicates, sessionCodes.contains(code) || existing.contains(where: { $0.isOwned && $0.barcode == code }) {
             let title = existing.first { $0.barcode == code }?.title ?? code
-            update(id) { $0.state = .duplicate; $0.title = title; $0.detail = "Schon im Regal – übersprungen" }
+            update(id) { $0.state = .duplicate; $0.title = title; $0.detail = String(localized: "Schon im Regal – übersprungen") }
             return
         }
         guard let draft = await lookup.search(code, kind: kindFilter).first else {
             if keepUnknown {
-                let item = Item(title: "Unbekannt (\(code))", kind: kindFilter ?? .other)
+                let item = Item(title: String(localized: "Unbekannt (\(code))"), kind: kindFilter ?? .other)
                 item.barcode = code
                 item.isWishlist = asWishlist
                 context.insert(item)
@@ -188,10 +188,10 @@ struct BatchScanSheet: View {
                 sessionCodes.insert(code)
                 update(id) {
                     $0.state = .unknown; $0.title = item.title
-                    $0.detail = "Nicht gefunden – als „Unbekannt“ angelegt. Später über Mehr › Fehlende Cover und Daten suchen ergänzen."
+                    $0.detail = String(localized: "Nicht gefunden – als „Unbekannt“ angelegt. Später über Mehr › Fehlende Cover und Daten suchen ergänzen.")
                 }
             } else {
-                update(id) { $0.state = .unknown; $0.detail = "Nicht gefunden" }
+                update(id) { $0.state = .unknown; $0.detail = String(localized: "Nicht gefunden") }
             }
             return
         }

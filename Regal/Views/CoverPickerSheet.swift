@@ -91,10 +91,10 @@ struct CoverPickerSheet: View {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.image]
         panel.allowsMultipleSelection = false
-        panel.message = "Wähle ein Bild als Cover"
+        panel.message = String(localized: "Wähle ein Bild als Cover")
         panel.begin { response in
             guard response == .OK, let url = panel.url else { return }
-            if let data = try? Data(contentsOf: url) { addOwn(data) } else { message = "Datei konnte nicht gelesen werden." }
+            if let data = try? Data(contentsOf: url) { addOwn(data) } else { message = String(localized: "Datei konnte nicht gelesen werden.") }
         }
     }
 
@@ -113,9 +113,9 @@ struct CoverPickerSheet: View {
 
     private func addOwn(_ data: Data) {
         guard let image = NSImage(data: data), let rep = image.representations.first else {
-            message = "Das ist kein lesbares Bild."; return
+            message = String(localized: "Das ist kein lesbares Bild."); return
         }
-        let c = CoverCandidate(source: "Eigenes Bild", data: CoverImage.optimized(data),
+        let c = CoverCandidate(source: String(localized: "Eigenes Bild"), data: CoverImage.optimized(data),
                                size: CGSize(width: rep.pixelsWide, height: rep.pixelsHigh))
         candidates.insert(c, at: 0)
         chosen = c.id
@@ -124,7 +124,7 @@ struct CoverPickerSheet: View {
     private func pasteFromClipboard() {
         guard let image = NSImage(pasteboard: .general), let tiff = image.tiffRepresentation,
               let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) else {
-            message = "In der Zwischenablage liegt kein Bild."; return
+            message = String(localized: "In der Zwischenablage liegt kein Bild."); return
         }
         addOwn(png)
     }
@@ -132,8 +132,8 @@ struct CoverPickerSheet: View {
     private func openBrowser(_ base: String, _ extra: [String: String], _ queryKey: String) {
         var c = URLComponents(string: base)!
         c.queryItems = extra.map { URLQueryItem(name: $0.key, value: $0.value) }
-            + [URLQueryItem(name: queryKey, value: term + " Cover")]
+            + [URLQueryItem(name: queryKey, value: term + String(localized: " Cover"))]
         if let url = c.url { NSWorkspace.shared.open(url) }
-        message = "Bild im Browser kopieren (Rechtsklick › Bild kopieren) und hier auf „Einfügen“ klicken."
+        message = String(localized: "Bild im Browser kopieren (Rechtsklick › Bild kopieren) und hier auf „Einfügen“ klicken.")
     }
 }

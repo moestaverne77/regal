@@ -20,6 +20,7 @@ struct ItemTable: View {
         case title = "Titel", kind = "Typ", creator = "Autor / Interpret", genre = "Genre"
         case year = "Jahr", value = "Wert", status = "Status"
         var id: String { rawValue }
+        var label: String { String(localized: String.LocalizationValue(rawValue)) }
         func text(_ item: Item) -> String {
             switch self {
             case .title: item.title
@@ -100,11 +101,11 @@ struct ItemTable: View {
         let text = Binding(get: { filters[col] ?? "" }, set: { filters[col] = $0 })
         let active = !text.wrappedValue.isEmpty
         return HStack(spacing: 2) {
-            TextField(col.rawValue, text: text).textFieldStyle(.plain).font(.callout)
+            TextField(col.label, text: text).textFieldStyle(.plain).font(.callout)
             if active {
                 Button { filters[col] = nil } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
                     .buttonStyle(.plain)
-                    .help("Filter in „\(col.rawValue)“ löschen")
+                    .help("Filter in „\(col.label)“ löschen")
             }
         }
         .padding(.horizontal, 6).padding(.vertical, 4)
@@ -144,7 +145,7 @@ struct ItemTable: View {
             TableColumn("Status", value: \.statusLabel) { item in
                 measured(.status, Group {
                     if let loan = item.activeLoan {
-                        Text(loan.isOverdue ? "überfällig · \(loan.contactName)" : loan.contactName)
+                        Text(loan.isOverdue ? String(localized: "überfällig · \(loan.contactName)") : loan.contactName)
                             .foregroundStyle(loan.isOverdue ? .red : .orange)
                     } else { Text("") }
                 })

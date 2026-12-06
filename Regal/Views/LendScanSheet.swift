@@ -21,12 +21,12 @@ struct LendScanSheet: View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
                 Picker("Modus", selection: $mode) {
-                    ForEach(Mode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    ForEach(Mode.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
                 }
                 .pickerStyle(.segmented).labelsHidden().frame(width: 220)
                 if mode == .lend {
                     TextField("Name", text: $name).frame(width: 160)
-                    ContactPickerButton(title: "Kontakt …") { c in
+                    ContactPickerButton(title: String(localized: "Kontakt …")) { c in
                         name = CNContactFormatter.string(from: c, style: .fullName) ?? name
                         contactID = c.identifier
                     }
@@ -57,10 +57,10 @@ struct LendScanSheet: View {
             .frame(height: 230)
 
             if log.isEmpty {
-                ContentUnavailableView(mode == .lend ? "Bücher an \(name.isEmpty ? "…" : name) verleihen" : "Rückgabe scannen",
+                ContentUnavailableView(mode == .lend ? String(localized: "Bücher an \(name.isEmpty ? "…" : name) verleihen") : String(localized: "Rückgabe scannen"),
                                        systemImage: "barcode.viewfinder",
-                                       description: Text(mode == .lend ? "Gib einen Namen ein und halte die Strichcodes nacheinander vor die Kamera."
-                                                                       : "Halte zurückgebrachte Artikel vor die Kamera."))
+                                       description: Text(mode == .lend ? String(localized: "Gib einen Namen ein und halte die Strichcodes nacheinander vor die Kamera.")
+                                                                       : String(localized: "Halte zurückgebrachte Artikel vor die Kamera.")))
                     .frame(maxHeight: .infinity)
             } else {
                 List(log) { line in
@@ -82,13 +82,13 @@ struct LendScanSheet: View {
 
     private func handle(_ code: String) {
         guard let item = items.first(where: { ($0.barcode == code || $0.uid == code) && $0.isOwned }) else {
-            add("Nicht im Regal: \(code)", ok: false); return
+            add(String(localized: "Nicht im Regal: \(code)"), ok: false); return
         }
         switch mode {
         case .lend:
             let who = name.trimmingCharacters(in: .whitespaces)
-            guard !who.isEmpty else { add("Bitte zuerst einen Namen eingeben.", ok: false); return }
-            if let loan = item.activeLoan { add("„\(item.title)“ ist schon an \(loan.contactName) verliehen.", ok: false); return }
+            guard !who.isEmpty else { add(String(localized: "Bitte zuerst einen Namen eingeben."), ok: false); return }
+            if let loan = item.activeLoan { add(String(localized: "„\(item.title)“ ist schon an \(loan.contactName) verliehen."), ok: false); return }
             let due = days > 0 ? Calendar.current.date(byAdding: .day, value: days, to: .now) : nil
             let loan = Loan(item: item, contactName: who, contactID: contactID, lentAt: .now, dueAt: due)
             context.insert(loan)
@@ -98,9 +98,9 @@ struct LendScanSheet: View {
             if let loan = item.activeLoan {
                 let who = loan.contactName
                 loan.markReturned()
-                add("„\(item.title)“ ist zurück von \(who)", ok: true)
+                add(String(localized: "„\(item.title)“ ist zurück von \(who)"), ok: true)
             } else {
-                add("„\(item.title)“ war nicht verliehen.", ok: false)
+                add(String(localized: "„\(item.title)“ war nicht verliehen."), ok: false)
             }
         }
     }

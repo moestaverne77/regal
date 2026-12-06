@@ -53,7 +53,7 @@ struct BookViewerOverlay: View {
                 .keyboardShortcut(.rightArrow, modifiers: [])
                 .disabled(position >= total - 1)
                 .help("Nächster Artikel (→)")
-            Button(infoShown ? "Informationen ausblenden" : "Informationen", systemImage: "info.circle", action: onToggleInfo)
+            Button(infoShown ? String(localized: "Informationen ausblenden") : String(localized: "Informationen"), systemImage: "info.circle", action: onToggleInfo)
             Button("Zurückstellen", systemImage: "arrow.uturn.backward") { closing = true }
                 .keyboardShortcut(.cancelAction)
         }

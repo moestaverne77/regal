@@ -10,7 +10,7 @@ struct ScannerScreen: View {
             if link.connected {
                 BarcodeScanner { link.send($0) }
                     .ignoresSafeArea(edges: .top)
-                Text(link.feedback.isEmpty ? "Strichcode vor die Kamera halten" : link.feedback)
+                Text(link.feedback.isEmpty ? String(localized: "Strichcode vor die Kamera halten") : link.feedback)
                     .font(.headline).padding()
                 Button("Trennen") { link.disconnect() }.padding(.bottom)
             } else {

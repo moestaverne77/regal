@@ -48,7 +48,7 @@ struct AddItemSheet: View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
                 Picker("Modus", selection: $mode) {
-                    ForEach(Mode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    ForEach(Mode.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
                 }
                 .pickerStyle(.segmented).labelsHidden().fixedSize()
                 if mode == .camera {
@@ -130,7 +130,7 @@ struct AddItemSheet: View {
         .onChange(of: scanner.recognizedLines) { _, lines in
             guard let lines else { return }
             if lines.isEmpty {
-                message = "Kein Text erkannt. Halte das Cover näher und gut beleuchtet vor die Kamera."
+                message = String(localized: "Kein Text erkannt. Halte das Cover näher und gut beleuchtet vor die Kamera.")
             } else {
                 recognized = Array(lines.prefix(6))
                 query = lines.prefix(2).joined(separator: " ")
@@ -172,7 +172,7 @@ struct AddItemSheet: View {
     }
 
     @ViewBuilder private var hint: some View {
-        let label = Label(isLoading ? "Suche …" : "Strichcode scannen – oder „Text lesen“", systemImage: "barcode.viewfinder")
+        let label = Label(isLoading ? String(localized: "Suche …") : String(localized: "Strichcode scannen – oder „Text lesen“"), systemImage: "barcode.viewfinder")
             .font(.callout)
             .padding(.horizontal, 12).padding(.vertical, 7)
         // Kompaktes, schwebendes Steuerelement über Medien: legitimer Einsatz von Glas.
@@ -240,7 +240,7 @@ struct AddItemSheet: View {
         isLoading = false
         if found.isEmpty {
             query = text
-            message = "Nichts gefunden. Prüfe die Eingabe oder lege den Artikel manuell an."
+            message = String(localized: "Nichts gefunden. Prüfe die Eingabe oder lege den Artikel manuell an.")
             if mode == .camera { mode = .search }
         } else if rapid, mode == .camera, let first = found.first, duplicate(of: first) == nil {
             await add(first, close: false)
@@ -261,7 +261,7 @@ struct AddItemSheet: View {
                 ForEach(MediaKind.allCases) { Text($0.singular).tag($0) }
             }
             TextField("Titel", text: $mTitle).focused($focus, equals: .title)
-            TextField(mKind == .book ? "Autor" : "Künstler / Hersteller", text: $mCreator)
+            TextField(mKind == .book ? String(localized: "Autor") : String(localized: "Künstler / Hersteller"), text: $mCreator)
             TextField("Verlag / Label", text: $mPublisher)
             TextField("Jahr", text: $mYear)
             TextField("EAN / ISBN (optional)", text: $mBarcode)
@@ -278,7 +278,7 @@ struct AddItemSheet: View {
         d.publisher = mPublisher.trimmingCharacters(in: .whitespaces)
         d.year = Int(mYear.trimmingCharacters(in: .whitespaces))
         d.barcode = mBarcode.filter(\.isNumber)
-        d.source = "Manuell"
+        d.source = String(localized: "Manuell")
         kindFilter = mKind
         return d
     }
@@ -293,7 +293,7 @@ struct AddItemSheet: View {
     private func manualDraft() {
         var d = ItemDraft(title: query, kind: kindFilter ?? .other)
         if query.allSatisfy(\.isNumber) { d.title = ""; d.barcode = query }
-        d.source = "Manuell"
+        d.source = String(localized: "Manuell")
         results = [d]; chosen = d.id; message = nil
     }
 
@@ -319,12 +319,12 @@ struct AddItemSheet: View {
             Reminders.requestAuthorization()
             Reminders.scheduleBorrowed(item)
         }
-        if item.title.isEmpty { item.title = "Ohne Titel" }
+        if item.title.isEmpty { item.title = String(localized: "Ohne Titel") }
         context.insert(item)
         try? context.save()
         onAdded(item)
         if mode == .camera { DonationPrompt.shared.registerScan() }
         isLoading = false
-        if close { dismiss() } else { reset(message: "✓ „\(item.title)“ hinzugefügt – nächsten Code scannen") }
+        if close { dismiss() } else { reset(message: String(localized: "✓ „\(item.title)“ hinzugefügt – nächsten Code scannen")) }
     }
 }

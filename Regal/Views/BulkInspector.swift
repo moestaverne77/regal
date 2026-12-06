@@ -54,7 +54,7 @@ struct BulkInspector: View {
                     .disabled(items.allSatisfy { $0.series.isEmpty })
                 Button("Reihe und Band aus Titeln erkennen", systemImage: "wand.and.stars") {
                     let n = SeriesInfo.detect(in: items, overwrite: true)
-                    seriesMessage = n == 0 ? "In den Titeln steht kein „Band 3“, „Teil 2“ oder „#4“." : "\(n) Artikel erkannt."
+                    seriesMessage = n == 0 ? String(localized: "In den Titeln steht kein „Band 3“, „Teil 2“ oder „#4“.") : String(localized: "\(n) Artikel erkannt.")
                 }
                 if let seriesMessage { Text(seriesMessage).font(.caption).foregroundStyle(.secondary) }
             }
@@ -62,7 +62,7 @@ struct BulkInspector: View {
             Section("Lesen und Nutzung") {
                 Menu("Status setzen", systemImage: "bookmark") {
                     ForEach(ReadStatus.allCases) { st in
-                        Button(st.label(for: .other).replacingOccurrences(of: "Offen", with: "Noch offen")) {
+                        Button(st.label(for: .other).replacingOccurrences(of: String(localized: "Offen"), with: String(localized: "Noch offen"))) {
                             items.forEach { $0.apply(status: st) }
                         }
                     }
@@ -70,11 +70,11 @@ struct BulkInspector: View {
             }
 
             Section("Status") {
-                Button(allWishlist ? "In Besitz übernehmen" : "Auf die Wunschliste setzen", systemImage: "heart") {
+                Button(allWishlist ? String(localized: "In Besitz übernehmen") : String(localized: "Auf die Wunschliste setzen"), systemImage: "heart") {
                     let target = !allWishlist
                     items.forEach { $0.isWishlist = target }
                 }
-                Button(allForSale ? "Nicht mehr zum Verkauf" : "Als „zu verkaufen“ markieren", systemImage: "tag") {
+                Button(allForSale ? String(localized: "Nicht mehr zum Verkauf") : String(localized: "Als „zu verkaufen“ markieren"), systemImage: "tag") {
                     let target = !allForSale
                     items.forEach { $0.forSale = target }
                 }
@@ -120,7 +120,7 @@ struct BulkInspector: View {
     private func numberByTitle() {
         let sorted = items.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         for (i, item) in sorted.enumerated() { item.seriesNumber = Double(i + 1) }
-        seriesMessage = "Bände 1 bis \(sorted.count) vergeben."
+        seriesMessage = String(localized: "Bände 1 bis \(sorted.count) vergeben.")
     }
 
     private func setLocation() {

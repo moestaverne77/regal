@@ -20,7 +20,7 @@ struct LoanSheet: View {
                     LabeledContent("Verleihen an") {
                         HStack {
                             TextField("Name", text: $name).labelsHidden().multilineTextAlignment(.trailing)
-                            ContactPickerButton(title: "Kontakt wählen …") { contact in
+                            ContactPickerButton(title: String(localized: "Kontakt wählen …")) { contact in
                                 name = CNContactFormatter.string(from: contact, style: .fullName) ?? name
                                 contactID = contact.identifier
                             }

@@ -92,10 +92,10 @@ struct RecommendationsView: View {
         for (creator, info) in topCreators {
             let drafts = info.1 == .book ? await lookup.booksBy(author: creator)
                 : (info.1 == .lp || info.1 == .cd) ? await lookup.releasesBy(artist: creator) : []
-            take(drafts, reason: "Weil du \(creator) im Regal hast")
+            take(drafts, reason: String(localized: "Weil du \(creator) im Regal hast"))
         }
         for (genre, _) in topGenres {
-            take(await lookup.booksIn(subject: genre), reason: "Passend zu deinem Genre „\(genre)“")
+            take(await lookup.booksIn(subject: genre), reason: String(localized: "Passend zu deinem Genre „\(genre)“"))
         }
         recs = result.shuffled()
     }

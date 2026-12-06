@@ -21,6 +21,8 @@ struct SettingsView: View {
     @AppStorage("autoUpdateCheck") private var autoUpdateCheck = true
     @ObservedObject private var updater = UpdateChecker.shared
     @AppStorage("phoneScanner") private var phoneScanner = false
+    @AppStorage("appLanguage") private var appLanguage = AppLanguage.system
+    @State private var askRestart = false
     @AppStorage("phonePairCode") private var phonePairCode = ""
     @Query private var items: [Item]
     @ObservedObject private var receiver = ScanReceiver.shared
@@ -47,7 +49,7 @@ struct SettingsView: View {
                         HStack {
                             ForEach(Support.links) { link in
                                 Link(destination: link.url) {
-                                    Label(link.name + (link.name == "PayPal" ? " – Kaffee spendieren" : ""), systemImage: link.symbol)
+                                    Label(link.name + (link.name == String(localized: "PayPal") ? String(localized: " – Kaffee spendieren") : ""), systemImage: link.symbol)
                                 }
                                 .buttonStyle(.borderedProminent).tint(.pink)
                                 .controlSize(.large)
@@ -56,6 +58,17 @@ struct SettingsView: View {
                     }
                     .padding(.vertical, 4)
                 }
+            }
+            Section {
+                Picker("Sprache", selection: $appLanguage) {
+                    Text("Systemsprache").tag(AppLanguage.system)
+                    Text("Deutsch").tag(AppLanguage.de)
+                    Text("English").tag(AppLanguage.en)
+                }
+            } header: {
+                Text("Darstellung")
+            } footer: {
+                Text("Regal verwendet die Sprache deines Macs (Deutsch oder Englisch, sonst Englisch). Du kannst sie hier festlegen.")
             }
             Section {
                 Link(destination: Support.guideURL) {
@@ -128,7 +141,7 @@ struct SettingsView: View {
             Section {
                 Toggle("Beim Start nach Updates suchen", isOn: $autoUpdateCheck)
                 LabeledContent("Installierte Version", value: UpdateChecker.currentVersion)
-                Button(updater.isChecking ? "Suche …" : "Jetzt nach Updates suchen") {
+                Button(updater.isChecking ? String(localized: "Suche …") : String(localized: "Jetzt nach Updates suchen")) {
                     Task { await updater.check(silent: false) }
                 }
                 .disabled(updater.isChecking)
@@ -142,7 +155,7 @@ struct SettingsView: View {
             }
             Section {
                 Toggle("Täglich automatisch sichern", isOn: $autoBackup)
-                LabeledContent("Ordner", value: folderName ?? "nicht gewählt")
+                LabeledContent("Ordner", value: folderName ?? String(localized: "nicht gewählt"))
                 HStack {
                     Button("Ordner wählen …") { pickFolder = true }
                     Button("Jetzt sichern") {
@@ -198,6 +211,16 @@ struct SettingsView: View {
             clientSecret = Keychain.get("ebayClientSecret") ?? ""
             ruName = Keychain.get("ebayRuName") ?? ""
         }
+        .onChange(of: appLanguage) { _, v in
+            v.apply()
+            askRestart = true
+        }
+        .alert("Sprache geändert", isPresented: $askRestart) {
+            Button("Jetzt neu starten") { AppLanguage.relaunch() }
+            Button("Später", role: .cancel) {}
+        } message: {
+            Text("Regal muss neu gestartet werden, damit die neue Sprache überall gilt.")
+        }
         .onChange(of: discogsToken) { _, v in Keychain.set(v, for: "discogsToken") }
         .onChange(of: googleKey) { _, v in Keychain.set(v, for: "googleCSEKey") }
         .onChange(of: googleCX) { _, v in Keychain.set(v, for: "googleCSEID") }
@@ -208,5 +231,28 @@ struct SettingsView: View {
         .onChange(of: clientID) { _, v in Keychain.set(v, for: "ebayClientID") }
         .onChange(of: clientSecret) { _, v in Keychain.set(v, for: "ebayClientSecret") }
         .onChange(of: ruName) { _, v in Keychain.set(v.trimmingCharacters(in: .whitespaces), for: "ebayRuName") }
+    }
+}
+
+/// Sprache der App: folgt dem System (Deutsch, sonst Englisch) oder wird fest gewählt.
+enum AppLanguage: String {
+    case system, de, en
+
+    /// Schreibt die Wahl in AppleLanguages; wirkt ab dem nächsten Start.
+    func apply() {
+        switch self {
+        case .system: UserDefaults.standard.removeObject(forKey: "AppleLanguages")
+        case .de: UserDefaults.standard.set(["de"], forKey: "AppleLanguages")
+        case .en: UserDefaults.standard.set(["en"], forKey: "AppleLanguages")
+        }
+    }
+
+    /// Startet Regal neu.
+    static func relaunch() {
+        let config = NSWorkspace.OpenConfiguration()
+        config.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: config) { _, _ in
+            DispatchQueue.main.async { NSApp.terminate(nil) }
+        }
     }
 }

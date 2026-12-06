@@ -11,7 +11,7 @@ final class ScanReceiver: NSObject, ObservableObject, MCSessionDelegate, MCNearb
     @Published var lastEvent: ScanEvent?
     @Published var phoneName: String?
 
-    private let peer = MCPeerID(displayName: Host.current().localizedName ?? "Mac")
+    private let peer = MCPeerID(displayName: Host.current().localizedName ?? String(localized: "Mac"))
     private lazy var session: MCSession = {
         let s = MCSession(peer: peer, securityIdentity: nil, encryptionPreference: .required)
         s.delegate = self
@@ -76,15 +76,15 @@ enum PhoneScan {
     @MainActor
     static func process(_ code: String, existing: [Item], context: ModelContext) async -> (Item?, String) {
         if let dupe = existing.first(where: { $0.isOwned && $0.barcode == code }) {
-            return (nil, "Schon im Regal: \(dupe.title)")
+            return (nil, String(localized: "Schon im Regal: \(dupe.title)"))
         }
         let lookup = LookupService()
         guard let draft = await lookup.search(code, kind: nil).first else {
-            let item = Item(title: "Unbekannt (\(code))", kind: .other)
+            let item = Item(title: String(localized: "Unbekannt (\(code))"), kind: .other)
             item.barcode = code
             context.insert(item)
             try? context.save()
-            return (item, "Nicht gefunden – als Unbekannt angelegt")
+            return (item, String(localized: "Nicht gefunden – als Unbekannt angelegt"))
         }
         var cover: Data?
         if let url = draft.coverURL { cover = await lookup.coverData(from: url) }
@@ -92,7 +92,7 @@ enum PhoneScan {
             cover = await CoverFinder().best(barcode: draft.barcode, query: "\(draft.title) \(draft.creator)", kind: draft.kind)
         }
         let item = Item.make(from: draft, kind: draft.kind, cover: cover)
-        if item.title.isEmpty { item.title = "Ohne Titel" }
+        if item.title.isEmpty { item.title = String(localized: "Ohne Titel") }
         context.insert(item)
         try? context.save()
         DonationPrompt.shared.registerScan()

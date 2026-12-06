@@ -34,10 +34,10 @@ struct ListingSheet: View {
         var d = draft
         d.price = price
         let list = ListingBuilder.flawOptions(for: item.kind).filter { flaws.contains($0) }
-        var parts = list.map { $0 + "." }
+        var parts = list.map { String(localized: String.LocalizationValue($0)) + "." }
         let note = flawNote.trimmingCharacters(in: .whitespacesAndNewlines)
         if !note.isEmpty { parts.append(note) }
-        d.details = parts.isEmpty ? "" : "Zustand im Detail: " + parts.joined(separator: " ")
+        d.details = parts.isEmpty ? "" : String(localized: "Zustand im Detail: ") + parts.joined(separator: " ")
         return d
     }
     /// Mindestens ein echter Mangel angekreuzt (nicht nur „rauchfrei“ oder „getestet“).
@@ -71,7 +71,7 @@ struct ListingSheet: View {
                 Section {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), alignment: .leading)], alignment: .leading, spacing: 6) {
                         ForEach(ListingBuilder.flawOptions(for: item.kind), id: \.self) { f in
-                            Toggle(f, isOn: Binding(get: { flaws.contains(f) },
+                            Toggle(LocalizedStringKey(f), isOn: Binding(get: { flaws.contains(f) },
                                                     set: { if $0 { flaws.insert(f) } else { flaws.remove(f) } }))
                                 .toggleStyle(.checkbox)
                         }
@@ -157,13 +157,13 @@ struct ListingSheet: View {
         func add(_ n: String, _ s: String, _ h: String, _ u: String, barcode: Bool = false) {
             if let url = URL(string: u) { t.append(Target(name: n, symbol: s, hint: h, url: url, copyBarcode: barcode)) }
         }
-        add("Kleinanzeigen", "megaphone", "Anzeige aufgeben", "https://www.kleinanzeigen.de/p-anzeige-aufgeben.html")
-        add("eBay", "cart", "Verkaufen", "https://www.\(EbayListing.siteDomain)/sl/sell")
-        if let id = item.discogsID { add("Discogs", "opticaldisc", "Eintrag erstellen", "https://www.discogs.com/sell/post/\(id)") }
-        if item.kind == .book { add("Booklooker", "books.vertical", "Anmelden und einstellen", "https://www.booklooker.de/") }
+        add(String(localized: "Kleinanzeigen"), "megaphone", String(localized: "Anzeige aufgeben"), "https://www.kleinanzeigen.de/p-anzeige-aufgeben.html")
+        add("eBay", "cart", String(localized: "Verkaufen"), "https://www.\(EbayListing.siteDomain)/sl/sell")
+        if let id = item.discogsID { add("Discogs", "opticaldisc", String(localized: "Eintrag erstellen"), "https://www.discogs.com/sell/post/\(id)") }
+        if item.kind == .book { add("Booklooker", "books.vertical", String(localized: "Anmelden und einstellen"), "https://www.booklooker.de/") }
         if [.book, .cd, .lp, .dvd, .bluray, .game].contains(item.kind) {
-            add("rebuy", "shippingbox", "Ankauf, Strichcode", "https://www.rebuy.de/verkaufen", barcode: true)
-            add("momox", "shippingbox", "Ankauf, Strichcode", "https://www.momox.de/verkaufen/", barcode: true)
+            add("rebuy", "shippingbox", String(localized: "Ankauf, Strichcode"), "https://www.rebuy.de/verkaufen", barcode: true)
+            add("momox", "shippingbox", String(localized: "Ankauf, Strichcode"), "https://www.momox.de/verkaufen/", barcode: true)
         }
         return t
     }
@@ -216,13 +216,13 @@ struct ListingSheet: View {
 
     private func listOnDiscogs(publish: Bool) async {
         guard let id = item.discogsID else { return }
-        busy = true; error = nil; status = "Discogs: Eintrag wird angelegt …"
+        busy = true; error = nil; status = String(localized: "Discogs: Eintrag wird angelegt …")
         defer { busy = false }
         do {
             let r = try await DiscogsListing.create(releaseID: id, draft: current, publish: publish)
             item.discogsListingID = r.id
             item.forSale = true
-            status = publish ? "Bei Discogs veröffentlicht." : "Entwurf bei Discogs angelegt. Prüfe ihn dort und veröffentliche ihn."
+            status = publish ? String(localized: "Bei Discogs veröffentlicht.") : String(localized: "Entwurf bei Discogs angelegt. Prüfe ihn dort und veröffentliche ihn.")
             web = WebPreview.Request(url: r.url, title: "Discogs")
         } catch {
             status = nil; self.error = error.localizedDescription
@@ -253,7 +253,7 @@ struct ListingSheet: View {
             Button("Bei eBay einstellen", systemImage: "cart") { confirmEbay = true }
                 .disabled(busy || price <= 0 || postalCode.trimmingCharacters(in: .whitespaces).isEmpty)
             if price <= 0 { Text("Trag oben einen Preis ein, dann wird der Knopf aktiv.").font(.caption).foregroundStyle(.orange) }
-            Button("eBay-Verbindung trennen") { EbayListing.disconnect(); status = "Getrennt."; error = nil }
+            Button("eBay-Verbindung trennen") { EbayListing.disconnect(); status = String(localized: "Getrennt."); error = nil }
                 .buttonStyle(.link).font(.caption)
         }
     }
@@ -261,13 +261,13 @@ struct ListingSheet: View {
     private func connectEbay() {
         guard let url = EbayListing.consentURL else { return }
         error = nil
-        var req = WebPreview.Request(url: url, title: "eBay-Anmeldung")
+        var req = WebPreview.Request(url: url, title: String(localized: "eBay-Anmeldung"))
         req.interceptor = { visited in
             guard let code = EbayListing.authCode(from: visited) else { return false }
             Task {
                 do {
                     try await EbayListing.shared.connect(code: code)
-                    status = "Mit eBay verbunden."
+                    status = String(localized: "Mit eBay verbunden.")
                 } catch { self.error = error.localizedDescription }
             }
             return true
@@ -276,14 +276,14 @@ struct ListingSheet: View {
     }
 
     private func listOnEbay() async {
-        busy = true; error = nil; status = "eBay: Vorbereitung …"
+        busy = true; error = nil; status = String(localized: "eBay: Vorbereitung …")
         defer { busy = false }
         do {
             let r = try await EbayListing.shared.publish(item: item, draft: current, imageData: item.coverData,
-                                                         postalCode: postalCode) { status = "eBay: \($0)" }
+                                                         postalCode: postalCode) { status = String(localized: "eBay: \($0)") }
             item.ebayListingID = r.listingID
             item.forSale = true
-            status = "Bei eBay veröffentlicht."
+            status = String(localized: "Bei eBay veröffentlicht.")
             web = WebPreview.Request(url: r.url, title: "eBay")
         } catch {
             status = nil; self.error = error.localizedDescription

@@ -30,7 +30,7 @@ struct CoverDropModifier: ViewModifier {
         if let id = p.registeredTypeIdentifiers.first(where: { UTType($0)?.conforms(to: .image) == true }) {
             p.loadDataRepresentation(forTypeIdentifier: id) { data, _ in
                 let png = data.flatMap { NSImage(data: $0) }.flatMap(Self.png)
-                DispatchQueue.main.async { png.map(onCover) ?? onFail("Das Bild konnte nicht gelesen werden.") }
+                DispatchQueue.main.async { png.map(onCover) ?? onFail(String(localized: "Das Bild konnte nicht gelesen werden.")) }
             }
             return true
         }
@@ -47,12 +47,12 @@ struct CoverDropModifier: ViewModifier {
                         } else if let (d, _) = try? await URLSession.shared.data(from: url) { data = d }
                     }
                     let png = data.flatMap { NSImage(data: $0) }.flatMap(Self.png)
-                    await MainActor.run { png.map(onCover) ?? onFail("Hier liegt kein lesbares Bild.") }
+                    await MainActor.run { png.map(onCover) ?? onFail(String(localized: "Hier liegt kein lesbares Bild.")) }
                 }
             }
             return true
         }
-        onFail("Dieses Ziehen wird nicht unterstützt.")
+        onFail(String(localized: "Dieses Ziehen wird nicht unterstützt."))
         return false
     }
 

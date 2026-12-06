@@ -87,7 +87,7 @@ struct RootView: View {
         .onAppear { reorderCoordinator.enabled = sortKey == .manual; reorderCoordinator.base = { visibleItems }
             reorderCoordinator.commit = { commitOrder($0) } }
         .onChange(of: sortKey) { _, k in reorderCoordinator.enabled = k == .manual; reorderCoordinator.reset() }
-        .searchable(text: $query, prompt: "Regal durchsuchen")
+        .searchable(text: $query, prompt: String(localized: "Regal durchsuchen"))
         .inspector(isPresented: $showInspector) {
             Group {
                 if selectedItems.count == 1, let item = selectedItems.first {
@@ -131,8 +131,8 @@ struct RootView: View {
         .sheet(item: Bindable(WebPreview.shared).request) { WebPreviewSheet(request: $0) }
         .sheet(item: Bindable(SellRouter.shared).listing) { ListingSheet(item: $0, suggestedPrice: $0.valueMedian) }
         .sheet(item: Bindable(SellRouter.shared).sold) { SoldSheet(item: $0) }
-        .confirmationDialog(deleteTargets.count == 1 ? "„\(deleteTargets[0].title)“ aus dem Regal entfernen?"
-                                                    : "\(deleteTargets.count) Artikel aus dem Regal entfernen?",
+        .confirmationDialog(deleteTargets.count == 1 ? String(localized: "„\(deleteTargets[0].title)“ aus dem Regal entfernen?")
+                                                    : String(localized: "\(deleteTargets.count) Artikel aus dem Regal entfernen?"),
                             isPresented: Binding(get: { !deleteTargets.isEmpty }, set: { if !$0 { deleteTargets = [] } }),
                             titleVisibility: .visible) {
             Button("Entfernen", role: .destructive) {
@@ -194,7 +194,7 @@ struct RootView: View {
         .task {
             syncReceiver(phoneScanner)
             Task { await updater.checkOnLaunchIfDue() }
-            if autoBackup, let message = AutoBackup.run(items), message.hasPrefix("Backup fehlgeschlagen") { infoMessage = message }
+            if autoBackup, let message = AutoBackup.run(items), message.hasPrefix(String(localized: "Backup fehlgeschlagen")) { infoMessage = message }
             Reminders.resync(items)
             SpotlightIndexer.index(items)
             if !UserDefaults.standard.bool(forKey: "coversShrunkV1") {
@@ -284,7 +284,7 @@ struct RootView: View {
             Spacer()
             if showsLayoutControls {
                 Picker("Ansicht", selection: $layout) {
-                    Label("Regal", systemImage: "square.grid.2x2").tag(ShelfLayout.shelf)
+                    Label("Regalansicht", systemImage: "square.grid.2x2").tag(ShelfLayout.shelf)
                     Label("3D-Regal", systemImage: "cube").tag(ShelfLayout.shelf3D)
                     Label("Buchrücken", systemImage: "books.vertical").tag(ShelfLayout.spines)
                     Label("Liste", systemImage: "list.bullet").tag(ShelfLayout.table)
@@ -333,7 +333,7 @@ struct RootView: View {
                 Button("Wunschlisten-Preise prüfen") {
                     Task {
                         let n = await work.checkWishPrices(items)
-                        infoMessage = n == 0 ? "Kein Zielpreis erreicht." : "\(n) Wunschlisten-Artikel haben den Zielpreis erreicht."
+                        infoMessage = n == 0 ? String(localized: "Kein Zielpreis erreicht.") : String(localized: "\(n) Wunschlisten-Artikel haben den Zielpreis erreicht.")
                     }
                 }
                 Button("Speicher optimieren (Cover verkleinern)") { shrinkCovers() }
@@ -427,30 +427,30 @@ struct RootView: View {
 
     private var title: String {
         switch filter ?? .all {
-        case .all: "Alle Artikel"
+        case .all: String(localized: "Alle Artikel")
         case .kind(let k): k.title
-        case .lent: "Verliehen"
-        case .borrowed: "Ausgeliehen"
-        case .smart(let uid): smartShelves.first { $0.uid == uid }?.name ?? "Regal"
-        case .recommendations: "Empfehlungen"
-        case .sell: "Verkaufssuche"
-        case .wishlist: "Wunschliste"
-        case .forSale: "Zu verkaufen"
-        case .sold: "Verkauft"
-        case .valuable: "Wertvoll"
-        case .noValue: "Ohne Preis"
+        case .lent: String(localized: "Verliehen")
+        case .borrowed: String(localized: "Ausgeliehen")
+        case .smart(let uid): smartShelves.first { $0.uid == uid }?.name ?? String(localized: "Regal")
+        case .recommendations: String(localized: "Empfehlungen")
+        case .sell: String(localized: "Verkaufssuche")
+        case .wishlist: String(localized: "Wunschliste")
+        case .forSale: String(localized: "Zu verkaufen")
+        case .sold: String(localized: "Verkauft")
+        case .valuable: String(localized: "Wertvoll")
+        case .noValue: String(localized: "Ohne Preis")
         case .tag(let t): t
-        case .series(let name): "Reihe: \(name)"
-        case .readStatus(let st): st == .backlog ? "Noch offen" : st == .inProgress ? "Gerade in Benutzung" : st == .done ? "Erledigt" : "Ohne Status"
-        case .stats: "Statistik"
+        case .series(let name): String(localized: "Reihe: \(name)")
+        case .readStatus(let st): st == .backlog ? String(localized: "Noch offen") : st == .inProgress ? String(localized: "Gerade in Benutzung") : st == .done ? String(localized: "Erledigt") : String(localized: "Ohne Status")
+        case .stats: String(localized: "Statistik")
         }
     }
 
     private var subtitle: String {
         if filter == .stats || filter == .recommendations || filter == .sell { return "" }
         let total = visibleItems.compactMap(\.valueMedian).reduce(0, +)
-        let count = "\(visibleItems.count) Artikel"
-        return total > 0 ? "\(count) · ca. \(total.formatted(.currency(code: "EUR").precision(.fractionLength(0))))" : count
+        let count = String(localized: "\(visibleItems.count) Artikel")
+        return total > 0 ? String(localized: "\(count) · ca. \(total.formatted(.currency(code: "EUR").precision(.fractionLength(0))))") : count
     }
 
     // MARK: Aktionen
@@ -460,7 +460,7 @@ struct RootView: View {
         do {
             exportDocument = ExportDocument(data: json ? try Backup.exportJSON(owned) : CSV.export(owned))
             exportType = json ? .json : .commaSeparatedText
-            exportName = "Regal-\(Date.now.formatted(.iso8601.year().month().day()))"
+            exportName = String(localized: "Regal-\(Date.now.formatted(.iso8601.year().month().day()))")
             showExporter = true
         } catch { infoMessage = error.localizedDescription }
     }
@@ -468,7 +468,7 @@ struct RootView: View {
     private func exportPublished(html: Bool) {
         exportDocument = ExportDocument(data: html ? Publishing.html(items) : Publishing.pdf(items))
         exportType = html ? .html : .pdf
-        exportName = html ? "Mein-Regal" : "Regal-Inventar"
+        exportName = html ? String(localized: "Mein-Regal") : String(localized: "Regal-Inventar")
         showExporter = true
     }
 
@@ -485,7 +485,7 @@ struct RootView: View {
         guard case .success(let url) = result else { return }
         let granted = url.startAccessingSecurityScopedResource()
         defer { if granted { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url) else { infoMessage = "Datei konnte nicht gelesen werden."; return }
+        guard let data = try? Data(contentsOf: url) else { infoMessage = String(localized: "Datei konnte nicht gelesen werden."); return }
         do {
             let added: Int
             if url.pathExtension.lowercased() == "json" {
@@ -493,21 +493,21 @@ struct RootView: View {
             } else {
                 added = CSV.importItems(String(decoding: data, as: UTF8.self), into: context)
             }
-            infoMessage = added == 0 ? "Keine neuen Artikel gefunden."
-                : "\(added) Artikel importiert. Über „Mehr › Fehlende Cover und Daten ergänzen“ holst du Cover und Details nach."
-        } catch { infoMessage = "Import fehlgeschlagen: \(error.localizedDescription)" }
+            infoMessage = added == 0 ? String(localized: "Keine neuen Artikel gefunden.")
+                : String(localized: "\(added) Artikel importiert. Über „Mehr › Fehlende Cover und Daten ergänzen“ holst du Cover und Details nach.")
+        } catch { infoMessage = String(localized: "Import fehlgeschlagen: \(error.localizedDescription)") }
     }
 
     private func shrinkCovers() {
         let saved = CoverImage.shrinkAll(items)
         infoMessage = saved > 0
-            ? String(format: "Cover verkleinert: %.1f MB gespart.", Double(saved) / 1_048_576)
-            : "Die Cover sind bereits klein genug."
+            ? String(localized: "Cover verkleinert: \(String(format: "%.1f", Double(saved) / 1_048_576)) MB gespart.")
+            : String(localized: "Die Cover sind bereits klein genug.")
     }
 
     private func enrich() async {
         let n = await work.enrich(items)
-        infoMessage = "\(n) Artikel ergänzt."
+        infoMessage = String(localized: "\(n) Artikel ergänzt.")
         SpotlightIndexer.index(items)
     }
 

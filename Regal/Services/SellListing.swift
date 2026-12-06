@@ -25,20 +25,20 @@ struct ListingDraft {
     var priceText: String { String(format: "%.2f", price).replacingOccurrences(of: ".", with: ",") }
     /// Alles zusammen für die Zwischenablage (Titel, Preis, Zustand, Beschreibung).
     var clipboardText: String {
-        "\(title)\n\nPreis: \(priceText) €\nZustand: \(ListingBuilder.conditionText(condition))\n\n\(fullDescription)"
+        String(localized: "\(title)\n\nPreis: \(priceText) €\nZustand: \(ListingBuilder.conditionText(condition))\n\n\(fullDescription)")
     }
 }
 
 enum ListingBuilder {
     static func conditionText(_ c: Condition) -> String {
         switch c {
-        case .unknown: "gebraucht"
-        case .sealed: "neu, originalverpackt"
-        case .mint: "neuwertig"
-        case .veryGood: "sehr gut"
-        case .good: "gut"
-        case .fair: "akzeptabel, Gebrauchsspuren"
-        case .worn: "stark gebraucht"
+        case .unknown: String(localized: "gebraucht")
+        case .sealed: String(localized: "neu, originalverpackt")
+        case .mint: String(localized: "neuwertig")
+        case .veryGood: String(localized: "sehr gut")
+        case .good: String(localized: "gut")
+        case .fair: String(localized: "akzeptabel, Gebrauchsspuren")
+        case .worn: String(localized: "stark gebraucht")
         }
     }
 
@@ -70,12 +70,12 @@ enum ListingBuilder {
         var facts: [String] = [item.kind.singular]
         if !item.publisher.isEmpty { facts.append(item.publisher) }
         if let y = item.year { facts.append(String(y)) }
-        if item.kind == .book, let p = item.pageCount { facts.append("\(p) Seiten") }
+        if item.kind == .book, let p = item.pageCount { facts.append(String(localized: "\(p) Seiten")) }
         lines.append(facts.joined(separator: " · "))
         if !item.barcode.isEmpty { lines.append((item.kind == .book ? "ISBN " : "EAN ") + item.barcode) }
-        lines.append("Zustand: \(conditionText(condition)).")
+        lines.append(String(localized: "Zustand: \(conditionText(condition))."))
         if !item.summary.isEmpty { lines.append(String(item.summary.prefix(400))) }
-        lines.append("Privatverkauf, daher keine Garantie und keine Rücknahme. Versand möglich.")
+        lines.append(String(localized: "Privatverkauf, daher keine Garantie und keine Rücknahme. Versand möglich."))
         let title = item.creator.isEmpty ? item.title : "\(item.title) – \(item.creator)"
         return ListingDraft(title: String(title.prefix(80)), description: lines.joined(separator: "\n\n"),
                             price: price ?? item.valueMedian ?? 0, condition: condition)
@@ -112,7 +112,7 @@ enum DiscogsListing {
     static var isConfigured: Bool { !(Keychain.get("discogsToken") ?? "").isEmpty }
 
     static func create(releaseID: Int, draft: ListingDraft, publish: Bool) async throws -> Created {
-        guard let token = Keychain.get("discogsToken"), !token.isEmpty else { throw ListingFailure("Discogs-Token fehlt (Einstellungen).") }
+        guard let token = Keychain.get("discogsToken"), !token.isEmpty else { throw ListingFailure(String(localized: "Discogs-Token fehlt (Einstellungen).")) }
         var req = URLRequest(url: URL(string: "https://api.discogs.com/marketplace/listings")!)
         req.httpMethod = "POST"
         req.setValue("Discogs token=\(token)", forHTTPHeaderField: "Authorization")
@@ -133,8 +133,8 @@ enum DiscogsListing {
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
         let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
         guard code == 201 || code == 200, let id = json?["listing_id"] as? Int else {
-            let msg = json?["message"] as? String ?? "Code \(code)"
-            throw ListingFailure("Discogs hat den Eintrag abgelehnt: \(msg)")
+            let msg = json?["message"] as? String ?? String(localized: "Code \(code)")
+            throw ListingFailure(String(localized: "Discogs hat den Eintrag abgelehnt: \(msg)"))
         }
         return Created(id: id, url: URL(string: "https://www.discogs.com/sell/item/\(id)")!)
     }
