@@ -12,6 +12,8 @@ struct ShelfGrid: View {
     /// 3D-Regal: echte 3D-Körper auf Regalböden. Standard ist das flache Raster.
     var perspective = false
     var scrollRequest: ScrollRequest?
+    /// Gesetzt nur in der Sortierung „Eigene Reihenfolge“: gezogene Artikel werden auf dem Ziel einsortiert.
+    var onReorder: (([String], Item) -> Void)?
     @State private var anchor: PersistentIdentifier?
 
     @AppStorage(ShelfZoom.key) private var zoom = 1.0
@@ -108,6 +110,11 @@ struct ShelfGrid: View {
                 tapped(item, atX: value.location.x, width: width)
             })
             .draggable(ItemDrag.payload(item, among: selectedItems)) { CoverView(item: item).frame(width: 70) }
+            .dropDestination(for: String.self) { payloads, _ in
+                guard let onReorder else { return false }
+                onReorder(ItemDrag.uids(from: payloads), item)
+                return true
+            }
             .contextMenu {
                 ItemContextMenu(targets: selection.contains(item.id) ? selectedItems : [item],
                                 onLend: onLend, onFindCover: onFindCover, onDelete: onDelete)

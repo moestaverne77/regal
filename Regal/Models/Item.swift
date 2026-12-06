@@ -110,6 +110,8 @@ final class Item {
     var summary: String = ""
     var notes: String = ""
     var addedAt: Date = Date.now
+    /// Eigene Reihenfolge (Sortierung „Eigene Reihenfolge“). Kleinere Werte stehen weiter vorn.
+    var manualOrder: Double = 0
     @Attribute(.externalStorage) var coverData: Data?
 
     // Besitz
@@ -143,6 +145,7 @@ final class Item {
     init(title: String, kind: MediaKind) {
         self.title = title
         self.kindRaw = kind.rawValue
+        self.manualOrder = -Date.now.timeIntervalSinceReferenceDate   // neue Artikel stehen vorn
     }
 
     var kind: MediaKind {
@@ -250,7 +253,7 @@ final class ValueSnapshot {
 }
 
 enum SortKey: String, CaseIterable, Identifiable {
-    case addedAt, title, creator, year, value
+    case addedAt, title, creator, year, value, manual
     var id: String { rawValue }
     var label: String {
         switch self {
@@ -259,6 +262,7 @@ enum SortKey: String, CaseIterable, Identifiable {
         case .creator: "Autor / Interpret"
         case .year: "Jahr"
         case .value: "Wert"
+        case .manual: "Eigene Reihenfolge"
         }
     }
     func areInIncreasingOrder(_ a: Item, _ b: Item) -> Bool {
@@ -268,6 +272,7 @@ enum SortKey: String, CaseIterable, Identifiable {
         case .creator: a.creator.localizedStandardCompare(b.creator) == .orderedAscending
         case .year: (a.year ?? 0) > (b.year ?? 0)
         case .value: (a.valueMedian ?? 0) > (b.valueMedian ?? 0)
+        case .manual: a.manualOrder != b.manualOrder ? a.manualOrder < b.manualOrder : a.addedAt > b.addedAt
         }
     }
 }

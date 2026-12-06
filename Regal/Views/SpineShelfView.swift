@@ -118,6 +118,7 @@ struct SpineShelfView: View {
     var onDelete: ([Item]) -> Void
 
     var scrollRequest: ScrollRequest?
+    var onReorder: (([String], Item) -> Void)?
     @AppStorage(ShelfZoom.key) private var zoom = 1.0
     @State private var anchor: PersistentIdentifier?
 
@@ -188,6 +189,11 @@ struct SpineShelfView: View {
                 tapped(item, atX: value.location.x, containerWidth: containerWidth)
             })
             .draggable(ItemDrag.payload(item, among: selectedItems)) { CoverView(item: item).frame(width: 70) }
+            .dropDestination(for: String.self) { payloads, _ in
+                guard let onReorder else { return false }
+                onReorder(ItemDrag.uids(from: payloads), item)
+                return true
+            }
             .contextMenu {
                 ItemContextMenu(targets: selection.contains(item.id) ? selectedItems : [item],
                                 onLend: onLend, onFindCover: onFindCover, onDelete: onDelete)

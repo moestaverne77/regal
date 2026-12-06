@@ -228,11 +228,13 @@ struct RootView: View {
             case .shelf, .shelf3D:
                 ShelfGrid(items: visibleItems, selection: $selection, onOpenBook: openBook,
                           onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTargets = $0 },
-                          perspective: layout == .shelf3D, scrollRequest: scrollRequest)
+                          perspective: layout == .shelf3D, scrollRequest: scrollRequest,
+                          onReorder: sortKey == .manual ? reorder : nil)
             case .spines:
                 SpineShelfView(items: visibleItems, selection: $selection, onOpenBook: openBook,
                                onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 },
-                               onDelete: { deleteTargets = $0 }, scrollRequest: scrollRequest)
+                               onDelete: { deleteTargets = $0 }, scrollRequest: scrollRequest,
+                               onReorder: sortKey == .manual ? reorder : nil)
             case .table:
                 ItemTable(items: visibleItems, selection: $selection, onOpenBook: openBook,
                           onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTargets = $0 })
@@ -292,7 +294,7 @@ struct RootView: View {
                 .labelStyle(.iconOnly)
                 .menuIndicator(.hidden)
                 .fixedSize()
-                .help("Sortieren")
+                .help("Sortieren – „Eigene Reihenfolge“: Artikel im Regal per Ziehen umordnen")
             }
             Menu("Mehr", systemImage: "ellipsis.circle") {
                 Button("Backup exportieren (JSON) …") { export(json: true) }
@@ -342,6 +344,28 @@ struct RootView: View {
     private func openBook(_ item: Item, _ startX: CGFloat) {   // startX wird nicht mehr gebraucht, die Regalposition kommt aus ItemFrames
         selection = [item.id]
         withAnimation(.easeOut(duration: 0.2)) { viewer = BookViewerRequest(item: item) }
+    }
+
+    /// Eigene Reihenfolge: Die gezogenen Artikel nehmen den Platz des Ziels ein, die übrigen rücken nach.
+    private func reorder(_ uids: [String], onto target: Item) {
+        guard sortKey == .manual else { return }
+        let ids = Set(uids)
+        let list = visibleItems
+        let moving = list.filter { ids.contains($0.uid) }
+        guard let first = moving.first, !ids.contains(target.uid),
+              let from = list.firstIndex(where: { $0.uid == first.uid }),
+              let to = list.firstIndex(where: { $0.uid == target.uid }) else { return }
+        // Eindeutige Plätze sicherstellen (ältere Artikel haben noch keine Reihenfolge).
+        let global = items.sorted(by: SortKey.manual.areInIncreasingOrder)
+        if Set(global.map(\.manualOrder)).count != global.count {
+            for (i, it) in global.enumerated() { it.manualOrder = Double(i) }
+        }
+        let slots = list.map(\.manualOrder).sorted()
+        var order = list.filter { !ids.contains($0.uid) }
+        guard let ti = order.firstIndex(where: { $0.uid == target.uid }) else { return }
+        order.insert(contentsOf: moving, at: from < to ? ti + 1 : ti)
+        for (it, slot) in zip(order, slots) { it.manualOrder = slot }
+        try? context.save()
     }
 
     private var selectedItems: [Item] { items.filter { selection.contains($0.id) } }

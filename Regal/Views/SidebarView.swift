@@ -11,6 +11,12 @@ enum ItemDrag {
         let group = selected.contains { $0.uid == item.uid } ? selected : [item]
         return prefix + group.map(\.uid).joined(separator: ",")
     }
+    static func uids(from payloads: [String]) -> [String] {
+        payloads.flatMap { p -> [String] in
+            guard p.hasPrefix(prefix) else { return [] }
+            return p.dropFirst(prefix.count).split(separator: ",").map(String.init)
+        }
+    }
 }
 
 private extension View {
