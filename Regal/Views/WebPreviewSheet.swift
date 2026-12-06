@@ -27,7 +27,7 @@ struct WebPreviewSheet: View {
                 Button("Vor", systemImage: "chevron.right") { nav.view?.goForward() }
                     .disabled(!nav.canGoForward)
                 Button(nav.isLoading ? "Stopp" : "Neu laden", systemImage: nav.isLoading ? "xmark" : "arrow.clockwise") {
-                    nav.isLoading ? nav.view?.stopLoading() : nav.view?.reload()
+                    if nav.isLoading { nav.view?.stopLoading() } else { nav.view?.reload() }
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     Text(nav.title.isEmpty ? request.title : nav.title).font(.headline).lineLimit(1)
@@ -57,7 +57,9 @@ struct WebPreviewSheet: View {
 
 @MainActor @Observable
 final class WebNav {
-    var canGoBack = false, canGoForward = false, isLoading = true
+    var canGoBack = false
+    var canGoForward = false
+    var isLoading = true
     var progress = 0.0
     var title = ""
     var url: URL?
