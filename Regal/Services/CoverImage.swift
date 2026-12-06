@@ -34,6 +34,30 @@ enum CoverImage {
         return ctx.makeImage().flatMap(jpeg)
     }
 
+    /// Dreht um Vierteldrehungen im Uhrzeigersinn (1 = 90°, 2 = 180°, 3 = 270°).
+    static func rotate(_ cg: CGImage, turns: Int) -> CGImage {
+        let t = ((turns % 4) + 4) % 4
+        guard t != 0 else { return cg }
+        let w = cg.width, h = cg.height
+        let (nw, nh) = t == 2 ? (w, h) : (h, w)
+        guard let ctx = CGContext(data: nil, width: nw, height: nh, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return cg }
+        ctx.interpolationQuality = .high
+        ctx.translateBy(x: CGFloat(nw) / 2, y: CGFloat(nh) / 2)
+        ctx.rotate(by: -CGFloat(t) * .pi / 2)   // CoreGraphics zählt gegen den Uhrzeigersinn
+        ctx.draw(cg, in: CGRect(x: -CGFloat(w) / 2, y: -CGFloat(h) / 2, width: CGFloat(w), height: CGFloat(h)))
+        return ctx.makeImage() ?? cg
+    }
+
+    /// Gespeichertes Cover drehen (Daten rein, Daten raus).
+    static func rotate(_ data: Data, turns: Int) -> Data? {
+        guard let src = CGImageSourceCreateWithData(data as CFData, nil),
+              let cg = CGImageSourceCreateImageAtIndex(src, 0, [kCGImageSourceCreateThumbnailWithTransform: true] as CFDictionary)
+        else { return nil }
+        return jpeg(rotate(cg, turns: turns))
+    }
+
     private static func jpeg(_ cg: CGImage) -> Data? {
         let out = NSMutableData()
         guard let dest = CGImageDestinationCreateWithData(out, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }

@@ -54,6 +54,16 @@ struct ItemInspector: View {
                 Text("Eigenes Bild einfach hierher ziehen.").font(.caption).foregroundStyle(.secondary)
                 Button(item.coverData == nil ? "Cover suchen …" : "Anderes Cover suchen …", systemImage: "photo.badge.magnifyingglass", action: onFindCover)
                 Button("Cover fotografieren …", systemImage: "camera", action: onPhotoCover)
+                if let data = item.coverData {
+                    HStack {
+                        Button("Links drehen", systemImage: "rotate.left") {
+                            if let d = CoverImage.rotate(data, turns: -1) { item.coverData = d }
+                        }
+                        Button("Rechts drehen", systemImage: "rotate.right") {
+                            if let d = CoverImage.rotate(data, turns: 1) { item.coverData = d }
+                        }
+                    }
+                }
                 if item.isWishlist {
                     Button("In Besitz übernehmen", systemImage: "checkmark.circle") { item.isWishlist = false }
                 }

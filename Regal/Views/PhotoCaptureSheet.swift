@@ -23,6 +23,7 @@ struct PhotoCaptureSheet: View {
     @State private var searching = false
     @State private var message: String?
     @State private var addedCount = 0
+    @State private var turns = 0
     private let lookup = LookupService()
 
     var body: some View {
@@ -130,11 +131,15 @@ struct PhotoCaptureSheet: View {
 
     private func coverReview(_ result: PhotoResult) -> some View {
         VStack(spacing: 10) {
-            Image(decorative: result.image, scale: 1)
+            Image(decorative: CoverImage.rotate(result.image, turns: turns), scale: 1)
                 .resizable().scaledToFit()
                 .clipShape(RoundedRectangle(cornerRadius: 4))
                 .shadow(radius: 4, y: 2)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+            HStack {
+                Button("Links drehen", systemImage: "rotate.left") { turns -= 1 }
+                Button("Rechts drehen", systemImage: "rotate.right") { turns += 1 }
+            }
             Text("So sieht das neue Cover aus. Passt der Ausschnitt nicht, wähle „Verwerfen“ und nimm es neu auf.")
                 .font(.callout).foregroundStyle(.secondary)
         }
@@ -211,9 +216,9 @@ struct PhotoCaptureSheet: View {
             Button("Fertig") { dismiss() }.keyboardShortcut(.cancelAction)
             Spacer()
             if let result = camera.result, let target = coverFor {
-                Button("Verwerfen") { camera.rearm() }
+                Button("Verwerfen") { turns = 0; camera.rearm() }
                 Button("Als Cover übernehmen") {
-                    target.coverData = CoverImage.compress(result.image)
+                    target.coverData = CoverImage.compress(CoverImage.rotate(result.image, turns: turns))
                     try? context.save()
                     dismiss()
                 }
