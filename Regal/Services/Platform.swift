@@ -49,7 +49,7 @@ enum Clipboard {
 /// Auf iOS zeichnet UIKit mit dem Ursprung oben links; die Hilfen spiegeln deshalb pro Aufruf um die Mitte des Rechtecks.
 enum PDFDraw {
     static func text(_ string: NSAttributedString, in rect: CGRect, ctx: CGContext) {
-        let options: NSStringDrawingOptions = [.usesLineFragmentOrigin, .truncatesLastVisibleLine]
+        let options: NSString.DrawingOptions = [.usesLineFragmentOrigin, .truncatesLastVisibleLine]
         #if canImport(AppKit)
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
