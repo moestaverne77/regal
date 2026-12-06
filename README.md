@@ -42,6 +42,11 @@ open Regal.xcodeproj
 
 In Xcode unter *Signing & Capabilities* ein Team wählen, dann ⌘R.
 
+## Zugänge einrichten
+
+Regal läuft ohne Anmeldung. Für Spiele, Brettspiele, Preise und mehr Cover gibt es kostenlose Zugänge:
+[Schritt-für-Schritt-Anleitung für jeden Dienst](docs/ZUGAENGE.md) (steht auch in der App unter *Hilfe*).
+
 ## Datenquellen
 
 | Zweck | Quelle | Schlüssel nötig |

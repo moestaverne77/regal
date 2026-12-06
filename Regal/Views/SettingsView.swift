@@ -57,6 +57,13 @@ struct SettingsView: View {
                 }
             }
             Section {
+                Link(destination: Support.guideURL) {
+                    Label("Anleitung: alle Zugänge Schritt für Schritt", systemImage: "list.number")
+                }
+            } footer: {
+                Text("Regal funktioniert auch ohne diese Zugänge. Mit den kostenlosen Zugängen unten kommen Spiele, Brettspiele, Preise und mehr Cover dazu. Die Anleitung steht auch unter Hilfe › Regal Hilfe.")
+            }
+            Section {
                 SecureField("Persönlicher Zugriffstoken", text: $discogsToken)
                 signupLink("Discogs-Konto erstellen", "https://www.discogs.com/users/create")
                 signupLink("Token erzeugen (Developers)", "https://www.discogs.com/settings/developers")

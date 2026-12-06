@@ -21,6 +21,7 @@ enum Support {
     static let repository = "moestaverne77/regal"
     static var repositoryURL: URL { URL(string: "https://github.com/\(repository)")! }
     static var impressumURL: URL { URL(string: "https://www.moestaverne.eu")! }
+    static var guideURL: URL { URL(string: "https://github.com/\(repository)/blob/main/docs/ZUGAENGE.md")! }
     static var issuesURL: URL { URL(string: "https://github.com/\(repository)/issues/new/choose")! }
     /// Vorbereitetes GitHub-Issue mit Version und macOS – ohne persönliche Daten. Gesendet wird erst, wenn der Nutzer auf GitHub selbst absendet.
     static var feedbackURL: URL {
