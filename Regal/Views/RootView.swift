@@ -30,6 +30,7 @@ struct RootView: View {
     @State private var showAdd = false
     @State private var loanTarget: Item?
     @State private var coverTarget: Item?
+    @State private var photoCoverTarget: Item?
     @State private var viewer: BookViewerRequest?
     @State private var frameStore = FrameStore()
     @State private var deleteTargets: [Item] = []
@@ -76,7 +77,7 @@ struct RootView: View {
         .inspector(isPresented: $showInspector) {
             Group {
                 if selectedItems.count == 1, let item = selectedItems.first {
-                    ItemInspector(item: item, onLend: { loanTarget = item }, onFindCover: { coverTarget = item })
+                    ItemInspector(item: item, onLend: { loanTarget = item }, onFindCover: { coverTarget = item }, onPhotoCover: { photoCoverTarget = item })
                 } else if selectedItems.count > 1 {
                     BulkInspector(items: selectedItems, onDelete: { deleteTargets = selectedItems })
                 } else {
@@ -108,6 +109,7 @@ struct RootView: View {
         .sheet(isPresented: $showLendScan) { LendScanSheet() }
         .sheet(item: $loanTarget) { LoanSheet(item: $0) }
         .sheet(item: $coverTarget) { CoverPickerSheet(item: $0) }
+        .sheet(item: $photoCoverTarget) { PhotoCaptureSheet(coverFor: $0) }
         .confirmationDialog(deleteTargets.count == 1 ? "„\(deleteTargets[0].title)“ aus dem Regal entfernen?"
                                                     : "\(deleteTargets.count) Artikel aus dem Regal entfernen?",
                             isPresented: Binding(get: { !deleteTargets.isEmpty }, set: { if !$0 { deleteTargets = [] } }),

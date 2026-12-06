@@ -8,7 +8,9 @@ struct PhotoCaptureSheet: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     var startAsWishlist = false
-    var onAdded: (Item) -> Void
+    /// Gesetzt: nur ein neues Cover für diesen Artikel aufnehmen (statt ein neues Buch anzulegen).
+    var coverFor: Item? = nil
+    var onAdded: (Item) -> Void = { _ in }
 
     @StateObject private var camera = PhotoCaptureModel()
     @State private var title = ""
@@ -26,7 +28,7 @@ struct PhotoCaptureSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Buch fotografieren").font(.headline)
+                Text(coverFor == nil ? "Buch fotografieren" : "Cover fotografieren").font(.headline)
                 Spacer()
                 if camera.devices.count > 1 {
                     Picker("Kamera", selection: Binding(get: { camera.activeDeviceID }, set: { camera.selectCamera($0) })) {
@@ -37,7 +39,7 @@ struct PhotoCaptureSheet: View {
             .padding()
             Divider()
             Group {
-                if let result = camera.result { review(result) } else if camera.frozen != nil { adjust } else { live }
+                if let result = camera.result { if coverFor == nil { review(result) } else { coverReview(result) } } else if camera.frozen != nil { adjust } else { live }
             }
             Divider()
             footer
@@ -47,7 +49,7 @@ struct PhotoCaptureSheet: View {
         .task { wishlist = startAsWishlist; await camera.start() }
         .onDisappear { camera.stop() }
         .onChange(of: camera.result?.lines) { _, lines in
-            guard let lines else { return }
+            guard coverFor == nil, let lines else { return }
             title = lines.first ?? ""
             creator = lines.count > 1 ? lines[1] : ""
             matches = []; picked = nil; useOnlineCover = false; message = nil
@@ -124,6 +126,21 @@ struct PhotoCaptureSheet: View {
                                           : CGSize(width: size.width, height: size.width / aspect)
     }
 
+    // MARK: Nur Cover
+
+    private func coverReview(_ result: PhotoResult) -> some View {
+        VStack(spacing: 10) {
+            Image(decorative: result.image, scale: 1)
+                .resizable().scaledToFit()
+                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .shadow(radius: 4, y: 2)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Text("So sieht das neue Cover aus. Passt der Ausschnitt nicht, wähle „Verwerfen“ und nimm es neu auf.")
+                .font(.callout).foregroundStyle(.secondary)
+        }
+        .padding()
+    }
+
     // MARK: Prüfen
 
     private func review(_ result: PhotoResult) -> some View {
@@ -193,7 +210,15 @@ struct PhotoCaptureSheet: View {
         HStack {
             Button("Fertig") { dismiss() }.keyboardShortcut(.cancelAction)
             Spacer()
-            if camera.result != nil {
+            if let result = camera.result, let target = coverFor {
+                Button("Verwerfen") { camera.rearm() }
+                Button("Als Cover übernehmen") {
+                    target.coverData = CoverImage.compress(result.image)
+                    try? context.save()
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
+            } else if camera.result != nil {
                 Button("Verwerfen") { camera.rearm() }
                 Button("Hinzufügen & nächstes Buch") { Task { await save(close: false) } }
                 Button("Hinzufügen") { Task { await save(close: true) } }

@@ -31,6 +31,7 @@ struct ItemInspector: View {
     @Bindable var item: Item
     var onLend: () -> Void
     var onFindCover: () -> Void
+    var onPhotoCover: () -> Void = {}
     @State private var isRefreshing = false
     @State private var valueError: String?
     @State private var dropError: String?
@@ -52,6 +53,7 @@ struct ItemInspector: View {
                 if let dropError { Text(dropError).font(.caption).foregroundStyle(.red) }
                 Text("Eigenes Bild einfach hierher ziehen.").font(.caption).foregroundStyle(.secondary)
                 Button(item.coverData == nil ? "Cover suchen …" : "Anderes Cover suchen …", systemImage: "photo.badge.magnifyingglass", action: onFindCover)
+                Button("Cover fotografieren …", systemImage: "camera", action: onPhotoCover)
                 if item.isWishlist {
                     Button("In Besitz übernehmen", systemImage: "checkmark.circle") { item.isWishlist = false }
                 }
