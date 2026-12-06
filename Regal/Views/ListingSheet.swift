@@ -38,9 +38,9 @@ struct ListingSheet: View {
         d.details = parts.isEmpty ? "" : "Zustand im Detail: " + parts.joined(separator: " ")
         return d
     }
+    /// Mindestens ein echter Mangel angekreuzt (nicht nur „rauchfrei“ oder „getestet“).
     private var hasFlaws: Bool {
-        flaws.contains { ListingBuilder.flawOptions(for: item.kind).firstIndex(of: $0).map { _ in true } ?? false
-            && !$0.hasPrefix("Aus ") && !$0.contains("getestet") && !$0.contains("einwandfrei") }
+        flaws.contains { !$0.hasPrefix("Aus ") && !$0.contains("getestet") && !$0.contains("einwandfrei") }
     }
 
     var body: some View {
