@@ -425,6 +425,15 @@ struct RootView: View {
         return filtered.sorted(by: sortKey.areInIncreasingOrder)
     }
 
+    private static func statusTitle(_ st: ReadStatus) -> String {
+        switch st {
+        case .backlog: return String(localized: "Noch offen")
+        case .inProgress: return String(localized: "Gerade in Benutzung")
+        case .done: return String(localized: "Erledigt")
+        default: return String(localized: "Ohne Status")
+        }
+    }
+
     private var title: String {
         switch filter ?? .all {
         case .all: String(localized: "Alle Artikel")
@@ -441,7 +450,7 @@ struct RootView: View {
         case .noValue: String(localized: "Ohne Preis")
         case .tag(let t): t
         case .series(let name): String(localized: "Reihe: \(name)")
-        case .readStatus(let st): st == .backlog ? String(localized: "Noch offen") : st == .inProgress ? String(localized: "Gerade in Benutzung") : st == .done ? String(localized: "Erledigt") : String(localized: "Ohne Status")
+        case .readStatus(let st): Self.statusTitle(st)
         case .stats: String(localized: "Statistik")
         }
     }

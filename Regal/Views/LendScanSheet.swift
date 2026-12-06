@@ -17,6 +17,12 @@ struct LendScanSheet: View {
     @State private var days = 28
     @State private var log: [Line] = []
 
+    private var emptyTitle: String {
+        if mode != .lend { return String(localized: "Rückgabe scannen") }
+        let who = name.isEmpty ? "…" : name
+        return String(localized: "Bücher an \(who) verleihen")
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
@@ -57,7 +63,7 @@ struct LendScanSheet: View {
             .frame(height: 230)
 
             if log.isEmpty {
-                ContentUnavailableView(mode == .lend ? String(localized: "Bücher an \(name.isEmpty ? "…" : name) verleihen") : String(localized: "Rückgabe scannen"),
+                ContentUnavailableView(emptyTitle,
                                        systemImage: "barcode.viewfinder",
                                        description: Text(mode == .lend ? String(localized: "Gib einen Namen ein und halte die Strichcodes nacheinander vor die Kamera.")
                                                                        : String(localized: "Halte zurückgebrachte Artikel vor die Kamera.")))

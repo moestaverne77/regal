@@ -39,6 +39,12 @@ struct SettingsView: View {
         }
     }
 
+    private static func supportLabel(_ name: String) -> String {
+        guard name == String(localized: "PayPal") else { return name }
+        let suffix = String(localized: " – Kaffee spendieren")
+        return name + suffix
+    }
+
     private static func daysLabel(_ days: Int) -> String {
         if days == 1 { return String(localized: "1 Tag") }
         return String(localized: "\(days) Tage")
@@ -56,7 +62,7 @@ struct SettingsView: View {
                         HStack {
                             ForEach(Support.links) { link in
                                 Link(destination: link.url) {
-                                    Label(link.name + (link.name == String(localized: "PayPal") ? String(localized: " – Kaffee spendieren") : ""), systemImage: link.symbol)
+                                    Label(Self.supportLabel(link.name), systemImage: link.symbol)
                                 }
                                 .buttonStyle(.borderedProminent).tint(.pink)
                                 .controlSize(.large)

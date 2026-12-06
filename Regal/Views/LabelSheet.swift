@@ -31,6 +31,12 @@ struct LabelSheet: View {
     @State private var document = ExportDocument(data: Data())
     @State private var showExporter = false
 
+    private static func countLabel(_ n: Int, _ pages: Int) -> String {
+        if n == 0 { return String(localized: "Keine Etiketten zu drucken.") }
+        if pages == 1 { return String(localized: "\(n) Etiketten auf 1 Seite") }
+        return String(localized: "\(n) Etiketten auf \(pages) Seiten")
+    }
+
     private var layout: LabelLayout { LabelLayout.all.first { $0.id == layoutID } ?? LabelLayout.all[0] }
 
     private var source: [Item] {
@@ -83,7 +89,7 @@ struct LabelSheet: View {
                 Section {
                     let n = entries.count
                     let pages = LabelPDF.pageCount(entries: n, skip: skip, layout: layout)
-                    Text(n == 0 ? String(localized: "Keine Etiketten zu drucken.") : (pages == 1 ? String(localized: "\(n) Etiketten auf 1 Seite") : String(localized: "\(n) Etiketten auf \(pages) Seiten")))
+                    Text(Self.countLabel(n, pages))
                         .foregroundStyle(.secondary)
                     Text("Die Maße gelten für gängige A4-Etikettenbögen (Avery Zweckform und ähnliche). Drucke zuerst auf normalem Papier und prüfe mit dem Bogen gegen das Licht. Beim Drucken „Tatsächliche Größe“ wählen.")
                         .font(.caption).foregroundStyle(.secondary)
