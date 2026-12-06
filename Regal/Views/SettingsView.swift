@@ -168,7 +168,7 @@ struct SettingsView: View {
         } footer: {
             Text("Neue Versionen erscheinen als Download auf GitHub – du musst nichts selbst bauen.")
         }
-        Section("Preise") {
+        Section {
             Toggle("Preise beim Start automatisch auffrischen", isOn: $autoRefresh)
             if autoRefresh {
                 Picker("Pro Start höchstens", selection: $refreshBatch) {
@@ -180,6 +180,8 @@ struct SettingsView: View {
                     }
                 }
             }
+        } header: {
+            Text("Preise")
         } footer: {
             Text("Regal fragt eBay und Discogs mit Pausen ab, damit die Dienste nicht sperren. Bei größeren Mengen dauert der Start länger. Alle auf einmal: Mehr › Alle Preise aktualisieren. Eigene Werte werden übersprungen.")
         }
