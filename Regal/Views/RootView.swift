@@ -120,6 +120,7 @@ struct RootView: View {
         .sheet(item: $loanTarget) { LoanSheet(item: $0) }
         .sheet(item: $coverTarget) { CoverPickerSheet(item: $0) }
         .sheet(item: $photoCoverTarget) { PhotoCaptureSheet(coverFor: $0) }
+        .sheet(item: Bindable(WebPreview.shared).request) { WebPreviewSheet(request: $0) }
         .confirmationDialog(deleteTargets.count == 1 ? "„\(deleteTargets[0].title)“ aus dem Regal entfernen?"
                                                     : "\(deleteTargets.count) Artikel aus dem Regal entfernen?",
                             isPresented: Binding(get: { !deleteTargets.isEmpty }, set: { if !$0 { deleteTargets = [] } }),

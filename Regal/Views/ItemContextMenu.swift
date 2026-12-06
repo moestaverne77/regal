@@ -20,7 +20,7 @@ struct ItemContextMenu: View {
             Button("Cover suchen …", systemImage: "photo.badge.magnifyingglass") { onFindCover(item) }
             Menu("Online suchen", systemImage: "globe") {
                 ForEach(SellLinks.all(for: item)) { link in
-                    Button(link.name, systemImage: link.symbol) { NSWorkspace.shared.open(link.url) }
+                    Button(link.name, systemImage: link.symbol) { WebPreview.shared.open(link.url, title: link.name) }
                 }
             }
         } else {
