@@ -35,6 +35,16 @@ struct ItemContextMenu: View {
                 Button(kind.singular, systemImage: kind.symbol) { targets.forEach { $0.kind = kind } }
             }
         }
+        Menu("Status setzen", systemImage: "bookmark") {
+            ForEach(ReadStatus.allCases) { st in
+                Button(targets.count == 1 ? st.label(for: targets[0].kind) : st.label(for: .other).replacingOccurrences(of: "Offen", with: "Noch offen")) {
+                    targets.forEach { $0.apply(status: st) }
+                }
+            }
+        }
+        Button("Reihe aus Titel erkennen", systemImage: "wand.and.stars") {
+            SeriesInfo.detect(in: targets, overwrite: true)
+        }
         if targets.contains(where: \.isBorrowed) {
             Button("In Besitz übernehmen", systemImage: "checkmark.circle") { targets.forEach { $0.isBorrowed = false } }
         }

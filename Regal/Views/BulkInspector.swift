@@ -6,6 +6,8 @@ struct BulkInspector: View {
     var onDelete: () -> Void
     @State private var tag = ""
     @State private var location = ""
+    @State private var series = ""
+    @State private var seriesMessage: String?
 
     private var allWishlist: Bool { items.allSatisfy(\.isWishlist) }
     private var allForSale: Bool { items.allSatisfy(\.forSale) }
@@ -40,6 +42,30 @@ struct BulkInspector: View {
                 HStack {
                     TextField("Tag hinzufügen", text: $tag).onSubmit(addTag)
                     Button("Hinzufügen", action: addTag).disabled(tag.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+
+            Section("Reihe") {
+                HStack {
+                    TextField("Reihe setzen", text: $series).onSubmit(setSeries)
+                    Button("Setzen", action: setSeries).disabled(series.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+                Button("Nummern nach Titel vergeben (A–Z)", systemImage: "number") { numberByTitle() }
+                    .disabled(items.allSatisfy { $0.series.isEmpty })
+                Button("Reihe und Band aus Titeln erkennen", systemImage: "wand.and.stars") {
+                    let n = SeriesInfo.detect(in: items, overwrite: true)
+                    seriesMessage = n == 0 ? "In den Titeln steht kein „Band 3“, „Teil 2“ oder „#4“." : "\(n) Artikel erkannt."
+                }
+                if let seriesMessage { Text(seriesMessage).font(.caption).foregroundStyle(.secondary) }
+            }
+
+            Section("Lesen und Nutzung") {
+                Menu("Status setzen", systemImage: "bookmark") {
+                    ForEach(ReadStatus.allCases) { st in
+                        Button(st.label(for: .other).replacingOccurrences(of: "Offen", with: "Noch offen")) {
+                            items.forEach { $0.apply(status: st) }
+                        }
+                    }
                 }
             }
 
@@ -81,6 +107,20 @@ struct BulkInspector: View {
         guard !t.isEmpty else { return }
         for item in items where !item.tags.contains(t) { item.tagsRaw = (item.tags + [t]).joined(separator: ", ") }
         tag = ""
+    }
+
+    private func setSeries() {
+        let name = series.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return }
+        items.forEach { $0.series = name }
+        series = ""
+    }
+
+    /// Hilfreich, wenn Bände keine Nummer im Titel tragen: in der Reihenfolge der Titel 1, 2, 3 …
+    private func numberByTitle() {
+        let sorted = items.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        for (i, item) in sorted.enumerated() { item.seriesNumber = Double(i + 1) }
+        seriesMessage = "Bände 1 bis \(sorted.count) vergeben."
     }
 
     private func setLocation() {

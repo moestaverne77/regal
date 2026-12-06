@@ -43,6 +43,7 @@ struct SidebarView: View {
     @State private var editingIsNew = false
 
     private var owned: [Item] { items.filter(\.isOwned) }
+    private var seriesNames: [String] { SeriesInfo.names(in: items) }
     private var tags: [String] { Array(Set(owned.flatMap(\.tags))).sorted { $0.localizedStandardCompare($1) == .orderedAscending } }
 
     var body: some View {
@@ -72,6 +73,23 @@ struct SidebarView: View {
                     .badge(items.filter(\.isSold).count).tag(ShelfFilter.sold)
                 Label("Verkaufssuche", systemImage: "eurosign.arrow.circlepath").tag(ShelfFilter.sell)
                     .itemDrop(items) { $0.forSale = true; $0.isWishlist = false }
+            }
+            Section("Lesen und Nutzung") {
+                Label("Noch offen", systemImage: "bookmark")
+                    .badge(owned.filter { $0.status == .backlog }.count).tag(ShelfFilter.readStatus(.backlog))
+                Label("Gerade in Benutzung", systemImage: "book")
+                    .badge(owned.filter { $0.status == .inProgress }.count).tag(ShelfFilter.readStatus(.inProgress))
+                Label("Erledigt", systemImage: "checkmark.circle")
+                    .badge(owned.filter { $0.status == .done }.count).tag(ShelfFilter.readStatus(.done))
+            }
+            if !seriesNames.isEmpty {
+                Section("Reihen") {
+                    ForEach(seriesNames, id: \.self) { name in
+                        Label(name, systemImage: "books.vertical.circle")
+                            .badge(items.filter { SeriesInfo.same($0.series, name) && !$0.isSold && !$0.isBorrowed && !$0.isWishlist }.count)
+                            .tag(ShelfFilter.series(name))
+                    }
+                }
             }
             Section("Intelligent") {
                 Label("Wertvoll (ab \(Int(valuableThreshold)) €)", systemImage: "eurosign.circle")

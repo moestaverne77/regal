@@ -4,7 +4,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum ShelfFilter: Hashable {
-    case all, kind(MediaKind), lent, borrowed, wishlist, forSale, sold, valuable, noValue, tag(String), smart(String), stats, recommendations, sell
+    case all, kind(MediaKind), lent, borrowed, wishlist, forSale, sold, valuable, noValue, tag(String), series(String), readStatus(ReadStatus), smart(String), stats, recommendations, sell
 }
 
 struct RootView: View {
@@ -37,6 +37,9 @@ struct RootView: View {
     @State private var showBatch = false
     @State private var showPhoto = false
     @State private var showLink = false
+    @State private var showTemplateExport = false
+    @State private var showLabels = false
+    @State private var showInsurance = false
     @State private var addMode: AddItemSheet.Mode = .camera
     @State private var scrollRequest: ScrollRequest?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -119,6 +122,9 @@ struct RootView: View {
         }
         .sheet(isPresented: $showLendScan) { LendScanSheet() }
         .sheet(isPresented: $showLink) { ImportLinkSheet() }
+        .sheet(isPresented: $showTemplateExport) { ExportTemplateSheet(all: items, current: visibleItems) }
+        .sheet(isPresented: $showLabels) { LabelSheet(all: items, selected: selectedItems, current: visibleItems) }
+        .sheet(isPresented: $showInsurance) { InsuranceSheet(items: items) }
         .sheet(item: $loanTarget) { LoanSheet(item: $0) }
         .sheet(item: $coverTarget) { CoverPickerSheet(item: $0) }
         .sheet(item: $photoCoverTarget) { PhotoCaptureSheet(coverFor: $0) }
@@ -317,6 +323,9 @@ struct RootView: View {
                 Button("Als Tabelle exportieren (CSV) …") { export(json: false) }
                 Button("Als Webseite exportieren (HTML) …") { exportPublished(html: true) }
                 Button("Inventar als PDF exportieren …") { exportPublished(html: false) }
+                Button("Export mit Vorlage (Webseite, Tabelle, Text, eigene) …") { showTemplateExport = true }
+                Button("Inventar für die Versicherung (PDF) …") { showInsurance = true }
+                Button("Etiketten und Regalschilder drucken …") { showLabels = true }
                 Button("Importieren (Backup, Goodreads, Discogs) …") { showImporter = true }
                 Divider()
                 Button("Fehlende Cover und Daten suchen") { Task { await enrich() } }
@@ -407,6 +416,8 @@ struct RootView: View {
         case .valuable: base = owned.filter { ($0.valueMedian ?? 0) >= valuableThreshold }
         case .noValue: base = owned.filter { $0.valueMedian == nil }
         case .tag(let t): base = owned.filter { $0.tags.contains(t) }
+        case .series(let name): base = items.filter { SeriesInfo.same($0.series, name) && !$0.isSold && !$0.isBorrowed }
+        case .readStatus(let st): base = owned.filter { $0.status == st }
         case .stats, .recommendations, .sell: base = []
         }
         let q = query.trimmingCharacters(in: .whitespaces)
@@ -429,6 +440,8 @@ struct RootView: View {
         case .valuable: "Wertvoll"
         case .noValue: "Ohne Preis"
         case .tag(let t): t
+        case .series(let name): "Reihe: \(name)"
+        case .readStatus(let st): st == .backlog ? "Noch offen" : st == .inProgress ? "Gerade in Benutzung" : st == .done ? "Erledigt" : "Ohne Status"
         case .stats: "Statistik"
         }
     }

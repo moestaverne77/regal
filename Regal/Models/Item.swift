@@ -126,6 +126,13 @@ final class Item {
     var foundPrice: Double?            // zuletzt gesehener Preis auf der Fundstelle
     var foundPriceAt: Date?
     var ebayListingID: String?
+    // Reihe / Serie
+    var series: String = ""
+    var seriesNumber: Double?
+    // Lesen / Nutzung
+    var startedAt: Date?
+    var finishedAt: Date?
+    var review: String = ""
     @Attribute(.externalStorage) var coverData: Data?
 
     // Besitz
@@ -188,8 +195,35 @@ final class Item {
         genre.components(separatedBy: "/").first?.trimmingCharacters(in: .whitespaces) ?? ""
     }
 
+    /// Setzt den Status und trägt Beginn und Ende automatisch ein.
+    func apply(status new: ReadStatus) {
+        status = new
+        switch new {
+        case .none, .backlog:
+            startedAt = nil
+            finishedAt = nil
+        case .inProgress:
+            if startedAt == nil { startedAt = .now }
+            finishedAt = nil
+        case .done:
+            if finishedAt == nil { finishedAt = .now }
+        }
+    }
+
+    /// Sortierschlüssel für „Autor / Interpret“: bei Büchern und Filmen nach Nachname.
+    var creatorSortKey: String {
+        switch kind {
+        case .book, .dvd, .bluray: NameSort.key(creator)
+        default: NameSort.stripArticle(creator)
+        }
+    }
+    var seriesLabel: String {
+        guard !series.isEmpty else { return "" }
+        return seriesNumber.map { "\(series) \(NameSort.numberText($0))" } ?? series
+    }
+
     func matches(_ query: String) -> Bool {
-        ([title, creator, genre, barcode, publisher, location, tagsRaw]).contains { $0.localizedCaseInsensitiveContains(query) }
+        ([title, creator, genre, barcode, publisher, location, tagsRaw, series]).contains { $0.localizedCaseInsensitiveContains(query) }
     }
 
     /// Entwurf für einen Verkaufstext (eBay, Kleinanzeigen …).
@@ -268,13 +302,14 @@ final class ValueSnapshot {
 }
 
 enum SortKey: String, CaseIterable, Identifiable {
-    case addedAt, title, creator, year, value, manual
+    case addedAt, title, creator, series, year, value, manual
     var id: String { rawValue }
     var label: String {
         switch self {
         case .addedAt: "Zuletzt hinzugefügt"
         case .title: "Titel"
-        case .creator: "Autor / Interpret"
+        case .creator: "Autor / Interpret (Nachname)"
+        case .series: "Reihe und Band"
         case .year: "Jahr"
         case .value: "Wert"
         case .manual: "Eigene Reihenfolge"
@@ -284,7 +319,11 @@ enum SortKey: String, CaseIterable, Identifiable {
         switch self {
         case .addedAt: a.addedAt > b.addedAt
         case .title: a.title.localizedStandardCompare(b.title) == .orderedAscending
-        case .creator: a.creator.localizedStandardCompare(b.creator) == .orderedAscending
+        case .creator:
+            a.creatorSortKey.localizedStandardCompare(b.creatorSortKey) == .orderedSame
+                ? a.title.localizedStandardCompare(b.title) == .orderedAscending
+                : a.creatorSortKey.localizedStandardCompare(b.creatorSortKey) == .orderedAscending
+        case .series: SeriesInfo.inOrder(a, b)
         case .year: (a.year ?? 0) > (b.year ?? 0)
         case .value: (a.valueMedian ?? 0) > (b.valueMedian ?? 0)
         case .manual: a.manualOrder != b.manualOrder ? a.manualOrder < b.manualOrder : a.addedAt > b.addedAt

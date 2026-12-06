@@ -4,7 +4,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ExportDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.json, .commaSeparatedText, .html, .pdf] }
+    static var readableContentTypes: [UTType] { [.json, .commaSeparatedText, .html, .pdf, .plainText] }
     var data: Data
     init(data: Data) { self.data = data }
     init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
@@ -26,6 +26,7 @@ private struct BackupItem: Codable {
     var manualOrder: Double?
     var soldAt: Date?, soldPrice: Double?, soldTo: String?
     var sourceURL: String?, wishPrice: Double?
+    var series: String?, seriesNumber: Double?, startedAt: Date?, finishedAt: Date?, review: String?
     var isBorrowed: Bool?, borrowedFrom: String?, borrowedAt: Date?, borrowedDue: Date?
     var loans: [BackupLoan]
 }
@@ -42,6 +43,7 @@ enum Backup {
                        manualOrder: i.manualOrder,
                        soldAt: i.soldAt, soldPrice: i.soldPrice, soldTo: i.soldTo,
                        sourceURL: i.sourceURL, wishPrice: i.wishPrice,
+                       series: i.series, seriesNumber: i.seriesNumber, startedAt: i.startedAt, finishedAt: i.finishedAt, review: i.review,
                        isBorrowed: i.isBorrowed, borrowedFrom: i.borrowedFrom, borrowedAt: i.borrowedAt, borrowedDue: i.borrowedDue,
                        loans: i.loans.map { BackupLoan(uid: $0.uid, contactName: $0.contactName, contactID: $0.contactID,
                                                        lentAt: $0.lentAt, dueAt: $0.dueAt, returnedAt: $0.returnedAt) })
@@ -72,6 +74,8 @@ enum Backup {
             if let m = b.manualOrder { item.manualOrder = m }
             item.soldAt = b.soldAt; item.soldPrice = b.soldPrice; item.soldTo = b.soldTo ?? ""
             item.sourceURL = b.sourceURL ?? ""; item.wishPrice = b.wishPrice
+            item.series = b.series ?? ""; item.seriesNumber = b.seriesNumber
+            item.startedAt = b.startedAt; item.finishedAt = b.finishedAt; item.review = b.review ?? ""
             item.isBorrowed = b.isBorrowed ?? false; item.borrowedFrom = b.borrowedFrom ?? ""
             item.borrowedAt = b.borrowedAt; item.borrowedDue = b.borrowedDue
             context.insert(item)
@@ -95,7 +99,7 @@ enum CSV {
 
     static func export(_ items: [Item]) -> Data {
         let header = ["Title", "Creator", "Type", "Genre", "Publisher", "Barcode", "Year", "Pages", "Condition", "Location",
-                      "Tags", "PurchasePrice", "PurchaseDate", "Value", "Wishlist", "ForSale", "LentTo"]
+                      "Tags", "PurchasePrice", "PurchaseDate", "Value", "Wishlist", "ForSale", "LentTo", "Series", "SeriesNumber", "Rating", "Finished"]
         var lines = [header.joined(separator: ",")]
         for i in items {
             let row: [String] = [i.title, i.creator, i.kind.singular, i.genre, i.publisher, i.barcode,
@@ -103,7 +107,9 @@ enum CSV {
                                  i.tagsRaw, i.purchasePrice.map { String($0) } ?? "",
                                  i.purchaseDate?.formatted(.iso8601.year().month().day()) ?? "",
                                  i.valueMedian.map { String(format: "%.2f", $0) } ?? "", i.isWishlist ? "yes" : "",
-                                 i.forSale ? "yes" : "", i.activeLoan?.contactName ?? ""]
+                                 i.forSale ? "yes" : "", i.activeLoan?.contactName ?? "",
+                                 i.series, i.seriesNumber.map(NameSort.numberText) ?? "", i.rating > 0 ? String(i.rating) : "",
+                                 i.finishedAt?.formatted(.iso8601.year().month().day()) ?? ""]
             lines.append(row.map(escape).joined(separator: ","))
         }
         return Data(("\u{FEFF}" + lines.joined(separator: "\n")).utf8)   // BOM: Excel erkennt UTF-8
@@ -169,7 +175,14 @@ enum CSV {
             item.isWishlist = val(["wishlist"], row) == "yes" || val(["exclusive shelf"], row) == "to-read"
             item.forSale = val(["forsale"], row) == "yes"
             if let r = Int(val(["my rating"], row)), (1...5).contains(r) { item.rating = r }
-            if val(["exclusive shelf"], row) == "read" { item.status = .done }
+            if let r = Int(val(["rating"], row)), (1...5).contains(r), item.rating == 0 { item.rating = r }
+            if val(["exclusive shelf"], row) == "read" { item.apply(status: .done) }
+            item.series = val(["series"], row)
+            item.seriesNumber = Double(val(["seriesnumber"], row).replacingOccurrences(of: ",", with: "."))
+            if item.series.isEmpty, let found = SeriesInfo.parse(title: title) {   // Goodreads: „Titel (Reihe, #3)“
+                item.series = found.series
+                item.seriesNumber = found.number
+            }
             if let c = Condition.allCases.first(where: { $0.label == val(["condition"], row) }) { item.condition = c }
             context.insert(item)
             added += 1

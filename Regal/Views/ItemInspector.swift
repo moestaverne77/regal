@@ -32,6 +32,8 @@ struct ItemInspector: View {
     var onLend: () -> Void
     var onFindCover: () -> Void
     var onPhotoCover: () -> Void = {}
+    @Query private var allItems: [Item]
+    @State private var seriesMessage: String?
     @State private var isRefreshing = false
     @State private var valueError: String?
     @State private var dropError: String?
@@ -71,6 +73,62 @@ struct ItemInspector: View {
                 }
                 .disabled(URL(string: item.sourceURL)?.host == nil)
             }
+        }
+    }
+
+    private var seriesSection: some View {
+        Section("Reihe") {
+            TextField("Reihe", text: $item.series, prompt: Text("z. B. Scheibenwelt"))
+            TextField("Band", value: $item.seriesNumber, format: .number, prompt: Text("z. B. 3"))
+            HStack {
+                let names = SeriesInfo.names(in: allItems)
+                if !names.isEmpty {
+                    Menu("Vorhandene Reihe …", systemImage: "list.bullet") {
+                        ForEach(names, id: \.self) { name in Button(name) { item.series = name } }
+                    }
+                }
+                Button("Aus Titel erkennen", systemImage: "wand.and.stars") {
+                    if let found = SeriesInfo.parse(title: item.title) {
+                        item.series = found.series
+                        item.seriesNumber = found.number
+                        seriesMessage = nil
+                    } else {
+                        seriesMessage = "Im Titel steht kein „Band 3“, „Teil 2“ oder „#4“."
+                    }
+                }
+            }
+            if let seriesMessage { Text(seriesMessage).font(.caption).foregroundStyle(.secondary) }
+            if !item.series.isEmpty {
+                let info = SeriesInfo.summary(of: item.series, in: allItems)
+                if !info.owned.isEmpty {
+                    LabeledContent("Vorhanden", value: SeriesInfo.ranges(info.owned))
+                }
+                if !info.wished.isEmpty {
+                    LabeledContent("Auf der Wunschliste", value: SeriesInfo.ranges(info.wished))
+                }
+                if !info.missing.isEmpty {
+                    LabeledContent("Es fehlen") {
+                        Text(SeriesInfo.ranges(info.missing)).foregroundStyle(.orange)
+                    }
+                    Button("Fehlende Bände auf die Wunschliste", systemImage: "heart") { addMissing(info.missing) }
+                } else if info.highest > 0 {
+                    Label("Die Reihe ist bis Band \(info.highest) vollständig.", systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.green).font(.callout)
+                }
+            }
+        }
+    }
+
+    private func addMissing(_ numbers: [Int]) {
+        guard let context = item.modelContext else { return }
+        for n in numbers {
+            let wish = Item(title: "\(item.series) – Band \(n)", kind: item.kind)
+            wish.creator = item.creator
+            wish.publisher = item.publisher
+            wish.series = item.series
+            wish.seriesNumber = Double(n)
+            wish.isWishlist = true
+            context.insert(wish)
         }
     }
 
@@ -117,6 +175,8 @@ struct ItemInspector: View {
                 TextField("EAN / ISBN", text: $item.barcode)
             }
 
+            seriesSection
+
             if !item.summary.isEmpty {
                 Section("Beschreibung") {
                     Text(item.summary).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
@@ -141,10 +201,20 @@ struct ItemInspector: View {
 
             if item.isOwned {
                 Section(item.kind == .book ? "Lesen" : "Nutzung") {
-                    Picker("Status", selection: Binding(get: { item.status }, set: { item.status = $0 })) {
+                    Picker("Status", selection: Binding(get: { item.status }, set: { item.apply(status: $0) })) {
                         ForEach(ReadStatus.allCases) { Text($0.label(for: item.kind)).tag($0) }
                     }
+                    if item.startedAt != nil {
+                        DatePicker("Begonnen am", selection: Binding(get: { item.startedAt ?? .now }, set: { item.startedAt = $0 }),
+                                   displayedComponents: .date)
+                    }
+                    if item.finishedAt != nil {
+                        DatePicker("Beendet am", selection: Binding(get: { item.finishedAt ?? .now }, set: { item.finishedAt = $0 }),
+                                   displayedComponents: .date)
+                    }
                     LabeledContent("Bewertung") { RatingView(rating: $item.rating) }
+                    TextField("Kurzkritik", text: $item.review, prompt: Text("Was fandest du?"), axis: .vertical)
+                        .lineLimit(2...6)
                 }
             }
 

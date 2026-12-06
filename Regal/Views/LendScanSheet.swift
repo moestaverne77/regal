@@ -81,7 +81,7 @@ struct LendScanSheet: View {
     private func add(_ text: String, ok: Bool) { log.insert(Line(text: text, ok: ok), at: 0) }
 
     private func handle(_ code: String) {
-        guard let item = items.first(where: { $0.barcode == code && $0.isOwned }) else {
+        guard let item = items.first(where: { ($0.barcode == code || $0.uid == code) && $0.isOwned }) else {
             add("Nicht im Regal: \(code)", ok: false); return
         }
         switch mode {

@@ -82,6 +82,8 @@ weil der Build sonst ohne bezahltes Entwicklerkonto scheitert.
 - **Eigene Regale**: Seitenleiste › Eigene Regale › „Neues Regal …“ mit Regeln (Genre, Wert, Bewertung …).
 - **Ausgeliehen**: Bücher, die du dir von anderen geliehen hast, mit Rückgabe-Erinnerung.
 - **Backup** in einen Ordner deiner Wahl (täglich), Export als **Webseite (HTML)** und **PDF-Inventar**.
+- **Reihen und Bände** mit Hinweis auf fehlende Bände, **Sortierung nach Nachname**, Lese-/Spielstatus mit Datum und Kurzkritik.
+- **Export-Vorlagen** (Webseite, Tabelle, Markdown, eigene Vorlagen mit Platzhaltern), **Etiketten und Regalschilder** (QR-Code oder Strichcode) und ein **Versicherungs-Inventar** als PDF.
 - **Empfehlungen** aus Lieblingsautoren/-interpreten und Genres.
 - **iPhone-Scanner**: Ziel `RegalScanner` (iOS 17) – Strichcodes per Kamera des iPhones, Kopplung über sechsstelligen Code.
 - **Eigenes Cover**: Bild auf die geöffnete Informationsleiste (oder den Cover-Dialog) ziehen.

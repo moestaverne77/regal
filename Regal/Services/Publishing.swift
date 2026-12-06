@@ -3,12 +3,12 @@ import Foundation
 
 /// Webseite und PDF-Inventar – zum Teilen, Ausdrucken oder als Nachweis für die Versicherung.
 enum Publishing {
-    private static func esc(_ s: String) -> String {
+    static func esc(_ s: String) -> String {
         s.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
             .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;")
     }
 
-    private static func thumbnail(_ data: Data?) -> String? {
+    static func thumbnail(_ data: Data?) -> String? {
         guard let data, let image = NSImage(data: data), image.size.width > 0 else { return nil }
         let height: CGFloat = 240
         let size = NSSize(width: image.size.width / image.size.height * height, height: height)
