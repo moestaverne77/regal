@@ -39,6 +39,11 @@ struct SettingsView: View {
         }
     }
 
+    private static func daysLabel(_ days: Int) -> String {
+        if days == 1 { return String(localized: "1 Tag") }
+        return String(localized: "\(days) Tage")
+    }
+
     var body: some View {
         Form {
             if !Support.links.isEmpty {
@@ -159,8 +164,8 @@ struct SettingsView: View {
                         ForEach([5, 15, 30, 50, 100, 200], id: \.self) { Text("\($0) Artikel").tag($0) }
                     }
                     Picker("Nur Preise älter als", selection: $refreshDays) {
-                        ForEach([1, 3, 7, 14, 30], id: \.self) { d in
-                            Text(d == 1 ? String(localized: "1 Tag") : String(localized: "\(d) Tage")).tag(d)
+                        ForEach([1, 3, 7, 14, 30], id: \.self) { (d: Int) in
+                            Text(Self.daysLabel(d)).tag(d)
                         }
                     }
                 }
