@@ -49,6 +49,7 @@ struct RootView: View {
     @State private var infoMessage: String?
     @State private var workStatus: String?
     private let work = WorkTracker.shared
+    @State private var reorderCoordinator = ReorderCoordinator()
 
     var body: some View {
         NavigationSplitView {
@@ -79,6 +80,9 @@ struct RootView: View {
                 .navigationTitle(title)
                 .navigationSubtitle(workStatus ?? subtitle)
         }
+        .onAppear { reorderCoordinator.enabled = sortKey == .manual; reorderCoordinator.commit = { uids, tid in
+            if let t = items.first(where: { $0.uid == tid }) { reorder(uids, onto: t) } } }
+        .onChange(of: sortKey) { _, k in reorderCoordinator.enabled = k == .manual; reorderCoordinator.reset() }
         .searchable(text: $query, prompt: "Regal durchsuchen")
         .inspector(isPresented: $showInspector) {
             Group {
@@ -226,21 +230,21 @@ struct RootView: View {
     @ViewBuilder private var shelfContent: some View {
         shelfLayout
             // Beim Tippen in der Suche gleiten Artikel weich an ihren neuen Platz, statt umzuspringen.
-            .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: visibleItems.map(\.uid))
+            .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: shelfItems.map(\.uid))
     }
 
     @ViewBuilder private var shelfLayout: some View {
             switch layout {
             case .shelf, .shelf3D:
-                ShelfGrid(items: visibleItems, selection: $selection, onOpenBook: openBook,
+                ShelfGrid(items: shelfItems, selection: $selection, onOpenBook: openBook,
                           onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTargets = $0 },
                           perspective: layout == .shelf3D, scrollRequest: scrollRequest,
-                          onReorder: sortKey == .manual ? reorder : nil)
+                          reorder: reorderCoordinator)
             case .spines:
-                SpineShelfView(items: visibleItems, selection: $selection, onOpenBook: openBook,
+                SpineShelfView(items: shelfItems, selection: $selection, onOpenBook: openBook,
                                onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 },
                                onDelete: { deleteTargets = $0 }, scrollRequest: scrollRequest,
-                               onReorder: sortKey == .manual ? reorder : nil)
+                               reorder: reorderCoordinator)
             case .table:
                 ItemTable(items: visibleItems, selection: $selection, onOpenBook: openBook,
                           onLend: { loanTarget = $0 }, onFindCover: { coverTarget = $0 }, onDelete: { deleteTargets = $0 })
@@ -350,6 +354,14 @@ struct RootView: View {
     private func openBook(_ item: Item, _ startX: CGFloat) {   // startX wird nicht mehr gebraucht, die Regalposition kommt aus ItemFrames
         selection = [item.id]
         withAnimation(.easeOut(duration: 0.2)) { viewer = BookViewerRequest(item: item) }
+    }
+
+    /// Anzeigereihenfolge: Während des Ziehens schon mit dem neuen Platz des gezogenen Artikels.
+    private var shelfItems: [Item] {
+        let list = visibleItems
+        guard sortKey == .manual, let t = reorderCoordinator.target,
+              let moved = ManualOrder.moved(list, uids: reorderCoordinator.dragging, onto: t) else { return list }
+        return moved
     }
 
     /// Eigene Reihenfolge: Die gezogenen Artikel nehmen den Platz des Ziels ein, die übrigen rücken nach.
