@@ -196,7 +196,7 @@ struct SpineShelfView: View {
             .dropDestination(for: String.self) { payloads, _ in
                 reorder?.drop(onto: item, payloads: payloads) ?? false
             } isTargeted: { reorder?.hover(item, targeted: $0) }
-            .opacity(reorder.map { $0.target != nil && $0.dragging.contains(item.uid) } == true ? 0.4 : 1)
+            .opacity(reorder.map { $0.order != nil && $0.dragging.contains(item.uid) } == true ? 0.4 : 1)
             .contextMenu {
                 ItemContextMenu(targets: selection.contains(item.id) ? selectedItems : [item],
                                 onLend: onLend, onFindCover: onFindCover, onDelete: onDelete)

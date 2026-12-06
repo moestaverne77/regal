@@ -80,8 +80,8 @@ struct RootView: View {
                 .navigationTitle(title)
                 .navigationSubtitle(workStatus ?? subtitle)
         }
-        .onAppear { reorderCoordinator.enabled = sortKey == .manual; reorderCoordinator.commit = { uids, tid in
-            if let t = items.first(where: { $0.uid == tid }) { reorder(uids, onto: t) } } }
+        .onAppear { reorderCoordinator.enabled = sortKey == .manual; reorderCoordinator.base = { visibleItems }
+            reorderCoordinator.commit = { commitOrder($0) } }
         .onChange(of: sortKey) { _, k in reorderCoordinator.enabled = k == .manual; reorderCoordinator.reset() }
         .searchable(text: $query, prompt: "Regal durchsuchen")
         .inspector(isPresented: $showInspector) {
@@ -358,31 +358,23 @@ struct RootView: View {
 
     /// Anzeigereihenfolge: Während des Ziehens schon mit dem neuen Platz des gezogenen Artikels.
     private var shelfItems: [Item] {
-        let list = visibleItems
-        guard sortKey == .manual, let t = reorderCoordinator.target,
-              let moved = ManualOrder.moved(list, uids: reorderCoordinator.dragging, onto: t) else { return list }
-        return moved
+        sortKey == .manual ? reorderCoordinator.displayed() : visibleItems
     }
 
-    /// Eigene Reihenfolge: Die gezogenen Artikel nehmen den Platz des Ziels ein, die übrigen rücken nach.
-    private func reorder(_ uids: [String], onto target: Item) {
+    /// Eigene Reihenfolge speichern: Die Artikel der Ansicht verteilen sich neu auf ihre bisherigen Plätze.
+    private func commitOrder(_ order: [String]) {
         guard sortKey == .manual else { return }
-        let ids = Set(uids)
         let list = visibleItems
-        let moving = list.filter { ids.contains($0.uid) }
-        guard let first = moving.first, !ids.contains(target.uid),
-              let from = list.firstIndex(where: { $0.uid == first.uid }),
-              let to = list.firstIndex(where: { $0.uid == target.uid }) else { return }
         // Eindeutige Plätze sicherstellen (ältere Artikel haben noch keine Reihenfolge).
         let global = items.sorted(by: SortKey.manual.areInIncreasingOrder)
         if Set(global.map(\.manualOrder)).count != global.count {
             for (i, it) in global.enumerated() { it.manualOrder = Double(i) }
         }
         let slots = list.map(\.manualOrder).sorted()
-        var order = list.filter { !ids.contains($0.uid) }
-        guard let ti = order.firstIndex(where: { $0.uid == target.uid }) else { return }
-        order.insert(contentsOf: moving, at: from < to ? ti + 1 : ti)
-        for (it, slot) in zip(order, slots) { it.manualOrder = slot }
+        let byID = Dictionary(list.map { ($0.uid, $0) }, uniquingKeysWith: { a, _ in a })
+        let arranged = order.compactMap { byID[$0] }
+        guard arranged.count == list.count else { return }
+        for (it, slot) in zip(arranged, slots) { it.manualOrder = slot }
         try? context.save()
     }
 

@@ -1,3 +1,4 @@
+import AppKit
 import Observation
 import SwiftUI
 
@@ -22,40 +23,57 @@ enum ManualOrder {
 final class ReorderCoordinator {
     var enabled = false
     private(set) var dragging: Set<String> = []
-    private(set) var target: String?
-    var commit: ([String], String) -> Void = { _, _ in }
-    private var clearTask: Task<Void, Never>?
+    /// Reihenfolge (uids), die gerade als Vorschau gezeigt wird; nil = keine Vorschau.
+    private(set) var order: [String]?
+    /// Aktuelle Basisliste in gespeicherter Reihenfolge (setzt RootView).
+    var base: () -> [Item] = { [] }
+    /// Speichert die endgültige Reihenfolge.
+    var commit: ([String]) -> Void = { _ in }
+    private var watcher: Task<Void, Never>?
+
+    /// Basisliste mit der Vorschau-Reihenfolge.
+    func displayed() -> [Item] {
+        let list = base()
+        guard let order else { return list }
+        let byID = Dictionary(list.map { ($0.uid, $0) }, uniquingKeysWith: { a, _ in a })
+        let arranged = order.compactMap { byID[$0] }
+        return arranged.count == list.count ? arranged : list
+    }
 
     func begin(_ uids: [String]) {
         guard enabled else { return }
-        clearTask?.cancel()
-        dragging = Set(uids); target = nil
-    }
-
-    func hover(_ item: Item, targeted: Bool) {
-        guard enabled, !dragging.isEmpty else { return }
-        clearTask?.cancel()
-        if targeted {
-            if !dragging.contains(item.uid), target != item.uid { target = item.uid }
-        } else {
-            // Kurz warten: beim Wechsel zwischen zwei Artikeln kommt „raus“ vor „rein“.
-            clearTask = Task { [weak self] in
-                try? await Task.sleep(for: .milliseconds(350))
-                if !Task.isCancelled { self?.reset() }
-            }
+        dragging = Set(uids); order = nil
+        watcher?.cancel()
+        // Es gibt kein „Ziehen abgebrochen“-Signal: Maustaste losgelassen und nichts abgelegt → Vorschau zurücknehmen.
+        watcher = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(300))
+            while !Task.isCancelled, NSEvent.pressedMouseButtons & 1 != 0 { try? await Task.sleep(for: .milliseconds(120)) }
+            try? await Task.sleep(for: .milliseconds(300))
+            if !Task.isCancelled { self?.reset() }
         }
     }
 
-    /// Ablegen auf einem Artikel (auch auf der Lücke des gezogenen Artikels selbst).
+    /// Der gezogene Artikel schwebt über `item`: Vorschau neu berechnen (relativ zur aktuellen Anzeige).
+    func hover(_ item: Item, targeted: Bool) {
+        guard enabled, targeted, !dragging.isEmpty, !dragging.contains(item.uid),
+              let moved = ManualOrder.moved(displayed(), uids: dragging, onto: item.uid) else { return }
+        let new = moved.map(\.uid)
+        if new != order { order = new }
+    }
+
+    /// Ablegen: die gezeigte Vorschau wird zur gespeicherten Reihenfolge.
     func drop(onto item: Item, payloads: [String]) -> Bool {
         guard enabled else { return false }
-        let uids = dragging.isEmpty ? ItemDrag.uids(from: payloads) : Array(dragging)
-        let t = dragging.contains(item.uid) ? target : item.uid
+        var final = order
+        if final == nil {
+            let uids = dragging.isEmpty ? Set(ItemDrag.uids(from: payloads)) : dragging
+            final = ManualOrder.moved(base(), uids: uids, onto: item.uid)?.map(\.uid)
+        }
         reset()
-        guard let t, !uids.isEmpty else { return false }
-        commit(uids, t)
+        guard let final else { return false }
+        commit(final)
         return true
     }
 
-    func reset() { clearTask?.cancel(); dragging = []; target = nil }
+    func reset() { watcher?.cancel(); dragging = []; order = nil }
 }
