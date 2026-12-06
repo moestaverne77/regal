@@ -34,7 +34,7 @@ rm -rf build/Build/Products/Release
 if [[ -n "$TEAM_ID" ]]; then
   echo "Signiere mit Developer ID (Team $TEAM_ID) …"
   SIGN_ARGS=(CODE_SIGN_STYLE=Manual "CODE_SIGN_IDENTITY=Developer ID Application" "DEVELOPMENT_TEAM=$TEAM_ID" \
-             OTHER_CODE_SIGN_FLAGS=--timestamp ENABLE_HARDENED_RUNTIME=YES)
+             OTHER_CODE_SIGN_FLAGS=--timestamp ENABLE_HARDENED_RUNTIME=YES CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO)
 else
   echo "Keine Team-ID gefunden – ad-hoc signiert, nicht notarisiert."
   SIGN_ARGS=(CODE_SIGN_IDENTITY="-")
