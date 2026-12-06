@@ -516,8 +516,11 @@ struct RootView: View {
             if !onlyStale { infoMessage = ValueError.notConfigured.errorDescription }
             return
         }
-        let cutoff = Date.now.addingTimeInterval(-7 * 86_400)
-        let todo = items.filter { $0.isOwned && (!onlyStale || ($0.valueUpdatedAt ?? .distantPast) < cutoff) }
-        await work.refreshValues(Array(todo.prefix(onlyStale ? 15 : 200)))
+        let defaults = UserDefaults.standard
+        let days = max(1, defaults.object(forKey: "autoRefreshDays") as? Int ?? 7)
+        let batch = max(1, defaults.object(forKey: "autoRefreshBatch") as? Int ?? 15)
+        let cutoff = Date.now.addingTimeInterval(-Double(days) * 86_400)
+        let todo = items.filter { $0.isOwned && !$0.hasManualValue && (!onlyStale || ($0.valueUpdatedAt ?? .distantPast) < cutoff) }
+        await work.refreshValues(Array(todo.prefix(onlyStale ? batch : 200)))
     }
 }

@@ -8,6 +8,11 @@ T = {
 2539:"Marked for sale ({})",
 }
 EXTRA = {
+    "Pro Start höchstens": "Per launch, up to",
+    "Nur Preise älter als": "Only prices older than",
+    "1 Tag": "1 day",
+    "{} Tage": "{} days",
+    "Regal fragt eBay und Discogs mit Pausen ab, damit die Dienste nicht sperren. Bei größeren Mengen dauert der Start länger. Alle auf einmal: Mehr › Alle Preise aktualisieren. Eigene Werte werden übersprungen.": "Regal queries eBay and Discogs with pauses so the services do not block it. Larger batches make launch take longer. To update everything at once, use More › Update all prices. Your own values are skipped.",
     "Eigener Wert": "Your own value",
     "Eigenen Wert entfernen": "Remove own value",
     "z. B. 12,50 €": "e.g. €12.50",

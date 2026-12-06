@@ -16,6 +16,8 @@ struct SettingsView: View {
     @State private var twitchSecret = ""
     @AppStorage("ebayMarketplace") private var marketplace = "EBAY_DE"
     @AppStorage("autoRefreshValues") private var autoRefresh = true
+    @AppStorage("autoRefreshBatch") private var refreshBatch = 15
+    @AppStorage("autoRefreshDays") private var refreshDays = 7
     @AppStorage("iCloudSync") private var iCloudSync = false
     @AppStorage("autoBackup") private var autoBackup = true
     @AppStorage("autoUpdateCheck") private var autoUpdateCheck = true
@@ -152,6 +154,18 @@ struct SettingsView: View {
             }
             Section("Preise") {
                 Toggle("Preise beim Start automatisch auffrischen", isOn: $autoRefresh)
+                if autoRefresh {
+                    Picker("Pro Start höchstens", selection: $refreshBatch) {
+                        ForEach([5, 15, 30, 50, 100, 200], id: \.self) { Text("\($0) Artikel").tag($0) }
+                    }
+                    Picker("Nur Preise älter als", selection: $refreshDays) {
+                        ForEach([1, 3, 7, 14, 30], id: \.self) { d in
+                            Text(d == 1 ? String(localized: "1 Tag") : String(localized: "\(d) Tage")).tag(d)
+                        }
+                    }
+                }
+            } footer: {
+                Text("Regal fragt eBay und Discogs mit Pausen ab, damit die Dienste nicht sperren. Bei größeren Mengen dauert der Start länger. Alle auf einmal: Mehr › Alle Preise aktualisieren. Eigene Werte werden übersprungen.")
             }
             Section {
                 Toggle("Täglich automatisch sichern", isOn: $autoBackup)
