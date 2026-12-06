@@ -8,11 +8,13 @@ import AppKit
 typealias PlatformImage = NSImage
 typealias PlatformColor = NSColor
 typealias PlatformFont = NSFont
+typealias PlatformStringDrawingOptions = NSString.DrawingOptions
 #else
 import UIKit
 typealias PlatformImage = UIImage
 typealias PlatformColor = UIColor
 typealias PlatformFont = UIFont
+typealias PlatformStringDrawingOptions = NSStringDrawingOptions
 #endif
 
 extension Image {
@@ -49,7 +51,7 @@ enum Clipboard {
 /// Auf iOS zeichnet UIKit mit dem Ursprung oben links; die Hilfen spiegeln deshalb pro Aufruf um die Mitte des Rechtecks.
 enum PDFDraw {
     static func text(_ string: NSAttributedString, in rect: CGRect, ctx: CGContext) {
-        let options: NSString.DrawingOptions = [.usesLineFragmentOrigin, .truncatesLastVisibleLine]
+        let options: PlatformStringDrawingOptions = [.usesLineFragmentOrigin, .truncatesLastVisibleLine]
         #if canImport(AppKit)
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
