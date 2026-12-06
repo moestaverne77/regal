@@ -14,6 +14,13 @@ command -v xcodegen >/dev/null || { echo "xcodegen fehlt: brew install xcodegen"
 if [[ -n "$(git status --porcelain)" ]]; then echo "Es gibt ungesicherte Änderungen. Erst committen:"; git status --short; exit 1; fi
 git pull --ff-only
 
+# Nummer schon vergeben? Dann gäbe es kein Update (und gh würde erst nach dem Bauen scheitern).
+git fetch --tags -q
+if gh release view "v$VERSION" >/dev/null 2>&1 || git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+  echo "Version $VERSION gibt es schon. Bereits vergeben:"; git tag | sort -V | tail -3
+  echo "Nimm eine höhere Nummer, z. B. $(echo "$VERSION" | awk -F. '{print $1"."$2"."$3+1}')"; exit 1
+fi
+
 # Build-Nummer hochzählen, Version setzen
 BUILD=$(( $(grep -E 'CURRENT_PROJECT_VERSION' project.yml | head -1 | grep -oE '[0-9]+') + 1 ))
 sed -i '' -E "s/(MARKETING_VERSION: )\"[^\"]*\"/\1\"$VERSION\"/; s/(CURRENT_PROJECT_VERSION: )\"[^\"]*\"/\1\"$BUILD\"/" project.yml
