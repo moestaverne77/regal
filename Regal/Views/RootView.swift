@@ -168,7 +168,7 @@ struct RootView: View {
         .alert(updater.message?.title ?? "", isPresented: Binding(get: { updater.message != nil }, set: { if !$0 { updater.message = nil } }),
                presenting: updater.message) { message in
             if let url = message.downloadURL {
-                Button("Herunterladen") { NSWorkspace.shared.open(url) }
+                Button("Herunterladen") { Platform.open(url) }
                 Button("Später", role: .cancel) {}
             } else {
                 Button("OK") {}

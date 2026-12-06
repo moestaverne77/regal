@@ -123,7 +123,7 @@ struct LabelSheet: View {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("Regal-Etiketten.pdf")
         do {
             try makePDF().write(to: url, options: .atomic)
-            NSWorkspace.shared.open(url)
+            Platform.open(url)
         } catch { message = error.localizedDescription }
     }
 }

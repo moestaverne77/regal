@@ -166,7 +166,7 @@ final class ScannerModel: NSObject, ObservableObject, AVCaptureVideoDataOutputSa
             guard !isRepeat else { return }
             lastContinuousCode = code
             lastEvent = ScanEvent(code: code)
-            NSSound(named: "Pop")?.play()
+            Platform.playPop()
             NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
             return
         }

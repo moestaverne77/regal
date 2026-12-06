@@ -1,3 +1,4 @@
+import ImageIO
 import SwiftUI
 
 // Kleine Schicht, die macOS (AppKit) und iOS/iPadOS (UIKit) vereinheitlicht.
@@ -101,6 +102,76 @@ enum ImageTools {
         return UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: quality) { _ in
             image.draw(in: CGRect(origin: .zero, size: size))
         }
+        #endif
+    }
+}
+
+extension ImageTools {
+    /// Pixelgröße aus den Bilddaten (ohne AppKit/UIKit); nil, wenn es kein lesbares Bild ist.
+    static func pixelSize(_ data: Data) -> CGSize? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let w = props[kCGImagePropertyPixelWidth] as? Int,
+              let h = props[kCGImagePropertyPixelHeight] as? Int, w > 0, h > 0 else { return nil }
+        return CGSize(width: w, height: h)
+    }
+
+    /// Pixelgröße eines geladenen Bildes.
+    static func pixelSize(of image: PlatformImage) -> CGSize? {
+        #if canImport(AppKit)
+        guard let rep = image.representations.first else { return nil }
+        let w = rep.pixelsWide > 0 ? CGFloat(rep.pixelsWide) : image.size.width
+        let h = rep.pixelsHigh > 0 ? CGFloat(rep.pixelsHigh) : image.size.height
+        return CGSize(width: w, height: h)
+        #else
+        return CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
+        #endif
+    }
+
+    /// Bild auf die Größe `size` (Pixel) bringen und als Daten liefern (TIFF auf dem Mac, PNG auf iOS).
+    static func resizedData(_ image: PlatformImage, to size: CGSize) -> Data? {
+        #if canImport(AppKit)
+        let out = NSImage(size: size)
+        out.lockFocus()
+        image.draw(in: NSRect(origin: .zero, size: size))
+        out.unlockFocus()
+        return out.tiffRepresentation
+        #else
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: format).pngData { _ in
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }
+        #endif
+    }
+
+    /// Bild aus der Zwischenablage als PNG.
+    static func clipboardPNG() -> Data? {
+        #if canImport(AppKit)
+        guard let image = NSImage(pasteboard: .general), let tiff = image.tiffRepresentation else { return nil }
+        return NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])
+        #else
+        return UIPasteboard.general.image?.pngData()
+        #endif
+    }
+}
+
+enum Platform {
+    /// Öffnet eine Adresse im Standardprogramm (Browser, Systemeinstellungen …).
+    static func open(_ url: URL) {
+        #if canImport(AppKit)
+        NSWorkspace.shared.open(url)
+        #else
+        UIApplication.shared.open(url)
+        #endif
+    }
+
+    /// Kurzer Bestätigungston (nur Mac; auf iOS stattdessen Haptik).
+    static func playPop() {
+        #if canImport(AppKit)
+        NSSound(named: "Pop")?.play()
+        #else
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
         #endif
     }
 }

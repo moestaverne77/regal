@@ -196,7 +196,7 @@ final class PhotoCaptureModel: NSObject, ObservableObject, AVCaptureVideoDataOut
         Task { @MainActor in
             if let produced {
                 self.result = produced
-                NSSound(named: "Pop")?.play()
+                Platform.playPop()
                 NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
             } else { self.active.value = true }
         }
@@ -213,7 +213,7 @@ final class PhotoCaptureModel: NSObject, ObservableObject, AVCaptureVideoDataOut
             await MainActor.run {
                 if let produced {
                     self.result = produced
-                    NSSound(named: "Pop")?.play()
+                    Platform.playPop()
                 } else { self.rearm() }
             }
         }

@@ -69,8 +69,7 @@ struct CoverFinder {
 
     func download(_ url: URL, source: String) async -> CoverCandidate? {
         guard let data = await lookup.coverData(from: url),
-              let rep = NSImage(data: data)?.representations.first else { return nil }
-        let size = CGSize(width: rep.pixelsWide, height: rep.pixelsHigh)
+              let size = ImageTools.pixelSize(data) else { return nil }
         guard min(size.width, size.height) >= 90 else { return nil }
         return CoverCandidate(source: source, data: data, size: size)
     }

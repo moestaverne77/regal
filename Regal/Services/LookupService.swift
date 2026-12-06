@@ -96,7 +96,7 @@ struct LookupService {
         }
         guard let (data, resp) = try? await Self.session.data(for: request),
               (resp as? HTTPURLResponse)?.statusCode == 200,
-              NSImage(data: data) != nil else { return nil }
+              ImageTools.pixelSize(data) != nil else { return nil }
         return CoverImage.optimized(data)
     }
 

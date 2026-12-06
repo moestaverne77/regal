@@ -24,7 +24,7 @@ final class DonationPrompt: ObservableObject {
 
     func donate() {
         pending = false
-        if let url = Support.donateURL { NSWorkspace.shared.open(url) }
+        if let url = Support.donateURL { Platform.open(url) }
     }
     func later() { pending = false }
     func neverAgain() { pending = false; UserDefaults.standard.set(true, forKey: mutedKey) }

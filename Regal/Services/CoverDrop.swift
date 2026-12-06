@@ -29,7 +29,7 @@ struct CoverDropModifier: ViewModifier {
         // 1. Bilddaten direkt (Finder, Vorschau, Safari liefern meist PNG/JPEG/TIFF)
         if let id = p.registeredTypeIdentifiers.first(where: { UTType($0)?.conforms(to: .image) == true }) {
             p.loadDataRepresentation(forTypeIdentifier: id) { data, _ in
-                let png = data.flatMap { NSImage(data: $0) }.flatMap(Self.png)
+                let png = data.flatMap { PlatformImage(data: $0) }.flatMap(Self.png)
                 DispatchQueue.main.async { png.map(onCover) ?? onFail(String(localized: "Das Bild konnte nicht gelesen werden.")) }
             }
             return true
@@ -46,7 +46,7 @@ struct CoverDropModifier: ViewModifier {
                             if granted { url.stopAccessingSecurityScopedResource() }
                         } else if let (d, _) = try? await URLSession.shared.data(from: url) { data = d }
                     }
-                    let png = data.flatMap { NSImage(data: $0) }.flatMap(Self.png)
+                    let png = data.flatMap { PlatformImage(data: $0) }.flatMap(Self.png)
                     await MainActor.run { png.map(onCover) ?? onFail(String(localized: "Hier liegt kein lesbares Bild.")) }
                 }
             }
@@ -57,19 +57,14 @@ struct CoverDropModifier: ViewModifier {
     }
 
     /// Komprimiertes JPEG, höchstens 640 Pixel an der langen Seite.
-    static func png(_ image: NSImage) -> Data? {
-        guard let rep = image.representations.first else { return nil }
-        let w = CGFloat(rep.pixelsWide > 0 ? rep.pixelsWide : Int(image.size.width))
-        let h = CGFloat(rep.pixelsHigh > 0 ? rep.pixelsHigh : Int(image.size.height))
+    static func png(_ image: PlatformImage) -> Data? {
+        guard let pixels = ImageTools.pixelSize(of: image) else { return nil }
+        let w = pixels.width, h = pixels.height
         guard w > 8, h > 8 else { return nil }
         let scale = min(1, 1400 / max(w, h))
-        let size = NSSize(width: (w * scale).rounded(), height: (h * scale).rounded())
-        let out = NSImage(size: size)
-        out.lockFocus()
-        image.draw(in: NSRect(origin: .zero, size: size))
-        out.unlockFocus()
-        guard let tiff = out.tiffRepresentation else { return nil }
-        return CoverImage.compress(tiff)
+        let size = CGSize(width: (w * scale).rounded(), height: (h * scale).rounded())
+        guard let data = ImageTools.resizedData(image, to: size) else { return nil }
+        return CoverImage.compress(data)
     }
 }
 

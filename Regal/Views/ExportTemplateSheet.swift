@@ -174,7 +174,7 @@ struct ExportTemplateSheet: View {
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("Regal-Vorschau.\(t.ext)")
             do {
                 try data.write(to: url, options: .atomic)
-                NSWorkspace.shared.open(url)
+                Platform.open(url)
             } catch { message = error.localizedDescription }
         } else {
             document = ExportDocument(data: data)

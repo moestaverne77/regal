@@ -112,18 +112,17 @@ struct CoverPickerSheet: View {
     }
 
     private func addOwn(_ data: Data) {
-        guard let image = NSImage(data: data), let rep = image.representations.first else {
+        guard let pixels = ImageTools.pixelSize(data) else {
             message = String(localized: "Das ist kein lesbares Bild."); return
         }
         let c = CoverCandidate(source: String(localized: "Eigenes Bild"), data: CoverImage.optimized(data),
-                               size: CGSize(width: rep.pixelsWide, height: rep.pixelsHigh))
+                               size: pixels)
         candidates.insert(c, at: 0)
         chosen = c.id
     }
 
     private func pasteFromClipboard() {
-        guard let image = NSImage(pasteboard: .general), let tiff = image.tiffRepresentation,
-              let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) else {
+        guard let png = ImageTools.clipboardPNG() else {
             message = String(localized: "In der Zwischenablage liegt kein Bild."); return
         }
         addOwn(png)
@@ -133,7 +132,7 @@ struct CoverPickerSheet: View {
         var c = URLComponents(string: base)!
         c.queryItems = extra.map { URLQueryItem(name: $0.key, value: $0.value) }
             + [URLQueryItem(name: queryKey, value: term + String(localized: " Cover"))]
-        if let url = c.url { NSWorkspace.shared.open(url) }
+        if let url = c.url { Platform.open(url) }
         message = String(localized: "Bild im Browser kopieren (Rechtsklick › Bild kopieren) und hier auf „Einfügen“ klicken.")
     }
 }
