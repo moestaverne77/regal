@@ -205,9 +205,12 @@ struct ListingSheet: View {
                 }
             }
         } else {
-            TextField("Postleitzahl (nur beim ersten Mal nötig)", text: $postalCode)
+            TextField("Postleitzahl", text: $postalCode, prompt: Text("z. B. 01067"))
+            Text("Von hier aus verschickst du. eBay verlangt sie einmalig als Standort; Regal merkt sie sich.")
+                .font(.caption).foregroundStyle(.secondary)
             Button("Bei eBay einstellen", systemImage: "cart") { confirmEbay = true }
-                .disabled(busy || price <= 0)
+                .disabled(busy || price <= 0 || postalCode.trimmingCharacters(in: .whitespaces).isEmpty)
+            if price <= 0 { Text("Trag oben einen Preis ein, dann wird der Knopf aktiv.").font(.caption).foregroundStyle(.orange) }
             Button("eBay-Verbindung trennen") { EbayListing.disconnect(); status = "Getrennt."; error = nil }
                 .buttonStyle(.link).font(.caption)
         }
