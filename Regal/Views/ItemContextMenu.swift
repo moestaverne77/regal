@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// Kontextmenü für einen oder mehrere Artikel (Regal und Liste).
@@ -17,6 +18,11 @@ struct ItemContextMenu: View {
                 Button("Als zurückgegeben markieren", systemImage: "arrow.uturn.backward") { item.activeLoan?.markReturned() }
             }
             Button("Cover suchen …", systemImage: "photo.badge.magnifyingglass") { onFindCover(item) }
+            Menu("Online suchen", systemImage: "globe") {
+                ForEach(SellLinks.all(for: item)) { link in
+                    Button(link.name, systemImage: link.symbol) { NSWorkspace.shared.open(link.url) }
+                }
+            }
         } else {
             Button("Fehlende Cover automatisch suchen", systemImage: "photo.badge.magnifyingglass") {
                 Task { _ = await WorkTracker.shared.enrich(targets) }
