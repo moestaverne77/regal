@@ -19,7 +19,7 @@ struct ItemContextMenu: View {
             Button("Cover suchen …", systemImage: "photo.badge.magnifyingglass") { onFindCover(item) }
         } else {
             Button("Fehlende Cover automatisch suchen", systemImage: "photo.badge.magnifyingglass") {
-                Task { _ = await Enrichment.run(targets) { _, _ in } }
+                Task { _ = await WorkTracker.shared.enrich(targets) }
             }
         }
         Menu("Typ ändern", systemImage: "square.grid.2x2") {
@@ -35,7 +35,7 @@ struct ItemContextMenu: View {
             targets.forEach { $0.isWishlist = target }
         }
         Button("Wert aktualisieren", systemImage: "eurosign.circle") {
-            Task { for t in targets { _ = await t.refreshValue() } }
+            Task { await WorkTracker.shared.refreshValues(targets) }
         }
         Divider()
         Button(targets.count > 1 ? "\(targets.count) Artikel entfernen …" : "Entfernen …", systemImage: "trash", role: .destructive) {

@@ -6,8 +6,6 @@ struct BulkInspector: View {
     var onDelete: () -> Void
     @State private var tag = ""
     @State private var location = ""
-    @State private var working = false
-    @State private var progress: WorkProgress?
 
     private var allWishlist: Bool { items.allSatisfy(\.isWishlist) }
     private var allForSale: Bool { items.allSatisfy(\.forSale) }
@@ -58,35 +56,17 @@ struct BulkInspector: View {
 
             Section("Daten") {
                 Button("Preise aktualisieren", systemImage: "arrow.clockwise") {
-                    Task {
-                        working = true
-                        progress = WorkProgress(title: "Preise:", total: items.count)
-                        for item in items {
-                            if progress?.cancelled == true { break }
-                            _ = await item.refreshValue()
-                            progress?.done += 1
-                        }
-                        progress = nil
-                        working = false
-                    }
+                    Task { await WorkTracker.shared.refreshValues(items) }
                 }
-                .disabled(working)
+                .disabled(WorkTracker.shared.isBusy)
                 Button("Fehlende Cover und Daten suchen", systemImage: "photo.badge.magnifyingglass") {
-                    Task {
-                        working = true
-                        _ = await Enrichment.run(items) { _, _ in }
-                        working = false
-                    }
+                    Task { _ = await WorkTracker.shared.enrich(items) }
                 }
-                .disabled(working)
-                if let progress {
-                    VStack(alignment: .leading, spacing: 4) {
-                        ProgressView(value: progress.fraction)
-                        Text("\(progress.done) von \(progress.total)" + (progress.remainingText.map { " · \($0)" } ?? ""))
-                            .font(.caption).foregroundStyle(.secondary).monospacedDigit()
-                        Button("Abbrechen") { self.progress?.cancelled = true }.buttonStyle(.borderless).font(.caption)
-                    }
-                } else if working { ProgressView().controlSize(.small) }
+                .disabled(WorkTracker.shared.isBusy)
+                if WorkTracker.shared.isBusy {
+                    Text("Der Fortschritt steht oben über dem Regal.").font(.caption).foregroundStyle(.secondary)
+                    Button("Abbrechen") { WorkTracker.shared.cancel() }.buttonStyle(.borderless)
+                }
             }
 
             Section {

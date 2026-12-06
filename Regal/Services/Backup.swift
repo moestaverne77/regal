@@ -177,14 +177,14 @@ enum CSV {
 @MainActor
 enum Enrichment {
     /// Ergänzt fehlende Cover (aus allen Quellen) und leere Felder.
-    static func run(_ items: [Item], progress: @escaping (Int, Int) -> Void) async -> Int {
+    static func run(_ items: [Item], progress: @escaping (Int, Int, String) -> Void) async -> Int {
         let lookup = LookupService()
         let finder = CoverFinder()
         let todo = items.filter { $0.coverData == nil }
         var filled = 0
-        defer { progress(todo.count, todo.count) }
+        defer { progress(todo.count, todo.count, "") }
         for (n, item) in todo.enumerated() {
-            progress(n, todo.count)
+            progress(n, todo.count, [item.title, item.creator].filter { !$0.isEmpty }.joined(separator: " – "))
             let text = "\(item.title) \(item.creator)".trimmingCharacters(in: .whitespaces)
             let q = item.barcode.isEmpty ? text : item.barcode
             if let draft = await lookup.search(q, kind: item.kind).first {

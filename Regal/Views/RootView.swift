@@ -48,7 +48,7 @@ struct RootView: View {
     @State private var showImporter = false
     @State private var infoMessage: String?
     @State private var workStatus: String?
-    @State private var progress: WorkProgress?
+    private let work = WorkTracker.shared
 
     var body: some View {
         NavigationSplitView {
@@ -61,7 +61,7 @@ struct RootView: View {
                 .safeAreaInset(edge: .top, spacing: 0) {
                     VStack(spacing: 0) {
                         viewBar
-                        if let progress { WorkProgressBar(progress: progress) { self.progress?.cancelled = true } }
+                        if let progress = work.progress { WorkProgressBar(progress: progress) { work.cancel() } }
                     }
                 }
                 .onPreferenceChange(ItemFramesKey.self) { frameStore.frames = $0 }
@@ -475,11 +475,7 @@ struct RootView: View {
     }
 
     private func enrich() async {
-        progress = WorkProgress(title: "Ergänze Daten:", total: items.count)
-        let n = await Enrichment.run(items) { done, total in
-            progress?.total = total; progress?.done = done
-        }
-        progress = nil
+        let n = await work.enrich(items)
         infoMessage = "\(n) Artikel ergänzt."
         SpotlightIndexer.index(items)
     }
@@ -491,15 +487,6 @@ struct RootView: View {
         }
         let cutoff = Date.now.addingTimeInterval(-7 * 86_400)
         let todo = items.filter { $0.isOwned && (!onlyStale || ($0.valueUpdatedAt ?? .distantPast) < cutoff) }
-        let batch = Array(todo.prefix(onlyStale ? 15 : 200))
-        guard !batch.isEmpty else { return }
-        progress = WorkProgress(title: "Preise:", total: batch.count)
-        for item in batch {
-            if progress?.cancelled == true { break }
-            _ = await item.refreshValue()
-            progress?.done += 1
-            try? await Task.sleep(for: .milliseconds(1100))
-        }
-        progress = nil
+        await work.refreshValues(Array(todo.prefix(onlyStale ? 15 : 200)))
     }
 }

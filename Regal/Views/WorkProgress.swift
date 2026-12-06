@@ -1,23 +1,66 @@
+import Observation
 import SwiftUI
 
-/// Fortschritt einer längeren Abfrage (z. B. Preise für viele Artikel): geschafft, Gesamtzahl und Restzeit.
+/// Fortschritt einer längeren Abfrage (z. B. Preise für viele Artikel).
 struct WorkProgress: Equatable {
     var title: String
     var done = 0
     var total: Int
+    var current = ""          // Artikel, der gerade abgefragt wird
+    var failed = 0
     var start = Date.now
     var cancelled = false
 
     var fraction: Double { total > 0 ? min(1, Double(done) / Double(total)) : 0 }
+    var elapsed: TimeInterval { Date.now.timeIntervalSince(start) }
 
     /// Geschätzte Restzeit, erst nach ein paar Schritten verlässlich.
-    var remainingText: String? {
+    var remaining: TimeInterval? {
         guard done >= 2, done < total else { return nil }
-        let perItem = Date.now.timeIntervalSince(start) / Double(done)
-        let secs = Int((perItem * Double(total - done)).rounded())
-        if secs < 5 { return "noch wenige Sekunden" }
-        if secs < 90 { return "noch ca. \(secs) Sek." }
-        return "noch ca. \((secs + 30) / 60) Min."
+        return elapsed / Double(done) * Double(total - done)
+    }
+
+    static func clock(_ t: TimeInterval) -> String {
+        let s = max(0, Int(t.rounded()))
+        return String(format: "%d:%02d", s / 60, s % 60)
+    }
+}
+
+/// Zentrale Stelle für Massenabfragen: Menü, Mehrfachauswahl und Autostart zeigen alle denselben Fortschritt.
+@MainActor @Observable
+final class WorkTracker {
+    static let shared = WorkTracker()
+    var progress: WorkProgress?
+    var isBusy: Bool { progress != nil }
+    func cancel() { progress?.cancelled = true }
+
+    private func label(_ item: Item) -> String {
+        [item.title, item.creator].filter { !$0.isEmpty }.joined(separator: " – ")
+    }
+
+    /// Fragt Preise ab. Bei mehreren Artikeln mit Pause zwischen den Anfragen (API-Limits).
+    func refreshValues(_ items: [Item]) async {
+        guard progress == nil, !items.isEmpty else { return }
+        progress = WorkProgress(title: "Preise", total: items.count)
+        for item in items {
+            if progress?.cancelled == true { break }
+            progress?.current = label(item)
+            if await item.refreshValue() != nil { progress?.failed += 1 }
+            progress?.done += 1
+            if items.count > 1 { try? await Task.sleep(for: .milliseconds(1100)) }
+        }
+        progress = nil
+    }
+
+    /// Sucht fehlende Cover und Daten.
+    func enrich(_ items: [Item]) async -> Int {
+        guard progress == nil else { return 0 }
+        progress = WorkProgress(title: "Cover und Daten", total: items.filter { $0.coverData == nil }.count)
+        let n = await Enrichment.run(items) { [self] done, total, name in
+            progress?.total = total; progress?.done = done; progress?.current = name
+        }
+        progress = nil
+        return n
     }
 }
 
@@ -26,13 +69,24 @@ struct WorkProgressBar: View {
     var onCancel: (() -> Void)?
 
     var body: some View {
-        HStack(spacing: 12) {
-            ProgressView(value: progress.fraction).frame(maxWidth: 260)
-            Text("\(progress.title) \(progress.done) von \(progress.total)")
-                .monospacedDigit()
-            if let r = progress.remainingText { Text("· \(r)").foregroundStyle(.secondary) }
-            Spacer()
-            if let onCancel { Button("Abbrechen", action: onCancel).buttonStyle(.borderless) }
+        TimelineView(.periodic(from: .now, by: 1)) { _ in
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 12) {
+                    ProgressView(value: progress.fraction).frame(maxWidth: 260)
+                    Text("\(progress.title): \(progress.done) von \(progress.total)").monospacedDigit()
+                    Text("· Dauer \(WorkProgress.clock(progress.elapsed))").foregroundStyle(.secondary).monospacedDigit()
+                    if let r = progress.remaining {
+                        Text("· noch ca. \(WorkProgress.clock(r))").foregroundStyle(.secondary).monospacedDigit()
+                    }
+                    if progress.failed > 0 { Text("· \(progress.failed) ohne Ergebnis").foregroundStyle(.orange) }
+                    Spacer()
+                    if let onCancel { Button("Abbrechen", action: onCancel).buttonStyle(.borderless) }
+                }
+                if !progress.current.isEmpty {
+                    Label("Gerade: \(progress.current)", systemImage: "arrow.right.circle")
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                }
+            }
         }
         .font(.callout)
         .padding(.horizontal, 12).padding(.vertical, 6)
