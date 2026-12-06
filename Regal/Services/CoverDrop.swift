@@ -57,7 +57,7 @@ struct CoverDropModifier: ViewModifier {
     }
 
     /// Komprimiertes JPEG, höchstens 640 Pixel an der langen Seite.
-    static func png(_ image: PlatformImage) -> Data? {
+    nonisolated static func png(_ image: PlatformImage) -> Data? {
         guard let pixels = ImageTools.pixelSize(of: image) else { return nil }
         let w = pixels.width, h = pixels.height
         guard w > 8, h > 8 else { return nil }
