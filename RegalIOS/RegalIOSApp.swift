@@ -1,0 +1,46 @@
+import SwiftData
+import SwiftUI
+
+@main
+struct RegalIOSApp: App {
+    var body: some Scene {
+        WindowGroup {
+            IOSRootView()
+        }
+        .modelContainer(IOSStore.container)
+    }
+}
+
+/// SwiftData-Speicher mit iCloud-Synchronisierung (privater CloudKit-Container, derselbe wie am Mac).
+enum IOSStore {
+    static let container: ModelContainer = {
+        let schema = Schema([Item.self, Loan.self, ValueSnapshot.self, SmartShelf.self])
+        if let c = try? ModelContainer(for: schema, configurations: ModelConfiguration(cloudKitDatabase: .automatic)) {
+            return c
+        }
+        // Ohne iCloud-Konto: lokal weiterarbeiten.
+        return try! ModelContainer(for: schema, configurations: ModelConfiguration(cloudKitDatabase: .none))
+    }()
+}
+
+struct IOSRootView: View {
+    @Environment(\.modelContext) private var context
+    @Query private var items: [Item]
+
+    var body: some View {
+        TabView {
+            LibraryView(mode: .owned)
+                .tabItem { Label("Regal", systemImage: "books.vertical") }
+            LibraryView(mode: .wishlist)
+                .tabItem { Label("Wunschliste", systemImage: "heart") }
+            LoansView()
+                .tabItem { Label("Verliehen", systemImage: "arrow.left.arrow.right") }
+            IOSSettingsView()
+                .tabItem { Label("Einstellungen", systemImage: "gearshape") }
+        }
+        .task {
+            Dedup.run(context)
+            Reminders.resync(items)
+        }
+    }
+}

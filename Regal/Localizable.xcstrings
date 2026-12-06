@@ -291,6 +291,16 @@
         }
       }
     },
+    "%@ Doppelte zusammengeführt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ duplicates merged."
+          }
+        }
+      }
+    },
     "%@ Etiketten auf %@ %@": {
       "localizations": {
         "en": {
@@ -757,6 +767,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lf items · estimated total value %2$lld"
+          }
+        }
+      }
+    },
+    "%lf Doppelte zusammengeführt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lf duplicates merged."
           }
         }
       }
@@ -1259,6 +1279,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld items · estimated total value %2$lld"
+          }
+        }
+      }
+    },
+    "%lld Doppelte zusammengeführt.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld duplicate merged."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld duplicates merged."
+                }
+              }
+            }
           }
         }
       }
@@ -2049,6 +2091,16 @@
         }
       }
     },
+    "Aktualisiere …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updating …"
+          }
+        }
+      }
+    },
     "Aktuell ist nichts verliehen.": {
       "localizations": {
         "en": {
@@ -2199,6 +2251,16 @@
         }
       }
     },
+    "Als Raster anzeigen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show as grid"
+          }
+        }
+      }
+    },
     "Als Tabelle exportieren (CSV) …": {
       "localizations": {
         "en": {
@@ -2265,6 +2327,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mark as “for sale”"
+          }
+        }
+      }
+    },
+    "Am Rückgabetag erinnert dich Regal um 9 Uhr.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal reminds you at 9 a.m. on the return date."
+          }
+        }
+      }
+    },
+    "An wen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To whom?"
           }
         }
       }
@@ -2519,6 +2601,16 @@
         }
       }
     },
+    "Artikel löschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete item"
+          }
+        }
+      }
+    },
     "Artikel passen, wenn": {
       "localizations": {
         "en": {
@@ -2625,6 +2717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Load from file …"
+          }
+        }
+      }
+    },
+    "Aus Kontakten wählen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose from contacts …"
           }
         }
       }
@@ -3549,12 +3651,32 @@
         }
       }
     },
+    "Client-ID": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client ID"
+          }
+        }
+      }
+    },
     "Client-ID (App-ID)": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Client ID (App ID)"
+          }
+        }
+      }
+    },
+    "Client-Secret": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client secret"
           }
         }
       }
@@ -3859,6 +3981,26 @@
         }
       }
     },
+    "Daten von [BoardGameGeek](https://boardgamegeek.com).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data provided by [BoardGameGeek](https://boardgamegeek.com)."
+          }
+        }
+      }
+    },
+    "Datenschutz": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        }
+      }
+    },
     "Datum": {
       "localizations": {
         "en": {
@@ -4129,6 +4271,26 @@
         }
       }
     },
+    "Die Zugangsdaten liegen im Schlüsselbund dieses Geräts und werden nur an den jeweiligen Dienst gesendet. Sie werden nicht über iCloud synchronisiert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The credentials are stored in this device's keychain and sent only to the respective service. They are not synced via iCloud."
+          }
+        }
+      }
+    },
+    "Diesen Artikel löschen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this item?"
+          }
+        }
+      }
+    },
     "Dieses Ziehen wird nicht unterstützt.": {
       "localizations": {
         "en": {
@@ -4155,6 +4317,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Discogs (LPs and CDs)"
+          }
+        }
+      }
+    },
+    "Discogs (Platten und CDs)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discogs (records and CDs)"
           }
         }
       }
@@ -4239,6 +4411,16 @@
         }
       }
     },
+    "Discogs-Token": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discogs token"
+          }
+        }
+      }
+    },
     "Discogs-Token fehlt (Einstellungen).": {
       "localizations": {
         "en": {
@@ -4275,6 +4457,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Discogs: enter your token in Settings."
+          }
+        }
+      }
+    },
+    "Doppelte Einträge zusammenführen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merge duplicate entries"
           }
         }
       }
@@ -5279,6 +5471,26 @@
         }
       }
     },
+    "Fällig": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due"
+          }
+        }
+      }
+    },
+    "Fällig am": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due on"
+          }
+        }
+      }
+    },
     "Fügt gefundene Artikel sofort hinzu und scannt weiter": {
       "localizations": {
         "en": {
@@ -5465,6 +5677,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Currently in use"
+          }
+        }
+      }
+    },
+    "Gerade ist nichts verliehen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing is lent out right now."
           }
         }
       }
@@ -6169,6 +6391,16 @@
         }
       }
     },
+    "Ins Regal stellen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move to shelf"
+          }
+        }
+      }
+    },
     "Inserat": {
       "localizations": {
         "en": {
@@ -6525,6 +6757,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No covers found"
+          }
+        }
+      }
+    },
+    "Keine Doppelten gefunden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No duplicates found."
           }
         }
       }
@@ -7399,6 +7641,16 @@
         }
       }
     },
+    "Nichts gefunden. Probiere einen anderen Begriff oder trage den Artikel von Hand ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing found. Try another term or enter the item by hand."
+          }
+        }
+      }
+    },
     "Nichts gefunden. Prüfe die Eingabe oder lege den Artikel manuell an.": {
       "localizations": {
         "en": {
@@ -7465,6 +7717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Not queried yet."
+          }
+        }
+      }
+    },
+    "Noch nichts im Regal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing on the shelf yet"
           }
         }
       }
@@ -7585,6 +7847,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Next item (→)"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         }
       }
@@ -7979,6 +8251,16 @@
         }
       }
     },
+    "Projektseite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project page"
+          }
+        }
+      }
+    },
     "Projektseite auf GitHub": {
       "localizations": {
         "en": {
@@ -8035,6 +8317,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Setting up RAWG"
+          }
+        }
+      }
+    },
+    "RAWG-Schlüssel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAWG key"
           }
         }
       }
@@ -8185,6 +8477,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Regal estimates the value via **eBay** (current listings) and, for records/CDs, via the **Discogs** marketplace.\n\nFor that you need free credentials, which you enter in **Settings** (⌘,). They are stored in your Mac's keychain.\n\n**Progress with many items:** With “Update all prices”, the automatic refresh and with a multiple selection, Regal shows a bar at the top: how many are done, duration and remaining time, which item is being processed and which source (Discogs or eBay), plus how many prices are new, updated, unchanged or without result. “Cancel” stops the query.\n\n**Sources:** For items with a Discogs number the Discogs marketplace comes first, otherwise eBay (first by barcode, then by title and author). Other shops such as medimops, momox or Booklooker appear as links in the selling search.\n\nThe estimate is a guide, not an appraisal. It is based on asking prices, not on actual sale prices."
+          }
+        }
+      }
+    },
+    "Regal synchronisiert deine Sammlung über iCloud mit deinem Mac. Die Sprache stellst du in den iPhone-Einstellungen unter Regal ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal syncs your collection with your Mac via iCloud. You set the language in the iPhone Settings under Regal."
           }
         }
       }
@@ -8569,12 +8871,42 @@
         }
       }
     },
+    "Rückgabedatum": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return date"
+          }
+        }
+      }
+    },
     "Rückgaberichtlinie": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "return policy"
+          }
+        }
+      }
+    },
+    "Sammlung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collection"
+          }
+        }
+      }
+    },
+    "Scannen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan"
           }
         }
       }
@@ -9419,12 +9751,32 @@
         }
       }
     },
+    "Strichcode scannen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan barcode"
+          }
+        }
+      }
+    },
     "Strichcode scannen – oder „Text lesen“": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Scan a barcode – or “Read text”"
+          }
+        }
+      }
+    },
+    "Strichcode vor die Kamera halten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the barcode in front of the camera"
           }
         }
       }
@@ -9659,12 +10011,32 @@
         }
       }
     },
+    "Tippe auf +, um einen Strichcode zu scannen oder nach einem Titel zu suchen. Mit iCloud erscheinen hier auch die Artikel von deinem Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap + to scan a barcode or search for a title. With iCloud, the items from your Mac appear here too."
+          }
+        }
+      }
+    },
     "Titel": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Title"
+          }
+        }
+      }
+    },
+    "Titel suchen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search by title"
           }
         }
       }
@@ -9685,6 +10057,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Title, EAN or ISBN"
+          }
+        }
+      }
+    },
+    "Token bei Discogs erzeugen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a token at Discogs"
           }
         }
       }
@@ -9715,6 +10097,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter a price above to enable the button."
+          }
+        }
+      }
+    },
+    "Treffer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Results"
           }
         }
       }
@@ -10349,12 +10741,32 @@
         }
       }
     },
+    "Videospiele (IGDB, RAWG)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video games (IGDB, RAWG)"
+          }
+        }
+      }
+    },
     "Von": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "From"
+          }
+        }
+      }
+    },
+    "Von Hand eintragen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter by hand"
           }
         }
       }
@@ -11149,6 +11561,36 @@
         }
       }
     },
+    "an %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to %1$@"
+          }
+        }
+      }
+    },
+    "an %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to %1$lf"
+          }
+        }
+      }
+    },
+    "an %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "to %1$lld"
+          }
+        }
+      }
+    },
     "den Besitzer": {
       "localizations": {
         "en": {
@@ -11189,6 +11631,16 @@
         }
       }
     },
+    "eBay (Preise)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eBay (prices)"
+          }
+        }
+      }
+    },
     "eBay (Strichcode)": {
       "localizations": {
         "en": {
@@ -11205,6 +11657,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "eBay (title and author)"
+          }
+        }
+      }
+    },
+    "eBay Client-ID": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eBay client ID"
+          }
+        }
+      }
+    },
+    "eBay Client-Secret": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eBay client secret"
           }
         }
       }
@@ -11519,6 +11991,36 @@
         }
       }
     },
+    "fällig %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "due %1$@"
+          }
+        }
+      }
+    },
+    "fällig %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "due %1$lf"
+          }
+        }
+      }
+    },
+    "fällig %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "due %1$lld"
+          }
+        }
+      }
+    },
     "gebraucht": {
       "localizations": {
         "en": {
@@ -11701,208 +12203,208 @@
     },
     "tpl.asof": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stand"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "as of"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stand"
           }
         }
       }
     },
     "tpl.creator": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Autor / Interpret"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Author / Artist"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autor / Interpret"
           }
         }
       }
     },
     "tpl.estimated": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "geschätzter Wert"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "estimated value"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "geschätzter Wert"
           }
         }
       }
     },
     "tpl.finished": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beendet am"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Finished on"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beendet am"
           }
         }
       }
     },
     "tpl.items": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Artikel"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "items"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artikel"
           }
         }
       }
     },
     "tpl.lang": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "de"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "en"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de"
           }
         }
       }
     },
     "tpl.rating": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bewertung"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Rating"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewertung"
           }
         }
       }
     },
     "tpl.search": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suchen …"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Search …"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suchen …"
           }
         }
       }
     },
     "tpl.series": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reihe"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Series"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reihe"
           }
         }
       }
     },
     "tpl.started": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "begonnen am"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "started on"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "begonnen am"
           }
         }
       }
     },
     "tpl.title": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Titel"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Title"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel"
           }
         }
       }
     },
     "tpl.value": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wert"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Value"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wert"
           }
         }
       }
     },
     "tpl.year": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jahr"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Year"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jahr"
           }
         }
       }
@@ -12173,6 +12675,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "· about %1$lld left"
+          }
+        }
+      }
+    },
+    "Ändere Suche oder Filter.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change the search or filter."
           }
         }
       }

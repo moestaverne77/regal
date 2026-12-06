@@ -72,6 +72,58 @@ targets:
         NSCameraUsageDescription: Regal Scanner liest Strichcodes (EAN/ISBN) und schickt sie an Regal auf dem Mac.
         NSLocalNetworkUsageDescription: Regal Scanner verbindet sich mit Regal auf deinem Mac im lokalen Netz.
         NSBonjourServices: ["_regal-scan._tcp", "_regal-scan._udp"]
+  RegalIOS:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: RegalIOS
+        excludes: ["Info.plist"]
+      # Plattformneutrale Teile der Mac-App, gemeinsam genutzt
+      - path: Regal/Models
+      - path: Regal/Services
+        includes:
+          - Platform.swift
+          - LookupService.swift
+          - WebCovers.swift
+          - BoardGameGeek.swift
+          - ValueService.swift
+          - Series.swift
+          - Reminders.swift
+          - CoverImage.swift
+          - CoverFinder.swift
+          - Dedup.swift
+      - path: Regal/Localizable.xcstrings
+    settings:
+      base:
+        PRODUCT_NAME: Regal
+        PRODUCT_BUNDLE_IDENTIFIER: de.moestaverne.Regal
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        CODE_SIGN_ENTITLEMENTS: RegalIOS/Regal.entitlements
+    info:
+      path: RegalIOS/Info.plist
+      properties:
+        CFBundleDisplayName: Regal
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [de, en]
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.lifestyle
+        UILaunchScreen: {}
+        UIBackgroundModes: [remote-notification]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSCameraUsageDescription: Regal liest mit der Kamera den Strichcode (EAN/ISBN) deiner Artikel.
+    entitlements:
+      path: RegalIOS/Regal.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers: [iCloud.de.moestaverne.Regal]
+        com.apple.developer.icloud-services: [CloudKit]
+        aps-environment: development
 schemes:
   Regal:
     build:
@@ -105,3 +157,15 @@ schemes:
       config: Debug
     archive:
       config: Release-AppStore
+  Regal-iOS:
+    build:
+      targets:
+        RegalIOS: all
+    run:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
