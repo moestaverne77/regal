@@ -150,7 +150,7 @@ struct ListingSheet: View {
     // MARK: Discogs
 
     @ViewBuilder private var discogsRow: some View {
-        if let id = item.discogsID {
+        if item.discogsID != nil {
             if let listing = item.discogsListingID {
                 HStack {
                     Label("Bei Discogs eingetragen", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
@@ -166,7 +166,6 @@ struct ListingSheet: View {
             } else {
                 Text("Discogs: Token in den Einstellungen eintragen.").font(.callout).foregroundStyle(.secondary)
             }
-            _ = id
         } else if item.kind == .lp || item.kind == .cd {
             Text("Discogs: Dieser Artikel hat noch keine Discogs-Nummer (über „Fehlende Daten suchen“ oder eine erneute Suche per Strichcode).")
                 .font(.callout).foregroundStyle(.secondary)
