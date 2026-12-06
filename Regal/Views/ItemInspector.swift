@@ -41,6 +41,39 @@ struct ItemInspector: View {
             .coverDrop(onCover: { item.coverData = $0; dropError = nil }, onFail: { dropError = $0 })
     }
 
+    @State private var checkingPrice = false
+    @State private var priceMessage: String?
+
+    private var wishlistSection: some View {
+        Section("Wunschliste") {
+            TextField("Fundstelle (Link)", text: $item.sourceURL, prompt: Text("https://…"))
+            TextField("Zielpreis", value: $item.wishPrice, format: .currency(code: "EUR"))
+            if let found = item.foundPrice {
+                LabeledContent("Preis auf der Seite") {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(found.formatted(.currency(code: "EUR")))
+                            .foregroundStyle(item.wishPrice.map { found <= $0 } == true ? Color.green : Color.primary)
+                        if let at = item.foundPriceAt { Text(at.formatted(date: .abbreviated, time: .shortened)).font(.caption2).foregroundStyle(.secondary) }
+                    }
+                }
+                if let target = item.wishPrice, found <= target {
+                    Label("Zielpreis erreicht", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                }
+            }
+            if let priceMessage { Text(priceMessage).font(.caption).foregroundStyle(.secondary) }
+            HStack {
+                Button(checkingPrice ? "Prüfe …" : "Preis prüfen", systemImage: "arrow.clockwise") {
+                    Task { checkingPrice = true; priceMessage = await WishPrice.check(item); checkingPrice = false }
+                }
+                .disabled(checkingPrice || URL(string: item.sourceURL)?.host == nil)
+                Button("Seite öffnen", systemImage: "safari") {
+                    if let u = URL(string: item.sourceURL) { WebPreview.shared.open(u, title: item.title) }
+                }
+                .disabled(URL(string: item.sourceURL)?.host == nil)
+            }
+        }
+    }
+
     private var form: some View {
         Form {
             Section {
@@ -68,6 +101,8 @@ struct ItemInspector: View {
                     Button("In Besitz übernehmen", systemImage: "checkmark.circle") { item.isWishlist = false }
                 }
             }
+
+            if item.isWishlist { wishlistSection }
 
             Section("Details") {
                 TextField("Titel", text: $item.title, axis: .vertical)

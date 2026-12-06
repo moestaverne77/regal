@@ -36,6 +36,7 @@ struct RootView: View {
     @State private var deleteTargets: [Item] = []
     @State private var showBatch = false
     @State private var showPhoto = false
+    @State private var showLink = false
     @State private var addMode: AddItemSheet.Mode = .camera
     @State private var scrollRequest: ScrollRequest?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -117,6 +118,7 @@ struct RootView: View {
             }
         }
         .sheet(isPresented: $showLendScan) { LendScanSheet() }
+        .sheet(isPresented: $showLink) { ImportLinkSheet() }
         .sheet(item: $loanTarget) { LoanSheet(item: $0) }
         .sheet(item: $coverTarget) { CoverPickerSheet(item: $0) }
         .sheet(item: $photoCoverTarget) { PhotoCaptureSheet(coverFor: $0) }
@@ -264,6 +266,7 @@ struct RootView: View {
                 Button("Manuell anlegen …") { addMode = .manual; showAdd = true }
                 Button("Serien-Scan (ohne Bestätigung) …") { showBatch = true }
                 Button("Buch fotografieren (ohne Strichcode) …") { showPhoto = true }
+                Button("Aus Link übernehmen (Shop-Seite, Wunschliste) …") { showLink = true }
                 Button("Verleih-Scan (verleihen / zurücknehmen) …") { showLendScan = true }
             } label: {
                 Label("Hinzufügen", systemImage: "plus")
@@ -318,6 +321,12 @@ struct RootView: View {
                 Divider()
                 Button("Fehlende Cover und Daten suchen") { Task { await enrich() } }
                 Button("Alle Preise aktualisieren") { Task { await refreshValues(onlyStale: false) } }
+                Button("Wunschlisten-Preise prüfen") {
+                    Task {
+                        let n = await work.checkWishPrices(items)
+                        infoMessage = n == 0 ? "Kein Zielpreis erreicht." : "\(n) Wunschlisten-Artikel haben den Zielpreis erreicht."
+                    }
+                }
                 Button("Speicher optimieren (Cover verkleinern)") { shrinkCovers() }
             }
             .labelStyle(.iconOnly)

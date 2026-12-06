@@ -66,6 +66,30 @@ final class WorkTracker {
         progress = nil
     }
 
+    /// Prüft die Preise der Fundstellen auf der Wunschliste; liefert die Zahl der erreichten Zielpreise.
+    func checkWishPrices(_ items: [Item]) async -> Int {
+        guard progress == nil else { return 0 }
+        let todo = items.filter { $0.isWishlist && URL(string: $0.sourceURL)?.host != nil }
+        guard !todo.isEmpty else { return 0 }
+        progress = WorkProgress(title: "Wunschlisten-Preise", total: todo.count)
+        var reached = 0
+        for item in todo {
+            if progress?.cancelled == true { break }
+            progress?.current = label(item)
+            progress?.source = URL(string: item.sourceURL)?.host ?? ""
+            let before = item.foundPrice
+            if await WishPrice.check(item) != nil { progress?.failed += 1 }
+            else if before == nil { progress?.added += 1 }
+            else if before != item.foundPrice { progress?.updated += 1 }
+            else { progress?.unchanged += 1 }
+            if let t = item.wishPrice, let f = item.foundPrice, f <= t { reached += 1 }
+            progress?.done += 1
+            try? await Task.sleep(for: .milliseconds(800))
+        }
+        progress = nil
+        return reached
+    }
+
     /// Sucht fehlende Cover und Daten.
     func enrich(_ items: [Item]) async -> Int {
         guard progress == nil else { return 0 }

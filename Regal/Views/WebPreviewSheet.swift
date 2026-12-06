@@ -22,6 +22,7 @@ struct WebPreviewSheet: View {
     let request: WebPreview.Request
     @Environment(\.dismiss) private var dismiss
     @State private var nav = WebNav()
+    @State private var importInfo: PageInfo?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -38,6 +39,8 @@ struct WebPreviewSheet: View {
                     Text(nav.url?.host ?? request.url.host ?? "").font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                Button("Zur Wunschliste", systemImage: "heart") { grabPage() }
+                    .help("Artikeldaten, Bild und Preis dieser Seite übernehmen")
                 Button("Im Browser öffnen", systemImage: "safari") { openExternally() }
                     .buttonStyle(.borderedProminent)
                 Button("Schließen") { dismiss() }.keyboardShortcut(.cancelAction)
@@ -47,10 +50,21 @@ struct WebPreviewSheet: View {
             if nav.isLoading { ProgressView(value: nav.progress).progressViewStyle(.linear) } else { Divider() }
             WebViewRepresentable(url: request.url, nav: nav)
         }
+        .sheet(item: $importInfo) { ImportLinkSheet(prefill: $0) }
         .onChange(of: nav.url) { _, u in
             if let u, request.interceptor?(u) == true { dismiss() }
         }
         .frame(minWidth: 860, idealWidth: 960, minHeight: 600, idealHeight: 700)
+    }
+
+    /// Liest die gerade angezeigte Seite (so, wie du sie siehst) und öffnet die Übernahme.
+    private func grabPage() {
+        guard let view = nav.view else { return }
+        let pageURL = nav.url ?? request.url
+        view.evaluateJavaScript("document.documentElement.outerHTML") { result, _ in
+            let html = (result as? String) ?? ""
+            Task { @MainActor in importInfo = PageImport.parse(html: html, url: pageURL) }
+        }
     }
 
     private func openExternally() {
