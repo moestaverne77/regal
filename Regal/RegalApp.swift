@@ -54,7 +54,9 @@ struct AppMenuCommands: Commands {
             }
         }
         CommandGroup(after: .appInfo) {
-            Button("Nach Updates suchen …") { Task { await UpdateChecker.shared.check(silent: false) } }
+            if !Distribution.isAppStore {
+                Button("Nach Updates suchen …") { Task { await UpdateChecker.shared.check(silent: false) } }
+            }
         }
     }
 }

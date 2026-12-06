@@ -156,17 +156,19 @@ struct SettingsView: View {
     }
 
     @ViewBuilder private var appSections: some View {
-        Section {
-            Toggle("Beim Start nach Updates suchen", isOn: $autoUpdateCheck)
-            LabeledContent("Installierte Version", value: UpdateChecker.currentVersion)
-            Button(updater.isChecking ? String(localized: "Suche …") : String(localized: "Jetzt nach Updates suchen")) {
-                Task { await updater.check(silent: false) }
+        if !Distribution.isAppStore {
+            Section {
+                Toggle("Beim Start nach Updates suchen", isOn: $autoUpdateCheck)
+                LabeledContent("Installierte Version", value: UpdateChecker.currentVersion)
+                Button(updater.isChecking ? String(localized: "Suche …") : String(localized: "Jetzt nach Updates suchen")) {
+                    Task { await updater.check(silent: false) }
+                }
+                .disabled(updater.isChecking)
+            } header: {
+                Text("Updates")
+            } footer: {
+                Text("Neue Versionen erscheinen als Download auf GitHub – du musst nichts selbst bauen.")
             }
-            .disabled(updater.isChecking)
-        } header: {
-            Text("Updates")
-        } footer: {
-            Text("Neue Versionen erscheinen als Download auf GitHub – du musst nichts selbst bauen.")
         }
         Section {
             Toggle("Preise beim Start automatisch auffrischen", isOn: $autoRefresh)

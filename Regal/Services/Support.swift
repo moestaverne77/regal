@@ -42,10 +42,11 @@ enum Support {
                         URLQueryItem(name: "labels", value: "feedback")]
         return c.url!
     }
-    static var donateURL: URL? { payPalMe.isEmpty ? nil : URL(string: "https://paypal.me/\(payPalMe)") }
+    static var donateURL: URL? { Distribution.isAppStore || payPalMe.isEmpty ? nil : URL(string: "https://paypal.me/\(payPalMe)") }
 
     static var links: [Link] {
         var result: [Link] = []
+        if Distribution.isAppStore { return result }
         func add(_ name: String, _ symbol: String, _ value: String, _ base: String) {
             guard !value.isEmpty, let url = URL(string: base + value) else { return }
             result.append(Link(name: name, symbol: symbol, url: url))

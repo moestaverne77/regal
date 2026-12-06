@@ -32,7 +32,7 @@ final class UpdateChecker: ObservableObject {
 
     /// `silent`: Beim automatischen Prüfen nur melden, wenn es etwas Neues gibt.
     func check(silent: Bool) async {
-        guard !isChecking else { return }
+        guard !Distribution.isAppStore, !isChecking else { return }
         isChecking = true
         defer { isChecking = false }
         UserDefaults.standard.set(Date.now, forKey: "lastUpdateCheck")
@@ -81,7 +81,7 @@ final class UpdateChecker: ObservableObject {
 
     /// Bei jedem Start; eine neue Version wird nur einmal gemeldet.
     func checkOnLaunchIfDue() async {
-        guard UserDefaults.standard.object(forKey: "autoUpdateCheck") as? Bool ?? true else { return }
+        guard !Distribution.isAppStore, UserDefaults.standard.object(forKey: "autoUpdateCheck") as? Bool ?? true else { return }
         await check(silent: true)
     }
 }

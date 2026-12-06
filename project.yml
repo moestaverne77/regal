@@ -1,4 +1,8 @@
 name: Regal
+configs:
+  Debug: debug
+  Release: release
+  Release-AppStore: release
 options:
   bundleIdPrefix: de.moestaverne
   developmentLanguage: en
@@ -21,6 +25,11 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.moestaverne.Regal
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        # Mac-App-Store-Build: ohne eigenen Updater und Spendenlinks, mit iCloud-Entitlements
+        Release-AppStore:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) APPSTORE"
+          CODE_SIGN_ENTITLEMENTS: Regal/Regal-AppStore.entitlements
     info:
       path: Regal/Info.plist
       properties:
@@ -31,6 +40,7 @@ targets:
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en]
         LSApplicationCategoryType: public.app-category.lifestyle
+        ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: Regal liest mit der Kamera den Strichcode (EAN/ISBN) deiner Artikel.
         NSLocalNetworkUsageDescription: Regal empfängt Strichcodes von deinem iPhone (App Regal Scanner) im lokalen Netz.
         NSBonjourServices: ["_regal-scan._tcp", "_regal-scan._udp"]
@@ -62,3 +72,12 @@ targets:
         NSCameraUsageDescription: Regal Scanner liest Strichcodes (EAN/ISBN) und schickt sie an Regal auf dem Mac.
         NSLocalNetworkUsageDescription: Regal Scanner verbindet sich mit Regal auf deinem Mac im lokalen Netz.
         NSBonjourServices: ["_regal-scan._tcp", "_regal-scan._udp"]
+schemes:
+  Regal-AppStore:
+    build:
+      targets:
+        Regal: all
+    run:
+      config: Debug
+    archive:
+      config: Release-AppStore
