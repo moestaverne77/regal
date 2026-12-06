@@ -1,4 +1,8 @@
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import CoreImage
 import CoreImage.CIFilterBuiltins
 import Foundation
@@ -82,20 +86,17 @@ enum LabelPDF {
 
         for start in stride(from: 0, to: max(slots.count, 1), by: layout.perPage) {
             ctx.beginPDFPage(nil)
-            NSGraphicsContext.saveGraphicsState()
-            NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
             for i in 0..<layout.perPage where start + i < slots.count {
                 let col = i % layout.columns, row = i / layout.columns
                 let rect = CGRect(x: left + CGFloat(col) * w, y: box.height - top - CGFloat(row + 1) * h, width: w, height: h)
                 if border {
-                    ctx.setStrokeColor(NSColor(white: 0.75, alpha: 1).cgColor)
+                    ctx.setStrokeColor(PlatformColor(white: 0.75, alpha: 1).cgColor)
                     ctx.setLineWidth(0.4)
                     ctx.stroke(rect.insetBy(dx: 0.5, dy: 0.5))
                 }
                 guard let entry = slots[start + i] else { continue }
                 draw(entry, in: rect, style: style, ctx: ctx)
             }
-            NSGraphicsContext.restoreGraphicsState()
             ctx.endPDFPage()
         }
         ctx.closePDF()
@@ -125,13 +126,13 @@ enum LabelPDF {
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineBreakMode = .byTruncatingTail
         let text = NSMutableAttributedString()
-        let titleFont = NSFont.boldSystemFont(ofSize: e.big ? 15 : 8.5)
-        text.append(NSAttributedString(string: e.title, attributes: [.font: titleFont, .foregroundColor: NSColor.black, .paragraphStyle: paragraph]))
+        let titleFont = PlatformFont.boldSystemFont(ofSize: e.big ? 15 : 8.5)
+        text.append(NSAttributedString(string: e.title, attributes: [.font: titleFont, .foregroundColor: PlatformColor.black, .paragraphStyle: paragraph]))
         for extra in [e.line2, e.line3] where !extra.isEmpty {
             text.append(NSAttributedString(string: "\n" + extra,
-                                           attributes: [.font: NSFont.systemFont(ofSize: e.big ? 10 : 7.5), .foregroundColor: NSColor.darkGray, .paragraphStyle: paragraph]))
+                                           attributes: [.font: PlatformFont.systemFont(ofSize: e.big ? 10 : 7.5), .foregroundColor: PlatformColor.darkGray, .paragraphStyle: paragraph]))
         }
-        text.draw(with: textRect, options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
+        PDFDraw.text(text, in: textRect, ctx: ctx)
     }
 
     private static func codeImage(_ payload: String, barcode: Bool) -> CGImage? {

@@ -1,4 +1,8 @@
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import Foundation
 
 /// Webseite und PDF-Inventar – zum Teilen, Ausdrucken oder als Nachweis für die Versicherung.
@@ -9,16 +13,7 @@ enum Publishing {
     }
 
     static func thumbnail(_ data: Data?) -> String? {
-        guard let data, let image = NSImage(data: data), image.size.width > 0 else { return nil }
-        let height: CGFloat = 240
-        let size = NSSize(width: image.size.width / image.size.height * height, height: height)
-        let small = NSImage(size: size)
-        small.lockFocus()
-        image.draw(in: NSRect(origin: .zero, size: size))
-        small.unlockFocus()
-        guard let tiff = small.tiffRepresentation,
-              let jpg = NSBitmapImageRep(data: tiff)?.representation(using: .jpeg, properties: [.compressionFactor: 0.7])
-        else { return nil }
+        guard let data, let jpg = ImageTools.thumbnailJPEG(data, height: 240, quality: 0.7) else { return nil }
         return "data:image/jpeg;base64," + jpg.base64EncodedString()
     }
 
@@ -72,7 +67,7 @@ enum Publishing {
               let ctx = CGContext(consumer: consumer, mediaBox: &box, nil) else { return Data() }
 
         let margin: CGFloat = 40, lineHeight: CGFloat = 15
-        let font = NSFont.systemFont(ofSize: 9), bold = NSFont.boldSystemFont(ofSize: 9)
+        let font = PlatformFont.systemFont(ofSize: 9), bold = PlatformFont.boldSystemFont(ofSize: 9)
         var y = box.height - margin
         var page = 0
 
@@ -80,17 +75,14 @@ enum Publishing {
             page += 1
             ctx.beginPDFPage(nil)
             y = box.height - margin
-            draw(title, x: margin, y: y - 12, font: .boldSystemFont(ofSize: 15))
+            draw(title, x: margin, y: y - 12, font: PlatformFont.boldSystemFont(ofSize: 15))
             draw(String(localized: "Seite \(page) · \(Date.now.formatted(date: .abbreviated, time: .omitted))"), x: box.width - margin - 140, y: y - 10, font: font, color: .gray)
             y -= 34
         }
-        func draw(_ text: String, x: CGFloat, y: CGFloat, font: NSFont, color: NSColor = .black, width: CGFloat = 300) {
-            NSGraphicsContext.saveGraphicsState()
-            NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
+        func draw(_ text: String, x: CGFloat, y: CGFloat, font: PlatformFont, color: PlatformColor = .black, width: CGFloat = 300) {
             let style = NSMutableParagraphStyle(); style.lineBreakMode = .byTruncatingTail
-            NSString(string: text).draw(in: NSRect(x: x, y: y, width: width, height: lineHeight),
-                                        withAttributes: [.font: font, .foregroundColor: color, .paragraphStyle: style])
-            NSGraphicsContext.restoreGraphicsState()
+            PDFDraw.text(NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: color, .paragraphStyle: style]),
+                         in: CGRect(x: x, y: y, width: width, height: lineHeight), ctx: ctx)
         }
         func euro(_ v: Double?) -> String { v.map { $0.formatted(.currency(code: "EUR")) } ?? "–" }
 
@@ -101,7 +93,7 @@ enum Publishing {
             if item.kind != lastKind {
                 lastKind = item.kind
                 y -= 8
-                draw(item.kind.title, x: margin, y: y, font: .boldSystemFont(ofSize: 11))
+                draw(item.kind.title, x: margin, y: y, font: PlatformFont.boldSystemFont(ofSize: 11))
                 y -= lineHeight + 2
             }
             draw(item.title, x: margin, y: y, font: font, width: 230)

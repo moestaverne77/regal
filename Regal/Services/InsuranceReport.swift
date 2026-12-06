@@ -1,4 +1,8 @@
+#if canImport(AppKit)
 import AppKit
+#else
+import UIKit
+#endif
 import Foundation
 
 /// Inventarverzeichnis als PDF für die Hausratversicherung: Übersicht je Typ, danach jeder Artikel mit Foto,
@@ -44,31 +48,28 @@ enum InsuranceReport {
         func euro(_ v: Double?) -> String { v.map { $0.formatted(.currency(code: "EUR")) } ?? "–" }
         func day(_ d: Date?) -> String { d?.formatted(date: .numeric, time: .omitted) ?? "–" }
 
-        func text(_ s: String, _ rect: CGRect, size: CGFloat = 9, bold: Bool = false, color: NSColor = .black, align: NSTextAlignment = .left) {
+        func text(_ s: String, _ rect: CGRect, size: CGFloat = 9, bold: Bool = false, color: PlatformColor = .black, align: NSTextAlignment = .left) {
             let p = NSMutableParagraphStyle()
             p.lineBreakMode = .byTruncatingTail
             p.alignment = align
-            NSAttributedString(string: s, attributes: [
-                .font: bold ? NSFont.boldSystemFont(ofSize: size) : NSFont.systemFont(ofSize: size),
+            PDFDraw.text(NSAttributedString(string: s, attributes: [
+                .font: bold ? PlatformFont.boldSystemFont(ofSize: size) : PlatformFont.systemFont(ofSize: size),
                 .foregroundColor: color, .paragraphStyle: p,
-            ]).draw(with: rect, options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine])
+            ]), in: rect, ctx: ctx)
         }
         func begin() {
             pageNumber += 1
             ctx.beginPDFPage(nil)
-            NSGraphicsContext.saveGraphicsState()
-            NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
         }
         func end() {
             text(String(localized: "Regal · Inventarverzeichnis\(o.holder.isEmpty ? "" : " · \(o.holder)")"), CGRect(x: margin, y: 22, width: 360, height: 12),
                  size: 8, color: .gray)
             text(String(localized: "Seite \(pageNumber) von \(totalPages)"), CGRect(x: box.width - margin - 120, y: 22, width: 120, height: 12),
                  size: 8, color: .gray, align: .right)
-            NSGraphicsContext.restoreGraphicsState()
             ctx.endPDFPage()
         }
         func rule(y: CGFloat, gray: CGFloat = 0.8) {
-            ctx.setStrokeColor(NSColor(white: gray, alpha: 1).cgColor)
+            ctx.setStrokeColor(PlatformColor(white: gray, alpha: 1).cgColor)
             ctx.setLineWidth(0.5)
             ctx.move(to: CGPoint(x: margin, y: y))
             ctx.addLine(to: CGPoint(x: box.width - margin, y: y))
@@ -151,13 +152,13 @@ enum InsuranceReport {
                 let rowBottom = rowTop - rowHeight
                 var textX = margin
                 if o.withPhotos {
-                    if let d = item.coverData, let image = NSImage(data: d), image.size.height > 0 {
+                    if let d = item.coverData, let image = PlatformImage(data: d), image.size.height > 0 {
                         let maxW: CGFloat = 40, maxH: CGFloat = rowHeight - 12
                         let scale = min(maxW / image.size.width, maxH / image.size.height)
                         let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-                        image.draw(in: CGRect(x: margin, y: rowTop - 6 - size.height, width: size.width, height: size.height))
+                        PDFDraw.image(image, in: CGRect(x: margin, y: rowTop - 6 - size.height, width: size.width, height: size.height), ctx: ctx)
                     } else {
-                        ctx.setStrokeColor(NSColor(white: 0.8, alpha: 1).cgColor)
+                        ctx.setStrokeColor(PlatformColor(white: 0.8, alpha: 1).cgColor)
                         ctx.stroke(CGRect(x: margin, y: rowTop - 6 - 52, width: 36, height: 52))
                     }
                     textX = margin + 52
