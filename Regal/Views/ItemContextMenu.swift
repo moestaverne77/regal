@@ -18,6 +18,8 @@ struct ItemContextMenu: View {
                 Button("Als zurückgegeben markieren", systemImage: "arrow.uturn.backward") { item.activeLoan?.markReturned() }
             }
             Button("Cover suchen …", systemImage: "photo.badge.magnifyingglass") { onFindCover(item) }
+            Button("Inserat vorbereiten …", systemImage: "square.and.arrow.up") { SellRouter.shared.listing = item }
+            Button(item.isSold ? "Verkauf bearbeiten …" : "Als verkauft eintragen …", systemImage: "eurosign.circle") { SellRouter.shared.sold = item }
             Menu("Online suchen", systemImage: "globe") {
                 ForEach(SellLinks.all(for: item)) { link in
                     Button(link.name, systemImage: link.symbol) { WebPreview.shared.open(link.url, title: link.name) }

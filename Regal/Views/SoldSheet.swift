@@ -1,0 +1,77 @@
+import SwiftUI
+
+/// Sammelstelle, damit Menüs aus beliebigen Ansichten den Verkaufs-Assistenten oder „Verkauft“ öffnen können.
+@MainActor @Observable
+final class SellRouter {
+    static let shared = SellRouter()
+    var listing: Item?
+    var sold: Item?
+}
+
+/// Artikel als verkauft eintragen: Preis, Datum und Käufer bzw. Plattform. Der Artikel verlässt das Regal und zählt in der Statistik.
+struct SoldSheet: View {
+    @Bindable var item: Item
+    @Environment(\.dismiss) private var dismiss
+    @State private var priceText = ""
+    @State private var date = Date.now
+    @State private var buyer = ""
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                CoverView(item: item).frame(width: 40, height: 56)
+                VStack(alignment: .leading) {
+                    Text(item.isSold ? "Verkauf bearbeiten" : "Als verkauft eintragen").font(.headline)
+                    Text(item.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+                Spacer()
+            }
+            .padding()
+            Divider()
+            Form {
+                TextField("Verkaufspreis in €", text: $priceText)
+                DatePicker("Verkauft am", selection: $date, displayedComponents: .date)
+                TextField("Käufer oder Plattform (optional)", text: $buyer, prompt: Text("z. B. eBay, Kleinanzeigen"))
+                if let paid = item.purchasePrice, let sold = price {
+                    LabeledContent("Gewinn / Verlust") {
+                        let diff = sold - paid
+                        Text(diff.formatted(.currency(code: "EUR").sign(strategy: .always())))
+                            .foregroundStyle(diff >= 0 ? Color.green : Color.red)
+                    }
+                }
+                Text("Der Artikel verschwindet aus dem Regal und steht unter „Verkauft“ in der Seitenleiste. Die Einnahme erscheint in der Statistik.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            .formStyle(.grouped)
+            Divider()
+            HStack {
+                if item.isSold {
+                    Button("Zurück ins Regal", role: .destructive) {
+                        item.soldAt = nil; item.soldPrice = nil; item.soldTo = ""
+                        dismiss()
+                    }
+                }
+                Spacer()
+                Button("Abbrechen") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Speichern") {
+                    item.soldAt = date
+                    item.soldPrice = price
+                    item.soldTo = buyer.trimmingCharacters(in: .whitespaces)
+                    item.forSale = false
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
+            }
+            .padding()
+        }
+        .frame(width: 440)
+        .onAppear {
+            date = item.soldAt ?? .now
+            buyer = item.soldTo
+            let p = item.soldPrice ?? item.valueMedian
+            priceText = p.map { String(format: "%.2f", $0).replacingOccurrences(of: ".", with: ",") } ?? ""
+        }
+    }
+
+    private var price: Double? { Double(priceText.replacingOccurrences(of: ",", with: ".")) }
+}

@@ -24,6 +24,8 @@ private struct BackupItem: Codable {
     var tags: String, status: String, rating: Int, isWishlist: Bool, forSale: Bool
     var valueMedian: Double?, valueUpdatedAt: Date?, cover: Data?
     var manualOrder: Double?
+    var soldAt: Date?, soldPrice: Double?, soldTo: String?
+    var sourceURL: String?, wishPrice: Double?
     var isBorrowed: Bool?, borrowedFrom: String?, borrowedAt: Date?, borrowedDue: Date?
     var loans: [BackupLoan]
 }
@@ -38,6 +40,8 @@ enum Backup {
                        rating: i.rating, isWishlist: i.isWishlist, forSale: i.forSale, valueMedian: i.valueMedian,
                        valueUpdatedAt: i.valueUpdatedAt, cover: i.coverData,
                        manualOrder: i.manualOrder,
+                       soldAt: i.soldAt, soldPrice: i.soldPrice, soldTo: i.soldTo,
+                       sourceURL: i.sourceURL, wishPrice: i.wishPrice,
                        isBorrowed: i.isBorrowed, borrowedFrom: i.borrowedFrom, borrowedAt: i.borrowedAt, borrowedDue: i.borrowedDue,
                        loans: i.loans.map { BackupLoan(uid: $0.uid, contactName: $0.contactName, contactID: $0.contactID,
                                                        lentAt: $0.lentAt, dueAt: $0.dueAt, returnedAt: $0.returnedAt) })
@@ -66,6 +70,8 @@ enum Backup {
             item.forSale = b.forSale; item.valueMedian = b.valueMedian; item.valueUpdatedAt = b.valueUpdatedAt
             item.coverData = b.cover.map(CoverImage.optimized)
             if let m = b.manualOrder { item.manualOrder = m }
+            item.soldAt = b.soldAt; item.soldPrice = b.soldPrice; item.soldTo = b.soldTo ?? ""
+            item.sourceURL = b.sourceURL ?? ""; item.wishPrice = b.wishPrice
             item.isBorrowed = b.isBorrowed ?? false; item.borrowedFrom = b.borrowedFrom ?? ""
             item.borrowedAt = b.borrowedAt; item.borrowedDue = b.borrowedDue
             context.insert(item)

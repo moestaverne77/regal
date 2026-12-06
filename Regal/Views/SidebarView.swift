@@ -68,6 +68,8 @@ struct SidebarView: View {
                 Label("Zu verkaufen", systemImage: "tag")
                     .badge(owned.filter(\.forSale).count).tag(ShelfFilter.forSale)
                     .itemDrop(items) { $0.forSale = true; $0.isWishlist = false }
+                Label("Verkauft", systemImage: "checkmark.seal")
+                    .badge(items.filter(\.isSold).count).tag(ShelfFilter.sold)
                 Label("Verkaufssuche", systemImage: "eurosign.arrow.circlepath").tag(ShelfFilter.sell)
                     .itemDrop(items) { $0.forSale = true; $0.isWishlist = false }
             }

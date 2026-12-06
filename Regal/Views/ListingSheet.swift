@@ -24,6 +24,8 @@ struct ListingSheet: View {
         self.suggestedPrice = suggestedPrice
         let d = ListingBuilder.draft(for: item, price: suggestedPrice)
         _draft = State(initialValue: d)
+        _flaws = State(initialValue: Set(item.saleFlawsRaw.split(separator: "|").map(String.init)))
+        _flawNote = State(initialValue: item.saleNote)
         _priceField = State(initialValue: d.price > 0 ? String(format: "%.2f", d.price).replacingOccurrences(of: ".", with: ",") : "")
     }
 
@@ -132,6 +134,8 @@ struct ListingSheet: View {
         }
         .frame(width: 640, height: 720)
         .sheet(item: $web) { WebPreviewSheet(request: $0) }
+        .onChange(of: flaws) { _, f in item.saleFlawsRaw = f.sorted().joined(separator: "|") }
+        .onChange(of: flawNote) { _, n in item.saleNote = n }
         .confirmationDialog("Bei eBay veröffentlichen?", isPresented: $confirmEbay) {
             Button("Jetzt bei eBay einstellen") { Task { await listOnEbay() } }
         } message: {

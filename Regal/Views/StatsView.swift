@@ -5,6 +5,7 @@ import SwiftUI
 struct StatsView: View {
     let items: [Item]
     let snapshots: [ValueSnapshot]
+    var sold: [Item] = []
 
     private struct Point: Identifiable { let id = UUID(); let label: String; let value: Double }
     private struct SeriesPoint: Identifiable { let id = UUID(); let date: Date; let total: Double }
@@ -60,6 +61,22 @@ struct StatsView: View {
                     }
                 }
                 LabeledContent("Verliehen", value: "\(items.filter { $0.activeLoan != nil }.count)")
+            }
+
+            if !sold.isEmpty {
+                Section("Verkäufe") {
+                    let income = sold.compactMap(\.soldPrice).reduce(0, +)
+                    LabeledContent("Verkaufte Artikel", value: "\(sold.count)")
+                    LabeledContent("Einnahmen", value: income.formatted(.currency(code: "EUR")))
+                    let withCost = sold.filter { $0.soldPrice != nil && $0.purchasePrice != nil }
+                    if !withCost.isEmpty {
+                        let diff = withCost.compactMap(\.soldPrice).reduce(0, +) - withCost.compactMap(\.purchasePrice).reduce(0, +)
+                        LabeledContent("Gewinn / Verlust (mit Einkaufspreis)") {
+                            Text(diff.formatted(.currency(code: "EUR").sign(strategy: .always())))
+                                .foregroundStyle(diff >= 0 ? Color.green : Color.red)
+                        }
+                    }
+                }
             }
 
             Section("Wert im Zeitverlauf") {

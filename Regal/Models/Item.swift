@@ -114,6 +114,17 @@ final class Item {
     var manualOrder: Double = 0
     /// Discogs-Inserat, falls aus Regal eingestellt.
     var discogsListingID: Int?
+    // Verkauf
+    var saleFlawsRaw: String = ""      // angekreuzte Mängel, mit | getrennt
+    var saleNote: String = ""
+    var soldAt: Date?
+    var soldPrice: Double?
+    var soldTo: String = ""
+    // Wunschliste
+    var sourceURL: String = ""         // Fundstelle (Link)
+    var wishPrice: Double?             // Zielpreis
+    var foundPrice: Double?            // zuletzt gesehener Preis auf der Fundstelle
+    var foundPriceAt: Date?
     var ebayListingID: String?
     @Attribute(.externalStorage) var coverData: Data?
 
@@ -167,7 +178,8 @@ final class Item {
         tagsRaw.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
     /// Gehört mir: weder Wunschliste noch von jemandem ausgeliehen.
-    var isOwned: Bool { !isWishlist && !isBorrowed }
+    var isSold: Bool { soldAt != nil }
+    var isOwned: Bool { !isWishlist && !isBorrowed && soldAt == nil }
     var loans: [Loan] { loanList ?? [] }
     var snapshots: [ValueSnapshot] { snapshotList ?? [] }
     var activeLoan: Loan? { loans.first { $0.returnedAt == nil } }

@@ -4,7 +4,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum ShelfFilter: Hashable {
-    case all, kind(MediaKind), lent, borrowed, wishlist, forSale, valuable, noValue, tag(String), smart(String), stats, recommendations, sell
+    case all, kind(MediaKind), lent, borrowed, wishlist, forSale, sold, valuable, noValue, tag(String), smart(String), stats, recommendations, sell
 }
 
 struct RootView: View {
@@ -121,6 +121,8 @@ struct RootView: View {
         .sheet(item: $coverTarget) { CoverPickerSheet(item: $0) }
         .sheet(item: $photoCoverTarget) { PhotoCaptureSheet(coverFor: $0) }
         .sheet(item: Bindable(WebPreview.shared).request) { WebPreviewSheet(request: $0) }
+        .sheet(item: Bindable(SellRouter.shared).listing) { ListingSheet(item: $0, suggestedPrice: $0.valueMedian) }
+        .sheet(item: Bindable(SellRouter.shared).sold) { SoldSheet(item: $0) }
         .confirmationDialog(deleteTargets.count == 1 ? "„\(deleteTargets[0].title)“ aus dem Regal entfernen?"
                                                     : "\(deleteTargets.count) Artikel aus dem Regal entfernen?",
                             isPresented: Binding(get: { !deleteTargets.isEmpty }, set: { if !$0 { deleteTargets = [] } }),
@@ -199,7 +201,7 @@ struct RootView: View {
 
     @ViewBuilder private var content: some View {
         if filter == .stats {
-            StatsView(items: items.filter(\.isOwned), snapshots: snapshots)
+            StatsView(items: items.filter(\.isOwned), snapshots: snapshots, sold: items.filter(\.isSold))
         } else if filter == .recommendations {
             RecommendationsView(items: items)
         } else if filter == .sell {
@@ -392,6 +394,7 @@ struct RootView: View {
         case .wishlist: base = items.filter(\.isWishlist)
         case .smart(let uid): base = owned.filter { s in smartShelves.first { $0.uid == uid }?.matches(s) ?? false }
         case .forSale: base = owned.filter(\.forSale)
+        case .sold: base = items.filter(\.isSold)
         case .valuable: base = owned.filter { ($0.valueMedian ?? 0) >= valuableThreshold }
         case .noValue: base = owned.filter { $0.valueMedian == nil }
         case .tag(let t): base = owned.filter { $0.tags.contains(t) }
@@ -413,6 +416,7 @@ struct RootView: View {
         case .sell: "Verkaufssuche"
         case .wishlist: "Wunschliste"
         case .forSale: "Zu verkaufen"
+        case .sold: "Verkauft"
         case .valuable: "Wertvoll"
         case .noValue: "Ohne Preis"
         case .tag(let t): t
