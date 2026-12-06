@@ -131,18 +131,22 @@ struct SidebarView: View {
             }
         }
         .listStyle(.sidebar)
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             if let donate = Support.donateURL {
-                Link(destination: donate) {
-                    Label("Regal unterstützen", systemImage: "heart.fill")
-                        .font(.callout)
-                        .frame(maxWidth: .infinity)
+                VStack(spacing: 0) {
+                    Divider()
+                    Link(destination: donate) {
+                        Label("Regal unterstützen", systemImage: "heart.fill")
+                            .font(.callout.weight(.medium))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .tint(.pink)
+                    .padding(12)
+                    .help("Gefällt dir Regal? Spendiere einen Kaffee über PayPal.")
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.regular)
-                .tint(.pink)
-                .padding(10)
-                .help("Gefällt dir Regal? Spendiere einen Kaffee über PayPal.")
+                .background(.regularMaterial)
             }
         }
         .navigationTitle("Regal")
