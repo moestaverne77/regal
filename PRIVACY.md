@@ -9,7 +9,7 @@ privaten iCloud-Konto.
 
 **Was beim Suchen an Dritte geht:** Für Titel, Cover und Preise fragt die App folgende Dienste ab und übermittelt
 dabei den Suchbegriff bzw. die EAN/ISBN sowie deine IP-Adresse (je nach Funktion): Google Books, Open Library,
-MusicBrainz / Cover Art Archive, Discogs, UPCitemdb, Deezer, iTunes Search, Wikipedia, IGDB (Twitch),
+MusicBrainz / Cover Art Archive, Discogs, UPCitemdb, Deezer, iTunes Search, Wikipedia, IGDB (Twitch), RAWG, BoardGameGeek,
 eBay und – falls eingerichtet – die Google-Bildersuche. Es gelten die Datenschutzbestimmungen dieser Dienste.
 Daten über Personen (z. B. Verleih-Kontakte) werden nicht übertragen.
 
