@@ -379,7 +379,7 @@ struct RootView: View {
 
     /// Anzeigereihenfolge: Während des Ziehens schon mit dem neuen Platz des gezogenen Artikels.
     private var shelfItems: [Item] {
-        sortKey == .manual ? reorderCoordinator.displayed() : visibleItems
+        sortKey == .manual ? reorderCoordinator.displayed(visibleItems) : visibleItems
     }
 
     /// Eigene Reihenfolge speichern: Die Artikel der Ansicht verteilen sich neu auf ihre bisherigen Plätze.

@@ -32,8 +32,8 @@ final class ReorderCoordinator {
     private var watcher: Task<Void, Never>?
 
     /// Basisliste mit der Vorschau-Reihenfolge.
-    func displayed() -> [Item] {
-        let list = base()
+    func displayed(_ current: [Item]? = nil) -> [Item] {
+        let list = current ?? base()
         guard let order else { return list }
         let byID = Dictionary(list.map { ($0.uid, $0) }, uniquingKeysWith: { a, _ in a })
         let arranged = order.compactMap { byID[$0] }
