@@ -46,22 +46,27 @@ struct AddItemSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 12) {
                 Picker("Modus", selection: $mode) {
                     ForEach(Mode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 }
-                .pickerStyle(.segmented).labelsHidden().frame(width: 260)
-                if mode == .camera { Toggle("Schnell-Scan", isOn: $rapid).toggleStyle(.checkbox)
-                    .help("Fügt gefundene Artikel sofort hinzu und scannt weiter")
+                .pickerStyle(.segmented).labelsHidden().fixedSize()
+                if mode == .camera {
+                    Toggle("Schnell-Scan", isOn: $rapid).toggleStyle(.checkbox)
+                        .lineLimit(1).fixedSize()
+                        .help("Fügt gefundene Artikel sofort hinzu und scannt weiter")
                     Button("Text lesen", systemImage: "text.viewfinder") { scanner.readText() }
+                        .labelStyle(.iconOnly)
                         .help("Titel vom Cover per Texterkennung lesen")
                 }
-                Spacer()
+                Spacer(minLength: 8)
                 Picker("Typ", selection: $kindFilter) {
                     Text("Alle Typen").tag(MediaKind?.none)
                     ForEach(MediaKind.allCases) { Text($0.singular).tag(MediaKind?.some($0)) }
                 }
-                .frame(width: 180)
+                .labelsHidden()
+                .frame(width: 140)
+                .help("Art des Artikels")
             }
             .padding()
 
@@ -115,7 +120,7 @@ struct AddItemSheet: View {
             }
             .padding()
         }
-        .frame(width: 580, height: 540)
+        .frame(width: 640, height: 540)
         .task(id: "\(mode.rawValue)-\(results.isEmpty)") {
             if mode == .camera && results.isEmpty { await scanner.start() } else { scanner.stop() }
         }
