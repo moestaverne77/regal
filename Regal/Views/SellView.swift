@@ -233,6 +233,10 @@ enum SellLinks {
                   link("momox", "Ankauf zum Festpreis", "shippingbox", "https://www.momox.de/verkaufen/")]
         default: break
         }
+        if [.book, .cd, .lp, .dvd, .bluray, .game].contains(item.kind) {
+            l += [link("medimops", "Gebrauchtshop: zeigt, wofür andere dasselbe verkaufen (Orientierung für deinen Preis)", "tag",
+                       "https://www.medimops.de/produkte-C0/?fcIsSearch=1&searchValue=\(enc(key))")]
+        }
         l += [link("eBay – verkaufte Artikel", "Was andere wirklich bezahlt haben", "checkmark.seal",
                    "https://www.ebay.de/sch/i.html?_nkw=\(enc(key))&LH_Sold=1&LH_Complete=1"),
               link("eBay – aktuelle Angebote", "Konkurrenz und Startpreise", "cart",
