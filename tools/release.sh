@@ -39,10 +39,15 @@ else
   echo "Keine Team-ID gefunden – ad-hoc signiert, nicht notarisiert."
   SIGN_ARGS=(CODE_SIGN_IDENTITY="-")
 fi
+BUILD_LOG="build/build.log"; mkdir -p build
 xcodebuild -scheme Regal -destination 'platform=macOS' -configuration Release \
-  -derivedDataPath build "${SIGN_ARGS[@]}" build | grep -E "error:|BUILD" || true
+  -derivedDataPath build "${SIGN_ARGS[@]}" build > "$BUILD_LOG" 2>&1 || true
+grep -E "error:|BUILD" "$BUILD_LOG" | head -30 || true
 APP="build/Build/Products/Release/Regal.app"
-[[ -d "$APP" ]] || { echo "Build fehlgeschlagen."; git checkout project.yml; exit 1; }
+if ! grep -q "BUILD SUCCEEDED" "$BUILD_LOG" || [[ ! -d "$APP" ]]; then
+  echo "Build fehlgeschlagen. Nichts wurde veröffentlicht. Vollständiges Protokoll: $BUILD_LOG"
+  git checkout project.yml; exit 1
+fi
 
 if [[ -n "$TEAM_ID" ]]; then
   codesign --verify --deep --strict --verbose=2 "$APP"
