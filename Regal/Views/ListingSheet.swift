@@ -8,6 +8,8 @@ struct ListingSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var draft: ListingDraft
     @State private var priceField: String
+    @State private var flaws: Set<String> = []
+    @State private var flawNote = ""
     @State private var web: WebPreview.Request?
     @State private var busy = false
     @State private var status: String?
@@ -26,7 +28,20 @@ struct ListingSheet: View {
     }
 
     private var price: Double { Double(priceField.replacingOccurrences(of: ",", with: ".")) ?? 0 }
-    private var current: ListingDraft { var d = draft; d.price = price; return d }
+    private var current: ListingDraft {
+        var d = draft
+        d.price = price
+        let list = ListingBuilder.flawOptions(for: item.kind).filter { flaws.contains($0) }
+        var parts = list.map { $0 + "." }
+        let note = flawNote.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !note.isEmpty { parts.append(note) }
+        d.details = parts.isEmpty ? "" : "Zustand im Detail: " + parts.joined(separator: " ")
+        return d
+    }
+    private var hasFlaws: Bool {
+        flaws.contains { ListingBuilder.flawOptions(for: item.kind).firstIndex(of: $0).map { _ in true } ?? false
+            && !$0.hasPrefix("Aus ") && !$0.contains("getestet") && !$0.contains("einwandfrei") }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -51,11 +66,34 @@ struct ListingSheet: View {
                     TextEditor(text: $draft.description).frame(minHeight: 110).font(.body)
                 }
 
+                Section {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), alignment: .leading)], alignment: .leading, spacing: 6) {
+                        ForEach(ListingBuilder.flawOptions(for: item.kind), id: \.self) { f in
+                            Toggle(f, isOn: Binding(get: { flaws.contains(f) },
+                                                    set: { if $0 { flaws.insert(f) } else { flaws.remove(f) } }))
+                                .toggleStyle(.checkbox)
+                        }
+                    }
+                    TextField("Weitere Hinweise oder Mängel", text: $flawNote, axis: .vertical)
+                        .lineLimit(1...3)
+                    if hasFlaws && (draft.condition == .sealed || draft.condition == .mint) {
+                        Label("Du hast Mängel angegeben, der Zustand steht aber auf „\(draft.condition.label)“. Bitte prüfen.",
+                              systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
+                    }
+                    if !current.details.isEmpty {
+                        Text(current.details).font(.caption).foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text("Zustand im Detail")
+                } footer: {
+                    Text("Ehrliche Angaben vermeiden Rückfragen und Rückgaben. Die Auswahl wird unten an die Beschreibung angehängt.")
+                }
+
                 Section("Kopieren") {
                     HStack {
                         Button("Alles kopieren", systemImage: "doc.on.doc") { ListingBuilder.copy(current.clipboardText) }
                         Button("Titel") { ListingBuilder.copy(draft.title) }
-                        Button("Beschreibung") { ListingBuilder.copy(draft.description) }
+                        Button("Beschreibung") { ListingBuilder.copy(current.fullDescription) }
                         Button("Preis") { ListingBuilder.copy(current.priceText) }
                     }
                     HStack {

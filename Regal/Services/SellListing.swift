@@ -13,11 +13,19 @@ struct ListingDraft {
     var description: String
     var price: Double
     var condition: Condition
+    /// Zustand im Detail (Mängel, Hinweise), wird an die Beschreibung angehängt.
+    var details = ""
+
+    /// Beschreibung samt Zustandsdetails, so wie sie veröffentlicht wird.
+    var fullDescription: String {
+        let d = details.trimmingCharacters(in: .whitespacesAndNewlines)
+        return d.isEmpty ? description : description + "\n\n" + d
+    }
 
     var priceText: String { String(format: "%.2f", price).replacingOccurrences(of: ".", with: ",") }
     /// Alles zusammen für die Zwischenablage (Titel, Preis, Zustand, Beschreibung).
     var clipboardText: String {
-        "\(title)\n\nPreis: \(priceText) €\nZustand: \(ListingBuilder.conditionText(condition))\n\n\(description)"
+        "\(title)\n\nPreis: \(priceText) €\nZustand: \(ListingBuilder.conditionText(condition))\n\n\(fullDescription)"
     }
 }
 
@@ -31,6 +39,27 @@ enum ListingBuilder {
         case .good: "gut"
         case .fair: "akzeptabel, Gebrauchsspuren"
         case .worn: "stark gebraucht"
+        }
+    }
+
+    /// Häufige Hinweise und Mängel je Medium zum Anklicken.
+    static func flawOptions(for kind: MediaKind) -> [String] {
+        let tail = ["Aus rauchfreiem Haushalt", "Aus tierfreiem Haushalt"]
+        switch kind {
+        case .book:
+            return ["Eselsohren / Knicke", "Notizen oder Widmung", "Unterstreichungen", "Flecken / Wasserschaden", "Vergilbte Seiten",
+                    "Knickspuren am Rücken", "Schutzumschlag beschädigt", "Schutzumschlag fehlt", "Stempel / Namenseintrag"] + tail
+        case .lp:
+            return ["Kratzer auf der Platte", "Knistern / Rauschen", "Sprünge beim Abspielen", "Ringwear am Cover", "Einrisse am Cover",
+                    "Beschriftung / Stempel", "Innenhülle fehlt", "Beilage fehlt", "Abgespielt und einwandfrei getestet"] + tail
+        case .cd:
+            return ["Kratzer auf der CD", "Booklet fehlt", "Booklet beschädigt", "Hülle gebrochen", "Beschriftung / Stempel",
+                    "Abgespielt und einwandfrei getestet"] + tail
+        case .dvd, .bluray, .game, .boardgame:
+            return ["Kratzer auf dem Datenträger", "Hülle beschädigt", "Anleitung fehlt", "Beileger fehlt", "Teile fehlen",
+                    "Läuft einwandfrei (getestet)"] + tail
+        default:
+            return ["Gebrauchsspuren", "Kratzer", "Verfärbungen", "Teile fehlen"] + tail
         }
     }
 
@@ -95,7 +124,7 @@ enum DiscogsListing {
             "condition": cond,
             "sleeve_condition": cond,
             "price": (draft.price * 100).rounded() / 100,
-            "comments": draft.description,
+            "comments": draft.fullDescription,
             "status": publish ? "For Sale" : "Draft",
             "allow_offers": false,
         ]

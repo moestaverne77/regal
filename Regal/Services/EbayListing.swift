@@ -184,7 +184,7 @@ actor EbayListing {
 
         await progress("Artikel anlegen …")
         let sku = "regal-" + String(item.uid.filter { $0.isLetter || $0.isNumber }.prefix(40))
-        var product: [String: Any] = ["title": draft.title, "description": draft.description.replacingOccurrences(of: "\n", with: "<br>")]
+        var product: [String: Any] = ["title": draft.title, "description": draft.fullDescription.replacingOccurrences(of: "\n", with: "<br>")]
         if !imageURLs.isEmpty { product["imageUrls"] = imageURLs }
         let code = item.barcode.trimmingCharacters(in: .whitespaces)
         if !code.isEmpty { product[item.kind == .book ? "isbn" : "ean"] = [code] }
@@ -200,7 +200,7 @@ actor EbayListing {
         await progress("Angebot anlegen …")
         let (od, _) = try await call("POST", "\(base)/inventory/v1/offer", token: token, json: [
             "sku": sku, "marketplaceId": mp, "format": "FIXED_PRICE", "availableQuantity": 1,
-            "categoryId": cat, "listingDescription": draft.description.replacingOccurrences(of: "\n", with: "<br>"),
+            "categoryId": cat, "listingDescription": draft.fullDescription.replacingOccurrences(of: "\n", with: "<br>"),
             "listingPolicies": ["fulfillmentPolicyId": fulfillment, "paymentPolicyId": payment, "returnPolicyId": returns],
             "merchantLocationKey": locationKey,
             "pricingSummary": ["price": ["value": String(format: "%.2f", draft.price), "currency": mp == "EBAY_GB" ? "GBP" : (mp == "EBAY_US" ? "USD" : (mp == "EBAY_CH" ? "CHF" : "EUR"))]]])
