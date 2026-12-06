@@ -233,12 +233,21 @@ struct ItemInspector: View {
                                 .foregroundStyle(diff >= 0 ? Color.green : Color.red)
                         }
                     }
-                    if let date = item.valueUpdatedAt {
+                    if item.hasManualValue {
+                        Text("Eigener Wert").font(.caption).foregroundStyle(.secondary)
+                    } else if let date = item.valueUpdatedAt {
                         Text("\(item.valueSource) · \(item.valueCount ?? 0) Treffer · \(date.formatted(date: .abbreviated, time: .omitted))")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 } else {
                     Text("Noch kein Wert ermittelt").foregroundStyle(.secondary)
+                }
+                TextField("Eigener Wert", value: Binding(get: { item.manualValue }, set: { item.manualValue = $0 }),
+                          format: .currency(code: "EUR"), prompt: Text("z. B. 12,50 €"))
+                if item.hasManualValue {
+                    Text("Der eigene Wert wird beim Aktualisieren nicht überschrieben. Entferne ihn, um wieder die Schätzung zu nutzen.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    Button("Eigenen Wert entfernen", systemImage: "xmark.circle") { item.manualValue = nil }
                 }
                 if let valueError { Text(valueError).font(.caption).foregroundStyle(.red) }
                 Button(isRefreshing ? String(localized: "Wird ermittelt …") : String(localized: "Wert aktualisieren"), systemImage: "arrow.clockwise") {
@@ -248,7 +257,7 @@ struct ItemInspector: View {
                         isRefreshing = false
                     }
                 }
-                .disabled(isRefreshing)
+                .disabled(isRefreshing || item.hasManualValue)
             }
 
             if item.isBorrowed {

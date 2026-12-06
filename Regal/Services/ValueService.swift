@@ -196,9 +196,28 @@ actor EbayValueService {
 }
 
 extension Item {
+    /// Quelle für einen selbst eingetragenen Wert (Kennung, wird nicht übersetzt gespeichert).
+    static let manualValueSource = "manual"
+    var hasManualValue: Bool { valueSource == Item.manualValueSource }
+
+    /// Selbst eingetragener Wert; ersetzt die Schätzung und wird beim Aktualisieren nicht überschrieben.
+    var manualValue: Double? {
+        get { hasManualValue ? valueMedian : nil }
+        set {
+            if let v = newValue {
+                valueLow = v; valueMedian = v; valueHigh = v
+                valueCount = 1; valueSource = Item.manualValueSource; valueUpdatedAt = .now
+            } else if hasManualValue {
+                valueLow = nil; valueMedian = nil; valueHigh = nil
+                valueCount = nil; valueSource = ""; valueUpdatedAt = nil
+            }
+        }
+    }
+
     /// Gibt eine Fehlermeldung zurück oder nil bei Erfolg.
     @MainActor
     func refreshValue(status: (@MainActor (String) -> Void)? = nil) async -> String? {
+        if hasManualValue { return nil }
         do {
             let e = try await EbayValueService.shared.estimate(title: title, creator: creator, barcode: barcode, discogsID: discogsID, status: status)
             valueLow = e.low; valueMedian = e.median; valueHigh = e.high

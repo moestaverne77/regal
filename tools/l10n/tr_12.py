@@ -8,6 +8,10 @@ T = {
 2539:"Marked for sale ({})",
 }
 EXTRA = {
+    "Eigener Wert": "Your own value",
+    "Eigenen Wert entfernen": "Remove own value",
+    "z. B. 12,50 €": "e.g. €12.50",
+    "Der eigene Wert wird beim Aktualisieren nicht überschrieben. Entferne ihn, um wieder die Schätzung zu nutzen.": "Your own value is not overwritten when prices are updated. Remove it to use the estimate again.",
     "Regalansicht": "Shelf",
     "tpl.items": {"de": "Artikel", "en": "items"},
     "tpl.asof": {"de": "Stand", "en": "as of"},

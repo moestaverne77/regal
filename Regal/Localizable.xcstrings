@@ -3909,6 +3909,16 @@
         }
       }
     },
+    "Der eigene Wert wird beim Aktualisieren nicht überschrieben. Entferne ihn, um wieder die Schätzung zu nutzen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your own value is not overwritten when prices are updated. Remove it to use the estimate again."
+          }
+        }
+      }
+    },
     "Der fertige Text liegt dabei schon in der Zwischenablage: auf der Seite nur noch einfügen (⌘V). Bei rebuy und momox liegt der Strichcode in der Zwischenablage.": {
       "localizations": {
         "en": {
@@ -4489,12 +4499,32 @@
         }
       }
     },
+    "Eigenen Wert entfernen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove own value"
+          }
+        }
+      }
+    },
     "Eigener Preis": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Own price"
+          }
+        }
+      }
+    },
+    "Eigener Wert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your own value"
           }
         }
       }
@@ -11833,6 +11863,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "from whom?"
+          }
+        }
+      }
+    },
+    "z. B. 12,50 €": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. €12.50"
           }
         }
       }
