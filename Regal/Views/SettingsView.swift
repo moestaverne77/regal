@@ -50,171 +50,183 @@ struct SettingsView: View {
         return String(localized: "\(days) Tage")
     }
 
+    @ViewBuilder private var accessSections: some View {
+        if !Support.links.isEmpty {
+            Section {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label("Gefällt dir Regal?", systemImage: "heart.fill")
+                        .font(.title3.bold()).foregroundStyle(.pink)
+                    Text("Regal ist kostenlos und quelloffen und wird in der Freizeit gepflegt. Wenn dir die App gefällt, freue ich mich über einen Kaffee.")
+                        .font(.callout).foregroundStyle(.secondary)
+                    HStack {
+                        ForEach(Support.links) { link in
+                            Link(destination: link.url) {
+                                Label(Self.supportLabel(link.name), systemImage: link.symbol)
+                            }
+                            .buttonStyle(.borderedProminent).tint(.pink)
+                            .controlSize(.large)
+                        }
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+        }
+        Section {
+            Picker("Sprache", selection: $appLanguage) {
+                Text("Systemsprache").tag(AppLanguage.system)
+                Text("Deutsch").tag(AppLanguage.de)
+                Text("English").tag(AppLanguage.en)
+            }
+        } header: {
+            Text("Darstellung")
+        } footer: {
+            Text("Regal verwendet die Sprache deines Macs (Deutsch oder Englisch, sonst Englisch). Du kannst sie hier festlegen.")
+        }
+        Section {
+            Link(destination: Support.guideURL) {
+                Label("Anleitung: alle Zugänge Schritt für Schritt", systemImage: "list.number")
+            }
+        } footer: {
+            Text("Regal funktioniert auch ohne diese Zugänge. Mit den kostenlosen Zugängen unten kommen Spiele, Brettspiele, Preise und mehr Cover dazu. Die Anleitung steht auch unter Hilfe › Regal Hilfe.")
+        }
+    }
+
+    @ViewBuilder private var serviceSections: some View {
+        Section {
+            SecureField("Persönlicher Zugriffstoken", text: $discogsToken)
+            signupLink("Discogs-Konto erstellen", "https://www.discogs.com/users/create")
+            signupLink("Token erzeugen (Developers)", "https://www.discogs.com/settings/developers")
+        } header: {
+            Text("Discogs (LPs und CDs)")
+        } footer: {
+            Text("Token erzeugen unter discogs.com › Einstellungen › Developers › „Generate new token“. Er dient für die Suche per EAN/Titel, Cover und den Marktplatzpreis. Die Daten liegen im Schlüsselbund.")
+        }
+        Section {
+            TextField("Client-ID (App-ID)", text: $clientID)
+            SecureField("Client-Secret (Cert-ID)", text: $clientSecret)
+            Picker("Marktplatz", selection: $marketplace) {
+                Text("eBay Deutschland").tag("EBAY_DE")
+                Text("eBay Österreich").tag("EBAY_AT")
+                Text("eBay Schweiz").tag("EBAY_CH")
+            }
+            TextField("RuName (nur zum Einstellen von Angeboten)", text: $ruName)
+            signupLink("Als eBay-Entwickler registrieren", "https://developer.ebay.com/signin?tab=register")
+            signupLink("Schlüssel abrufen (Application Keys)", "https://developer.ebay.com/my/keys")
+        } header: {
+            Text("eBay-Wertermittlung")
+        } footer: {
+            Text("Kostenlose Zugangsdaten gibt es im eBay Developer Program (Produktionsschlüssel, Browse API). Der Wert basiert auf aktuellen Angeboten, nicht auf Verkaufspreisen.")
+        }
+        Section {
+            SecureField("API-Schlüssel", text: $googleKey)
+            TextField("Suchmaschinen-ID (cx)", text: $googleCX)
+            signupLink("Suchmaschine anlegen (Programmable Search)", "https://programmablesearchengine.google.com/controlpanel/create")
+            signupLink("API-Schlüssel erzeugen (Google Cloud)", "https://console.cloud.google.com/apis/credentials")
+        } header: {
+            Text("Google-Bildersuche (Cover)")
+        } footer: {
+            Text("Offizielle Schnittstelle, 100 Anfragen pro Tag kostenlos. Lege unter programmablesearchengine.google.com eine Suchmaschine an (Bildersuche aktivieren, „Gesamtes Web durchsuchen“) und erzeuge in der Google Cloud Console einen API-Schlüssel für die „Custom Search API“.")
+        }
+        Section {
+            TextField("Twitch Client-ID", text: $twitchID)
+            SecureField("Twitch Client-Secret", text: $twitchSecret)
+            signupLink("Twitch-Entwicklerkonto anlegen", "https://dev.twitch.tv/login")
+            signupLink("Anwendung registrieren (Client-ID und Secret)", "https://dev.twitch.tv/console/apps")
+        } header: {
+            Text("IGDB (Spiele-Cover)")
+        } footer: {
+            Text("Kostenlos: Twitch-Entwicklerkonto auf dev.twitch.tv, dort eine Anwendung registrieren. Liefert Box-Cover für PlayStation, Xbox, Nintendo und PC.")
+        }
+        Section {
+            SecureField("BoardGameGeek-Token", text: $bggToken)
+            signupLink("Anwendung bei BoardGameGeek registrieren", "https://boardgamegeek.com/applications")
+        } header: {
+            Text("BoardGameGeek (Brettspiele)")
+        } footer: {
+            Text("Für die Titelsuche nach Brett- und Gesellschaftsspielen. Kostenloser Token für nicht-kommerzielle Nutzung. Daten von [BoardGameGeek](https://boardgamegeek.com). Ohne Token geht die Suche per Strichcode, manuell oder per Foto.")
+        }
+        Section {
+            SecureField("RAWG API-Schlüssel", text: $rawgKey)
+            signupLink("Kostenlosen Schlüssel bei RAWG holen", "https://rawg.io/apidocs")
+        } header: {
+            Text("RAWG (Spiele-Suche)")
+        } footer: {
+            Text("Zweite Quelle für Spiele, auch ältere Plattformen. Kostenloser Schlüssel für nicht-kommerzielle Nutzung unter [rawg.io/apidocs](https://rawg.io/apidocs). Daten von [RAWG](https://rawg.io).")
+        }
+    }
+
+    @ViewBuilder private var appSections: some View {
+        Section {
+            Toggle("Beim Start nach Updates suchen", isOn: $autoUpdateCheck)
+            LabeledContent("Installierte Version", value: UpdateChecker.currentVersion)
+            Button(updater.isChecking ? String(localized: "Suche …") : String(localized: "Jetzt nach Updates suchen")) {
+                Task { await updater.check(silent: false) }
+            }
+            .disabled(updater.isChecking)
+        } header: {
+            Text("Updates")
+        } footer: {
+            Text("Neue Versionen erscheinen als Download auf GitHub – du musst nichts selbst bauen.")
+        }
+        Section("Preise") {
+            Toggle("Preise beim Start automatisch auffrischen", isOn: $autoRefresh)
+            if autoRefresh {
+                Picker("Pro Start höchstens", selection: $refreshBatch) {
+                    ForEach([5, 15, 30, 50, 100, 200], id: \.self) { Text("\($0) Artikel").tag($0) }
+                }
+                Picker("Nur Preise älter als", selection: $refreshDays) {
+                    ForEach([1, 3, 7, 14, 30], id: \.self) { (d: Int) in
+                        Text(Self.daysLabel(d)).tag(d)
+                    }
+                }
+            }
+        } footer: {
+            Text("Regal fragt eBay und Discogs mit Pausen ab, damit die Dienste nicht sperren. Bei größeren Mengen dauert der Start länger. Alle auf einmal: Mehr › Alle Preise aktualisieren. Eigene Werte werden übersprungen.")
+        }
+        Section {
+            Toggle("Täglich automatisch sichern", isOn: $autoBackup)
+            LabeledContent("Ordner", value: folderName ?? String(localized: "nicht gewählt"))
+            HStack {
+                Button("Ordner wählen …") { pickFolder = true }
+                Button("Jetzt sichern") {
+                    if folderName == nil { pickFolder = true }          // erst einen Ordner wählen lassen
+                    else { backupMessage = AutoBackup.run(items, force: true) }
+                }
+            }
+            if let backupMessage { Text(backupMessage).font(.caption).foregroundStyle(.secondary) }
+        } header: {
+            Text("Backup")
+        } footer: {
+            Text("Wähle zuerst einen Ordner, am besten in iCloud Drive. Schreibt eine JSON-Datei mit allen Artikeln, Covern und Verleihdaten in den gewählten Ordner (z. B. iCloud Drive) und behält die letzten \(AutoBackup.keep).")
+        }
+        Section {
+            Toggle("iPhone als Scanner erlauben", isOn: $phoneScanner)
+            if phoneScanner {
+                LabeledContent("Kopplungscode") {
+                    Text(phonePairCode).font(.title3.monospacedDigit()).textSelection(.enabled)
+                }
+                LabeledContent("Verbunden mit", value: receiver.phoneName ?? "–")
+                Button("Neuen Code erzeugen") { phonePairCode = ScanReceiver.newPairCode() }
+            }
+        } header: {
+            Text("iPhone-Scanner")
+        } footer: {
+            Text("Installiere die App „Regal Scanner“ (Ziel RegalScanner im Xcode-Projekt) auf dem iPhone, gib dort den Code ein – gescannte Artikel landen direkt im Regal. Beide Geräte müssen im selben WLAN sein.")
+        }
+        Section {
+            Toggle("Über iCloud synchronisieren", isOn: $iCloudSync)
+        } header: {
+            Text("Synchronisierung")
+        } footer: {
+            Text("Wirkt nach einem Neustart. Braucht die iCloud-Capability in Xcode (siehe README) und ein Apple-Developer-Konto.")
+        }
+    }
+
     var body: some View {
         Form {
-            if !Support.links.isEmpty {
-                Section {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Label("Gefällt dir Regal?", systemImage: "heart.fill")
-                            .font(.title3.bold()).foregroundStyle(.pink)
-                        Text("Regal ist kostenlos und quelloffen und wird in der Freizeit gepflegt. Wenn dir die App gefällt, freue ich mich über einen Kaffee.")
-                            .font(.callout).foregroundStyle(.secondary)
-                        HStack {
-                            ForEach(Support.links) { link in
-                                Link(destination: link.url) {
-                                    Label(Self.supportLabel(link.name), systemImage: link.symbol)
-                                }
-                                .buttonStyle(.borderedProminent).tint(.pink)
-                                .controlSize(.large)
-                            }
-                        }
-                    }
-                    .padding(.vertical, 4)
-                }
-            }
-            Section {
-                Picker("Sprache", selection: $appLanguage) {
-                    Text("Systemsprache").tag(AppLanguage.system)
-                    Text("Deutsch").tag(AppLanguage.de)
-                    Text("English").tag(AppLanguage.en)
-                }
-            } header: {
-                Text("Darstellung")
-            } footer: {
-                Text("Regal verwendet die Sprache deines Macs (Deutsch oder Englisch, sonst Englisch). Du kannst sie hier festlegen.")
-            }
-            Section {
-                Link(destination: Support.guideURL) {
-                    Label("Anleitung: alle Zugänge Schritt für Schritt", systemImage: "list.number")
-                }
-            } footer: {
-                Text("Regal funktioniert auch ohne diese Zugänge. Mit den kostenlosen Zugängen unten kommen Spiele, Brettspiele, Preise und mehr Cover dazu. Die Anleitung steht auch unter Hilfe › Regal Hilfe.")
-            }
-            Section {
-                SecureField("Persönlicher Zugriffstoken", text: $discogsToken)
-                signupLink("Discogs-Konto erstellen", "https://www.discogs.com/users/create")
-                signupLink("Token erzeugen (Developers)", "https://www.discogs.com/settings/developers")
-            } header: {
-                Text("Discogs (LPs und CDs)")
-            } footer: {
-                Text("Token erzeugen unter discogs.com › Einstellungen › Developers › „Generate new token“. Er dient für die Suche per EAN/Titel, Cover und den Marktplatzpreis. Die Daten liegen im Schlüsselbund.")
-            }
-            Section {
-                TextField("Client-ID (App-ID)", text: $clientID)
-                SecureField("Client-Secret (Cert-ID)", text: $clientSecret)
-                Picker("Marktplatz", selection: $marketplace) {
-                    Text("eBay Deutschland").tag("EBAY_DE")
-                    Text("eBay Österreich").tag("EBAY_AT")
-                    Text("eBay Schweiz").tag("EBAY_CH")
-                }
-                TextField("RuName (nur zum Einstellen von Angeboten)", text: $ruName)
-                signupLink("Als eBay-Entwickler registrieren", "https://developer.ebay.com/signin?tab=register")
-                signupLink("Schlüssel abrufen (Application Keys)", "https://developer.ebay.com/my/keys")
-            } header: {
-                Text("eBay-Wertermittlung")
-            } footer: {
-                Text("Kostenlose Zugangsdaten gibt es im eBay Developer Program (Produktionsschlüssel, Browse API). Der Wert basiert auf aktuellen Angeboten, nicht auf Verkaufspreisen.")
-            }
-            Section {
-                SecureField("API-Schlüssel", text: $googleKey)
-                TextField("Suchmaschinen-ID (cx)", text: $googleCX)
-                signupLink("Suchmaschine anlegen (Programmable Search)", "https://programmablesearchengine.google.com/controlpanel/create")
-                signupLink("API-Schlüssel erzeugen (Google Cloud)", "https://console.cloud.google.com/apis/credentials")
-            } header: {
-                Text("Google-Bildersuche (Cover)")
-            } footer: {
-                Text("Offizielle Schnittstelle, 100 Anfragen pro Tag kostenlos. Lege unter programmablesearchengine.google.com eine Suchmaschine an (Bildersuche aktivieren, „Gesamtes Web durchsuchen“) und erzeuge in der Google Cloud Console einen API-Schlüssel für die „Custom Search API“.")
-            }
-            Section {
-                TextField("Twitch Client-ID", text: $twitchID)
-                SecureField("Twitch Client-Secret", text: $twitchSecret)
-                signupLink("Twitch-Entwicklerkonto anlegen", "https://dev.twitch.tv/login")
-                signupLink("Anwendung registrieren (Client-ID und Secret)", "https://dev.twitch.tv/console/apps")
-            } header: {
-                Text("IGDB (Spiele-Cover)")
-            } footer: {
-                Text("Kostenlos: Twitch-Entwicklerkonto auf dev.twitch.tv, dort eine Anwendung registrieren. Liefert Box-Cover für PlayStation, Xbox, Nintendo und PC.")
-            }
-            Section {
-                SecureField("BoardGameGeek-Token", text: $bggToken)
-                signupLink("Anwendung bei BoardGameGeek registrieren", "https://boardgamegeek.com/applications")
-            } header: {
-                Text("BoardGameGeek (Brettspiele)")
-            } footer: {
-                Text("Für die Titelsuche nach Brett- und Gesellschaftsspielen. Kostenloser Token für nicht-kommerzielle Nutzung. Daten von [BoardGameGeek](https://boardgamegeek.com). Ohne Token geht die Suche per Strichcode, manuell oder per Foto.")
-            }
-            Section {
-                SecureField("RAWG API-Schlüssel", text: $rawgKey)
-                signupLink("Kostenlosen Schlüssel bei RAWG holen", "https://rawg.io/apidocs")
-            } header: {
-                Text("RAWG (Spiele-Suche)")
-            } footer: {
-                Text("Zweite Quelle für Spiele, auch ältere Plattformen. Kostenloser Schlüssel für nicht-kommerzielle Nutzung unter [rawg.io/apidocs](https://rawg.io/apidocs). Daten von [RAWG](https://rawg.io).")
-            }
-            Section {
-                Toggle("Beim Start nach Updates suchen", isOn: $autoUpdateCheck)
-                LabeledContent("Installierte Version", value: UpdateChecker.currentVersion)
-                Button(updater.isChecking ? String(localized: "Suche …") : String(localized: "Jetzt nach Updates suchen")) {
-                    Task { await updater.check(silent: false) }
-                }
-                .disabled(updater.isChecking)
-            } header: {
-                Text("Updates")
-            } footer: {
-                Text("Neue Versionen erscheinen als Download auf GitHub – du musst nichts selbst bauen.")
-            }
-            Section("Preise") {
-                Toggle("Preise beim Start automatisch auffrischen", isOn: $autoRefresh)
-                if autoRefresh {
-                    Picker("Pro Start höchstens", selection: $refreshBatch) {
-                        ForEach([5, 15, 30, 50, 100, 200], id: \.self) { Text("\($0) Artikel").tag($0) }
-                    }
-                    Picker("Nur Preise älter als", selection: $refreshDays) {
-                        ForEach([1, 3, 7, 14, 30], id: \.self) { (d: Int) in
-                            Text(Self.daysLabel(d)).tag(d)
-                        }
-                    }
-                }
-            } footer: {
-                Text("Regal fragt eBay und Discogs mit Pausen ab, damit die Dienste nicht sperren. Bei größeren Mengen dauert der Start länger. Alle auf einmal: Mehr › Alle Preise aktualisieren. Eigene Werte werden übersprungen.")
-            }
-            Section {
-                Toggle("Täglich automatisch sichern", isOn: $autoBackup)
-                LabeledContent("Ordner", value: folderName ?? String(localized: "nicht gewählt"))
-                HStack {
-                    Button("Ordner wählen …") { pickFolder = true }
-                    Button("Jetzt sichern") {
-                        if folderName == nil { pickFolder = true }          // erst einen Ordner wählen lassen
-                        else { backupMessage = AutoBackup.run(items, force: true) }
-                    }
-                }
-                if let backupMessage { Text(backupMessage).font(.caption).foregroundStyle(.secondary) }
-            } header: {
-                Text("Backup")
-            } footer: {
-                Text("Wähle zuerst einen Ordner, am besten in iCloud Drive. Schreibt eine JSON-Datei mit allen Artikeln, Covern und Verleihdaten in den gewählten Ordner (z. B. iCloud Drive) und behält die letzten \(AutoBackup.keep).")
-            }
-            Section {
-                Toggle("iPhone als Scanner erlauben", isOn: $phoneScanner)
-                if phoneScanner {
-                    LabeledContent("Kopplungscode") {
-                        Text(phonePairCode).font(.title3.monospacedDigit()).textSelection(.enabled)
-                    }
-                    LabeledContent("Verbunden mit", value: receiver.phoneName ?? "–")
-                    Button("Neuen Code erzeugen") { phonePairCode = ScanReceiver.newPairCode() }
-                }
-            } header: {
-                Text("iPhone-Scanner")
-            } footer: {
-                Text("Installiere die App „Regal Scanner“ (Ziel RegalScanner im Xcode-Projekt) auf dem iPhone, gib dort den Code ein – gescannte Artikel landen direkt im Regal. Beide Geräte müssen im selben WLAN sein.")
-            }
-            Section {
-                Toggle("Über iCloud synchronisieren", isOn: $iCloudSync)
-            } header: {
-                Text("Synchronisierung")
-            } footer: {
-                Text("Wirkt nach einem Neustart. Braucht die iCloud-Capability in Xcode (siehe README) und ein Apple-Developer-Konto.")
-            }
+            accessSections
+            serviceSections
+            appSections
         }
         .formStyle(.grouped)
         // Größe frei änderbar; die Anfangshöhe richtet sich nach dem Bildschirm, der Inhalt scrollt.
