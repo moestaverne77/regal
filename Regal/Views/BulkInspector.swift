@@ -7,6 +7,7 @@ struct BulkInspector: View {
     @State private var tag = ""
     @State private var location = ""
     @State private var working = false
+    @State private var progress: WorkProgress?
 
     private var allWishlist: Bool { items.allSatisfy(\.isWishlist) }
     private var allForSale: Bool { items.allSatisfy(\.forSale) }
@@ -59,10 +60,17 @@ struct BulkInspector: View {
                 Button("Preise aktualisieren", systemImage: "arrow.clockwise") {
                     Task {
                         working = true
-                        for item in items { _ = await item.refreshValue() }
+                        progress = WorkProgress(title: "Preise:", total: items.count)
+                        for item in items {
+                            if progress?.cancelled == true { break }
+                            _ = await item.refreshValue()
+                            progress?.done += 1
+                        }
+                        progress = nil
                         working = false
                     }
                 }
+                .disabled(working)
                 Button("Fehlende Cover und Daten suchen", systemImage: "photo.badge.magnifyingglass") {
                     Task {
                         working = true
@@ -70,9 +78,16 @@ struct BulkInspector: View {
                         working = false
                     }
                 }
-                if working { ProgressView().controlSize(.small) }
+                .disabled(working)
+                if let progress {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ProgressView(value: progress.fraction)
+                        Text("\(progress.done) von \(progress.total)" + (progress.remainingText.map { " · \($0)" } ?? ""))
+                            .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                        Button("Abbrechen") { self.progress?.cancelled = true }.buttonStyle(.borderless).font(.caption)
+                    }
+                } else if working { ProgressView().controlSize(.small) }
             }
-            .disabled(working)
 
             Section {
                 Button("\(items.count) Artikel entfernen …", systemImage: "trash", role: .destructive, action: onDelete)

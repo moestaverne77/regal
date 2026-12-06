@@ -48,6 +48,7 @@ struct RootView: View {
     @State private var showImporter = false
     @State private var infoMessage: String?
     @State private var workStatus: String?
+    @State private var progress: WorkProgress?
 
     var body: some View {
         NavigationSplitView {
@@ -57,7 +58,12 @@ struct RootView: View {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frameStore.viewport = $0 }
-                .safeAreaInset(edge: .top, spacing: 0) { viewBar }
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    VStack(spacing: 0) {
+                        viewBar
+                        if let progress { WorkProgressBar(progress: progress) { self.progress?.cancelled = true } }
+                    }
+                }
                 .onPreferenceChange(ItemFramesKey.self) { frameStore.frames = $0 }
                 .overlay {
                     if let viewer {
@@ -469,8 +475,11 @@ struct RootView: View {
     }
 
     private func enrich() async {
-        let n = await Enrichment.run(items) { done, total in workStatus = "Ergänze Daten … \(done)/\(total)" }
-        workStatus = nil
+        progress = WorkProgress(title: "Ergänze Daten:", total: items.count)
+        let n = await Enrichment.run(items) { done, total in
+            progress?.total = total; progress?.done = done
+        }
+        progress = nil
         infoMessage = "\(n) Artikel ergänzt."
         SpotlightIndexer.index(items)
     }
@@ -482,11 +491,15 @@ struct RootView: View {
         }
         let cutoff = Date.now.addingTimeInterval(-7 * 86_400)
         let todo = items.filter { $0.isOwned && (!onlyStale || ($0.valueUpdatedAt ?? .distantPast) < cutoff) }
-        for (n, item) in todo.prefix(onlyStale ? 15 : 200).enumerated() {
-            workStatus = "Aktualisiere Preise … \(n + 1)/\(min(todo.count, onlyStale ? 15 : 200))"
+        let batch = Array(todo.prefix(onlyStale ? 15 : 200))
+        guard !batch.isEmpty else { return }
+        progress = WorkProgress(title: "Preise:", total: batch.count)
+        for item in batch {
+            if progress?.cancelled == true { break }
             _ = await item.refreshValue()
+            progress?.done += 1
             try? await Task.sleep(for: .milliseconds(1100))
         }
-        workStatus = nil
+        progress = nil
     }
 }
