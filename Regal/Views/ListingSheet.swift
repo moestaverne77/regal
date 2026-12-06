@@ -170,7 +170,7 @@ struct ListingSheet: View {
 
     private func open(_ t: Target) {
         if t.copyBarcode, !item.barcode.isEmpty { ListingBuilder.copy(item.barcode) } else { ListingBuilder.copy(current.clipboardText) }
-        web = WebPreview.Request(url: t.url, title: t.name)
+        web = WebPreview.Request(url: t.url, title: t.name, item: item)
     }
 
     // MARK: Cover

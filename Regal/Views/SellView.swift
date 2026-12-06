@@ -136,7 +136,7 @@ struct SellView: View {
                     Text("Preise stehen erst nach dem Öffnen auf der Seite. Ankaufsportale zahlen sofort, aber meist weniger als Marktplätze.")
                         .font(.caption).foregroundStyle(.secondary)
                     ForEach(SellLinks.all(for: item)) { l in
-                        Button { WebPreview.shared.open(l.url, title: l.name) } label: {
+                        Button { WebPreview.shared.open(l.url, title: l.name, item: item) } label: {
                             HStack {
                                 Image(systemName: l.symbol).frame(width: 22)
                                 VStack(alignment: .leading, spacing: 1) {

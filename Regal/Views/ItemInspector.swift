@@ -67,7 +67,7 @@ struct ItemInspector: View {
                 }
                 .disabled(checkingPrice || URL(string: item.sourceURL)?.host == nil)
                 Button("Seite öffnen", systemImage: "safari") {
-                    if let u = URL(string: item.sourceURL) { WebPreview.shared.open(u, title: item.title) }
+                    if let u = URL(string: item.sourceURL) { WebPreview.shared.open(u, title: item.title, item: item) }
                 }
                 .disabled(URL(string: item.sourceURL)?.host == nil)
             }

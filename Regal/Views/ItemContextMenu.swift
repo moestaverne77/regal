@@ -22,7 +22,7 @@ struct ItemContextMenu: View {
             Button(item.isSold ? "Verkauf bearbeiten …" : "Als verkauft eintragen …", systemImage: "eurosign.circle") { SellRouter.shared.sold = item }
             Menu("Online suchen", systemImage: "globe") {
                 ForEach(SellLinks.all(for: item)) { link in
-                    Button(link.name, systemImage: link.symbol) { WebPreview.shared.open(link.url, title: link.name) }
+                    Button(link.name, systemImage: link.symbol) { WebPreview.shared.open(link.url, title: link.name, item: item) }
                 }
             }
         } else {
