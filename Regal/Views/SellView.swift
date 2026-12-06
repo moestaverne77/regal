@@ -244,7 +244,7 @@ enum SellLinks {
         }
         if [.book, .cd, .lp, .dvd, .bluray, .game].contains(item.kind) {
             l += [link("medimops", String(localized: "Gebrauchtshop: zeigt, wofür andere dasselbe verkaufen (Orientierung für deinen Preis)"), "tag",
-                       "https://www.medimops.de/produkte-C0/?fcIsSearch=1&searchValue=\(enc(key))")]
+                       "https://www.medimops.de/produkte-C0/?fcIsSearch=1&searchparam=\(enc(key))")]
         }
         l += [link(String(localized: "eBay – verkaufte Artikel"), String(localized: "Was andere wirklich bezahlt haben"), "checkmark.seal",
                    "https://www.ebay.de/sch/i.html?_nkw=\(enc(key))&LH_Sold=1&LH_Complete=1"),
