@@ -173,6 +173,10 @@ struct ItemInspector: View {
                 TextField("Jahr", value: $item.year, format: .number.grouping(.never))
                 if item.kind == .book { TextField("Seiten", value: $item.pageCount, format: .number) }
                 TextField("EAN / ISBN", text: $item.barcode)
+                if item.kind == .boardgame {
+                    Text("Daten von [BoardGameGeek](https://boardgamegeek.com)")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
 
             seriesSection

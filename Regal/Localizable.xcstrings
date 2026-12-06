@@ -3849,6 +3849,16 @@
         }
       }
     },
+    "Daten von [BoardGameGeek](https://boardgamegeek.com)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data provided by [BoardGameGeek](https://boardgamegeek.com)"
+          }
+        }
+      }
+    },
     "Datum": {
       "localizations": {
         "en": {
@@ -11691,208 +11701,208 @@
     },
     "tpl.asof": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "as of"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Stand"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "as of"
           }
         }
       }
     },
     "tpl.creator": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Author / Artist"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Autor / Interpret"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Author / Artist"
           }
         }
       }
     },
     "tpl.estimated": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "estimated value"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "geschätzter Wert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "estimated value"
           }
         }
       }
     },
     "tpl.finished": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Finished on"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Beendet am"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finished on"
           }
         }
       }
     },
     "tpl.items": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "items"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Artikel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "items"
           }
         }
       }
     },
     "tpl.lang": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "en"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "de"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en"
           }
         }
       }
     },
     "tpl.rating": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rating"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Bewertung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rating"
           }
         }
       }
     },
     "tpl.search": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search …"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Suchen …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search …"
           }
         }
       }
     },
     "tpl.series": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Series"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Reihe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series"
           }
         }
       }
     },
     "tpl.started": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "started on"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "begonnen am"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "started on"
           }
         }
       }
     },
     "tpl.title": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Title"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Titel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title"
           }
         }
       }
     },
     "tpl.value": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Value"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Wert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Value"
           }
         }
       }
     },
     "tpl.year": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Year"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Jahr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Year"
           }
         }
       }
