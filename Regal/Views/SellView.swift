@@ -85,6 +85,13 @@ struct SellView: View {
                 Text(item.creator).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer()
+            if item.ebayListingID != nil {
+                Label("eBay", systemImage: "cart.fill")
+                    .font(.caption.bold()).foregroundStyle(.green)
+                    .padding(.horizontal, 7).padding(.vertical, 2)
+                    .background(.green.opacity(0.15), in: Capsule())
+                    .help(String(localized: "Bei eBay eingestellt"))
+            }
             if loading.contains(item.uid) { ProgressView().controlSize(.small) }
             else if let best = bestPrice(for: item) {
                 Text(best.formatted(.currency(code: "EUR"))).monospacedDigit().foregroundStyle(.secondary)
@@ -106,6 +113,14 @@ struct SellView: View {
                         if !item.barcode.isEmpty { Text("EAN/ISBN \(item.barcode)").font(.caption).foregroundStyle(.secondary) }
                         Toggle("Zu verkaufen", isOn: Binding(get: { item.forSale }, set: { item.forSale = $0 }))
                             .padding(.top, 4)
+                        if let id = item.ebayListingID {
+                            Button {
+                                if let url = URL(string: "https://www.\(EbayListing.siteDomain)/itm/\(id)") {
+                                    WebPreview.shared.open(url, title: "eBay", item: item)
+                                }
+                            } label: { Label("Bei eBay online – Angebot ansehen", systemImage: "cart.fill") }
+                                .foregroundStyle(.green).buttonStyle(.plain)
+                        }
                     }
                 }
 

@@ -54,3 +54,7 @@ EXTRA.update({
     "eBay: ": "eBay: ",
     "Statistik nicht abrufbar.": "Statistics unavailable.",
 })
+EXTRA.update({
+    "Bei eBay eingestellt": "Listed on eBay",
+    "Bei eBay online – Angebot ansehen": "Online on eBay – view listing",
+})

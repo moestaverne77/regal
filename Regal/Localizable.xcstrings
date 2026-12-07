@@ -15628,6 +15628,16 @@
           }
         }
       }
+    },
+    "Bei eBay online – Angebot ansehen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online on eBay – view listing"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
