@@ -275,6 +275,7 @@ struct IOSDetailView: View {
         case .stats: IOSStatsScreen()
         case .recommendations: IOSRecommendationsScreen()
         case .reports: ReportsView()
+        case .ebayOnline: IOSEbayOnlineView()
         case .settings: IOSSettingsView()
         case .lent: LoansView()
         default: LibraryView(filter: filter)

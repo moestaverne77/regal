@@ -15758,6 +15758,66 @@
           }
         }
       }
+    },
+    "Artikel, die du am Mac bei eBay einstellst, erscheinen hier.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Items you list on eBay from the Mac appear here."
+          }
+        }
+      }
+    },
+    "Der Stand wird am Mac abgefragt und über iCloud übertragen. Öffne „Bei eBay online“ am Mac und tippe auf „Aktualisieren“, um ihn zu erneuern.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The status is fetched on the Mac and transferred via iCloud. Open “Online on eBay” on the Mac and click “Refresh” to update it."
+          }
+        }
+      }
+    },
+    "Noch nicht abgefragt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not fetched yet"
+          }
+        }
+      }
+    },
+    "Stand: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As of %1$@"
+          }
+        }
+      }
+    },
+    "Stand: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As of %1$lld"
+          }
+        }
+      }
+    },
+    "Stand: %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As of %1$lf"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

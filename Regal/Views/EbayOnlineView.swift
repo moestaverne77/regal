@@ -31,9 +31,9 @@ struct EbayOnlineView: View {
         func number(_ i: Item) -> Double {
             let s = stats[i.ebayListingID ?? ""]
             switch order {
-            case .price: return s?.price ?? -1
-            case .views: return Double(s?.views ?? -1)
-            case .watchers: return Double(s?.watchers ?? -1)
+            case .price: return s?.price ?? i.ebayPrice ?? -1
+            case .views: return Double(s?.views ?? i.ebayViews ?? -1)
+            case .watchers: return Double(s?.watchers ?? i.ebayWatchers ?? -1)
             case .added: return i.addedAt.timeIntervalSince1970
             case .title: return 0
             }
@@ -83,6 +83,12 @@ struct EbayOnlineView: View {
         .task { if lastLoad == nil { await load() } }
     }
 
+    /// Letzter gespeicherter Stand (zeigt sich sofort, bevor die Abfrage fertig ist).
+    private static func stored(_ item: Item) -> EbayListing.Stats? {
+        guard item.ebayCheckedAt != nil else { return nil }
+        return EbayListing.Stats(status: item.ebayStatus, views: item.ebayViews, watchers: item.ebayWatchers, sold: item.ebayStatus == "Completed" ? 1 : 0, price: item.ebayPrice)
+    }
+
     private var summary: String {
         let active = stats.values.filter(\.isActive)
         guard !stats.isEmpty else { return String(localized: "\(items.count) Angebote") }
@@ -93,7 +99,7 @@ struct EbayOnlineView: View {
 
     private func row(_ item: Item) -> some View {
         let id = item.ebayListingID ?? ""
-        let s = stats[id]
+        let s = stats[id] ?? Self.stored(item)
         return HStack(spacing: 12) {
             CoverView(item: item).frame(width: 36, height: 50)
             VStack(alignment: .leading, spacing: 3) {
@@ -150,7 +156,12 @@ struct EbayOnlineView: View {
         defer { loading = false; lastLoad = .now }
         for item in sorted {
             guard let id = item.ebayListingID else { continue }
-            do { stats[id] = try await EbayListing.shared.stats(listingID: id); errors[id] = nil }
+            do {
+                let s = try await EbayListing.shared.stats(listingID: id)
+                stats[id] = s; errors[id] = nil
+                item.ebayStatus = s.status; item.ebayViews = s.views; item.ebayWatchers = s.watchers
+                item.ebayPrice = s.price; item.ebayCheckedAt = .now
+            }
             catch { errors[id] = error.localizedDescription }
         }
     }

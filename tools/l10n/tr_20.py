@@ -68,3 +68,9 @@ EXTRA.update({
 EXTRA.update({
     "Preis": "Price", "Sortieren": "Sort", "Reihenfolge": "Order", "Aufsteigend": "Ascending", "Absteigend": "Descending",
 })
+EXTRA.update({
+    "Artikel, die du am Mac bei eBay einstellst, erscheinen hier.": "Items you list on eBay from the Mac appear here.",
+    "Der Stand wird am Mac abgefragt und über iCloud übertragen. Öffne „Bei eBay online“ am Mac und tippe auf „Aktualisieren“, um ihn zu erneuern.": "The status is fetched on the Mac and transferred via iCloud. Open “Online on eBay” on the Mac and click “Refresh” to update it.",
+    "Noch nicht abgefragt": "Not fetched yet",
+    "Stand: {}": "As of {}",
+})

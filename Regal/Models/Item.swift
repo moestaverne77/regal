@@ -128,6 +128,12 @@ final class Item {
     var foundPrice: Double?            // zuletzt gesehener Preis auf der Fundstelle
     var foundPriceAt: Date?
     var ebayListingID: String?
+    /// Zuletzt am Mac abgefragter eBay-Stand; die iOS-App zeigt ihn über iCloud an.
+    var ebayStatus: String = ""
+    var ebayViews: Int?
+    var ebayWatchers: Int?
+    var ebayPrice: Double?
+    var ebayCheckedAt: Date?
     // Reihe / Serie
     var series: String = ""
     var seriesNumber: Double?
