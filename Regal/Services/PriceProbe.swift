@@ -84,6 +84,7 @@ enum PriceProbe {
             if service == .rebuy, let t = o["rebuy"] as? String, let v = MomoxPrice.number(t) {
                 return Result(service: service, price: v, count: 1, url: web.url ?? url)
             }
+            if service == .rebuy { continue }   // bei rebuy zählt nur das Preis-Element, kein Raten im Text
             let prices = amounts(in: text, service: service)
             guard !prices.isEmpty else { continue }
             // Warten, bis sich die gefundenen Preise zweimal hintereinander nicht mehr ändern (Seite lädt nach).
