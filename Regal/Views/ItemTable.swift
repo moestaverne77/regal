@@ -67,6 +67,7 @@ struct ItemTable: View {
         guard !set.isEmpty else { return }                      // mindestens eine Spalte bleibt
         visibleRaw = Column.allCases.map(\.id).filter(set.contains).joined(separator: ",")
     }
+    private var visibleColumns: [Column] { Column.allCases.filter(isVisible) }
     /// Sichtbare Spalten in der Reihenfolge, in der sie wirklich stehen (auch nach Verschieben per Ziehen).
     private var orderedVisible: [Column] {
         let cols = visibleColumns
