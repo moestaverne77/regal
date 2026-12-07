@@ -64,8 +64,8 @@ struct RootView: View {
                 .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 290)
         } detail: {
             content
-                .syncStatusBar(show: iCloudSync, itemCount: items.count)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .syncStatusBar(show: iCloudSync, itemCount: items.count)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frameStore.viewport = $0 }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     VStack(spacing: 0) {
