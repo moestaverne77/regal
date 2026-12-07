@@ -13,6 +13,10 @@ struct LibraryView: View {
     @AppStorage("iosLayout") private var layoutRaw = "grid"
     @State private var soldItem: Item?
     @State private var showBatch = false
+    @State private var listingItem: Item?
+    @State private var selecting = false
+    @State private var selected = Set<PersistentIdentifier>()
+    @State private var showBulk = false
     @State private var showAdd = false
     @State private var addStart: AddItemView.Start = .search
 
@@ -56,13 +60,38 @@ struct LibraryView: View {
         .syncStatusBar(show: true, itemCount: items.count)
         .searchable(text: $search, prompt: Text("Regal durchsuchen"))
         .toolbar { toolbar }
+        .environment(\.editMode, .constant(selecting && layoutRaw == "list" ? .active : .inactive))
         .sheet(isPresented: $showAdd) { AddItemView(start: addStart, wishlist: isWishlist) }
         .fullScreenCover(isPresented: $showBatch) { BatchScanView(wishlist: isWishlist) }
         .sheet(item: $soldItem) { IOSSoldSheet(item: $0) }
+        .sheet(item: $listingItem) { IOSListingSheet(item: $0) }
+        .sheet(isPresented: $showBulk) {
+            IOSBulkSheet(items: visible.filter { selected.contains($0.id) }) { selected = []; selecting = false }
+        }
     }
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
+        if selecting {
+            ToolbarItem(placement: .topBarLeading) {
+                Button(selected.count == visible.count ? String(localized: "Keine") : String(localized: "Alle")) {
+                    selected = selected.count == visible.count ? [] : Set(visible.map(\.id))
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Fertig") { selecting = false; selected = [] }
+            }
+            ToolbarItem(placement: .bottomBar) {
+                Button("\(selected.count) bearbeiten …", systemImage: "slider.horizontal.3") { showBulk = true }
+                    .disabled(selected.isEmpty)
+            }
+        } else {
+            normalToolbar
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var normalToolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
                 Picker("Typ", selection: $kind) {
@@ -73,6 +102,9 @@ struct LibraryView: View {
                     Picker("Sortierung", selection: $sortRaw) {
                         ForEach(SortKey.allCases) { Text($0.label).tag($0.rawValue) }
                     }
+                }
+                if layoutRaw != "spines" {
+                    Button("Auswählen", systemImage: "checkmark.circle") { selecting = true }
                 }
                 Picker("Darstellung", selection: $layoutRaw) {
                     Label("Raster", systemImage: "square.grid.2x2").tag("grid")
@@ -109,29 +141,50 @@ struct LibraryView: View {
             header.padding(.top, 4)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 14)], spacing: 18) {
                 ForEach(visible) { item in
-                    NavigationLink(value: item) {
-                        VStack(spacing: 4) {
-                            ItemCoverView(item: item)
-                                .frame(height: 150, alignment: .bottom)
-                            Text(item.title).font(.caption).lineLimit(2).multilineTextAlignment(.center)
-                            if !item.creator.isEmpty {
-                                Text(item.creator).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                            }
-                        }
+                    if selecting {
+                        Button { toggle(item) } label: { gridCell(item).overlay(alignment: .topTrailing) { selectionMark(item) } }
+                            .buttonStyle(.plain)
+                    } else {
+                        NavigationLink(value: item) { gridCell(item) }
+                            .buttonStyle(.plain)
+                            .contextMenu { contextActions(item) }
                     }
-                    .buttonStyle(.plain)
-                    .contextMenu { contextActions(item) }
                 }
             }
             .padding()
         }
     }
 
+    private func gridCell(_ item: Item) -> some View {
+        VStack(spacing: 4) {
+            ItemCoverView(item: item)
+                .frame(height: 150, alignment: .bottom)
+            Text(item.title).font(.caption).lineLimit(2).multilineTextAlignment(.center)
+            if !item.creator.isEmpty {
+                Text(item.creator).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+            }
+        }
+    }
+
+    private func toggle(_ item: Item) {
+        if selected.contains(item.id) { selected.remove(item.id) } else { selected.insert(item.id) }
+    }
+
+    @ViewBuilder private func selectionMark(_ item: Item) -> some View {
+        let on = selected.contains(item.id)
+        Image(systemName: on ? "checkmark.circle.fill" : "circle")
+            .font(.title3)
+            .foregroundStyle(on ? Color.accentColor : .secondary)
+            .background(Circle().fill(.background))
+            .padding(4)
+    }
+
     private var listView: some View {
-        List {
+        List(selection: $selected) {
             Section(footer: header) {
                 ForEach(visible) { item in
                     NavigationLink(value: item) { listRow(item) }
+                        .contextMenu { contextActions(item) }
                         .swipeActions(edge: .trailing) { Button("Löschen", role: .destructive) { context.delete(item) } }
                         .swipeActions(edge: .leading) {
                             Button(item.isSold ? String(localized: "Verkauf bearbeiten") : String(localized: "Verkauft")) { soldItem = item }.tint(.green)
@@ -165,6 +218,7 @@ struct LibraryView: View {
             item.isWishlist.toggle()
         }
         if item.isOwned {
+            Button("Inserat vorbereiten …", systemImage: "square.and.arrow.up") { listingItem = item }
             Button("Als verkauft eintragen …", systemImage: "checkmark.seal") { soldItem = item }
             Button(item.forSale ? String(localized: "Nicht mehr zum Verkauf") : String(localized: "Zum Verkauf anbieten"), systemImage: "tag") {
                 item.forSale.toggle()

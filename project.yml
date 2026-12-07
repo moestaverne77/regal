@@ -97,6 +97,9 @@ targets:
           - TipJar.swift
           - Labels.swift
           - InsuranceReport.swift
+          - SellListing.swift
+          - SellLinks.swift
+          - Backup.swift
       - path: Regal/Views
         includes:
           - StatsView.swift

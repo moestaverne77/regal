@@ -39,6 +39,8 @@ struct IOSSettingsView: View {
     @State private var info: String?
     @ObservedObject private var monitor = SyncMonitor.shared
     @State private var showTips = false
+    @State private var shared: SharedFile?
+    @State private var importing = false
 
     var body: some View {
         Form {
@@ -79,6 +81,8 @@ struct IOSSettingsView: View {
                     ShareLink(item: CSVFile.make(from: allItems), preview: SharePreview("Regal.csv")) {
                         Label("Als CSV-Datei exportieren", systemImage: "square.and.arrow.up")
                     }
+                    Button("Backup erstellen (JSON mit Covern)", systemImage: "externaldrive") { makeBackup() }
+                    Button("Backup oder CSV importieren …", systemImage: "square.and.arrow.down") { importing = true }
                     Button("Doppelte Einträge zusammenführen") {
                         let n = Dedup.run(context)
                         info = n == 0 ? String(localized: "Keine Doppelten gefunden.") : String(localized: "\(n) Doppelte zusammengeführt.")
@@ -98,6 +102,10 @@ struct IOSSettingsView: View {
                 }
             }
             .sheet(isPresented: $showTips) { TipJarView() }
+            .sheet(item: $shared) { ShareSheet(url: $0.url) }
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .commaSeparatedText, .plainText]) { result in
+                importFile(result)
+            }
             .navigationTitle("Einstellungen")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear(perform: load)
@@ -111,6 +119,31 @@ struct IOSSettingsView: View {
             .alert(info ?? "", isPresented: Binding(get: { info != nil }, set: { if !$0 { info = nil } })) {
                 Button("OK", role: .cancel) {}
             }
+    }
+
+    private func makeBackup() {
+        do {
+            let data = try Backup.exportJSON(allItems)
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("Regal-Backup.json")
+            try data.write(to: url, options: .atomic)
+            shared = SharedFile(url: url)
+        } catch { info = error.localizedDescription }
+    }
+
+    private func importFile(_ result: Result<URL, Error>) {
+        do {
+            let url = try result.get()
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            let data = try Data(contentsOf: url)
+            let n: Int
+            if url.pathExtension.lowercased() == "json" {
+                n = try Backup.importJSON(data, existing: allItems, into: context)
+            } else {
+                n = CSV.importItems(String(decoding: data, as: UTF8.self), into: context)
+            }
+            info = n == 0 ? String(localized: "Nichts Neues gefunden.") : String(localized: "\(n) Artikel importiert.")
+        } catch { info = error.localizedDescription }
     }
 
     private func load() {

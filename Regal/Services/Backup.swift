@@ -1,4 +1,6 @@
+#if canImport(AppKit)
 import AppKit
+#endif
 import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers

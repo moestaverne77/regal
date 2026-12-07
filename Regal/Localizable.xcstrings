@@ -14588,6 +14588,396 @@
           }
         }
       }
+    },
+    "Keine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
+    "Alle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        }
+      }
+    },
+    "%@ bearbeiten …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit %1$@ …"
+          }
+        }
+      }
+    },
+    "%lld bearbeiten …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit %1$lld …"
+          }
+        }
+      }
+    },
+    "%lf bearbeiten …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit %1$lf …"
+          }
+        }
+      }
+    },
+    "Auswählen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select"
+          }
+        }
+      }
+    },
+    "Auswahl bearbeiten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit selection"
+          }
+        }
+      }
+    },
+    "%@ Artikel löschen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %1$@ items?"
+          }
+        }
+      }
+    },
+    "%lld Artikel löschen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %1$lld items?"
+          }
+        }
+      }
+    },
+    "%lf Artikel löschen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %1$lf items?"
+          }
+        }
+      }
+    },
+    "Preise: %@ von %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prices: %1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "Preise: %@ von %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prices: %1$@ of %2$lld"
+          }
+        }
+      }
+    },
+    "Preise: %@ von %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prices: %1$@ of %2$lf"
+          }
+        }
+      }
+    },
+    "Preise: %lld von %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prices: %1$lld of %2$@"
+          }
+        }
+      }
+    },
+    "Preise: %lld von %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prices: %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Preise: %lld von %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prices: %1$lld of %2$lf"
+          }
+        }
+      }
+    },
+    "Preise: %lf von %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prices: %1$lf of %2$@"
+          }
+        }
+      }
+    },
+    "Preise: %lf von %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prices: %1$lf of %2$lld"
+          }
+        }
+      }
+    },
+    "Preise: %lf von %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prices: %1$lf of %2$lf"
+          }
+        }
+      }
+    },
+    "Preise aktualisiert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prices updated."
+          }
+        }
+      }
+    },
+    "Kopieren und teilen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy and share"
+          }
+        }
+      }
+    },
+    "Alles kopiert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything copied"
+          }
+        }
+      }
+    },
+    "Titel kopiert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title copied"
+          }
+        }
+      }
+    },
+    "Beschreibung kopiert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Description copied"
+          }
+        }
+      }
+    },
+    "Preis kopiert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price copied"
+          }
+        }
+      }
+    },
+    "Strichcode kopiert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barcode copied"
+          }
+        }
+      }
+    },
+    "Text kopiert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text copied"
+          }
+        }
+      }
+    },
+    "Titel kopieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy title"
+          }
+        }
+      }
+    },
+    "Beschreibung kopieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy description"
+          }
+        }
+      }
+    },
+    "Preis kopieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy price"
+          }
+        }
+      }
+    },
+    "Text teilen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share text …"
+          }
+        }
+      }
+    },
+    "Cover teilen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share cover …"
+          }
+        }
+      }
+    },
+    "Preise vergleichen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compare prices"
+          }
+        }
+      }
+    },
+    "Backup erstellen (JSON mit Covern)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create backup (JSON with covers)"
+          }
+        }
+      }
+    },
+    "Backup oder CSV importieren …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import backup or CSV …"
+          }
+        }
+      }
+    },
+    "Nichts Neues gefunden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing new found."
+          }
+        }
+      }
+    },
+    "%@ Artikel importiert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ items imported."
+          }
+        }
+      }
+    },
+    "%lld Artikel importiert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld items imported."
+          }
+        }
+      }
+    },
+    "%lf Artikel importiert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lf items imported."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
