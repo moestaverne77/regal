@@ -11,11 +11,13 @@ struct SellView: View {
     @State private var loading: Set<String> = []
     @State private var status: String?
     @State private var listingItem: Item?
+    /// Abgehakte Artikel bleiben sichtbar, bis die Ansicht gewechselt wird – so lässt sich ein Haken zurücksetzen.
+    @State private var keepVisible: Set<String> = []
 
     private var list: [Item] {
         let q = search.trimmingCharacters(in: .whitespaces)
         return items
-            .filter { !onlyMarked || $0.forSale }
+            .filter { !onlyMarked || $0.forSale || keepVisible.contains($0.uid) }
             .filter { q.isEmpty || $0.matches(q) }
             .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }
@@ -61,6 +63,7 @@ struct SellView: View {
                 Text("Alle Artikel").tag(false)
             }
             .pickerStyle(.segmented).labelsHidden()
+            .onChange(of: onlyMarked) { keepVisible = [] }
             TextField("Artikel suchen", text: $search).textFieldStyle(.roundedBorder)
             HStack {
                 Button("Alle markierten abgleichen", systemImage: "arrow.triangle.2.circlepath") { Task { await compareAll() } }
@@ -80,9 +83,16 @@ struct SellView: View {
         .padding(12)
     }
 
+    private func markBinding(_ item: Item) -> Binding<Bool> {
+        Binding(get: { item.forSale }, set: {
+            if !$0 { keepVisible.insert(item.uid) } else { keepVisible.remove(item.uid) }
+            item.forSale = $0
+        })
+    }
+
     private func row(_ item: Item) -> some View {
         HStack(spacing: 10) {
-            Toggle("Zu verkaufen", isOn: Binding(get: { item.forSale }, set: { item.forSale = $0 }))
+            Toggle("Zu verkaufen", isOn: markBinding(item))
                 .toggleStyle(.checkbox).labelsHidden()
                 .disabled(item.ebayListingID != nil)
             CoverView(item: item).frame(width: 32, height: 44)
@@ -115,7 +125,7 @@ struct SellView: View {
                         Text(item.title).font(.title2.bold())
                         if !item.creator.isEmpty { Text(item.creator).foregroundStyle(.secondary) }
                         if !item.barcode.isEmpty { Text("EAN/ISBN \(item.barcode)").font(.caption).foregroundStyle(.secondary) }
-                        Toggle("Zu verkaufen", isOn: Binding(get: { item.forSale }, set: { item.forSale = $0 }))
+                        Toggle("Zu verkaufen", isOn: markBinding(item))
                             .disabled(item.ebayListingID != nil)
                             .padding(.top, 4)
                         if let id = item.ebayListingID {
