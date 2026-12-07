@@ -5,11 +5,12 @@ Sie teilt sich Datenmodell, Suchdienste (Google Books, Discogs, BoardGameGeek �
 mit der Mac-App und synchronisiert über denselben iCloud-Container (`iCloud.de.moestaverne.Regal`).
 
 Enthalten: Seitenleiste (iPad) bzw. Startliste (iPhone) mit allen Ansichten wie am Mac – Typen, Status, Lesen/Nutzung,
-Reihen (mit Lücken: „Fehlt: 4, 7“), eigene intelligente Regale mit Regeln, Tags, Wertvoll/Ohne Preis, Statistik;
-Raster oder Liste mit Suche, Typ-Filter und Sortierung; Detailansicht mit Bearbeiten; Cover suchen, fotografieren,
-aus Fotos wählen und drehen; Verleih mit Erinnerung; Strichcode-Scan, Titelsuche, manuell; Wert aktualisieren oder selbst
-eintragen; CSV-Export; Einstellungen für die Zugänge; Zusammenführen doppelter Einträge.
-Noch nicht enthalten: 3D-Regal, Buchrücken-Ansicht, Etiketten, Versicherungsbericht, Verkaufshilfen, Serien-Scan, Empfehlungen.
+Reihen (mit Lücken), eigene intelligente Regale, Tags, Wertvoll/Ohne Preis, Statistik, Empfehlungen, Papierkorb und
+„Bei eBay online“ (Stand vom Mac); Raster, Liste oder Buchrücken-Regal mit Suche, Typ-Filter, Sortierung und
+Mehrfachauswahl; Detailansicht mit Bearbeiten; Cover suchen, fotografieren, aus Fotos wählen; Verleih mit Erinnerung und
+Verleih-Scan; Strichcode-Scan (auch mehrere nacheinander), Titelsuche, manuell; Wert aktualisieren; Verkauft-Workflow und
+Inserat vorbereiten; Versicherungs-PDF, Etiketten, Export mit Vorlage, CSV und JSON-Backup; Trinkgeld; Einstellungen.
+Noch nicht enthalten: 3D-Regal, Foto-Erkennung, Webseiten-Import, direktes Einstellen bei eBay/Discogs.
 
 ## Bauen
 ```bash
@@ -22,7 +23,9 @@ Für Kamera und iCloud brauchst du ein echtes Gerät (im Simulator ist beides ei
 1. App Store Connect → Regal Sammlungsverwaltung → **Plattform hinzufügen → iOS**.
 2. Dieselbe Bundle-ID `de.moestaverne.Regal` verwenden.
 3. In Xcode Schema **Regal-iOS**, Ziel „Any iOS Device (arm64)“ → Product → Archive → Distribute App → App Store Connect.
-4. Screenshots für iPhone (6,9″) und iPad (13″) hochladen, Texte wie im Mac-Eintrag.
+4. Screenshots für iPhone (6,9″, 1320×2868) und iPad (13″, 2064×2752) hochladen, Texte wie im Mac-Eintrag (`docs/STORE_TEXTE.md`).
+5. Vorher das CloudKit-Schema von Development nach Production deployen (Deploy Schema Changes …), sonst fehlen neuen Felder
+   in der Store-Version.
 
 ## Synchronisierung
 - **Sammlung:** über CloudKit (Mac: Einstellungen › „Über iCloud synchronisieren“, iPhone/iPad: immer an).
