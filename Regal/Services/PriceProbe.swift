@@ -63,6 +63,7 @@ enum PriceProbe {
       return JSON.stringify({text: document.body ? document.body.innerText.slice(0, 20000) : '', href: location.href, link: link,
         medimops: Array.prototype.map.call(document.querySelectorAll('[data-testid="product-price-display-desktop"]'), function(e){ return e.textContent; }),
         booklooker: Array.prototype.map.call(document.querySelectorAll('.productPrices span.price'), function(e){ return e.textContent; }),
+        zvab: Array.prototype.map.call(document.querySelectorAll('[data-test-id="item-price"], .item-price, [itemprop="price"]'), function(e){ return e.getAttribute('content') || e.textContent; }),
         rebuy: (document.querySelector('[data-cy="product-price"]') || {}).textContent || null});
     })()
     """
@@ -130,8 +131,8 @@ enum PriceProbe {
                 return Result(service: service, price: v, count: 1, url: web.url ?? url)
             }
             // medimops (data-testid="product-price-display-desktop") und Booklooker (.productPrices span.price): der niedrigste Treffer zählt.
-            if service == .medimops || service == .booklooker {
-                let list = ((o[service == .medimops ? "medimops" : "booklooker"] as? [String]) ?? []).compactMap { MomoxPrice.number($0) }
+            if service == .medimops || service == .booklooker || service == .zvab {
+                let list = ((o[service.rawValue] as? [String]) ?? []).compactMap { MomoxPrice.number($0) }
                 if let v = list.min() {
                     if list == last { stable += 1 } else { stable = 0; last = list }
                     if stable >= 1 { return Result(service: service, price: v, count: list.count, url: web.url ?? url) }
