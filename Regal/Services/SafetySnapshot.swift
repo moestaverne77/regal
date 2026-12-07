@@ -16,7 +16,8 @@ enum SafetySnapshot {
     @MainActor
     static func take(_ items: [Item], reason: String) {
         guard !items.isEmpty, let data = try? Backup.exportJSON(items, covers: false) else { return }
-        let stamp = Date.now.formatted(.iso8601.year().month().day().time(includingFractionalSeconds: false).timeSeparator(.omitted).dateSeparator(.dashed))
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd-HHmmss"
+        let stamp = f.string(from: .now)
         let safe = reason.filter { $0.isLetter || $0.isNumber || $0 == "-" }
         try? data.write(to: folder.appendingPathComponent("\(prefix)\(stamp)-\(safe).json"), options: .atomic)
         let files = list()
