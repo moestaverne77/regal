@@ -7,9 +7,25 @@ import SwiftUI
 /// Hinweis: iCloud verrät nicht, wie viele Datensätze noch ausstehen. Angezeigt werden deshalb der Zustand
 /// (lädt aus iCloud / sendet an iCloud / fertig / Fehler) und die Zahl der lokalen Artikel, die beim ersten
 /// Abgleich sichtbar wächst.
+struct SyncLogEntry: Codable, Identifiable {
+    var id = UUID()
+    var date: Date
+    var kind: String       // "import", "export", "setup"
+    var ok: Bool
+    var message: String?
+}
+
 @MainActor
 final class SyncMonitor: ObservableObject {
     static let shared = SyncMonitor()
+
+    /// Wird beim Anlegen des Speichers gesetzt: Wurde iCloud verlangt, und wenn ja, ist es gescheitert?
+    nonisolated(unsafe) static var cloudRequested = false
+    nonisolated(unsafe) static var storeFailure: String?
+    nonisolated static func reportStore(cloudRequested: Bool, failure: String?) {
+        self.cloudRequested = cloudRequested
+        self.storeFailure = failure
+    }
 
     enum Phase { case idle, syncing, done, failed }
 
@@ -18,6 +34,8 @@ final class SyncMonitor: ObservableObject {
     @Published private(set) var lastSync: Date?
     @Published private(set) var lastError: String?
     @Published private(set) var accountAvailable = FileManager.default.ubiquityIdentityToken != nil
+    @Published private(set) var log: [SyncLogEntry] = []
+    private static let logKey = "cloudSyncLog"
 
     private var running: [UUID: NSPersistentCloudKitContainer.EventType] = [:]
     private var started = false
@@ -27,6 +45,8 @@ final class SyncMonitor: ObservableObject {
         guard !started else { return }
         started = true
         if let t = UserDefaults.standard.object(forKey: Self.lastSyncKey) as? Date { lastSync = t }
+        if let d = UserDefaults.standard.data(forKey: Self.logKey),
+           let l = try? JSONDecoder().decode([SyncLogEntry].self, from: d) { log = l }
         NotificationCenter.default.addObserver(
             forName: NSPersistentCloudKitContainer.eventChangedNotification, object: nil, queue: .main
         ) { [weak self] note in
@@ -42,10 +62,34 @@ final class SyncMonitor: ObservableObject {
         accountAvailable = FileManager.default.ubiquityIdentityToken != nil
     }
 
+    private static func name(of type: NSPersistentCloudKitContainer.EventType) -> String {
+        switch type {
+        case .import: "import"
+        case .export: "export"
+        default: "setup"
+        }
+    }
+
+    private func record(_ entry: SyncLogEntry) {
+        log.insert(entry, at: 0)
+        if log.count > 100 { log.removeLast(log.count - 100) }
+        persistLog()
+    }
+
+    private func persistLog() {
+        if let d = try? JSONEncoder().encode(log) { UserDefaults.standard.set(d, forKey: Self.logKey) }
+    }
+
+    func clearLog() {
+        log = []
+        persistLog()
+    }
+
     private func handle(id: UUID, type: NSPersistentCloudKitContainer.EventType, end: Date?, ok: Bool, message: String?) {
         refreshAccount()
         if let end {
             running[id] = nil
+            record(SyncLogEntry(date: end, kind: Self.name(of: type), ok: ok, message: message))
             if ok {
                 lastSync = end
                 lastError = nil
@@ -73,24 +117,32 @@ final class SyncMonitor: ObservableObject {
 /// Schmale Statusleiste: Zustand der iCloud-Synchronisierung und Zahl der lokalen Artikel.
 struct SyncStatusBar: View {
     @ObservedObject private var monitor = SyncMonitor.shared
+    @State private var showHistory = false
     var itemCount: Int
 
     var body: some View {
-        HStack(spacing: 8) {
-            icon
-            text
-            Spacer(minLength: 8)
-            Text("\(itemCount) Artikel").foregroundStyle(.secondary)
+        Button { showHistory = true } label: {
+            HStack(spacing: 8) {
+                icon
+                text
+                Spacer(minLength: 8)
+                Text("\(itemCount) Artikel").foregroundStyle(.secondary)
+                Image(systemName: "chevron.up").font(.caption2).foregroundStyle(.tertiary)
+            }
+            .font(.caption)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
         }
-        .font(.caption)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
+        .buttonStyle(.plain)
         .background(.bar)
-        .accessibilityElement(children: .combine)
+        .popover(isPresented: $showHistory) { SyncHistoryView(itemCount: itemCount) }
     }
 
     @ViewBuilder private var icon: some View {
-        if !monitor.accountAvailable {
+        if SyncMonitor.storeFailure != nil {
+            Image(systemName: "exclamationmark.icloud").foregroundStyle(.red)
+        } else if !monitor.accountAvailable {
             Image(systemName: "icloud.slash").foregroundStyle(.orange)
         } else {
             switch monitor.phase {
@@ -103,7 +155,9 @@ struct SyncStatusBar: View {
     }
 
     @ViewBuilder private var text: some View {
-        if !monitor.accountAvailable {
+        if SyncMonitor.storeFailure != nil {
+            Text("iCloud nicht aktiv – Details im Verlauf")
+        } else if !monitor.accountAvailable {
             Text("iCloud nicht verfügbar – bitte bei iCloud anmelden")
         } else {
             switch monitor.phase {
@@ -130,5 +184,62 @@ extension View {
         safeAreaInset(edge: .bottom, spacing: 0) {
             if show { SyncStatusBar(itemCount: itemCount) }
         }
+    }
+}
+
+/// Verlauf der letzten iCloud-Vorgänge (Einrichtung, Laden, Senden) mit Zeit und Ergebnis.
+struct SyncHistoryView: View {
+    @ObservedObject private var monitor = SyncMonitor.shared
+    var itemCount: Int
+
+    private func title(_ kind: String) -> String {
+        switch kind {
+        case "import": String(localized: "Aus iCloud geladen")
+        case "export": String(localized: "An iCloud gesendet")
+        default: String(localized: "iCloud eingerichtet")
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Verlauf der iCloud-Synchronisierung").font(.headline)
+            VStack(alignment: .leading, spacing: 4) {
+                LabeledContent("Lokale Artikel", value: "\(itemCount)")
+                LabeledContent("iCloud-Konto", value: monitor.accountAvailable ? String(localized: "angemeldet") : String(localized: "nicht angemeldet"))
+                LabeledContent("Speicher", value: SyncMonitor.storeFailure != nil ? String(localized: "nur lokal")
+                    : SyncMonitor.cloudRequested ? String(localized: "iCloud (CloudKit)") : String(localized: "iCloud aus"))
+            }
+            .font(.caption)
+            if let f = SyncMonitor.storeFailure {
+                Text("CloudKit konnte nicht gestartet werden: \(f)").font(.caption).foregroundStyle(.red)
+            }
+            Divider()
+            if monitor.log.isEmpty {
+                Text("Noch keine Vorgänge seit dem Start. Der erste Abgleich kann einige Minuten dauern.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(monitor.log) { e in
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Image(systemName: e.ok ? "checkmark.circle.fill" : "xmark.octagon.fill")
+                                    .foregroundStyle(e.ok ? Color.green : Color.red)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(title(e.kind)).font(.caption)
+                                    if let m = e.message { Text(m).font(.caption2).foregroundStyle(.red).lineLimit(3) }
+                                }
+                                Spacer(minLength: 8)
+                                Text(e.date.formatted(date: .abbreviated, time: .standard))
+                                    .font(.caption2).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+                .frame(maxHeight: 260)
+                Button("Verlauf löschen", role: .destructive) { monitor.clearLog() }.font(.caption)
+            }
+        }
+        .padding(14)
+        .frame(minWidth: 340, idealWidth: 380)
     }
 }

@@ -1,0 +1,18 @@
+EXTRA = {
+    "iCloud nicht aktiv – Details im Verlauf": "iCloud not active – see history for details",
+    "Aus iCloud geladen": "Loaded from iCloud",
+    "An iCloud gesendet": "Sent to iCloud",
+    "iCloud eingerichtet": "iCloud set up",
+    "Verlauf der iCloud-Synchronisierung": "iCloud sync history",
+    "Lokale Artikel": "Local items",
+    "iCloud-Konto": "iCloud account",
+    "angemeldet": "signed in",
+    "nicht angemeldet": "not signed in",
+    "Speicher": "Storage",
+    "nur lokal": "local only",
+    "iCloud (CloudKit)": "iCloud (CloudKit)",
+    "iCloud aus": "iCloud off",
+    "CloudKit konnte nicht gestartet werden: {}": "CloudKit could not be started: {}",
+    "Noch keine Vorgänge seit dem Start. Der erste Abgleich kann einige Minuten dauern.": "No activity since launch. The first sync can take a few minutes.",
+    "Verlauf löschen": "Clear history",
+}

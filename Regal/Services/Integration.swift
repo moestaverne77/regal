@@ -10,10 +10,16 @@ enum Store {
     static let container: ModelContainer = {
         let schema = Schema([Item.self, Loan.self, ValueSnapshot.self, SmartShelf.self])
         let sync = UserDefaults.standard.bool(forKey: "iCloudSync")
-        if let c = try? ModelContainer(for: schema, configurations: ModelConfiguration(cloudKitDatabase: sync ? .automatic : .none)) {
+        var failure: String?
+        do {
+            let c = try ModelContainer(for: schema, configurations: ModelConfiguration(cloudKitDatabase: sync ? .automatic : .none))
+            SyncMonitor.reportStore(cloudRequested: sync, failure: nil)
             return c
+        } catch {
+            failure = error.localizedDescription
         }
         // Fallback: lokal, falls iCloud nicht verfügbar ist.
+        SyncMonitor.reportStore(cloudRequested: sync, failure: failure)
         return try! ModelContainer(for: schema, configurations: ModelConfiguration(cloudKitDatabase: .none))
     }()
 }

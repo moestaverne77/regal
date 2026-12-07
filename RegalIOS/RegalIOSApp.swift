@@ -17,10 +17,16 @@ struct RegalIOSApp: App {
 enum IOSStore {
     static let container: ModelContainer = {
         let schema = Schema([Item.self, Loan.self, ValueSnapshot.self, SmartShelf.self])
-        if let c = try? ModelContainer(for: schema, configurations: ModelConfiguration(cloudKitDatabase: .automatic)) {
+        var failure: String?
+        do {
+            let c = try ModelContainer(for: schema, configurations: ModelConfiguration(cloudKitDatabase: .automatic))
+            SyncMonitor.reportStore(cloudRequested: true, failure: nil)
             return c
+        } catch {
+            failure = error.localizedDescription
         }
         // Ohne iCloud-Konto: lokal weiterarbeiten.
+        SyncMonitor.reportStore(cloudRequested: true, failure: failure)
         return try! ModelContainer(for: schema, configurations: ModelConfiguration(cloudKitDatabase: .none))
     }()
 }

@@ -2341,6 +2341,16 @@
         }
       }
     },
+    "An iCloud gesendet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent to iCloud"
+          }
+        }
+      }
+    },
     "An wen?": {
       "localizations": {
         "en": {
@@ -2757,6 +2767,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Detect from title"
+          }
+        }
+      }
+    },
+    "Aus iCloud geladen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loaded from iCloud"
           }
         }
       }
@@ -3687,6 +3707,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Client secret (Cert ID)"
+          }
+        }
+      }
+    },
+    "CloudKit konnte nicht gestartet werden: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CloudKit could not be started: %1$@"
+          }
+        }
+      }
+    },
+    "CloudKit konnte nicht gestartet werden: %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CloudKit could not be started: %1$lf"
+          }
+        }
+      }
+    },
+    "CloudKit konnte nicht gestartet werden: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CloudKit could not be started: %1$lld"
           }
         }
       }
@@ -7191,6 +7241,16 @@
         }
       }
     },
+    "Lokale Artikel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local items"
+          }
+        }
+      }
+    },
     "Läuft einwandfrei (getestet)": {
       "localizations": {
         "en": {
@@ -7737,6 +7797,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No release yet"
+          }
+        }
+      }
+    },
+    "Noch keine Vorgänge seit dem Start. Der erste Abgleich kann einige Minuten dauern.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No activity since launch. The first sync can take a few minutes."
           }
         }
       }
@@ -9511,6 +9581,16 @@
         }
       }
     },
+    "Speicher": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storage"
+          }
+        }
+      }
+    },
     "Speicher optimieren (Cover verkleinern)": {
       "localizations": {
         "en": {
@@ -10587,6 +10667,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Publisher / Label"
+          }
+        }
+      }
+    },
+    "Verlauf der iCloud-Synchronisierung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud sync history"
+          }
+        }
+      }
+    },
+    "Verlauf löschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear history"
           }
         }
       }
@@ -11671,6 +11771,16 @@
         }
       }
     },
+    "angemeldet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "signed in"
+          }
+        }
+      }
+    },
     "den Besitzer": {
       "localizations": {
         "en": {
@@ -12151,12 +12261,62 @@
         }
       }
     },
+    "iCloud (CloudKit)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud (CloudKit)"
+          }
+        }
+      }
+    },
+    "iCloud aus": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud off"
+          }
+        }
+      }
+    },
+    "iCloud eingerichtet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud set up"
+          }
+        }
+      }
+    },
+    "iCloud nicht aktiv – Details im Verlauf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud not active – see history for details"
+          }
+        }
+      }
+    },
     "iCloud nicht verfügbar – bitte bei iCloud anmelden": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "iCloud unavailable – please sign in to iCloud"
+          }
+        }
+      }
+    },
+    "iCloud-Konto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud account"
           }
         }
       }
@@ -12301,6 +12461,16 @@
         }
       }
     },
+    "nicht angemeldet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not signed in"
+          }
+        }
+      }
+    },
     "nicht gewählt": {
       "localizations": {
         "en": {
@@ -12317,6 +12487,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "on this device only"
+          }
+        }
+      }
+    },
+    "nur lokal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "local only"
           }
         }
       }
