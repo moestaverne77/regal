@@ -320,7 +320,7 @@ actor EbayListing {
 
     /// eBay verlangt mindestens 500 Pixel an der längsten Seite. Kleine Cover werden auf 800 Pixel hochgerechnet.
     nonisolated static func atLeast800px(_ data: Data) -> Data {
-        guard let src = CGImageSource(createWithData: data as CFData, nil),
+        guard let src = CGImageSourceCreateWithData(data as CFData, nil),
               let img = CGImageSourceCreateImageAtIndex(src, 0, nil) else { return data }
         let longest = CGFloat(max(img.width, img.height))
         guard longest < 800 else { return data }
@@ -328,7 +328,7 @@ actor EbayListing {
         let w = Int((CGFloat(img.width) * scale).rounded()), h = Int((CGFloat(img.height) * scale).rounded())
         guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
                                   space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return data }
-        ctx.interpolationQuality = .high
+        ctx.interpolationQuality = CGInterpolationQuality.high
         ctx.draw(img, in: CGRect(x: 0, y: 0, width: w, height: h))
         guard let big = ctx.makeImage() else { return data }
         let out = NSMutableData()
