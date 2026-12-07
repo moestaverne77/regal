@@ -51,6 +51,21 @@ struct SettingsView: View {
     }
 
     @ViewBuilder private var accessSections: some View {
+        if Distribution.isAppStore {
+            Section {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label("Gefällt dir Regal?", systemImage: "heart.fill")
+                        .font(.title3.bold()).foregroundStyle(.pink)
+                    Text("Regal ist kostenlos und wird in der Freizeit gepflegt. Wenn dir die App gefällt, freue ich mich über einen Kaffee.")
+                        .font(.callout).foregroundStyle(.secondary)
+                    Button { DonationPrompt.shared.showTips = true } label: {
+                        Label("Regal unterstützen", systemImage: "heart.fill")
+                    }
+                    .buttonStyle(.borderedProminent).tint(.pink).controlSize(.large)
+                }
+                .padding(.vertical, 4)
+            }
+        }
         if !Support.links.isEmpty {
             Section {
                 VStack(alignment: .leading, spacing: 10) {

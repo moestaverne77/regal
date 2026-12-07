@@ -14128,6 +14128,146 @@
           }
         }
       }
+    },
+    "Kleiner Kaffee": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small coffee"
+          }
+        }
+      }
+    },
+    "Großer Kaffee": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large coffee"
+          }
+        }
+      }
+    },
+    "Kaffee und Kuchen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coffee and cake"
+          }
+        }
+      }
+    },
+    "Der Kauf konnte nicht bestätigt werden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The purchase could not be verified."
+          }
+        }
+      }
+    },
+    "Regal ist kostenlos und wird in der Freizeit gepflegt. Wenn dir die App gefällt, freue ich mich über einen Kaffee. Es wird nichts freigeschaltet – die App bleibt für alle gleich.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal is free and maintained in my spare time. If you like the app, I'd be happy about a coffee. Nothing is unlocked – the app stays the same for everyone."
+          }
+        }
+      }
+    },
+    "Regal ist kostenlos und wird in der Freizeit gepflegt. Wenn dir die App gefällt, freue ich mich über einen Kaffee.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal is free and maintained in my spare time. If you like the app, I'd be happy about a coffee."
+          }
+        }
+      }
+    },
+    "Danke, das freut mich sehr!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thank you, that means a lot!"
+          }
+        }
+      }
+    },
+    "Die Trinkgeld-Auswahl ist gerade nicht verfügbar. Bitte versuche es später noch einmal.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tip options are not available right now. Please try again later."
+          }
+        }
+      }
+    },
+    "Erneut versuchen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        }
+      }
+    },
+    "Gefällt dir Regal? Spendiere einen Kaffee.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enjoying Regal? Buy me a coffee."
+          }
+        }
+      }
+    },
+    "Ein Trinkgeld ist freiwillig und schaltet nichts frei.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tip is voluntary and unlocks nothing."
+          }
+        }
+      }
+    },
+    "Du hast schon %@ Artikel eingescannt – schön! Regal ist kostenlos und wird in der Freizeit gepflegt. Wenn dir die App gefällt, freue ich mich über einen kleinen Kaffee.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have already scanned %1$@ items – nice! Regal is free and maintained in my spare time. If you like the app, I'd be happy about a small coffee."
+          }
+        }
+      }
+    },
+    "Du hast schon %lld Artikel eingescannt – schön! Regal ist kostenlos und wird in der Freizeit gepflegt. Wenn dir die App gefällt, freue ich mich über einen kleinen Kaffee.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have already scanned %1$lld items – nice! Regal is free and maintained in my spare time. If you like the app, I'd be happy about a small coffee."
+          }
+        }
+      }
+    },
+    "Du hast schon %lf Artikel eingescannt – schön! Regal ist kostenlos und wird in der Freizeit gepflegt. Wenn dir die App gefällt, freue ich mich über einen kleinen Kaffee.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have already scanned %1$lf items – nice! Regal is free and maintained in my spare time. If you like the app, I'd be happy about a small coffee."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

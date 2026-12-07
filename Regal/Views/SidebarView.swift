@@ -147,6 +147,21 @@ struct SidebarView: View {
                     .help("Gefällt dir Regal? Spendiere einen Kaffee über PayPal.")
                 }
                 .background(.regularMaterial)
+            } else if Distribution.isAppStore {
+                VStack(spacing: 0) {
+                    Divider()
+                    Button { DonationPrompt.shared.showTips = true } label: {
+                        Label("Regal unterstützen", systemImage: "heart.fill")
+                            .font(.callout.weight(.medium))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .tint(.pink)
+                    .padding(12)
+                    .help("Gefällt dir Regal? Spendiere einen Kaffee.")
+                }
+                .background(.regularMaterial)
             }
         }
         .navigationTitle("Regal")

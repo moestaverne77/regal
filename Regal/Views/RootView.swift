@@ -158,6 +158,7 @@ struct RootView: View {
         .alert("Hinweis", isPresented: Binding(get: { infoMessage != nil }, set: { if !$0 { infoMessage = nil } })) {
             Button("OK") {}
         } message: { Text(infoMessage ?? "") }
+        .sheet(isPresented: $donation.showTips) { TipJarView() }
         .alert("Gefällt dir Regal?", isPresented: Binding(
             get: { donation.pending && !showAdd && !showBatch && !showPhoto && !showLendScan },
             set: { if !$0 { donation.later() } })) {
@@ -165,7 +166,11 @@ struct RootView: View {
             Button("Später", role: .cancel) { donation.later() }
             Button("Nicht mehr fragen") { donation.neverAgain() }
         } message: {
-            Text("Du hast schon \(donation.count) Artikel eingescannt – schön! Regal ist kostenlos und wird in der Freizeit gepflegt. Wenn dir die App gefällt, freue ich mich über eine kleine Spende per PayPal.")
+            if Distribution.isAppStore {
+                Text("Du hast schon \(donation.count) Artikel eingescannt – schön! Regal ist kostenlos und wird in der Freizeit gepflegt. Wenn dir die App gefällt, freue ich mich über einen kleinen Kaffee.")
+            } else {
+                Text("Du hast schon \(donation.count) Artikel eingescannt – schön! Regal ist kostenlos und wird in der Freizeit gepflegt. Wenn dir die App gefällt, freue ich mich über eine kleine Spende per PayPal.")
+            }
         }
         .alert(updater.message?.title ?? "", isPresented: Binding(get: { updater.message != nil }, set: { if !$0 { updater.message = nil } }),
                presenting: updater.message) { message in

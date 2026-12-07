@@ -38,6 +38,7 @@ struct IOSSettingsView: View {
     @State private var ebaySecret = ""
     @State private var info: String?
     @ObservedObject private var monitor = SyncMonitor.shared
+    @State private var showTips = false
 
     var body: some View {
         Form {
@@ -84,12 +85,19 @@ struct IOSSettingsView: View {
                     }
                 }
                 Section {
+                    Button { showTips = true } label: { Label("Regal unterstützen", systemImage: "heart.fill") }
+                        .tint(.pink)
+                } footer: {
+                    Text("Ein Trinkgeld ist freiwillig und schaltet nichts frei.")
+                }
+                Section {
                     Link("Datenschutz", destination: URL(string: "https://github.com/moestaverne77/regal/blob/main/PRIVACY.md")!)
                     Link("Projektseite", destination: URL(string: "https://github.com/moestaverne77/regal")!)
                 } footer: {
                     Text("Regal synchronisiert deine Sammlung über iCloud mit deinem Mac. Die Sprache stellst du in den iPhone-Einstellungen unter Regal ein.")
                 }
             }
+            .sheet(isPresented: $showTips) { TipJarView() }
             .navigationTitle("Einstellungen")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear(perform: load)

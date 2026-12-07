@@ -94,6 +94,7 @@ targets:
           - CoverFinder.swift
           - Dedup.swift
           - SyncMonitor.swift
+          - TipJar.swift
       - path: Regal/Views
         includes:
           - StatsView.swift
@@ -135,6 +136,7 @@ schemes:
         Regal: all
     run:
       config: Debug
+      storeKitConfiguration: Regal/Regal.storekit
     profile:
       config: Release
     analyze:
@@ -159,6 +161,7 @@ schemes:
         Regal: all
     run:
       config: Debug
+      storeKitConfiguration: Regal/Regal.storekit
     archive:
       config: Release-AppStore
   Regal-iOS:
@@ -167,6 +170,7 @@ schemes:
         RegalIOS: all
     run:
       config: Debug
+      storeKitConfiguration: Regal/Regal.storekit
     profile:
       config: Release
     analyze:
