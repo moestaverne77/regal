@@ -95,3 +95,4 @@ EXTRA.update({
     "%lld Artikel: %@ …": "%lld items: %@ …",
     "{} Artikel: {} …": "{} items: {} …",
 })
+EXTRA.update({"Als verkauft eintragen": "Mark as sold"})

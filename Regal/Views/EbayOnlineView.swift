@@ -101,6 +101,16 @@ struct EbayOnlineView: View {
 
     private func group(of item: Item) -> [Item] { EbayListing.members(of: item, in: items) }
 
+    /// Übernimmt einen bei eBay verkauften Artikel (oder ein Paket) als verkauft; der Preis wird bei Paketen gleichmäßig verteilt.
+    private func markSold(_ group: [Item], price: Double?) {
+        let share = price.map { $0 / Double(max(group.count, 1)) }
+        for i in group {
+            i.soldAt = .now; i.soldPrice = share; i.soldTo = "eBay"; i.forSale = false
+            i.ebayListingID = nil; i.ebayStatus = ""; i.ebayViews = nil; i.ebayWatchers = nil; i.ebayPrice = nil; i.ebayCheckedAt = nil
+        }
+        try? context.save()
+    }
+
     @MainActor private func end(_ group: [Item]) async {
         loading = true; defer { loading = false }
         do {
@@ -152,7 +162,12 @@ struct EbayOnlineView: View {
                 metric("eye", s.views, String(localized: "Aufrufe"))
                 metric("heart", s.watchers, String(localized: "Beobachter"))
             }
-            Button("Beenden …") { toEnd = group(of: item) }
+            if let s, s.status == "Completed", s.sold > 0 {
+                Button("Als verkauft eintragen") { markSold(group(of: item), price: s.price) }
+                    .buttonStyle(.borderedProminent)
+            } else {
+                Button("Beenden …") { toEnd = group(of: item) }
+            }
             Button("Ansehen") {
                 if let url = URL(string: "https://www.\(EbayListing.siteDomain)/itm/\(id)") {
                     WebPreview.shared.open(url, title: "eBay", item: item)
