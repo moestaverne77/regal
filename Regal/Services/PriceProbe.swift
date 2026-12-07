@@ -20,7 +20,7 @@ enum PriceProbe {
 
         func url(code: String) -> URL? {
             switch self {
-            case .rebuy: URL(string: "https://www.rebuy.de/verkaufen/suchen?q=\(code)")
+            case .rebuy: URL(string: "https://www.rebuy.de/verkaufen")
             case .medimops: URL(string: "https://www.medimops.de/produkte-C0/?fcIsSearch=1&searchparam=\(code)")
             case .booklooker: URL(string: "https://www.booklooker.de/B%C3%BCcher/Angebote/isbn=\(code)")
             case .zvab: URL(string: "https://www.zvab.com/servlet/SearchResults?isbn=\(code)")
@@ -51,6 +51,23 @@ enum PriceProbe {
     })()
     """
 
+    /// Füllt das Suchfeld der Seite aus und schickt es ab, wie bei einer Eingabe von Hand.
+    private static func fillSearch(_ code: String) -> String { """
+    (function(code){
+      var el = document.querySelector('input[type=search], input[placeholder*="verkaufst"], input[type=text]');
+      if (!el) return 'noinput';
+      var set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      el.focus(); set.call(el, code);
+      el.dispatchEvent(new Event('input', {bubbles: true}));
+      el.dispatchEvent(new Event('change', {bubbles: true}));
+      ['keydown', 'keypress', 'keyup'].forEach(function(t){ el.dispatchEvent(new KeyboardEvent(t, {key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true})); });
+      var f = el.closest('form');
+      if (f && f.requestSubmit) { f.requestSubmit(); }
+      else { var b = el.parentElement && el.parentElement.querySelector('button'); if (b) b.click(); }
+      return 'ok';
+    })('\(code)')
+    """ }
+
     /// nil = nichts gefunden (kein Angebot / kein Ankauf).
     @MainActor
     static func probe(_ service: Service, barcode: String) async -> Result? {
@@ -64,12 +81,21 @@ enum PriceProbe {
         defer { web.stopLoading() }
         var last: [Double] = []
         var stable = 0
-        for _ in 0..<24 {
+        var submitted = false
+        for tick in 0..<40 {
             try? await Task.sleep(for: .milliseconds(500))
             guard let json = try? await web.evaluateJavaScript(script) as? String,
                   let d = json.data(using: .utf8),
                   let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
                   let text = o["text"] as? String else { continue }
+            // rebuy: Suchfeld auf der Startseite ausfüllen und abschicken (einmal, sobald das Feld da ist).
+            if service == .rebuy, !submitted, let href = o["href"] as? String,
+               href.range(of: #"_\d+(?:[/?#]|$)"#, options: .regularExpression) == nil,
+               let r = try? await web.evaluateJavaScript(fillSearch(code)) as? String, r == "ok" {
+                submitted = true
+                continue
+            }
+            _ = tick
             // rebuy: Die Suche führt zu einer Produktseite (/verkaufen/buecher/titel_12345); steht noch eine Trefferliste da, dorthin springen.
             if service == .rebuy, let href = o["href"] as? String,
                href.range(of: #"_\d+(?:[/?#]|$)"#, options: .regularExpression) == nil,
