@@ -114,6 +114,7 @@ enum Publishing {
 
 // MARK: Automatisches Backup
 
+#if os(macOS)
 enum AutoBackup {
     private static let bookmarkKey = "backupFolderBookmark"
     private static let lastKey = "lastAutoBackup"
@@ -156,3 +157,4 @@ enum AutoBackup {
         }
     }
 }
+#endif
