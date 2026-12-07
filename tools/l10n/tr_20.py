@@ -107,3 +107,4 @@ EXTRA.update({"momox antwortet nicht (Status {}).": "momox is not responding (st
  "momox: {}": "momox: {}", "kein Ankauf für diesen Titel.": "no buyback for this title."})
 EXTRA.update({"momox hat keinen Preis geliefert (Seitenaufbau geändert oder keine Verbindung?).": "momox returned no price (page layout changed or no connection?)."})
 EXTRA.update({"{} Ankauf": "{} buyback", "{} ab": "{} from", "Richtwert, Festpreis": "Estimate, fixed price", "Richtwert, günstigstes Angebot": "Estimate, lowest offer"})
+EXTRA.update({"Preise von {}": "Prices from {}"})

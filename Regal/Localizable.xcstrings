@@ -16568,6 +16568,36 @@
           }
         }
       }
+    },
+    "Preise von %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prices from %1$@"
+          }
+        }
+      }
+    },
+    "Preise von %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prices from %1$lld"
+          }
+        }
+      }
+    },
+    "Preise von %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prices from %1$lf"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

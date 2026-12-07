@@ -134,6 +134,9 @@ final class Item {
     var ebayWatchers: Int?
     var ebayPrice: Double?
     var ebayCheckedAt: Date?
+    /// Zuletzt abgerufene Ankaufs- und Marktplatzpreise (momox, rebuy, medimops …) als JSON, samt Abrufzeit.
+    var priceOffersRaw: String = ""
+    var priceOffersAt: Date?
     // Reihe / Serie
     var series: String = ""
     var seriesNumber: Double?
@@ -194,6 +197,10 @@ final class Item {
     }
     /// Gehört mir: weder Wunschliste noch von jemandem ausgeliehen.
     var isSold: Bool { soldAt != nil }
+    var priceOffers: [StoredOffer] {
+        get { (try? JSONDecoder().decode([StoredOffer].self, from: Data(priceOffersRaw.utf8))) ?? [] }
+        set { priceOffersRaw = (try? String(decoding: JSONEncoder().encode(newValue), as: UTF8.self)) ?? ""; priceOffersAt = .now }
+    }
     var isTrashed: Bool { trashedAt != nil }
     func moveToTrash() { trashedAt = .now }
     func restoreFromTrash() { trashedAt = nil }
@@ -345,4 +352,12 @@ enum SortKey: String, CaseIterable, Identifiable {
 enum ShelfLayout: String, CaseIterable, Identifiable {
     case shelf, shelf3D, spines, table
     var id: String { rawValue }
+}
+
+/// Ein abgerufener Preis eines Ankaufs- oder Verkaufsdienstes.
+struct StoredOffer: Codable, Hashable {
+    var name: String
+    var price: Double
+    var buyback: Bool
+    var url: String
 }

@@ -11,9 +11,7 @@ struct SellView: View {
     @State private var loading: Set<String> = []
     @State private var status: String?
     @State private var listingItem: Item?
-    @State private var momox: [String: MomoxPrice.Offer] = [:]
     @State private var momoxNote: [String: String] = [:]
-    @State private var probes: [String: [PriceProbe.Result]] = [:]
     /// Abgehakte Artikel bleiben sichtbar, bis die Ansicht gewechselt wird – so lässt sich ein Haken zurücksetzen.
     @State private var keepVisible: Set<String> = []
 
@@ -129,12 +127,6 @@ struct SellView: View {
                     Text("Paketpreis").font(.caption2).foregroundStyle(.secondary)
                 }
             } else if loading.contains(item.uid) { ProgressView().controlSize(.small) }
-            if let o = momox[item.uid], members(item).count <= 1 {
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text(o.price.formatted(.currency(code: "EUR"))).monospacedDigit().foregroundStyle(.orange)
-                    Text("momox").font(.caption2).foregroundStyle(.secondary)
-                }
-            }
             else if let best = bestPrice(for: item) {
                 Text(best.formatted(.currency(code: "EUR"))).monospacedDigit().foregroundStyle(.secondary)
             }
@@ -184,30 +176,25 @@ struct SellView: View {
                             .font(.callout).foregroundStyle(.secondary)
                     }
                     ForEach(Array(q.enumerated()), id: \.offset) { _, e in quoteRow(e) }
-                    if let o = momox[item.uid] {
+                    ForEach(item.priceOffers, id: \.self) { o in
                         HStack {
                             VStack(alignment: .leading) {
-                                Text("momox Ankauf")
-                                Text("Festpreis, sofort").font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Text(o.price.formatted(.currency(code: "EUR"))).monospacedDigit().bold()
-                            Button("Öffnen") { WebPreview.shared.open(o.url, title: "momox", item: item) }
-                        }
-                    } else if let n = momoxNote[item.uid] {
-                        Text("momox: \(n)").font(.caption).foregroundStyle(.secondary)
-                    }
-                    ForEach(probes[item.uid] ?? [], id: \.service) { r in
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(r.service.isBuyback ? String(localized: "\(r.service.name) Ankauf") : String(localized: "\(r.service.name) ab"))
-                                Text(r.service.isBuyback ? String(localized: "Richtwert, Festpreis") : String(localized: "Richtwert, günstigstes Angebot"))
+                                Text(o.buyback ? String(localized: "\(o.name) Ankauf") : String(localized: "\(o.name) ab"))
+                                Text(o.buyback ? String(localized: "Festpreis, sofort") : String(localized: "Richtwert, günstigstes Angebot"))
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Text(r.price.formatted(.currency(code: "EUR"))).monospacedDigit().bold()
-                            Button("Öffnen") { WebPreview.shared.open(r.url, title: r.service.name, item: item) }
+                            Text(o.price.formatted(.currency(code: "EUR"))).monospacedDigit().bold()
+                            if let u = URL(string: o.url) {
+                                Button("Öffnen") { WebPreview.shared.open(u, title: o.name, item: item) }
+                            }
                         }
+                    }
+                    if let n = momoxNote[item.uid] {
+                        Text("momox: \(n)").font(.caption).foregroundStyle(.secondary)
+                    }
+                    if let at = item.priceOffersAt, !item.priceOffers.isEmpty {
+                        Text("Preise von \(at.formatted(date: .abbreviated, time: .shortened))").font(.caption2).foregroundStyle(.secondary)
                     }
                     if let best = recommendation(q) {
                         Label(best, systemImage: "star.fill").font(.callout).foregroundStyle(.orange)
@@ -282,8 +269,7 @@ struct SellView: View {
         let q = await EbayValueService.shared.quotes(title: item.title, creator: item.creator,
                                                      barcode: item.barcode, discogsID: item.discogsID)
         quotes[item.uid] = q
-        await checkMomox(item)
-        await checkProbes(item)
+        await checkOffers(item)
         if let best = q.max(by: { $0.median < $1.median }) {
             item.valueLow = best.low; item.valueMedian = best.median; item.valueHigh = best.high
             item.valueCount = best.count; item.valueSource = best.source; item.valueUpdatedAt = .now
@@ -291,24 +277,23 @@ struct SellView: View {
         loading.remove(item.uid)
     }
 
-    /// Ankaufspreis bei momox (nur Artikel mit ISBN/EAN).
-    private func checkMomox(_ item: Item) async {
+    /// Ankaufs- und Marktplatzpreise (momox, rebuy, medimops, Booklooker, ZVAB) abrufen und am Artikel speichern.
+    private func checkOffers(_ item: Item) async {
         guard !item.barcode.isEmpty else { return }
+        var found: [StoredOffer] = []
+        momoxNote[item.uid] = nil
         do {
-            if let o = try await MomoxPrice.offer(barcode: item.barcode) { momox[item.uid] = o; momoxNote[item.uid] = nil }
-            else { momox[item.uid] = nil; momoxNote[item.uid] = String(localized: "kein Ankauf für diesen Titel.") }
+            if let o = try await MomoxPrice.offer(barcode: item.barcode) {
+                found.append(StoredOffer(name: "momox", price: o.price, buyback: true, url: o.url.absoluteString))
+            } else { momoxNote[item.uid] = String(localized: "kein Ankauf für diesen Titel.") }
         } catch { momoxNote[item.uid] = error.localizedDescription }
-    }
-
-    /// rebuy, medimops, Booklooker und ZVAB – nur mit ISBN/EAN, nacheinander mit Pause.
-    private func checkProbes(_ item: Item) async {
-        guard !item.barcode.isEmpty else { return }
-        var found: [PriceProbe.Result] = []
         for svc in PriceProbe.Service.allCases where svc.applies(to: item.kind) {
-            if let r = await PriceProbe.probe(svc, barcode: item.barcode) { found.append(r) }
+            if let r = await PriceProbe.probe(svc, barcode: item.barcode) {
+                found.append(StoredOffer(name: svc.name, price: r.price, buyback: svc.isBuyback, url: r.url.absoluteString))
+            }
             try? await Task.sleep(for: .milliseconds(800))
         }
-        probes[item.uid] = found
+        item.priceOffers = found
     }
 
     private func compareAll() async {
