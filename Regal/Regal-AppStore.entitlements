@@ -26,5 +26,7 @@
 	<array>
 		<string>$(AppIdentifierPrefix)de.moestaverne.Regal</string>
 	</array>
+	<key>com.apple.developer.aps-environment</key>
+	<string>development</string>
 </dict>
 </plist>
