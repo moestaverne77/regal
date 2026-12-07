@@ -20,7 +20,7 @@ enum PriceProbe {
 
         func url(code: String) -> URL? {
             switch self {
-            case .rebuy: URL(string: "https://www.rebuy.de/verkaufen")
+            case .rebuy: URL(string: "https://www.rebuy.de/verkaufen/suche?query=\(code)")
             case .medimops: URL(string: "https://www.medimops.de/produkte-C0/?fcIsSearch=1&searchparam=\(code)")
             case .booklooker: URL(string: "https://www.booklooker.de/B%C3%BCcher/Angebote/isbn=\(code)")
             case .zvab: URL(string: "https://www.zvab.com/servlet/SearchResults?isbn=\(code)")
@@ -54,7 +54,7 @@ enum PriceProbe {
     /// Füllt das Suchfeld der Seite aus und schickt es ab, wie bei einer Eingabe von Hand.
     private static func fillSearch(_ code: String) -> String { """
     (function(code){
-      var el = document.querySelector('input[type=search], input[placeholder*="verkaufst"], input[type=text]');
+      var el = document.querySelector('input[name="query"], input[placeholder*="verkaufst"], input[type=text]');
       if (!el) return 'noinput';
       var set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
       el.focus(); set.call(el, code);
