@@ -10,6 +10,7 @@ struct SmartShelfEditor: View {
     @State private var name: String
     @State private var matchAll: Bool
     @State private var rules: [ShelfRule]
+    @State private var saveError: String?
 
     init(shelf: SmartShelf, isNew: Bool) {
         self.shelf = shelf; self.isNew = isNew
@@ -58,10 +59,12 @@ struct SmartShelfEditor: View {
                 Spacer()
                 Button("Abbrechen", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Sichern") {
-                    shelf.name = name.trimmingCharacters(in: .whitespaces)
-                    shelf.matchAll = matchAll
-                    shelf.rules = rules
-                    if isNew { context.insert(shelf) }
+                    let target = isNew ? SmartShelf(name: "") : shelf
+                    if isNew { context.insert(target) }
+                    target.name = name.trimmingCharacters(in: .whitespaces)
+                    target.matchAll = matchAll
+                    target.rules = rules
+                    do { try context.save() } catch { saveError = error.localizedDescription; return }
                     dismiss()
                 }
                 .keyboardShortcut(.defaultAction)
@@ -70,6 +73,9 @@ struct SmartShelfEditor: View {
             .padding()
         }
         .frame(width: 640, height: 460)
+        .alert("Regal konnte nicht gesichert werden", isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(saveError ?? "") }
     }
 
     @ViewBuilder private func valueField(_ rule: Binding<ShelfRule>) -> some View {
