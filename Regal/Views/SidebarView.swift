@@ -75,7 +75,7 @@ struct SidebarView: View {
                 Label("Verkaufssuche", systemImage: "eurosign.arrow.circlepath").tag(ShelfFilter.sell)
                     .itemDrop(items) { $0.forSale = true; $0.isWishlist = false }
                 Label("Bei eBay online", systemImage: "cart")
-                    .badge(items.filter { $0.ebayListingID != nil }.count).tag(ShelfFilter.ebayOnline)
+                    .badge(Set(items.compactMap(\.ebayListingID)).count).tag(ShelfFilter.ebayOnline)
                 Label("Papierkorb", systemImage: "trash")
                     .badge(trashedCount).tag(ShelfFilter.trash)
             }
