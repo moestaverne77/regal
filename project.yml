@@ -95,9 +95,12 @@ targets:
           - Dedup.swift
           - SyncMonitor.swift
           - TipJar.swift
+          - Labels.swift
+          - InsuranceReport.swift
       - path: Regal/Views
         includes:
           - StatsView.swift
+          - RecommendationsView.swift
       - path: Regal/Localizable.xcstrings
     settings:
       base:

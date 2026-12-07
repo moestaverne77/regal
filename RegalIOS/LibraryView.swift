@@ -10,7 +10,9 @@ struct LibraryView: View {
     @State private var search = ""
     @State private var kind: MediaKind?
     @AppStorage("iosSort") private var sortRaw = SortKey.addedAt.rawValue
-    @AppStorage("iosGrid") private var grid = true
+    @AppStorage("iosLayout") private var layoutRaw = "grid"
+    @State private var soldItem: Item?
+    @State private var showBatch = false
     @State private var showAdd = false
     @State private var addStart: AddItemView.Start = .search
 
@@ -44,7 +46,10 @@ struct LibraryView: View {
 
     var body: some View {
         Group {
-            if visible.isEmpty { emptyState } else if grid { gridView } else { listView }
+            if visible.isEmpty { emptyState }
+            else if layoutRaw == "spines" { IOSSpineShelf(items: visible) { context.delete($0) } }
+            else if layoutRaw == "grid" { gridView }
+            else { listView }
         }
         .navigationTitle(filter.title(shelves: shelves))
         .navigationBarTitleDisplayMode(.inline)
@@ -52,6 +57,8 @@ struct LibraryView: View {
         .searchable(text: $search, prompt: Text("Regal durchsuchen"))
         .toolbar { toolbar }
         .sheet(isPresented: $showAdd) { AddItemView(start: addStart, wishlist: isWishlist) }
+        .fullScreenCover(isPresented: $showBatch) { BatchScanView(wishlist: isWishlist) }
+        .sheet(item: $soldItem) { IOSSoldSheet(item: $0) }
     }
 
     @ToolbarContentBuilder
@@ -67,7 +74,11 @@ struct LibraryView: View {
                         ForEach(SortKey.allCases) { Text($0.label).tag($0.rawValue) }
                     }
                 }
-                Toggle(isOn: $grid) { Label("Als Raster anzeigen", systemImage: "square.grid.2x2") }
+                Picker("Darstellung", selection: $layoutRaw) {
+                    Label("Raster", systemImage: "square.grid.2x2").tag("grid")
+                    Label("Regal mit Buchrücken", systemImage: "books.vertical").tag("spines")
+                    Label("Liste", systemImage: "list.bullet").tag("list")
+                }
             } label: {
                 Image(systemName: kind == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
             }
@@ -76,6 +87,7 @@ struct LibraryView: View {
             Menu {
                 if BarcodeScannerView.isAvailable {
                     Button("Strichcode scannen", systemImage: "barcode.viewfinder") { addStart = .scan; showAdd = true }
+                    Button("Mehrere Strichcodes scannen", systemImage: "barcode.viewfinder") { showBatch = true }
                 }
                 Button("Titel suchen", systemImage: "magnifyingglass") { addStart = .search; showAdd = true }
                 Button("Von Hand eintragen", systemImage: "square.and.pencil") { addStart = .manual; showAdd = true }
@@ -120,7 +132,11 @@ struct LibraryView: View {
             Section(footer: header) {
                 ForEach(visible) { item in
                     NavigationLink(value: item) { listRow(item) }
-                        .swipeActions { Button("Löschen", role: .destructive) { context.delete(item) } }
+                        .swipeActions(edge: .trailing) { Button("Löschen", role: .destructive) { context.delete(item) } }
+                        .swipeActions(edge: .leading) {
+                            Button(item.isSold ? String(localized: "Verkauf bearbeiten") : String(localized: "Verkauft")) { soldItem = item }.tint(.green)
+                            Button(item.isWishlist ? String(localized: "Ins Regal") : String(localized: "Wunschliste")) { item.isWishlist.toggle() }.tint(.pink)
+                        }
                 }
             }
         }
@@ -148,6 +164,12 @@ struct LibraryView: View {
                systemImage: item.isWishlist ? "books.vertical" : "heart") {
             item.isWishlist.toggle()
         }
+        if item.isOwned {
+            Button("Als verkauft eintragen …", systemImage: "checkmark.seal") { soldItem = item }
+            Button(item.forSale ? String(localized: "Nicht mehr zum Verkauf") : String(localized: "Zum Verkauf anbieten"), systemImage: "tag") {
+                item.forSale.toggle()
+            }
+        }
         Button("Löschen", systemImage: "trash", role: .destructive) { context.delete(item) }
     }
 
@@ -168,10 +190,22 @@ struct IOSDetailView: View {
     var body: some View {
         switch filter {
         case .stats: IOSStatsScreen()
+        case .recommendations: IOSRecommendationsScreen()
+        case .reports: ReportsView()
         case .settings: IOSSettingsView()
         case .lent: LoansView()
         default: LibraryView(filter: filter)
         }
+    }
+}
+
+struct IOSRecommendationsScreen: View {
+    @Query private var items: [Item]
+
+    var body: some View {
+        RecommendationsView(items: items)
+            .navigationTitle("Empfehlungen")
+            .navigationBarTitleDisplayMode(.inline)
     }
 }
 

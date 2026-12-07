@@ -4,7 +4,7 @@ import SwiftUI
 enum IOSFilter: Hashable {
     case all, kind(MediaKind), lent, borrowed, wishlist, forSale, sold, valuable, noValue
     case tag(String), series(String), readStatus(ReadStatus), smart(String)
-    case stats, settings
+    case stats, recommendations, reports, settings
 
     static let valuableThreshold = 20.0
 
@@ -27,7 +27,7 @@ enum IOSFilter: Hashable {
         case .smart(let uid):
             guard let shelf = shelves.first(where: { $0.uid == uid }) else { return [] }
             return owned.filter(shelf.matches)
-        case .stats, .settings: return []
+        case .stats, .recommendations, .reports, .settings: return []
         }
     }
 
@@ -53,6 +53,8 @@ enum IOSFilter: Hashable {
             }
         case .smart(let uid): shelves.first { $0.uid == uid }?.name ?? String(localized: "Regal")
         case .stats: String(localized: "Statistik")
+        case .recommendations: String(localized: "Empfehlungen")
+        case .reports: String(localized: "Berichte und Etiketten")
         case .settings: String(localized: "Einstellungen")
         }
     }

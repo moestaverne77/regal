@@ -15,6 +15,7 @@ struct ItemDetailView: View {
     @State private var pickedPhoto: PhotosPickerItem?
     @State private var showCamera = false
     @State private var showCoverSearch = false
+    @State private var showSold = false
 
     var body: some View {
         Form {
@@ -49,6 +50,7 @@ struct ItemDetailView: View {
             }
         }
         .sheet(isPresented: $showLend) { LendSheet(item: item) }
+        .sheet(isPresented: $showSold) { IOSSoldSheet(item: item) }
         .sheet(isPresented: $showCoverSearch) { CoverSearchSheet(item: item) }
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker { image in
@@ -130,6 +132,13 @@ struct ItemDetailView: View {
             Toggle("Wunschliste", isOn: $item.isWishlist)
             Toggle("Zu verkaufen", isOn: $item.forSale)
             TextField("Kaufpreis", value: $item.purchasePrice, format: .currency(code: "EUR")).keyboardType(.decimalPad)
+            if item.isSold {
+                LabeledContent("Verkauft", value: [item.soldAt?.formatted(date: .abbreviated, time: .omitted) ?? "",
+                                                   item.soldPrice?.formatted(.currency(code: "EUR")) ?? ""].filter { !$0.isEmpty }.joined(separator: " · "))
+                Button("Verkauf bearbeiten …", systemImage: "checkmark.seal") { showSold = true }
+            } else if item.isOwned {
+                Button("Als verkauft eintragen …", systemImage: "checkmark.seal") { showSold = true }
+            }
         }
     }
 

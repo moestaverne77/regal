@@ -105,6 +105,8 @@ struct IOSSidebarView: View {
     private var moreSection: some View {
         Section {
             Label("Statistik", systemImage: "chart.bar.xaxis").tag(IOSFilter.stats)
+            Label("Empfehlungen", systemImage: "sparkles").tag(IOSFilter.recommendations)
+            Label("Berichte und Etiketten", systemImage: "doc.richtext").tag(IOSFilter.reports)
             Label("Einstellungen", systemImage: "gearshape").tag(IOSFilter.settings)
         }
     }

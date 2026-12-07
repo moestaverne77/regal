@@ -14268,6 +14268,326 @@
           }
         }
       }
+    },
+    "Berichte und Etiketten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reports and labels"
+          }
+        }
+      }
+    },
+    "Der Artikel verschwindet aus dem Regal und steht unter „Verkauft“. Die Einnahme erscheint in der Statistik.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The item leaves the shelf and appears under “Sold”. The income shows up in the statistics."
+          }
+        }
+      }
+    },
+    "Die Maße gelten für gängige A4-Etikettenbögen (Avery Zweckform und ähnliche). Beim Drucken „Tatsächliche Größe“ wählen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The dimensions fit common A4 label sheets (Avery Zweckform and similar). Choose “Actual size” when printing."
+          }
+        }
+      }
+    },
+    "Etiketten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Labels"
+          }
+        }
+      }
+    },
+    "Etiketten als PDF erstellen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create labels as PDF"
+          }
+        }
+      }
+    },
+    "Halte nacheinander die Strichcodes vor die Kamera": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the barcodes in front of the camera one after another"
+          }
+        }
+      }
+    },
+    "Inventarliste für die Hausratversicherung mit Foto, Kaufpreis, Zustand und geschätztem Wert. Mit 0 € kommen alle Artikel hinein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inventory list for home contents insurance with photo, purchase price, condition and estimated value. With €0 all items are included."
+          }
+        }
+      }
+    },
+    "Mehrere Strichcodes scannen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan several barcodes"
+          }
+        }
+      }
+    },
+    "Raster": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grid"
+          }
+        }
+      }
+    },
+    "Regal mit Buchrücken": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shelf with spines"
+          }
+        }
+      }
+    },
+    "Teuerste zuerst": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most valuable first"
+          }
+        }
+      }
+    },
+    "Versicherungsverzeichnis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insurance inventory"
+          }
+        }
+      }
+    },
+    "Verzeichnis als PDF erstellen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create inventory as PDF"
+          }
+        }
+      }
+    },
+    "Ins Regal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to shelf"
+          }
+        }
+      }
+    },
+    "Zum Verkauf anbieten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offer for sale"
+          }
+        }
+      }
+    },
+    "Nichts gefunden: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing found: %1$@"
+          }
+        }
+      }
+    },
+    "Nichts gefunden: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing found: %1$lld"
+          }
+        }
+      }
+    },
+    "Nichts gefunden: %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing found: %1$lf"
+          }
+        }
+      }
+    },
+    "%@ Etiketten auf %@ Seite(n)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ labels on %2$@ page(s)"
+          }
+        }
+      }
+    },
+    "%@ Etiketten auf %lld Seite(n)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ labels on %2$lld page(s)"
+          }
+        }
+      }
+    },
+    "%@ Etiketten auf %lf Seite(n)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ labels on %2$lf page(s)"
+          }
+        }
+      }
+    },
+    "%lld Etiketten auf %@ Seite(n)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld labels on %2$@ page(s)"
+          }
+        }
+      }
+    },
+    "%lld Etiketten auf %lld Seite(n)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld labels on %2$lld page(s)"
+          }
+        }
+      }
+    },
+    "%lld Etiketten auf %lf Seite(n)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld labels on %2$lf page(s)"
+          }
+        }
+      }
+    },
+    "%lf Etiketten auf %@ Seite(n)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lf labels on %2$@ page(s)"
+          }
+        }
+      }
+    },
+    "%lf Etiketten auf %lld Seite(n)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lf labels on %2$lld page(s)"
+          }
+        }
+      }
+    },
+    "%lf Etiketten auf %lf Seite(n)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lf labels on %2$lf page(s)"
+          }
+        }
+      }
+    },
+    "Das PDF konnte nicht erstellt werden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PDF could not be created."
+          }
+        }
+      }
+    },
+    "Auf die Wunschliste gesetzt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added to wishlist"
+          }
+        }
+      }
+    },
+    "Zum Regal hinzugefügt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added to shelf"
+          }
+        }
+      }
+    },
+    "Schon im Regal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already on the shelf"
+          }
+        }
+      }
+    },
+    "Mehrere Etiketten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Several labels"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
