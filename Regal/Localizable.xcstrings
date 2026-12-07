@@ -16488,6 +16488,86 @@
           }
         }
       }
+    },
+    "%@ Ankauf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ buyback"
+          }
+        }
+      }
+    },
+    "%lld Ankauf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld buyback"
+          }
+        }
+      }
+    },
+    "%lf Ankauf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lf buyback"
+          }
+        }
+      }
+    },
+    "%@ ab": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ from"
+          }
+        }
+      }
+    },
+    "%lld ab": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld from"
+          }
+        }
+      }
+    },
+    "%lf ab": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lf from"
+          }
+        }
+      }
+    },
+    "Richtwert, Festpreis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimate, fixed price"
+          }
+        }
+      }
+    },
+    "Richtwert, günstigstes Angebot": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimate, lowest offer"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -1,0 +1,91 @@
+import Foundation
+import WebKit
+
+/// Liest Preise von Verkaufs- und Ankaufsseiten, indem die Suche unsichtbar in einer Web-Ansicht geladen und der sichtbare Text ausgewertet wird.
+/// Es sind keine offiziellen Schnittstellen. Die Werte sind Richtwerte; „Öffnen“ zeigt immer die Seite selbst.
+enum PriceProbe {
+    enum Service: String, CaseIterable {
+        case rebuy, medimops, booklooker, zvab
+
+        var name: String {
+            switch self {
+            case .rebuy: "rebuy"
+            case .medimops: "medimops"
+            case .booklooker: "Booklooker"
+            case .zvab: "ZVAB"
+            }
+        }
+        /// Ankauf = fester Preis, den der Dienst zahlt; sonst ein Marktplatz (niedrigster Angebotspreis).
+        var isBuyback: Bool { self == .rebuy }
+
+        func url(code: String) -> URL? {
+            switch self {
+            case .rebuy: URL(string: "https://www.rebuy.de/verkaufen/suchen?q=\(code)")
+            case .medimops: URL(string: "https://www.medimops.de/produkte-C0/?fcIsSearch=1&searchparam=\(code)")
+            case .booklooker: URL(string: "https://www.booklooker.de/B%C3%BCcher/Angebote/isbn=\(code)")
+            case .zvab: URL(string: "https://www.zvab.com/servlet/SearchResults?isbn=\(code)")
+            }
+        }
+
+        func applies(to kind: MediaKind) -> Bool {
+            switch self {
+            case .rebuy, .medimops: [.book, .cd, .lp, .dvd, .bluray, .game].contains(kind)
+            case .booklooker, .zvab: kind == .book
+            }
+        }
+    }
+
+    struct Result { let service: Service; let price: Double; let count: Int; let url: URL }
+
+    private static let script = "JSON.stringify({text: document.body ? document.body.innerText.slice(0, 20000) : ''})"
+
+    /// nil = nichts gefunden (kein Angebot / kein Ankauf).
+    @MainActor
+    static func probe(_ service: Service, barcode: String) async -> Result? {
+        let code = barcode.filter { $0.isNumber || $0 == "X" || $0 == "x" }
+        guard code.count == 10 || code.count == 13, let url = service.url(code: code) else { return nil }
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
+        let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 1200, height: 900), configuration: config)
+        web.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17 Safari/605.1.15"
+        web.load(URLRequest(url: url, timeoutInterval: 20))
+        defer { web.stopLoading() }
+        var last: [Double] = []
+        var stable = 0
+        for _ in 0..<24 {
+            try? await Task.sleep(for: .milliseconds(500))
+            guard let json = try? await web.evaluateJavaScript(script) as? String,
+                  let d = json.data(using: .utf8),
+                  let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+                  let text = o["text"] as? String else { continue }
+            let prices = amounts(in: text, service: service)
+            guard !prices.isEmpty else { continue }
+            // Warten, bis sich die gefundenen Preise zweimal hintereinander nicht mehr ändern (Seite lädt nach).
+            if prices == last { stable += 1 } else { stable = 0; last = prices }
+            if stable >= 2 { break }
+        }
+        guard !last.isEmpty else { return nil }
+        let price = service.isBuyback ? last[0] : (last.min() ?? last[0])
+        return Result(service: service, price: price, count: last.count, url: url)
+    }
+
+    /// Beträge aus dem Seitentext; Zeilen zu Versand, Porto oder Gratis-Grenzen zählen nicht.
+    static func amounts(in text: String, service: Service) -> [Double] {
+        let skip = ["versand", "porto", "ab einem", "ab 20", "ab 25", "ab 30", "gutschein", "mindestbestellwert", "bestellwert", "spare", "ersparnis"]
+        guard let re = try? NSRegularExpression(pattern: #"(\d{1,4}(?:\.\d{3})*,\d{2})\s*(?:€|EUR)"#) else { return [] }
+        var out: [Double] = []
+        for rawLine in text.split(separator: "\n") {
+            let line = String(rawLine)
+            let lower = line.lowercased()
+            if skip.contains(where: lower.contains) { continue }
+            if service.isBuyback && !(lower.contains("zahl") || lower.contains("ankauf") || lower.contains("erhält") || lower.contains("auszahlung") || lower.contains("€")) { continue }
+            for m in re.matches(in: line, range: NSRange(line.startIndex..., in: line)) {
+                guard let r = Range(m.range(at: 1), in: line),
+                      let v = Double(line[r].replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")),
+                      v >= 0.5 else { continue }
+                out.append(v)
+            }
+        }
+        return out
+    }
+}
