@@ -199,6 +199,10 @@ final class StageView: SCNView {
     var onBackgroundClick: () -> Void = {}
     private var downPoint: NSPoint?
 
+    /// Zwei-Finger-Wischen auf dem Trackpad würde sonst die Kamera verschieben; das Buch soll stehen bleiben.
+    /// Drehen geht weiter per Ziehen, Zoomen per Kneifen.
+    override func scrollWheel(with event: NSEvent) {}
+
     override func mouseDown(with event: NSEvent) {
         downPoint = event.locationInWindow
         super.mouseDown(with: event)
