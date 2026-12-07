@@ -9,7 +9,7 @@ struct LendScanSheet: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @Query private var items: [Item]
+    @Query(filter: #Predicate<Item> { $0.trashedAt == nil }) private var items: [Item]
     @StateObject private var scanner = ScannerModel()
     @State private var mode: Mode = .lend
     @State private var name = ""

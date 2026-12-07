@@ -14978,6 +14978,356 @@
           }
         }
       }
+    },
+    "Gelöscht": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleted"
+          }
+        }
+      }
+    },
+    "Gelöscht leeren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty Deleted"
+          }
+        }
+      }
+    },
+    "Gelöscht leeren …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty Deleted…"
+          }
+        }
+      }
+    },
+    "„Gelöscht“ ist leer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Deleted” is empty"
+          }
+        }
+      }
+    },
+    "Entfernte Artikel landen zuerst hier und können wiederhergestellt werden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed items land here first and can be restored."
+          }
+        }
+      }
+    },
+    "Hier liegen entfernte Artikel. Endgültig gelöscht werden sie nur von hier aus.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed items are kept here. They can only be deleted permanently from here."
+          }
+        }
+      }
+    },
+    "Alle wiederherstellen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore all"
+          }
+        }
+      }
+    },
+    "Wiederherstellen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        }
+      }
+    },
+    "Endgültig löschen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete permanently"
+          }
+        }
+      }
+    },
+    "Endgültig löschen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete permanently…"
+          }
+        }
+      }
+    },
+    "In „Gelöscht“ verschieben": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move to “Deleted”"
+          }
+        }
+      }
+    },
+    "In „Gelöscht“ verschieben …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move to “Deleted”…"
+          }
+        }
+      }
+    },
+    "„%@“ endgültig löschen? Das lässt sich nicht rückgängig machen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%1$@” permanently? This cannot be undone."
+          }
+        }
+      }
+    },
+    "„%lld“ endgültig löschen? Das lässt sich nicht rückgängig machen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%1$lld” permanently? This cannot be undone."
+          }
+        }
+      }
+    },
+    "„%lf“ endgültig löschen? Das lässt sich nicht rückgängig machen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%1$lf” permanently? This cannot be undone."
+          }
+        }
+      }
+    },
+    "%@ Artikel endgültig löschen? Das lässt sich nicht rückgängig machen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %1$@ items permanently? This cannot be undone."
+          }
+        }
+      }
+    },
+    "%lld Artikel endgültig löschen? Das lässt sich nicht rückgängig machen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %1$lld items permanently? This cannot be undone."
+          }
+        }
+      }
+    },
+    "%lf Artikel endgültig löschen? Das lässt sich nicht rückgängig machen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %1$lf items permanently? This cannot be undone."
+          }
+        }
+      }
+    },
+    "„%@“ in „Gelöscht“ verschieben?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move “%1$@” to “Deleted”?"
+          }
+        }
+      }
+    },
+    "„%lld“ in „Gelöscht“ verschieben?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move “%1$lld” to “Deleted”?"
+          }
+        }
+      }
+    },
+    "„%lf“ in „Gelöscht“ verschieben?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move “%1$lf” to “Deleted”?"
+          }
+        }
+      }
+    },
+    "%@ Artikel in „Gelöscht“ verschieben?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %1$@ items to “Deleted”?"
+          }
+        }
+      }
+    },
+    "%lld Artikel in „Gelöscht“ verschieben?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %1$lld items to “Deleted”?"
+          }
+        }
+      }
+    },
+    "%lf Artikel in „Gelöscht“ verschieben?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %1$lf items to “Deleted”?"
+          }
+        }
+      }
+    },
+    "%@ Artikel in „Gelöscht“ verschieben …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %1$@ items to “Deleted”…"
+          }
+        }
+      }
+    },
+    "%lld Artikel in „Gelöscht“ verschieben …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %1$lld items to “Deleted”…"
+          }
+        }
+      }
+    },
+    "%lf Artikel in „Gelöscht“ verschieben …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %1$lf items to “Deleted”…"
+          }
+        }
+      }
+    },
+    "%@ Artikel endgültig löschen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %1$@ items permanently?"
+          }
+        }
+      }
+    },
+    "%lld Artikel endgültig löschen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %1$lld items permanently?"
+          }
+        }
+      }
+    },
+    "%lf Artikel endgültig löschen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %1$lf items permanently?"
+          }
+        }
+      }
+    },
+    "Diesen Artikel endgültig löschen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this item permanently?"
+          }
+        }
+      }
+    },
+    "Diesen Artikel in „Gelöscht“ verschieben?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move this item to “Deleted”?"
+          }
+        }
+      }
+    },
+    "Alles in „Gelöscht“ endgültig löschen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permanently delete everything in “Deleted”?"
+          }
+        }
+      }
+    },
+    "Das lässt sich nicht rückgängig machen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This cannot be undone."
+          }
+        }
+      }
+    },
+    "Bestätigen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

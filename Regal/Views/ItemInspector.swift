@@ -32,7 +32,7 @@ struct ItemInspector: View {
     var onLend: () -> Void
     var onFindCover: () -> Void
     var onPhotoCover: () -> Void = {}
-    @Query private var allItems: [Item]
+    @Query(filter: #Predicate<Item> { $0.trashedAt == nil }) private var allItems: [Item]
     @State private var seriesMessage: String?
     @State private var isRefreshing = false
     @State private var valueError: String?
@@ -277,7 +277,7 @@ struct ItemInspector: View {
                     }
                     Button("Zurückgegeben – entfernen", systemImage: "arrow.uturn.backward", role: .destructive) {
                         Reminders.cancelBorrowed(item)
-                        item.modelContext?.delete(item)
+                        item.moveToTrash()
                     }
                     Button("Behalten (in Besitz übernehmen)", systemImage: "checkmark.circle") {
                         Reminders.cancelBorrowed(item)

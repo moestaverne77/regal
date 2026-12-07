@@ -11,7 +11,11 @@ struct ItemContextMenu: View {
     private var allWishlist: Bool { targets.allSatisfy(\.isWishlist) }
 
     var body: some View {
-        if targets.count == 1, let item = targets.first {
+        if targets.allSatisfy(\.isTrashed) {
+            Button("Wiederherstellen", systemImage: "arrow.uturn.backward") { targets.forEach { $0.restoreFromTrash() } }
+            Divider()
+            Button("Endgültig löschen …", systemImage: "trash", role: .destructive) { onDelete(targets) }
+        } else if targets.count == 1, let item = targets.first {
             if item.activeLoan == nil {
                 Button("Verleihen …", systemImage: "person.crop.circle.badge.plus") { onLend(item) }
             } else {
@@ -56,7 +60,7 @@ struct ItemContextMenu: View {
             Task { await WorkTracker.shared.refreshValues(targets) }
         }
         Divider()
-        Button(targets.count > 1 ? String(localized: "\(targets.count) Artikel entfernen …") : String(localized: "Entfernen …"), systemImage: "trash", role: .destructive) {
+        Button(targets.count > 1 ? String(localized: "\(targets.count) Artikel in „Gelöscht“ verschieben …") : String(localized: "In „Gelöscht“ verschieben …"), systemImage: "trash", role: .destructive) {
             onDelete(targets)
         }
     }

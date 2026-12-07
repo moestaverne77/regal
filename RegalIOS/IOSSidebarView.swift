@@ -5,6 +5,7 @@ import SwiftUI
 struct IOSSidebarView: View {
     @Binding var selection: IOSFilter?
     let items: [Item]
+    @Query(filter: #Predicate<Item> { $0.trashedAt != nil }) private var trashed: [Item]
     @Query(sort: \SmartShelf.createdAt) private var shelves: [SmartShelf]
     @Environment(\.modelContext) private var context
     @State private var editing: SmartShelf?
@@ -107,6 +108,7 @@ struct IOSSidebarView: View {
             Label("Statistik", systemImage: "chart.bar.xaxis").tag(IOSFilter.stats)
             Label("Empfehlungen", systemImage: "sparkles").tag(IOSFilter.recommendations)
             Label("Berichte und Etiketten", systemImage: "doc.richtext").tag(IOSFilter.reports)
+            Label("Gelöscht", systemImage: "trash").badge(trashed.count).tag(IOSFilter.trash)
             Label("Einstellungen", systemImage: "gearshape").tag(IOSFilter.settings)
         }
     }

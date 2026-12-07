@@ -8,7 +8,7 @@ struct AddItemSheet: View {
     var startAsWishlist = false
     var startMode: Mode = .camera
     var onAdded: (Item) -> Void
-    @Query private var existing: [Item]
+    @Query(filter: #Predicate<Item> { $0.trashedAt == nil }) private var existing: [Item]
     @AppStorage("rapidScan") private var rapid = false
     @State private var asWishlist = false
     @State private var borrowedFrom: String?   // nil = gehört mir

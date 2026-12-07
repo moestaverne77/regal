@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 struct LoansView: View {
-    @Query private var items: [Item]
+    @Query(filter: #Predicate<Item> { $0.trashedAt == nil }) private var items: [Item]
 
     private var lent: [Loan] {
         items.compactMap(\.activeLoan).sorted { ($0.dueAt ?? .distantFuture) < ($1.dueAt ?? .distantFuture) }

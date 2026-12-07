@@ -26,7 +26,7 @@ private struct BackupItem: Codable {
     var tags: String, status: String, rating: Int, isWishlist: Bool, forSale: Bool
     var valueMedian: Double?, valueUpdatedAt: Date?, cover: Data?
     var manualOrder: Double?
-    var soldAt: Date?, soldPrice: Double?, soldTo: String?
+    var soldAt: Date?, soldPrice: Double?, soldTo: String?, trashedAt: Date?
     var sourceURL: String?, wishPrice: Double?
     var series: String?, seriesNumber: Double?, startedAt: Date?, finishedAt: Date?, review: String?
     var isBorrowed: Bool?, borrowedFrom: String?, borrowedAt: Date?, borrowedDue: Date?
@@ -43,7 +43,7 @@ enum Backup {
                        rating: i.rating, isWishlist: i.isWishlist, forSale: i.forSale, valueMedian: i.valueMedian,
                        valueUpdatedAt: i.valueUpdatedAt, cover: i.coverData,
                        manualOrder: i.manualOrder,
-                       soldAt: i.soldAt, soldPrice: i.soldPrice, soldTo: i.soldTo,
+                       soldAt: i.soldAt, soldPrice: i.soldPrice, soldTo: i.soldTo, trashedAt: i.trashedAt,
                        sourceURL: i.sourceURL, wishPrice: i.wishPrice,
                        series: i.series, seriesNumber: i.seriesNumber, startedAt: i.startedAt, finishedAt: i.finishedAt, review: i.review,
                        isBorrowed: i.isBorrowed, borrowedFrom: i.borrowedFrom, borrowedAt: i.borrowedAt, borrowedDue: i.borrowedDue,
@@ -74,7 +74,7 @@ enum Backup {
             item.forSale = b.forSale; item.valueMedian = b.valueMedian; item.valueUpdatedAt = b.valueUpdatedAt
             item.coverData = b.cover.map(CoverImage.optimized)
             if let m = b.manualOrder { item.manualOrder = m }
-            item.soldAt = b.soldAt; item.soldPrice = b.soldPrice; item.soldTo = b.soldTo ?? ""
+            item.soldAt = b.soldAt; item.soldPrice = b.soldPrice; item.soldTo = b.soldTo ?? ""; item.trashedAt = b.trashedAt
             item.sourceURL = b.sourceURL ?? ""; item.wishPrice = b.wishPrice
             item.series = b.series ?? ""; item.seriesNumber = b.seriesNumber
             item.startedAt = b.startedAt; item.finishedAt = b.finishedAt; item.review = b.review ?? ""

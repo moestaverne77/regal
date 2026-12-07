@@ -118,6 +118,8 @@ final class Item {
     var saleFlawsRaw: String = ""      // angekreuzte Mängel, mit | getrennt
     var saleNote: String = ""
     var soldAt: Date?
+    /// Gesetzt, wenn das Objekt im Ordner „Gelöscht“ liegt.
+    var trashedAt: Date?
     var soldPrice: Double?
     var soldTo: String = ""
     // Wunschliste
@@ -186,6 +188,9 @@ final class Item {
     }
     /// Gehört mir: weder Wunschliste noch von jemandem ausgeliehen.
     var isSold: Bool { soldAt != nil }
+    var isTrashed: Bool { trashedAt != nil }
+    func moveToTrash() { trashedAt = .now }
+    func restoreFromTrash() { trashedAt = nil }
     var isOwned: Bool { !isWishlist && !isBorrowed && soldAt == nil }
     var loans: [Loan] { loanList ?? [] }
     var snapshots: [ValueSnapshot] { snapshotList ?? [] }

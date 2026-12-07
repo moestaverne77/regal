@@ -101,9 +101,9 @@ struct IOSBulkSheet: View {
             .navigationTitle("Auswahl bearbeiten")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
-            .confirmationDialog("\(items.count) Artikel löschen?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Löschen", role: .destructive) {
-                    items.forEach { context.delete($0) }
+            .confirmationDialog(items.allSatisfy(\.isTrashed) ? String(localized: "\(items.count) Artikel endgültig löschen?") : String(localized: "\(items.count) Artikel in „Gelöscht“ verschieben?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Bestätigen", role: .destructive) {
+                    items.forEach { $0.isTrashed ? context.delete($0) : $0.moveToTrash() }
                     onDone()
                     dismiss()
                 }

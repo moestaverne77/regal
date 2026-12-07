@@ -18,7 +18,7 @@ struct SharedFile: Identifiable {
 
 /// Versicherungsverzeichnis, Etiketten und Regalschilder als PDF.
 struct ReportsView: View {
-    @Query private var items: [Item]
+    @Query(filter: #Predicate<Item> { $0.trashedAt == nil }) private var items: [Item]
 
     // Versicherung
     @AppStorage("insuranceHolder") private var holder = ""

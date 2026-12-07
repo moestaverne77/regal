@@ -4,13 +4,15 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum ShelfFilter: Hashable {
-    case all, kind(MediaKind), lent, borrowed, wishlist, forSale, sold, valuable, noValue, tag(String), series(String), readStatus(ReadStatus), smart(String), stats, recommendations, sell
+    case all, kind(MediaKind), lent, borrowed, wishlist, forSale, sold, valuable, noValue, tag(String), series(String), readStatus(ReadStatus), smart(String), stats, recommendations, sell, trash
 }
 
 struct RootView: View {
     @Environment(\.modelContext) private var context
     @AppStorage("iCloudSync") private var iCloudSync = false
-    @Query(sort: \Item.addedAt, order: .reverse) private var items: [Item]
+    @Query(sort: \Item.addedAt, order: .reverse) private var allItems: [Item]
+    private var items: [Item] { allItems.filter { !$0.isTrashed } }
+    private var trashed: [Item] { allItems.filter(\.isTrashed) }
     @Query private var snapshots: [ValueSnapshot]
     @Query private var smartShelves: [SmartShelf]
     @StateObject private var receiver = ScanReceiver.shared
@@ -58,7 +60,7 @@ struct RootView: View {
 
     var body: some View {
         NavigationSplitView {
-            SidebarView(items: items, filter: $filter)
+            SidebarView(items: items, trashedCount: trashed.count, filter: $filter)
                 .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 290)
         } detail: {
             content
@@ -133,17 +135,16 @@ struct RootView: View {
         .sheet(item: Bindable(WebPreview.shared).request) { WebPreviewSheet(request: $0) }
         .sheet(item: Bindable(SellRouter.shared).listing) { ListingSheet(item: $0, suggestedPrice: $0.valueMedian) }
         .sheet(item: Bindable(SellRouter.shared).sold) { SoldSheet(item: $0) }
-        .confirmationDialog(deleteTargets.count == 1 ? String(localized: "„\(deleteTargets[0].title)“ aus dem Regal entfernen?")
-                                                    : String(localized: "\(deleteTargets.count) Artikel aus dem Regal entfernen?"),
+        .confirmationDialog(deleteTitle,
                             isPresented: Binding(get: { !deleteTargets.isEmpty }, set: { if !$0 { deleteTargets = [] } }),
                             titleVisibility: .visible) {
-            Button("Entfernen", role: .destructive) {
+            Button(filter == .trash ? String(localized: "Endgültig löschen") : String(localized: "In „Gelöscht“ verschieben"), role: .destructive) {
                 for t in deleteTargets {
                     selection.remove(t.id)
                     Reminders.cancelBorrowed(t)
                     t.loans.forEach(Reminders.cancel)
                     CSSearchableIndex.default().deleteSearchableItems(withIdentifiers: [t.uid])
-                    context.delete(t)
+                    if filter == .trash { context.delete(t) } else { t.moveToTrash() }
                 }
                 deleteTargets = []
             }
@@ -202,7 +203,7 @@ struct RootView: View {
             Dedup.run(context)
             syncReceiver(phoneScanner)
             Task { await updater.checkOnLaunchIfDue() }
-            if autoBackup, let message = AutoBackup.run(items), message.hasPrefix(String(localized: "Backup fehlgeschlagen")) { infoMessage = message }
+            if autoBackup, let message = AutoBackup.run(allItems), message.hasPrefix(String(localized: "Backup fehlgeschlagen")) { infoMessage = message }
             Reminders.resync(items)
             SpotlightIndexer.index(items)
             if !UserDefaults.standard.bool(forKey: "coversShrunkV1") {
@@ -222,11 +223,34 @@ struct RootView: View {
             RecommendationsView(items: items)
         } else if filter == .sell {
             SellView(items: items.filter(\.isOwned))
+        } else if filter == .trash {
+            VStack(spacing: 0) {
+                trashBar
+                if visibleItems.isEmpty {
+                    ContentUnavailableView("„Gelöscht“ ist leer", systemImage: "trash",
+                                           description: Text("Entfernte Artikel landen zuerst hier und können wiederhergestellt werden."))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else { shelfContent }
+            }
         } else if visibleItems.isEmpty {
             emptyState.frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             shelfContent
         }
+    }
+
+    private var trashBar: some View {
+        HStack {
+            Text("Hier liegen entfernte Artikel. Endgültig gelöscht werden sie nur von hier aus.")
+                .font(.callout).foregroundStyle(.secondary)
+            Spacer()
+            Button("Alle wiederherstellen") { trashed.forEach { $0.restoreFromTrash() } }
+                .disabled(trashed.isEmpty)
+            Button("Gelöscht leeren …", role: .destructive) { deleteTargets = trashed }
+                .disabled(trashed.isEmpty)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 8)
+        .background(.bar)
     }
 
     @ViewBuilder private var emptyState: some View {
@@ -407,7 +431,17 @@ struct RootView: View {
         try? context.save()
     }
 
-    private var selectedItems: [Item] { items.filter { selection.contains($0.id) } }
+    private var selectedItems: [Item] { allItems.filter { selection.contains($0.id) } }
+
+    private var deleteTitle: String {
+        let n = deleteTargets.count
+        if filter == .trash {
+            return n == 1 ? String(localized: "„\(deleteTargets[0].title)“ endgültig löschen? Das lässt sich nicht rückgängig machen.")
+                          : String(localized: "\(n) Artikel endgültig löschen? Das lässt sich nicht rückgängig machen.")
+        }
+        return n == 1 ? String(localized: "„\(deleteTargets[0].title)“ in „Gelöscht“ verschieben?")
+                      : String(localized: "\(n) Artikel in „Gelöscht“ verschieben?")
+    }
 
     private var visibleItems: [Item] {
         let owned = items.filter(\.isOwned)
@@ -427,6 +461,7 @@ struct RootView: View {
         case .series(let name): base = items.filter { SeriesInfo.same($0.series, name) && !$0.isSold && !$0.isBorrowed }
         case .readStatus(let st): base = owned.filter { $0.status == st }
         case .stats, .recommendations, .sell: base = []
+        case .trash: base = trashed
         }
         let q = query.trimmingCharacters(in: .whitespaces)
         let filtered = q.isEmpty ? base : base.filter { $0.matches(q) }
@@ -460,6 +495,7 @@ struct RootView: View {
         case .series(let name): String(localized: "Reihe: \(name)")
         case .readStatus(let st): Self.statusTitle(st)
         case .stats: String(localized: "Statistik")
+        case .trash: String(localized: "Gelöscht")
         }
     }
 
@@ -475,7 +511,7 @@ struct RootView: View {
     private func export(json: Bool) {
         let owned = items
         do {
-            exportDocument = ExportDocument(data: json ? try Backup.exportJSON(owned) : CSV.export(owned))
+            exportDocument = ExportDocument(data: json ? try Backup.exportJSON(allItems) : CSV.export(owned))
             exportType = json ? .json : .commaSeparatedText
             exportName = String(localized: "Regal-\(Date.now.formatted(.iso8601.year().month().day()))")
             showExporter = true

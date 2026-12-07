@@ -5,7 +5,9 @@ import SwiftUI
 struct LibraryView: View {
     let filter: IOSFilter
     @Environment(\.modelContext) private var context
-    @Query private var items: [Item]
+    @Query(filter: #Predicate<Item> { $0.trashedAt == nil }) private var items: [Item]
+    @Query(filter: #Predicate<Item> { $0.trashedAt != nil }) private var trashed: [Item]
+    @State private var confirmEmpty = false
     @Query(sort: \SmartShelf.createdAt) private var shelves: [SmartShelf]
     @State private var search = ""
     @State private var kind: MediaKind?
@@ -25,7 +27,7 @@ struct LibraryView: View {
     private var isWishlist: Bool { filter == .wishlist }
 
     private var visible: [Item] {
-        filter.items(from: items, shelves: shelves)
+        filter.items(from: filter == .trash ? trashed : items, shelves: shelves)
             .filter { kind == nil || $0.kind == kind }
             .filter { search.isEmpty || $0.matches(search) }
             .sorted(by: sortKey.areInIncreasingOrder)
@@ -51,7 +53,7 @@ struct LibraryView: View {
     var body: some View {
         Group {
             if visible.isEmpty { emptyState }
-            else if layoutRaw == "spines" { IOSSpineShelf(items: visible) { context.delete($0) } }
+            else if layoutRaw == "spines" { IOSSpineShelf(items: visible) { remove($0) } }
             else if layoutRaw == "grid" { gridView }
             else { listView }
         }
@@ -65,6 +67,9 @@ struct LibraryView: View {
         .fullScreenCover(isPresented: $showBatch) { BatchScanView(wishlist: isWishlist) }
         .sheet(item: $soldItem) { IOSSoldSheet(item: $0) }
         .sheet(item: $listingItem) { IOSListingSheet(item: $0) }
+        .confirmationDialog("Alles in „Gelöscht“ endgültig löschen?", isPresented: $confirmEmpty, titleVisibility: .visible) {
+            Button("Gelöscht leeren", role: .destructive) { trashed.forEach { context.delete($0) } }
+        } message: { Text("Das lässt sich nicht rückgängig machen.") }
         .sheet(isPresented: $showBulk) {
             IOSBulkSheet(items: visible.filter { selected.contains($0.id) }) { selected = []; selecting = false }
         }
@@ -72,6 +77,14 @@ struct LibraryView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
+        if filter == .trash && !selecting {
+            ToolbarItem(placement: .primaryAction) {
+                Menu("Gelöscht", systemImage: "ellipsis.circle") {
+                    Button("Alle wiederherstellen", systemImage: "arrow.uturn.backward") { trashed.forEach { $0.restoreFromTrash() } }
+                    Button("Gelöscht leeren …", systemImage: "trash", role: .destructive) { confirmEmpty = true }
+                }.disabled(trashed.isEmpty)
+            }
+        }
         if selecting {
             ToolbarItem(placement: .topBarLeading) {
                 Button(selected.count == visible.count ? String(localized: "Keine") : String(localized: "Alle")) {
@@ -185,10 +198,12 @@ struct LibraryView: View {
                 ForEach(visible) { item in
                     NavigationLink(value: item) { listRow(item) }
                         .contextMenu { contextActions(item) }
-                        .swipeActions(edge: .trailing) { Button("Löschen", role: .destructive) { context.delete(item) } }
+                        .swipeActions(edge: .trailing) { Button(item.isTrashed ? String(localized: "Endgültig löschen") : String(localized: "Entfernen"), role: .destructive) { remove(item) } }
                         .swipeActions(edge: .leading) {
+                            if item.isTrashed { Button("Wiederherstellen") { item.restoreFromTrash() }.tint(.blue) } else {
                             Button(item.isSold ? String(localized: "Verkauf bearbeiten") : String(localized: "Verkauft")) { soldItem = item }.tint(.green)
                             Button(item.isWishlist ? String(localized: "Ins Regal") : String(localized: "Wunschliste")) { item.isWishlist.toggle() }.tint(.pink)
+                            }
                         }
                 }
             }
@@ -211,8 +226,22 @@ struct LibraryView: View {
         }
     }
 
+    private func remove(_ item: Item) {
+        if item.isTrashed { context.delete(item) } else { item.moveToTrash() }
+    }
+
     @ViewBuilder
     private func contextActions(_ item: Item) -> some View {
+        if item.isTrashed {
+            Button("Wiederherstellen", systemImage: "arrow.uturn.backward") { item.restoreFromTrash() }
+            Button("Endgültig löschen", systemImage: "trash", role: .destructive) { remove(item) }
+        } else {
+        contextActionsLive(item)
+        }
+    }
+
+    @ViewBuilder
+    private func contextActionsLive(_ item: Item) -> some View {
         Button(item.isWishlist ? String(localized: "Ins Regal stellen") : String(localized: "Auf die Wunschliste"),
                systemImage: item.isWishlist ? "books.vertical" : "heart") {
             item.isWishlist.toggle()
@@ -224,7 +253,7 @@ struct LibraryView: View {
                 item.forSale.toggle()
             }
         }
-        Button("Löschen", systemImage: "trash", role: .destructive) { context.delete(item) }
+        Button("Entfernen", systemImage: "trash", role: .destructive) { remove(item) }
     }
 
     private var emptyState: some View {
@@ -254,7 +283,7 @@ struct IOSDetailView: View {
 }
 
 struct IOSRecommendationsScreen: View {
-    @Query private var items: [Item]
+    @Query(filter: #Predicate<Item> { $0.trashedAt == nil }) private var items: [Item]
 
     var body: some View {
         RecommendationsView(items: items)
@@ -264,7 +293,7 @@ struct IOSRecommendationsScreen: View {
 }
 
 struct IOSStatsScreen: View {
-    @Query private var items: [Item]
+    @Query(filter: #Predicate<Item> { $0.trashedAt == nil }) private var items: [Item]
     @Query private var snapshots: [ValueSnapshot]
 
     var body: some View {

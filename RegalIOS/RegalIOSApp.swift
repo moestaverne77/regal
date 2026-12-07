@@ -34,7 +34,7 @@ enum IOSStore {
 struct IOSRootView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
-    @Query private var items: [Item]
+    @Query(filter: #Predicate<Item> { $0.trashedAt == nil }) private var items: [Item]
     @State private var selection: IOSFilter? = .all
     @State private var column: NavigationSplitViewColumn = .detail
 

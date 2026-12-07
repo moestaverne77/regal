@@ -15,7 +15,7 @@ struct BatchScanView: View {
     var wishlist = false
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @Query private var items: [Item]
+    @Query(filter: #Predicate<Item> { $0.trashedAt == nil }) private var items: [Item]
     @State private var entries: [Entry] = []
     @State private var seen = Set<String>()
     @State private var asWishlist = false

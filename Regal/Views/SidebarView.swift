@@ -36,6 +36,7 @@ private extension View {
 
 struct SidebarView: View {
     let items: [Item]
+    var trashedCount = 0
     @Binding var filter: ShelfFilter?
     @Query(sort: \SmartShelf.createdAt) private var smartShelves: [SmartShelf]
     @Environment(\.modelContext) private var context
@@ -73,6 +74,8 @@ struct SidebarView: View {
                     .badge(items.filter(\.isSold).count).tag(ShelfFilter.sold)
                 Label("Verkaufssuche", systemImage: "eurosign.arrow.circlepath").tag(ShelfFilter.sell)
                     .itemDrop(items) { $0.forSale = true; $0.isWishlist = false }
+                Label("Gelöscht", systemImage: "trash")
+                    .badge(trashedCount).tag(ShelfFilter.trash)
             }
             Section("Lesen und Nutzung") {
                 Label("Noch offen", systemImage: "bookmark")
