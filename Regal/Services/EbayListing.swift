@@ -1,4 +1,5 @@
 import Foundation
+import ImageIO
 
 /// Einstellen bei eBay über die Inventory-Schnittstelle (Artikel anlegen → Angebot anlegen → veröffentlichen).
 /// Braucht neben Client-ID und Secret den RuName und eine einmalige Anmeldung bei eBay.
@@ -242,7 +243,7 @@ actor EbayListing {
         var imageURLs: [String] = []
         if let imageData {
             step = String(localized: "Bild hochladen …"); await progress(step)
-            imageURLs = [try await uploadImage(imageData, token: token)]
+            imageURLs = [try await uploadImage(Self.atLeast800px(imageData), token: token)]
         }
 
         step = String(localized: "Artikel anlegen …"); await progress(step)
@@ -315,6 +316,25 @@ actor EbayListing {
         if !missing.isEmpty {
             throw ListingFailure(String(localized: "eBay verlangt für diese Kategorie noch folgende Angaben, die Regal nicht kennt: \(missing.joined(separator: ", ")). Trage sie beim Artikel ein oder lege das Angebot bei eBay selbst an."))
         }
+    }
+
+    /// eBay verlangt mindestens 500 Pixel an der längsten Seite. Kleine Cover werden auf 800 Pixel hochgerechnet.
+    nonisolated static func atLeast800px(_ data: Data) -> Data {
+        guard let src = CGImageSource(createWithData: data as CFData, nil),
+              let img = CGImageSourceCreateImageAtIndex(src, 0, nil) else { return data }
+        let longest = CGFloat(max(img.width, img.height))
+        guard longest < 800 else { return data }
+        let scale = 800 / longest
+        let w = Int((CGFloat(img.width) * scale).rounded()), h = Int((CGFloat(img.height) * scale).rounded())
+        guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return data }
+        ctx.interpolationQuality = .high
+        ctx.draw(img, in: CGRect(x: 0, y: 0, width: w, height: h))
+        guard let big = ctx.makeImage() else { return data }
+        let out = NSMutableData()
+        guard let dest = CGImageDestinationCreateWithData(out, "public.jpeg" as CFString, 1, nil) else { return data }
+        CGImageDestinationAddImage(dest, big, [kCGImageDestinationLossyCompressionQuality: 0.9] as CFDictionary)
+        return CGImageDestinationFinalize(dest) ? out as Data : data
     }
 
     /// Lädt ein Foto zu eBay hoch (Media API) und liefert die Bildadresse.
