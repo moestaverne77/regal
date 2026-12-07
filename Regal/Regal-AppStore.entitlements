@@ -22,5 +22,9 @@
 	<array>
 		<string>CloudKit</string>
 	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)de.moestaverne.Regal</string>
+	</array>
 </dict>
 </plist>
