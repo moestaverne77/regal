@@ -88,9 +88,7 @@ struct SellView: View {
             if item.ebayListingID != nil {
                 Label("eBay", systemImage: "cart.fill")
                     .font(.caption.bold()).foregroundStyle(.green)
-                    .padding(.horizontal, 7).padding(.vertical, 2)
-                    .background(.green.opacity(0.15), in: Capsule())
-                    .help(String(localized: "Bei eBay eingestellt"))
+                    .fixedSize()
             }
             if loading.contains(item.uid) { ProgressView().controlSize(.small) }
             else if let best = bestPrice(for: item) {
