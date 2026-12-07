@@ -14979,42 +14979,42 @@
         }
       }
     },
-    "Gelöscht": {
+    "Papierkorb": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deleted"
+            "value": "Trash"
           }
         }
       }
     },
-    "Gelöscht leeren": {
+    "Papierkorb leeren": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empty Deleted"
+            "value": "Empty Trash"
           }
         }
       }
     },
-    "Gelöscht leeren …": {
+    "Papierkorb leeren …": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empty Deleted…"
+            "value": "Empty Trash…"
           }
         }
       }
     },
-    "„Gelöscht“ ist leer": {
+    "Papierkorb ist leer": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Deleted” is empty"
+            "value": "Trash is empty"
           }
         }
       }
@@ -15079,22 +15079,22 @@
         }
       }
     },
-    "In „Gelöscht“ verschieben": {
+    "In den Papierkorb legen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move to “Deleted”"
+            "value": "Move to Trash"
           }
         }
       }
     },
-    "In „Gelöscht“ verschieben …": {
+    "In den Papierkorb legen …": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move to “Deleted”…"
+            "value": "Move to Trash…"
           }
         }
       }
@@ -15159,92 +15159,92 @@
         }
       }
     },
-    "„%@“ in „Gelöscht“ verschieben?": {
+    "„%@“ in den Papierkorb legen?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move “%1$@” to “Deleted”?"
+            "value": "Move “%1$@” to Trash?"
           }
         }
       }
     },
-    "„%lld“ in „Gelöscht“ verschieben?": {
+    "„%lld“ in den Papierkorb legen?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move “%1$lld” to “Deleted”?"
+            "value": "Move “%1$lld” to Trash?"
           }
         }
       }
     },
-    "„%lf“ in „Gelöscht“ verschieben?": {
+    "„%lf“ in den Papierkorb legen?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move “%1$lf” to “Deleted”?"
+            "value": "Move “%1$lf” to Trash?"
           }
         }
       }
     },
-    "%@ Artikel in „Gelöscht“ verschieben?": {
+    "%@ Artikel in den Papierkorb legen?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move %1$@ items to “Deleted”?"
+            "value": "Move %1$@ items to Trash?"
           }
         }
       }
     },
-    "%lld Artikel in „Gelöscht“ verschieben?": {
+    "%lld Artikel in den Papierkorb legen?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move %1$lld items to “Deleted”?"
+            "value": "Move %1$lld items to Trash?"
           }
         }
       }
     },
-    "%lf Artikel in „Gelöscht“ verschieben?": {
+    "%lf Artikel in den Papierkorb legen?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move %1$lf items to “Deleted”?"
+            "value": "Move %1$lf items to Trash?"
           }
         }
       }
     },
-    "%@ Artikel in „Gelöscht“ verschieben …": {
+    "%@ Artikel in den Papierkorb legen …": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move %1$@ items to “Deleted”…"
+            "value": "Move %1$@ items to Trash…"
           }
         }
       }
     },
-    "%lld Artikel in „Gelöscht“ verschieben …": {
+    "%lld Artikel in den Papierkorb legen …": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move %1$lld items to “Deleted”…"
+            "value": "Move %1$lld items to Trash…"
           }
         }
       }
     },
-    "%lf Artikel in „Gelöscht“ verschieben …": {
+    "%lf Artikel in den Papierkorb legen …": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move %1$lf items to “Deleted”…"
+            "value": "Move %1$lf items to Trash…"
           }
         }
       }
@@ -15289,22 +15289,22 @@
         }
       }
     },
-    "Diesen Artikel in „Gelöscht“ verschieben?": {
+    "Diesen Artikel in den Papierkorb legen?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Move this item to “Deleted”?"
+            "value": "Move this item to Trash?"
           }
         }
       }
     },
-    "Alles in „Gelöscht“ endgültig löschen?": {
+    "Papierkorb endgültig leeren?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permanently delete everything in “Deleted”?"
+            "value": "Permanently delete everything in the Trash?"
           }
         }
       }

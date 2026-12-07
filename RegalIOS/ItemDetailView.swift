@@ -67,8 +67,8 @@ struct ItemDetailView: View {
                 pickedPhoto = nil
             }
         }
-        .confirmationDialog(item.isTrashed ? String(localized: "Diesen Artikel endgültig löschen?") : String(localized: "Diesen Artikel in „Gelöscht“ verschieben?"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(item.isTrashed ? String(localized: "Endgültig löschen") : String(localized: "In „Gelöscht“ verschieben"), role: .destructive) {
+        .confirmationDialog(item.isTrashed ? String(localized: "Diesen Artikel endgültig löschen?") : String(localized: "Diesen Artikel in den Papierkorb legen?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(item.isTrashed ? String(localized: "Endgültig löschen") : String(localized: "In den Papierkorb legen"), role: .destructive) {
                 dismiss()
                 if item.isTrashed { context.delete(item) } else { item.moveToTrash() }
             }

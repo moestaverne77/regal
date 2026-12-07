@@ -57,7 +57,7 @@ enum IOSFilter: Hashable {
         case .recommendations: String(localized: "Empfehlungen")
         case .reports: String(localized: "Berichte und Etiketten")
         case .settings: String(localized: "Einstellungen")
-        case .trash: String(localized: "Gelöscht")
+        case .trash: String(localized: "Papierkorb")
         }
     }
 }

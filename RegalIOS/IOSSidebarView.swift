@@ -108,7 +108,7 @@ struct IOSSidebarView: View {
             Label("Statistik", systemImage: "chart.bar.xaxis").tag(IOSFilter.stats)
             Label("Empfehlungen", systemImage: "sparkles").tag(IOSFilter.recommendations)
             Label("Berichte und Etiketten", systemImage: "doc.richtext").tag(IOSFilter.reports)
-            Label("Gelöscht", systemImage: "trash").badge(trashed.count).tag(IOSFilter.trash)
+            Label("Papierkorb", systemImage: "trash").badge(trashed.count).tag(IOSFilter.trash)
             Label("Einstellungen", systemImage: "gearshape").tag(IOSFilter.settings)
         }
     }

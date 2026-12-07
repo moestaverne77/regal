@@ -67,8 +67,8 @@ struct LibraryView: View {
         .fullScreenCover(isPresented: $showBatch) { BatchScanView(wishlist: isWishlist) }
         .sheet(item: $soldItem) { IOSSoldSheet(item: $0) }
         .sheet(item: $listingItem) { IOSListingSheet(item: $0) }
-        .confirmationDialog("Alles in „Gelöscht“ endgültig löschen?", isPresented: $confirmEmpty, titleVisibility: .visible) {
-            Button("Gelöscht leeren", role: .destructive) { trashed.forEach { context.delete($0) } }
+        .confirmationDialog("Papierkorb endgültig leeren?", isPresented: $confirmEmpty, titleVisibility: .visible) {
+            Button("Papierkorb leeren", role: .destructive) { trashed.forEach { context.delete($0) } }
         } message: { Text("Das lässt sich nicht rückgängig machen.") }
         .sheet(isPresented: $showBulk) {
             IOSBulkSheet(items: visible.filter { selected.contains($0.id) }) { selected = []; selecting = false }
@@ -79,9 +79,9 @@ struct LibraryView: View {
     private var toolbar: some ToolbarContent {
         if filter == .trash && !selecting {
             ToolbarItem(placement: .primaryAction) {
-                Menu("Gelöscht", systemImage: "ellipsis.circle") {
+                Menu("Papierkorb", systemImage: "ellipsis.circle") {
                     Button("Alle wiederherstellen", systemImage: "arrow.uturn.backward") { trashed.forEach { $0.restoreFromTrash() } }
-                    Button("Gelöscht leeren …", systemImage: "trash", role: .destructive) { confirmEmpty = true }
+                    Button("Papierkorb leeren …", systemImage: "trash", role: .destructive) { confirmEmpty = true }
                 }.disabled(trashed.isEmpty)
             }
         }

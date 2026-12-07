@@ -138,7 +138,7 @@ struct RootView: View {
         .confirmationDialog(deleteTitle,
                             isPresented: Binding(get: { !deleteTargets.isEmpty }, set: { if !$0 { deleteTargets = [] } }),
                             titleVisibility: .visible) {
-            Button(filter == .trash ? String(localized: "Endgültig löschen") : String(localized: "In „Gelöscht“ verschieben"), role: .destructive) {
+            Button(filter == .trash ? String(localized: "Endgültig löschen") : String(localized: "In den Papierkorb legen"), role: .destructive) {
                 for t in deleteTargets {
                     selection.remove(t.id)
                     Reminders.cancelBorrowed(t)
@@ -227,7 +227,7 @@ struct RootView: View {
             VStack(spacing: 0) {
                 trashBar
                 if visibleItems.isEmpty {
-                    ContentUnavailableView("„Gelöscht“ ist leer", systemImage: "trash",
+                    ContentUnavailableView("Papierkorb ist leer", systemImage: "trash",
                                            description: Text("Entfernte Artikel landen zuerst hier und können wiederhergestellt werden."))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else { shelfContent }
@@ -246,7 +246,7 @@ struct RootView: View {
             Spacer()
             Button("Alle wiederherstellen") { trashed.forEach { $0.restoreFromTrash() } }
                 .disabled(trashed.isEmpty)
-            Button("Gelöscht leeren …", role: .destructive) { deleteTargets = trashed }
+            Button("Papierkorb leeren …", role: .destructive) { deleteTargets = trashed }
                 .disabled(trashed.isEmpty)
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
@@ -439,8 +439,8 @@ struct RootView: View {
             return n == 1 ? String(localized: "„\(deleteTargets[0].title)“ endgültig löschen? Das lässt sich nicht rückgängig machen.")
                           : String(localized: "\(n) Artikel endgültig löschen? Das lässt sich nicht rückgängig machen.")
         }
-        return n == 1 ? String(localized: "„\(deleteTargets[0].title)“ in „Gelöscht“ verschieben?")
-                      : String(localized: "\(n) Artikel in „Gelöscht“ verschieben?")
+        return n == 1 ? String(localized: "„\(deleteTargets[0].title)“ in den Papierkorb legen?")
+                      : String(localized: "\(n) Artikel in den Papierkorb legen?")
     }
 
     private var visibleItems: [Item] {
@@ -495,7 +495,7 @@ struct RootView: View {
         case .series(let name): String(localized: "Reihe: \(name)")
         case .readStatus(let st): Self.statusTitle(st)
         case .stats: String(localized: "Statistik")
-        case .trash: String(localized: "Gelöscht")
+        case .trash: String(localized: "Papierkorb")
         }
     }
 

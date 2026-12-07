@@ -60,7 +60,7 @@ struct ItemContextMenu: View {
             Task { await WorkTracker.shared.refreshValues(targets) }
         }
         Divider()
-        Button(targets.count > 1 ? String(localized: "\(targets.count) Artikel in „Gelöscht“ verschieben …") : String(localized: "In „Gelöscht“ verschieben …"), systemImage: "trash", role: .destructive) {
+        Button(targets.count > 1 ? String(localized: "\(targets.count) Artikel in den Papierkorb legen …") : String(localized: "In den Papierkorb legen …"), systemImage: "trash", role: .destructive) {
             onDelete(targets)
         }
     }

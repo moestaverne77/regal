@@ -74,7 +74,7 @@ struct SidebarView: View {
                     .badge(items.filter(\.isSold).count).tag(ShelfFilter.sold)
                 Label("Verkaufssuche", systemImage: "eurosign.arrow.circlepath").tag(ShelfFilter.sell)
                     .itemDrop(items) { $0.forSale = true; $0.isWishlist = false }
-                Label("Gelöscht", systemImage: "trash")
+                Label("Papierkorb", systemImage: "trash")
                     .badge(trashedCount).tag(ShelfFilter.trash)
             }
             Section("Lesen und Nutzung") {

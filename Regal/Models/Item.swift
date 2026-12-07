@@ -118,7 +118,7 @@ final class Item {
     var saleFlawsRaw: String = ""      // angekreuzte Mängel, mit | getrennt
     var saleNote: String = ""
     var soldAt: Date?
-    /// Gesetzt, wenn das Objekt im Ordner „Gelöscht“ liegt.
+    /// Gesetzt, wenn das Objekt im Papierkorb liegt.
     var trashedAt: Date?
     var soldPrice: Double?
     var soldTo: String = ""
