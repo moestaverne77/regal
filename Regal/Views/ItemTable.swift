@@ -9,6 +9,30 @@ struct ItemTable: View {
     var onFindCover: (Item) -> Void
     var onDelete: ([Item]) -> Void
 
+    /// Preisspalten der Ankaufs- und Verkaufsdienste, einzeln ein- und ausblendbar (gespeichert).
+    @AppStorage("tablePriceColumns") private var priceColumnsRaw = ""
+    @State private var fetching = false
+    @State private var fetchProgress = ""
+    @State private var fetchTask: Task<Void, Never>?
+
+    struct PriceColumn: Identifiable, Hashable {
+        let id: String            // Name des Dienstes bzw. "best"
+        var label: String { id == "best" ? String(localized: "Bester Ankauf") : id }
+        func price(_ item: Item) -> Double? {
+            id == "best" ? item.bestBuyback?.price : item.priceOffers.first { $0.name == id }?.price
+        }
+        static let all: [PriceColumn] = ["best", "momox", "rebuy", "medimops", "Booklooker", "ZVAB"].map { PriceColumn(id: $0) }
+    }
+    private var visiblePriceColumns: [PriceColumn] {
+        let chosen = Set(priceColumnsRaw.split(separator: ",").map(String.init))
+        return PriceColumn.all.filter { chosen.contains($0.id) }
+    }
+    private func setPriceColumn(_ col: PriceColumn, _ on: Bool) {
+        var chosen = Set(priceColumnsRaw.split(separator: ",").map(String.init))
+        if on { chosen.insert(col.id) } else { chosen.remove(col.id) }
+        priceColumnsRaw = chosen.sorted().joined(separator: ",")
+    }
+
     @State private var sortOrder: [KeyPathComparator<Item>] = []
     @State private var filters: [Column: String] = [:]
     /// Gemessene Lage der Spalten (Fensterkoordinaten), damit die Filterfelder exakt darüber sitzen.
@@ -52,9 +76,50 @@ struct ItemTable: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            priceBar
             filterRow
             Divider()
             table
+        }
+    }
+
+    // MARK: Preise
+
+    private var priceBar: some View {
+        HStack(spacing: 10) {
+            if fetching {
+                ProgressView().controlSize(.small)
+                Text(fetchProgress).font(.caption).foregroundStyle(.secondary)
+                Button("Abbrechen") { fetchTask?.cancel() }.controlSize(.small)
+            }
+            Spacer()
+            Menu {
+                ForEach(PriceColumn.all) { col in
+                    Toggle(col.label, isOn: Binding(get: { visiblePriceColumns.contains(col) }, set: { setPriceColumn(col, $0) }))
+                }
+            } label: { Label("Preisspalten", systemImage: "tablecells.badge.ellipsis") }
+                .fixedSize()
+            Menu {
+                Button("Preise der Auswahl abrufen") { fetch(selectedItems) }.disabled(selectedItems.isEmpty)
+                Button("Fehlende oder alte Preise aller angezeigten Artikel abrufen") { fetch(OfferFetcher.stale(shown)) }
+                Button("Preise aller angezeigten Artikel neu abrufen") { fetch(shown.filter { !$0.barcode.isEmpty }) }
+            } label: { Label("Preise abrufen", systemImage: "arrow.triangle.2.circlepath") }
+                .fixedSize().disabled(fetching)
+        }
+        .padding(.horizontal, 8).padding(.top, 4)
+    }
+
+    /// Ruft die Preise nacheinander ab (mit Pausen, um die Seiten nicht zu belasten); lässt sich abbrechen.
+    private func fetch(_ todo: [Item]) {
+        guard !todo.isEmpty, !fetching else { return }
+        fetching = true
+        fetchTask = Task { @MainActor in
+            for (n, item) in todo.enumerated() {
+                if Task.isCancelled { break }
+                fetchProgress = "\(n + 1)/\(todo.count) · \(item.title)"
+                await OfferFetcher.fetch(item)
+            }
+            fetching = false; fetchProgress = ""
         }
     }
 
@@ -149,6 +214,13 @@ struct ItemTable: View {
                             .foregroundStyle(loan.isOverdue ? .red : .orange)
                     } else { Text("") }
                 })
+            }
+            TableColumnForEach(visiblePriceColumns) { col in
+                TableColumn(col.label) { item in
+                    Text(col.price(item)?.formatted(.currency(code: "EUR")) ?? "–").monospacedDigit()
+                        .foregroundStyle(col.id == "best" ? Color.green : Color.secondary)
+                }
+                .width(min: 60, ideal: 80, max: 140)
             }
         } rows: {
             ForEach(shown) { item in

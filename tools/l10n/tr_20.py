@@ -139,3 +139,9 @@ EXTRA.update({
  "Im Finder zeigen": "Show in Finder",
  "Vor Änderungen an mehreren Artikeln auf einmal (Markierungen entfernen, in den Papierkorb legen, löschen) speichert Regal automatisch den Bestand ohne Cover. Die letzten {} bleiben erhalten.": "Before changes to several items at once (removing marks, moving to the trash, deleting), Regal automatically saves your collection without covers. The last {} are kept.",
 })
+EXTRA.update({
+ "Bester Ankauf": "Best buyback", "Preisspalten": "Price columns",
+ "Preise der Auswahl abrufen": "Fetch prices for the selection",
+ "Fehlende oder alte Preise aller angezeigten Artikel abrufen": "Fetch missing or old prices for all shown items",
+ "Preise aller angezeigten Artikel neu abrufen": "Refetch prices for all shown items",
+})

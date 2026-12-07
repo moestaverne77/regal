@@ -310,23 +310,9 @@ struct SellView: View {
         loading.remove(item.uid)
     }
 
-    /// Ankaufs- und Marktplatzpreise (momox, rebuy, medimops, Booklooker, ZVAB) abrufen und am Artikel speichern.
+    /// Ankaufs- und Marktplatzpreise abrufen und am Artikel speichern.
     private func checkOffers(_ item: Item) async {
-        guard !item.barcode.isEmpty else { return }
-        var found: [StoredOffer] = []
-        momoxNote[item.uid] = nil
-        do {
-            if let o = try await MomoxPrice.offer(barcode: item.barcode) {
-                found.append(StoredOffer(name: "momox", price: o.price, buyback: true, url: o.url.absoluteString))
-            } else { momoxNote[item.uid] = String(localized: "kein Ankauf für diesen Titel.") }
-        } catch { momoxNote[item.uid] = error.localizedDescription }
-        for svc in PriceProbe.Service.allCases where svc.applies(to: item.kind) {
-            if let r = await PriceProbe.probe(svc, barcode: item.barcode) {
-                found.append(StoredOffer(name: svc.name, price: r.price, buyback: svc.isBuyback, url: r.url.absoluteString))
-            }
-            try? await Task.sleep(for: .milliseconds(800))
-        }
-        item.priceOffers = found
+        momoxNote[item.uid] = await OfferFetcher.fetch(item)
     }
 
     private func compareAll() async {

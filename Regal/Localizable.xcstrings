@@ -17318,6 +17318,56 @@
           }
         }
       }
+    },
+    "Bester Ankauf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best buyback"
+          }
+        }
+      }
+    },
+    "Preisspalten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price columns"
+          }
+        }
+      }
+    },
+    "Preise der Auswahl abrufen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fetch prices for the selection"
+          }
+        }
+      }
+    },
+    "Fehlende oder alte Preise aller angezeigten Artikel abrufen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fetch missing or old prices for all shown items"
+          }
+        }
+      }
+    },
+    "Preise aller angezeigten Artikel neu abrufen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refetch prices for all shown items"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
