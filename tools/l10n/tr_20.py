@@ -146,3 +146,4 @@ EXTRA.update({
  "Preise aller angezeigten Artikel neu abrufen": "Refetch prices for all shown items",
 })
 EXTRA.update({"Spalten": "Columns", "Spalten zurücksetzen": "Reset columns"})
+EXTRA.update({"Dabei leere Felder ergänzen (Autor, Jahr, Seiten, Verlag …)": "Also fill empty fields (author, year, pages, publisher …)"})

@@ -20,6 +20,10 @@ enum OfferFetcher {
             try? await Task.sleep(for: .milliseconds(800))
         }
         item.priceOffers = found
+        // Beim Preisabruf auch leere Stammdaten (Autor, Jahr, Seitenzahl, Verlag, Genre …) aus den Katalogen ergänzen.
+        if UserDefaults.standard.object(forKey: "fetchMetadataWithPrices") as? Bool ?? true {
+            await Enrichment.fillFields(item)
+        }
         return note
     }
 

@@ -9,6 +9,7 @@ struct ItemTable: View {
     var onFindCover: (Item) -> Void
     var onDelete: ([Item]) -> Void
 
+    @AppStorage("fetchMetadataWithPrices") private var fetchMetadata = true
     @State private var fetching = false
     @State private var fetchProgress = ""
     @State private var fetchTask: Task<Void, Never>?
@@ -123,6 +124,8 @@ struct ItemTable: View {
                 Button("Preise der Auswahl abrufen") { fetch(selectedItems) }.disabled(selectedItems.isEmpty)
                 Button("Fehlende oder alte Preise aller angezeigten Artikel abrufen") { fetch(OfferFetcher.stale(shown)) }
                 Button("Preise aller angezeigten Artikel neu abrufen") { fetch(shown.filter { !$0.barcode.isEmpty }) }
+                Divider()
+                Toggle("Dabei leere Felder ergänzen (Autor, Jahr, Seiten, Verlag …)", isOn: $fetchMetadata)
             } label: { Label("Preise abrufen", systemImage: "arrow.triangle.2.circlepath") }
                 .fixedSize().disabled(fetching)
         }

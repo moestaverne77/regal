@@ -17388,6 +17388,16 @@
           }
         }
       }
+    },
+    "Dabei leere Felder ergänzen (Autor, Jahr, Seiten, Verlag …)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also fill empty fields (author, year, pages, publisher …)"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

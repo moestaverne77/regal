@@ -217,6 +217,27 @@ enum CSV {
 
 @MainActor
 enum Enrichment {
+    /// Füllt nur leere Felder (Autor, Genre, Verlag, Beschreibung, Jahr, Seitenzahl, Discogs-Nummer) aus den Katalogen.
+    /// Vorhandene Angaben bleiben unverändert, das Cover wird nicht angefasst. Liefert die Zahl der neu gefüllten Felder.
+    @discardableResult
+    static func fillFields(_ item: Item, lookup: LookupService = LookupService()) async -> Int {
+        let missing = item.creator.isEmpty || item.genre.isEmpty || item.publisher.isEmpty
+            || item.summary.isEmpty || item.year == nil || item.pageCount == nil
+        guard missing else { return 0 }
+        let text = "\(item.title) \(item.creator)".trimmingCharacters(in: .whitespaces)
+        let q = item.barcode.isEmpty ? text : item.barcode
+        guard !q.isEmpty, let draft = await lookup.search(q, kind: item.kind).first else { return 0 }
+        var n = 0
+        if item.creator.isEmpty, !draft.creator.isEmpty { item.creator = draft.creator; n += 1 }
+        if item.genre.isEmpty, !draft.genre.isEmpty { item.genre = draft.genre; n += 1 }
+        if item.publisher.isEmpty, !draft.publisher.isEmpty { item.publisher = draft.publisher; n += 1 }
+        if item.summary.isEmpty, !draft.summary.isEmpty { item.summary = draft.summary; n += 1 }
+        if item.year == nil, let y = draft.year { item.year = y; n += 1 }
+        if item.pageCount == nil, let pc = draft.pageCount { item.pageCount = pc; n += 1 }
+        if item.discogsID == nil, let d = draft.discogsID { item.discogsID = d; n += 1 }
+        return n
+    }
+
     /// Ergänzt fehlende Cover (aus allen Quellen) und leere Felder.
     static func run(_ items: [Item], progress: @escaping (Int, Int, String) -> Void) async -> Int {
         let lookup = LookupService()
