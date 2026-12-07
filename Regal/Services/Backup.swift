@@ -30,6 +30,7 @@ private struct BackupItem: Codable {
     var sourceURL: String?, wishPrice: Double?
     var series: String?, seriesNumber: Double?, startedAt: Date?, finishedAt: Date?, review: String?
     var isBorrowed: Bool?, borrowedFrom: String?, borrowedAt: Date?, borrowedDue: Date?
+    var ebayListingID: String?, ebayStatus: String?, ebayViews: Int?, ebayWatchers: Int?, ebayPrice: Double?, ebayCheckedAt: Date?
     var loans: [BackupLoan]
 }
 
@@ -47,6 +48,8 @@ enum Backup {
                        sourceURL: i.sourceURL, wishPrice: i.wishPrice,
                        series: i.series, seriesNumber: i.seriesNumber, startedAt: i.startedAt, finishedAt: i.finishedAt, review: i.review,
                        isBorrowed: i.isBorrowed, borrowedFrom: i.borrowedFrom, borrowedAt: i.borrowedAt, borrowedDue: i.borrowedDue,
+                       ebayListingID: i.ebayListingID, ebayStatus: i.ebayStatus, ebayViews: i.ebayViews, ebayWatchers: i.ebayWatchers,
+                       ebayPrice: i.ebayPrice, ebayCheckedAt: i.ebayCheckedAt,
                        loans: i.loans.map { BackupLoan(uid: $0.uid, contactName: $0.contactName, contactID: $0.contactID,
                                                        lentAt: $0.lentAt, dueAt: $0.dueAt, returnedAt: $0.returnedAt) })
         })
@@ -81,6 +84,8 @@ enum Backup {
             item.isBorrowed = b.isBorrowed ?? false; item.borrowedFrom = b.borrowedFrom ?? ""
             item.borrowedAt = b.borrowedAt; item.borrowedDue = b.borrowedDue
             context.insert(item)
+            item.ebayListingID = b.ebayListingID; item.ebayStatus = b.ebayStatus ?? ""; item.ebayViews = b.ebayViews
+            item.ebayWatchers = b.ebayWatchers; item.ebayPrice = b.ebayPrice; item.ebayCheckedAt = b.ebayCheckedAt
             for l in b.loans {
                 let loan = Loan(item: item, contactName: l.contactName, contactID: l.contactID, lentAt: l.lentAt, dueAt: l.dueAt)
                 loan.uid = l.uid; loan.returnedAt = l.returnedAt
