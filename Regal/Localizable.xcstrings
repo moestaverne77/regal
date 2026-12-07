@@ -16278,6 +16278,36 @@
           }
         }
       }
+    },
+    "%@ Verkaufsmarkierungen wiederhergestellt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sale marks restored."
+          }
+        }
+      }
+    },
+    "%lld Verkaufsmarkierungen wiederhergestellt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld sale marks restored."
+          }
+        }
+      }
+    },
+    "%lf Verkaufsmarkierungen wiederhergestellt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lf sale marks restored."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

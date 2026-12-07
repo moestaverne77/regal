@@ -139,6 +139,8 @@ struct IOSSettingsView: View {
             let n: Int
             if url.pathExtension.lowercased() == "json" {
                 n = try Backup.importJSON(data, existing: allItems, into: context)
+                let marks = Backup.restoreSaleMarks(data, existing: allItems)
+                if marks > 0 { info = String(localized: "\(marks) Verkaufsmarkierungen wiederhergestellt."); if n == 0 { return } }
             } else {
                 n = CSV.importItems(String(decoding: data, as: UTF8.self), into: context)
             }

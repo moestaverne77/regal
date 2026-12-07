@@ -59,6 +59,20 @@ enum Backup {
         return try enc.encode(file)
     }
 
+    /// Setzt „Zu verkaufen“ bei vorhandenen Artikeln wieder, die im Backup so markiert waren (verkaufte, gelöschte und bei eBay laufende bleiben unberührt).
+    @MainActor
+    static func restoreSaleMarks(_ data: Data, existing: [Item]) -> Int {
+        let dec = JSONDecoder()
+        dec.dateDecodingStrategy = .iso8601
+        guard let file = try? dec.decode(BackupFile.self, from: data) else { return 0 }
+        let marked = Set(file.items.filter(\.forSale).map(\.uid))
+        var n = 0
+        for i in existing where marked.contains(i.uid) && !i.forSale && !i.isSold && !i.isTrashed {
+            i.forSale = true; n += 1
+        }
+        return n
+    }
+
     /// Fügt nur Artikel hinzu, die es (per uid) noch nicht gibt.
     @MainActor
     static func importJSON(_ data: Data, existing: [Item], into context: ModelContext) throws -> Int {

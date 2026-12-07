@@ -547,6 +547,8 @@ struct RootView: View {
             let added: Int
             if url.pathExtension.lowercased() == "json" {
                 added = try Backup.importJSON(data, existing: items, into: context)
+                let marks = Backup.restoreSaleMarks(data, existing: allItems)
+                if marks > 0 { infoMessage = String(localized: "\(marks) Verkaufsmarkierungen wiederhergestellt."); if added == 0 { return } }
             } else {
                 added = CSV.importItems(String(decoding: data, as: UTF8.self), into: context)
             }
