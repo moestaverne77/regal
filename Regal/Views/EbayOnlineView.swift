@@ -26,9 +26,15 @@ struct EbayOnlineView: View {
     @State private var loading = false
     @State private var lastLoad: Date?
 
+    @State private var toEnd: [Item]?
+    @State private var endError: String?
+
+    /// Ein Eintrag je eBay-Angebot (ein Paket besteht aus mehreren Artikeln).
     private var sorted: [Item] {
         let q = search.trimmingCharacters(in: .whitespaces)
-        let base = q.isEmpty ? items : items.filter { $0.matches(q) }
+        let matching = q.isEmpty ? items : items.filter { $0.matches(q) }
+        var seen = Set<String>()
+        let base = matching.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }.filter { seen.insert($0.ebayListingID ?? $0.uid).inserted }
         func number(_ i: Item) -> Double {
             let s = stats[i.ebayListingID ?? ""]
             switch order {
@@ -82,6 +88,26 @@ struct EbayOnlineView: View {
             }
         }
         .task { if lastLoad == nil { await load() } }
+        .confirmationDialog("Angebot bei eBay beenden?", isPresented: Binding(get: { toEnd != nil }, set: { if !$0 { toEnd = nil } }), titleVisibility: .visible) {
+            Button("Beenden", role: .destructive) { if let g = toEnd { Task { await end(g) } } }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text("Das Angebot wird bei eBay zurückgezogen. Die Artikel bleiben in Regal.")
+        }
+        .alert("Beenden fehlgeschlagen", isPresented: Binding(get: { endError != nil }, set: { if !$0 { endError = nil } })) {
+            Button("OK") {}
+        } message: { Text(endError ?? "") }
+    }
+
+    private func group(of item: Item) -> [Item] { EbayListing.members(of: item, in: items) }
+
+    @MainActor private func end(_ group: [Item]) async {
+        loading = true; defer { loading = false }
+        do {
+            _ = try await EbayListing.shared.end(group: group)
+            for i in group { i.ebayListingID = nil; i.ebayStatus = ""; i.ebayViews = nil; i.ebayWatchers = nil; i.ebayPrice = nil; i.ebayCheckedAt = nil }
+            try? context.save()
+        } catch { endError = error.localizedDescription }
     }
 
     /// Letzter gespeicherter Stand (zeigt sich sofort, bevor die Abfrage fertig ist).
@@ -104,7 +130,8 @@ struct EbayOnlineView: View {
         return HStack(spacing: 12) {
             CoverView(item: item).frame(width: 36, height: 50)
             VStack(alignment: .leading, spacing: 3) {
-                Text(item.title).lineLimit(1)
+                let members = group(of: item)
+                Text(members.count > 1 ? String(localized: "\(members.count) Artikel: \(item.title) …") : item.title).lineLimit(1)
                 if let e = errors[id] {
                     Text(e).font(.caption).foregroundStyle(.red).lineLimit(2)
                 } else if let s {
@@ -125,6 +152,7 @@ struct EbayOnlineView: View {
                 metric("eye", s.views, String(localized: "Aufrufe"))
                 metric("heart", s.watchers, String(localized: "Beobachter"))
             }
+            Button("Beenden …") { toEnd = group(of: item) }
             Button("Ansehen") {
                 if let url = URL(string: "https://www.\(EbayListing.siteDomain)/itm/\(id)") {
                     WebPreview.shared.open(url, title: "eBay", item: item)

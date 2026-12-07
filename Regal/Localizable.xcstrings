@@ -15818,6 +15818,436 @@
           }
         }
       }
+    },
+    "%@ – %@ %@ im Paket": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ – %2$@ %3$@ bundle"
+          }
+        }
+      }
+    },
+    "%@ – %@ %lld im Paket": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ – %2$@ %3$lld bundle"
+          }
+        }
+      }
+    },
+    "%@ – %lld %@ im Paket": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ – %2$lld %3$@ bundle"
+          }
+        }
+      }
+    },
+    "%@ – %lld %lld im Paket": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ – %2$lld %3$lld bundle"
+          }
+        }
+      }
+    },
+    "%lld – %@ %@ im Paket": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld – %2$@ %3$@ bundle"
+          }
+        }
+      }
+    },
+    "%lld – %@ %lld im Paket": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld – %2$@ %3$lld bundle"
+          }
+        }
+      }
+    },
+    "%lld – %lld %@ im Paket": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld – %2$lld %3$@ bundle"
+          }
+        }
+      }
+    },
+    "%lld – %lld %lld im Paket": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld – %2$lld %3$lld bundle"
+          }
+        }
+      }
+    },
+    "Paket: %@ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundle: %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "Paket: %@ %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundle: %1$@ %2$lld"
+          }
+        }
+      }
+    },
+    "Paket: %@ %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundle: %1$@ %2$lf"
+          }
+        }
+      }
+    },
+    "Paket: %lld %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundle: %1$lld %2$@"
+          }
+        }
+      }
+    },
+    "Paket: %lld %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundle: %1$lld %2$lld"
+          }
+        }
+      }
+    },
+    "Paket: %lld %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundle: %1$lld %2$lf"
+          }
+        }
+      }
+    },
+    "Paket: %lf %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundle: %1$lf %2$@"
+          }
+        }
+      }
+    },
+    "Paket: %lf %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundle: %1$lf %2$lld"
+          }
+        }
+      }
+    },
+    "Paket: %lf %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundle: %1$lf %2$lf"
+          }
+        }
+      }
+    },
+    "Paket aus %@ Titeln, nur zusammen abzugeben:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundle of %1$@ titles, only sold together:"
+          }
+        }
+      }
+    },
+    "Paket aus %lld Titeln, nur zusammen abzugeben:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundle of %1$lld titles, only sold together:"
+          }
+        }
+      }
+    },
+    "Paket aus %lf Titeln, nur zusammen abzugeben:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundle of %1$lf titles, only sold together:"
+          }
+        }
+      }
+    },
+    "Paket vorbereiten (%@ Artikel)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepare bundle (%1$@ items)"
+          }
+        }
+      }
+    },
+    "Paket vorbereiten (%lld Artikel)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepare bundle (%1$lld items)"
+          }
+        }
+      }
+    },
+    "Paket vorbereiten (%lf Artikel)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepare bundle (%1$lf items)"
+          }
+        }
+      }
+    },
+    "Als Paket verkaufen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sell as bundle…"
+          }
+        }
+      }
+    },
+    "Mehrere Artikel (z. B. eine Buchreihe) als ein Angebot zusammenfassen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combine several items (e.g. a book series) into one listing."
+          }
+        }
+      }
+    },
+    "Beenden …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End…"
+          }
+        }
+      }
+    },
+    "Angebot bei eBay beenden?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End the eBay listing?"
+          }
+        }
+      }
+    },
+    "Angebot beenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End listing"
+          }
+        }
+      }
+    },
+    "Das Angebot wird bei eBay sofort beendet. Die Artikel bleiben in Regal.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The listing ends on eBay immediately. The items stay in Regal."
+          }
+        }
+      }
+    },
+    "eBay: Angebot wird beendet …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eBay: ending listing…"
+          }
+        }
+      }
+    },
+    "Angebot bei eBay beendet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listing ended on eBay."
+          }
+        }
+      }
+    },
+    "Das Angebot war bei eBay schon beendet und wurde aus Regal entfernt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The listing had already ended on eBay and was removed from Regal."
+          }
+        }
+      }
+    },
+    "Das Angebot wird bei eBay zurückgezogen. Die Artikel bleiben in Regal.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The listing is withdrawn on eBay. The items stay in Regal."
+          }
+        }
+      }
+    },
+    "Beenden fehlgeschlagen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ending failed"
+          }
+        }
+      }
+    },
+    "%lld Artikel: %@ …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items: %@ …"
+          }
+        }
+      }
+    },
+    "%@ Artikel: %@ …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ items: %2$@ …"
+          }
+        }
+      }
+    },
+    "%@ Artikel: %lld …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ items: %2$lld …"
+          }
+        }
+      }
+    },
+    "%@ Artikel: %lf …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ items: %2$lf …"
+          }
+        }
+      }
+    },
+    "%lld Artikel: %lld …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld items: %2$lld …"
+          }
+        }
+      }
+    },
+    "%lld Artikel: %lf …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld items: %2$lf …"
+          }
+        }
+      }
+    },
+    "%lf Artikel: %@ …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lf items: %2$@ …"
+          }
+        }
+      }
+    },
+    "%lf Artikel: %lld …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lf items: %2$lld …"
+          }
+        }
+      }
+    },
+    "%lf Artikel: %lf …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lf items: %2$lf …"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

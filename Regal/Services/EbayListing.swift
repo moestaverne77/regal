@@ -184,20 +184,44 @@ actor EbayListing {
     }
 
     private var step = ""
+
+    /// Artikelnummer (SKU) eines Angebots: bei einem Paket die kleinste uid der Mitglieder, damit sie später wieder auffindbar ist.
+    nonisolated static func sku(for group: [Item]) -> String {
+        let uid = group.map(\.uid).min() ?? ""
+        return "regal-" + String(uid.filter { $0.isLetter || $0.isNumber }.prefix(40))
+    }
+
+    /// Alle Artikel, die zum selben eBay-Angebot gehören (ein Paket besteht aus mehreren).
+    nonisolated static func members(of item: Item, in all: [Item]) -> [Item] {
+        guard let id = item.ebayListingID else { return [item] }
+        return all.filter { $0.ebayListingID == id }
+    }
+
+    /// Beendet das Angebot bei eBay. Liefert false, wenn es dort nicht mehr aktiv war.
+    func end(group: [Item]) async throws -> Bool {
+        let token = try await userToken()
+        let sku = Self.sku(for: group)
+        let (d, _) = try await call("GET", "https://api.ebay.com/sell/inventory/v1/offer?sku=\(sku)&marketplace_id=\(Self.marketplace)", token: token, expect: [200, 404])
+        let offers = (json(d)["offers"] as? [[String: Any]]) ?? []
+        guard let id = offers.first(where: { ($0["status"] as? String) == "PUBLISHED" })?["offerId"] as? String else { return false }
+        _ = try await call("POST", "https://api.ebay.com/sell/inventory/v1/offer/\(id)/withdraw", token: token, expect: [200])
+        access = nil
+        return true
+    }
     private var language = "Deutsch"
 
-    func publish(item: Item, draft: ListingDraft, imageData: Data?, language: String = "Deutsch", postalCode: String,
+    func publish(item: Item, draft: ListingDraft, imageData: Data?, language: String = "Deutsch", bundle: [Item] = [], postalCode: String,
                  progress: @escaping @MainActor (String) -> Void) async throws -> Published {
         step = ""
         self.language = language
         do {
-            return try await publishSteps(item: item, draft: draft, imageData: imageData, postalCode: postalCode, progress: progress)
+            return try await publishSteps(item: item, draft: draft, imageData: imageData, bundle: bundle, postalCode: postalCode, progress: progress)
         } catch let f as ListingFailure where !step.isEmpty {
             throw ListingFailure(f.text + "\n" + String(localized: "Schritt: \(step)"))
         }
     }
 
-    private func publishSteps(item: Item, draft: ListingDraft, imageData: Data?, postalCode: String,
+    private func publishSteps(item: Item, draft: ListingDraft, imageData: Data?, bundle: [Item], postalCode: String,
                  progress: @escaping @MainActor (String) -> Void) async throws -> Published {
         let token = try await userToken()
         let base = "https://api.ebay.com/sell"
@@ -241,20 +265,23 @@ actor EbayListing {
         }
 
         var imageURLs: [String] = []
-        if let imageData {
+        let group = bundle.count > 1 ? bundle.sorted(by: SeriesInfo.inOrder) : [item]
+        let covers: [Data] = group.count > 1 ? Array(group.compactMap(\.coverData).prefix(8)) : (imageData.map { [$0] } ?? [])
+        if !covers.isEmpty {
             step = String(localized: "Bild hochladen …"); await progress(step)
-            imageURLs = [try await uploadImage(Self.atLeast800px(imageData), token: token)]
+            for c in covers { imageURLs.append(try await uploadImage(Self.atLeast800px(c), token: token)) }
         }
 
         step = String(localized: "Artikel anlegen …"); await progress(step)
-        let sku = "regal-" + String(item.uid.filter { $0.isLetter || $0.isNumber }.prefix(40))
+        let sku = Self.sku(for: group)
         var product: [String: Any] = ["title": draft.title, "description": draft.fullDescription.replacingOccurrences(of: "\n", with: "<br>")]
         if !imageURLs.isEmpty { product["imageUrls"] = imageURLs }
-        let code = item.barcode.trimmingCharacters(in: .whitespaces)
+        let code = group.count > 1 ? "" : item.barcode.trimmingCharacters(in: .whitespaces)
         if !code.isEmpty { product[item.kind == .book ? "isbn" : "ean"] = [code] }
         var aspects: [String: [String]] = [:]
-        if !item.creator.isEmpty { aspects[item.kind == .book ? "Autor" : "Interpret"] = [item.creator] }
-        if item.kind == .book { aspects["Buchtitel"] = [item.title] }
+        let creators = Set(group.map(\.creator).filter { !$0.isEmpty })
+        if creators.count == 1, let c = creators.first { aspects[item.kind == .book ? "Autor" : "Interpret"] = [c] }
+        if group.count == 1, item.kind == .book { aspects["Buchtitel"] = [item.title] }
         try await fillRequiredAspects(&aspects, category: cat, item: item, token: app)
         if !aspects.isEmpty { product["aspects"] = aspects }
         _ = try await call("PUT", "\(base)/inventory/v1/inventory_item/\(sku)", token: token, json: [

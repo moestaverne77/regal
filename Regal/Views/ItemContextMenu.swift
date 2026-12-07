@@ -34,6 +34,9 @@ struct ItemContextMenu: View {
                 Task { _ = await WorkTracker.shared.enrich(targets) }
             }
         }
+        if targets.count > 1, targets.allSatisfy(\.isOwned) {
+            Button("Als Paket verkaufen …", systemImage: "shippingbox") { SellRouter.shared.bundle = ItemBundle(items: targets) }
+        }
         Menu("Typ ändern", systemImage: "square.grid.2x2") {
             ForEach(MediaKind.allCases) { kind in
                 Button(kind.singular, systemImage: kind.symbol) { targets.forEach { $0.kind = kind } }

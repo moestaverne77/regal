@@ -74,3 +74,24 @@ EXTRA.update({
     "Noch nicht abgefragt": "Not fetched yet",
     "Stand: {}": "As of {}",
 })
+EXTRA.update({
+    "{} – {} {} im Paket": "{} – {} {} bundle",
+    "Paket: {} {}": "Bundle: {} {}",
+    "Paket aus {} Titeln, nur zusammen abzugeben:": "Bundle of {} titles, only sold together:",
+    "Paket vorbereiten ({} Artikel)": "Prepare bundle ({} items)",
+    "Als Paket verkaufen …": "Sell as bundle…",
+    "Mehrere Artikel (z. B. eine Buchreihe) als ein Angebot zusammenfassen.": "Combine several items (e.g. a book series) into one listing.",
+    "Beenden …": "End…",
+    "Angebot bei eBay beenden?": "End the eBay listing?",
+    "Angebot beenden": "End listing",
+    "Das Angebot wird bei eBay sofort beendet. Die Artikel bleiben in Regal.": "The listing ends on eBay immediately. The items stay in Regal.",
+    "eBay: Angebot wird beendet …": "eBay: ending listing…",
+    "Angebot bei eBay beendet.": "Listing ended on eBay.",
+    "Das Angebot war bei eBay schon beendet und wurde aus Regal entfernt.": "The listing had already ended on eBay and was removed from Regal.",
+})
+EXTRA.update({
+    "Das Angebot wird bei eBay zurückgezogen. Die Artikel bleiben in Regal.": "The listing is withdrawn on eBay. The items stay in Regal.",
+    "Beenden fehlgeschlagen": "Ending failed",
+    "%lld Artikel: %@ …": "%lld items: %@ …",
+    "{} Artikel: {} …": "{} items: {} …",
+})

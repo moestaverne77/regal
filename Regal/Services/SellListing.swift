@@ -109,6 +109,34 @@ enum ListingBuilder {
                             price: price ?? item.valueMedian ?? 0, condition: condition)
     }
 
+    /// Entwurf für mehrere Artikel, die zusammen als ein Paket verkauft werden (z. B. eine Buchreihe).
+    static func bundleDraft(for items: [Item], price: Double?) -> ListingDraft {
+        let list = items.sorted(by: SeriesInfo.inOrder)
+        let n = list.count
+        let noun = Set(list.map(\.kind)).count == 1 ? list[0].kind.title : String(localized: "Artikel")
+        let series = Set(list.map(\.series).filter { !$0.isEmpty })
+        let creators = Set(list.map(\.creator).filter { !$0.isEmpty })
+        let title: String
+        if series.count == 1, let s = series.first { title = String(localized: "\(s) – \(n) \(noun) im Paket") }
+        else if creators.count == 1, let c = creators.first { title = String(localized: "\(c) – \(n) \(noun) im Paket") }
+        else { title = String(localized: "Paket: \(n) \(noun)") }
+        // Schlechtester angegebener Zustand gilt für das ganze Paket.
+        let known = list.map(\.condition).filter { $0 != .unknown }
+        let condition = known.max { (Condition.allCases.firstIndex(of: $0) ?? 0) < (Condition.allCases.firstIndex(of: $1) ?? 0) } ?? .veryGood
+        var lines: [String] = [String(localized: "Paket aus \(n) Titeln, nur zusammen abzugeben:")]
+        lines.append(list.map { i in
+            var l = "• " + i.title
+            if !i.creator.isEmpty { l += " – " + i.creator }
+            if let y = i.year { l += " (\(y))" }
+            return l
+        }.joined(separator: "\n"))
+        lines.append(String(localized: "Zustand: \(conditionText(condition))."))
+        lines.append(String(localized: "Privatverkauf, daher keine Garantie und keine Rücknahme. Versand möglich."))
+        let sum = list.compactMap(\.valueMedian).reduce(0, +)
+        return ListingDraft(title: String(title.prefix(80)), description: lines.joined(separator: "\n\n"),
+                            price: price ?? sum, condition: condition)
+    }
+
     /// Strichcodes zum Einfügen bei Ankaufsportalen (rebuy, momox), eine pro Zeile.
     static func barcodeList(_ items: [Item]) -> String {
         items.map { $0.barcode.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: "\n")

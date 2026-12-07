@@ -6,6 +6,13 @@ final class SellRouter {
     static let shared = SellRouter()
     var listing: Item?
     var sold: Item?
+    var bundle: ItemBundle?
+}
+
+/// Mehrere Artikel, die als ein Paket verkauft werden.
+struct ItemBundle: Identifiable {
+    let id = UUID()
+    let items: [Item]
 }
 
 /// Artikel als verkauft eintragen: Preis, Datum und Käufer bzw. Plattform. Der Artikel verlässt das Regal und zählt in der Statistik.

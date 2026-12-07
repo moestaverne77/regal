@@ -95,6 +95,14 @@ struct BulkInspector: View {
                 }
             }
 
+            if items.allSatisfy(\.isOwned) {
+                Section {
+                    Button("Als Paket verkaufen …", systemImage: "shippingbox") { SellRouter.shared.bundle = ItemBundle(items: items) }
+                } footer: {
+                    Text("Mehrere Artikel (z. B. eine Buchreihe) als ein Angebot zusammenfassen.")
+                }
+            }
+
             Section {
                 Button("\(items.count) Artikel entfernen …", systemImage: "trash", role: .destructive, action: onDelete)
             }

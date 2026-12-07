@@ -1,10 +1,12 @@
 import AppKit
+import SwiftData
 import SwiftUI
 
 /// Verkaufs-Assistent: bereitet das Inserat vor, kopiert es für jede Plattform und stellt bei Discogs und eBay direkt ein.
 struct ListingSheet: View {
     @Bindable var item: Item
     let suggestedPrice: Double?
+    var bundle: [Item] = []
     @Environment(\.dismiss) private var dismiss
     @State private var draft: ListingDraft
     @State private var priceField: String
@@ -20,10 +22,15 @@ struct ListingSheet: View {
     @AppStorage("ebayPostalCode") private var postalCode = ""
     @AppStorage(ListingMemory.languageKey) private var language = "Deutsch"
 
-    init(item: Item, suggestedPrice: Double?) {
+    private var isBundle: Bool { bundle.count > 1 }
+    private var group: [Item] { isBundle ? bundle : [item] }
+    @State private var confirmEnd = false
+
+    init(item: Item, suggestedPrice: Double?, bundle: [Item] = []) {
         self.item = item
         self.suggestedPrice = suggestedPrice
-        let d = ListingBuilder.draft(for: item, price: suggestedPrice)
+        self.bundle = bundle
+        let d = bundle.count > 1 ? ListingBuilder.bundleDraft(for: bundle, price: suggestedPrice) : ListingBuilder.draft(for: item, price: suggestedPrice)
         _draft = State(initialValue: d)
         _flaws = State(initialValue: ListingMemory.initialFlaws(for: item))
         _flawNote = State(initialValue: item.saleNote)
@@ -51,8 +58,8 @@ struct ListingSheet: View {
             HStack {
                 CoverView(item: item).frame(width: 40, height: 56)
                 VStack(alignment: .leading) {
-                    Text("Inserat vorbereiten").font(.headline)
-                    Text(item.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(isBundle ? String(localized: "Paket vorbereiten (\(bundle.count) Artikel)") : String(localized: "Inserat vorbereiten")).font(.headline)
+                    Text(isBundle ? draft.title : item.title).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer()
                 Button("Fertig") { dismiss() }.keyboardShortcut(.defaultAction)
@@ -125,7 +132,7 @@ struct ListingSheet: View {
                 }
 
                 Section("Direkt aus Regal einstellen") {
-                    discogsRow
+                    if !isBundle { discogsRow }
                     ebayRow
                     if let status { HStack { if busy { ProgressView().controlSize(.small) }; Text(status).font(.callout) } }
                     if let error { Text(error).font(.callout).foregroundStyle(.red).textSelection(.enabled) }
@@ -135,8 +142,8 @@ struct ListingSheet: View {
         }
         .frame(width: 640, height: 720)
         .sheet(item: $web) { WebPreviewSheet(request: $0) }
-        .onChange(of: flaws) { _, f in item.saleFlawsRaw = f.sorted().joined(separator: "|"); ListingMemory.remember(f) }
-        .onChange(of: flawNote) { _, n in item.saleNote = n }
+        .onChange(of: flaws) { _, f in if !isBundle { item.saleFlawsRaw = f.sorted().joined(separator: "|") }; ListingMemory.remember(f) }
+        .onChange(of: flawNote) { _, n in if !isBundle { item.saleNote = n } }
         .onChange(of: draft.condition) { old, new in
             draft.description = ListingBuilder.updateCondition(in: draft.description, from: old, to: new)
         }
@@ -144,6 +151,11 @@ struct ListingSheet: View {
             Button("Jetzt bei eBay einstellen") { Task { await listOnEbay() } }
         } message: {
             Text("Das Angebot geht sofort live (\(current.priceText) €). eBay kann Gebühren berechnen.")
+        }
+        .confirmationDialog("Angebot bei eBay beenden?", isPresented: $confirmEnd) {
+            Button("Angebot beenden", role: .destructive) { Task { await endOnEbay() } }
+        } message: {
+            Text("Das Angebot wird bei eBay sofort beendet. Die Artikel bleiben in Regal.")
         }
         .confirmationDialog("Bei Discogs einstellen?", isPresented: $confirmDiscogs) {
             Button("Jetzt veröffentlichen") { Task { await listOnDiscogs(publish: true) } }
@@ -163,9 +175,9 @@ struct ListingSheet: View {
         }
         add(String(localized: "Kleinanzeigen"), "megaphone", String(localized: "Anzeige aufgeben"), "https://www.kleinanzeigen.de/p-anzeige-aufgeben.html")
         add("eBay", "cart", String(localized: "Verkaufen"), "https://www.\(EbayListing.siteDomain)/sl/prelist/suggest")
-        if let id = item.discogsID { add("Discogs", "opticaldisc", String(localized: "Eintrag erstellen"), "https://www.discogs.com/sell/post/\(id)") }
-        if item.kind == .book { add("Booklooker", "books.vertical", String(localized: "Anmelden und einstellen"), "https://www.booklooker.de/") }
-        if [.book, .cd, .lp, .dvd, .bluray, .game].contains(item.kind) {
+        if !isBundle, let id = item.discogsID { add("Discogs", "opticaldisc", String(localized: "Eintrag erstellen"), "https://www.discogs.com/sell/post/\(id)") }
+        if !isBundle, item.kind == .book { add("Booklooker", "books.vertical", String(localized: "Anmelden und einstellen"), "https://www.booklooker.de/") }
+        if !isBundle, [.book, .cd, .lp, .dvd, .bluray, .game].contains(item.kind) {
             add("rebuy", "shippingbox", String(localized: "Ankauf, Strichcode"), "https://www.rebuy.de/verkaufen", barcode: true)
             add("momox", "shippingbox", String(localized: "Ankauf, Strichcode"), "https://www.momox.de/verkaufen/", barcode: true)
         }
@@ -249,6 +261,7 @@ struct ListingSheet: View {
                 Button("Ansehen") {
                     web = WebPreview.Request(url: URL(string: "https://www.\(EbayListing.siteDomain)/itm/\(id)")!, title: "eBay")
                 }
+                Button("Beenden …", role: .destructive) { confirmEnd = true }
             }
         } else {
             TextField("Postleitzahl", text: $postalCode, prompt: Text("z. B. 01067"))
@@ -282,14 +295,27 @@ struct ListingSheet: View {
         web = req
     }
 
+    private func endOnEbay() async {
+        busy = true; error = nil; status = String(localized: "eBay: Angebot wird beendet …")
+        defer { busy = false }
+        do {
+            let all = item.modelContext.flatMap { try? $0.fetch(FetchDescriptor<Item>()) } ?? [item]
+            let members = EbayListing.members(of: item, in: all)
+            let wasActive = try await EbayListing.shared.end(group: members)
+            for i in members { i.ebayListingID = nil; i.ebayStatus = ""; i.ebayViews = nil; i.ebayWatchers = nil; i.ebayPrice = nil; i.ebayCheckedAt = nil }
+            status = wasActive ? String(localized: "Angebot bei eBay beendet.") : String(localized: "Das Angebot war bei eBay schon beendet und wurde aus Regal entfernt.")
+        } catch {
+            status = nil; self.error = error.localizedDescription
+        }
+    }
+
     private func listOnEbay() async {
         busy = true; error = nil; status = String(localized: "eBay: Vorbereitung …")
         defer { busy = false }
         do {
-            let r = try await EbayListing.shared.publish(item: item, draft: current, imageData: item.coverData, language: language,
+            let r = try await EbayListing.shared.publish(item: item, draft: current, imageData: item.coverData, language: language, bundle: isBundle ? bundle : [],
                                                          postalCode: postalCode) { status = String(localized: "eBay: \($0)") }
-            item.ebayListingID = r.listingID
-            item.forSale = true
+            for i in group { i.ebayListingID = r.listingID; i.forSale = true }
             status = String(localized: "Bei eBay veröffentlicht.")
             web = WebPreview.Request(url: r.url, title: "eBay")
         } catch {
