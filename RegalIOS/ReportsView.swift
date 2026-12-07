@@ -54,6 +54,11 @@ struct ReportsView: View {
     var body: some View {
         Form {
             Section {
+                NavigationLink { IOSExportTemplateView(all: items) } label: {
+                    Label("Export mit Vorlage (Webseite, Tabelle, Liste)", systemImage: "doc.text")
+                }
+            }
+            Section {
                 TextField("Name", text: $holder, prompt: Text("Vor- und Nachname"))
                 TextField("Anschrift", text: $address, prompt: Text("Straße, PLZ Ort"))
                 Toggle("Foto des Covers zu jedem Artikel", isOn: $withPhotos)

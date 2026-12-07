@@ -1,4 +1,3 @@
-import AppKit
 import Foundation
 
 /// Eine Export-Vorlage: Text mit Platzhaltern wie {{title}}. Die Zeilen für jeden Artikel stehen zwischen

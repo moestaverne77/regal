@@ -28,3 +28,8 @@ EXTRA.update({
     "Verleih-Scan": "Lending scan",
     "Kein Scanner verfügbar": "No scanner available",
 })
+EXTRA.update({
+    "Export mit Vorlage": "Export with template",
+    "Export mit Vorlage (Webseite, Tabelle, Liste)": "Export with template (web page, table, list)",
+    "Exportieren und teilen …": "Export and share…",
+})

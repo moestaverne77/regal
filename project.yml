@@ -100,6 +100,7 @@ targets:
           - SellListing.swift
           - SellLinks.swift
           - Backup.swift
+          - ExportTemplate.swift
       - path: Regal/Views
         includes:
           - StatsView.swift

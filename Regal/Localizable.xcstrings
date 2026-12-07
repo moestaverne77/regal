@@ -15348,6 +15348,36 @@
           }
         }
       }
+    },
+    "Export mit Vorlage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export with template"
+          }
+        }
+      }
+    },
+    "Export mit Vorlage (Webseite, Tabelle, Liste)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export with template (web page, table, list)"
+          }
+        }
+      }
+    },
+    "Exportieren und teilen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export and share…"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
