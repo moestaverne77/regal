@@ -63,7 +63,7 @@ enum PriceProbe {
       return JSON.stringify({text: document.body ? document.body.innerText.slice(0, 20000) : '', href: location.href, link: link,
         medimops: Array.prototype.map.call(document.querySelectorAll('[data-testid="product-price-display-desktop"]'), function(e){ return e.textContent; }),
         booklooker: Array.prototype.map.call(document.querySelectorAll('.productPrices span.price'), function(e){ return e.textContent; }),
-        zvab: Array.prototype.map.call(document.querySelectorAll('[data-test-id="item-price"], .item-price, [itemprop="price"]'), function(e){ return e.getAttribute('content') || e.textContent; }),
+        zvab: Array.prototype.map.call(document.querySelectorAll('[data-test-id="listing-price"]'), function(e){ return e.getAttribute('content') || e.textContent; }),
         rebuy: (document.querySelector('[data-cy="product-price"]') || {}).textContent || null});
     })()
     """
