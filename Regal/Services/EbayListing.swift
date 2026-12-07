@@ -115,7 +115,13 @@ actor EbayListing {
     private static func errorText(_ data: Data, _ code: Int) -> String {
         if let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let errs = j["errors"] as? [[String: Any]], !errs.isEmpty {
             let texts = errs.compactMap { $0["longMessage"] as? String ?? $0["message"] as? String }
-            if !texts.isEmpty { return String(localized: "eBay (\(code)): ") + texts.joined(separator: " · ") }
+            if !texts.isEmpty {
+                var text = String(localized: "eBay (\(code)): ") + texts.joined(separator: " · ")
+                if text.contains("not eligible for Business Policy") {
+                    text += "\n" + String(localized: "Aktiviere bei eBay unter Verkäufercenter › Konto › Geschäftsrichtlinien die Verkaufsrichtlinien und lege je eine Versand-, Zahlungs- und Rückgaberichtlinie an. Die Freischaltung kann bis zu einem Tag dauern.")
+                }
+                return text
+            }
         }
         return String(localized: "eBay antwortete mit Fehler \(code).")
     }
@@ -143,6 +149,9 @@ actor EbayListing {
         let mp = Self.marketplace
 
         await progress(String(localized: "Versand- und Rückgaberichtlinien prüfen …"))
+        // Verkaufsrichtlinien (Business Policies) einmalig aktivieren; ist das Konto schon angemeldet, ändert sich nichts.
+        _ = try? await call("POST", "\(base)/account/v1/program/opt_in", token: token,
+                            json: ["programType": "SELLING_POLICY_MANAGEMENT"], expect: [200, 201, 204, 409])
         func firstID(_ path: String, _ listKey: String, _ idKey: String, _ name: String) async throws -> String {
             let (d, _) = try await call("GET", "\(base)/account/v1/\(path)?marketplace_id=\(mp)", token: token)
             guard let first = (json(d)[listKey] as? [[String: Any]])?.first, let id = first[idKey] as? String else {
