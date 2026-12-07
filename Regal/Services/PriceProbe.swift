@@ -46,7 +46,8 @@ enum PriceProbe {
         var h = as[i].getAttribute('href') || '';
         if (/\\/verkaufen\\/[^\\/?#]+\\/[^\\/?#]+_\\d+/.test(h)) { link = as[i].href; break; }
       }
-      return JSON.stringify({text: document.body ? document.body.innerText.slice(0, 20000) : '', href: location.href, link: link});
+      return JSON.stringify({text: document.body ? document.body.innerText.slice(0, 20000) : '', href: location.href, link: link,
+        rebuy: (document.querySelector('[data-cy="product-price"]') || {}).textContent || null});
     })()
     """
 
@@ -79,6 +80,10 @@ enum PriceProbe {
             }
             // Auf der Trefferliste (noch kein Produkt) keine Beträge lesen.
             if service == .rebuy, let href = o["href"] as? String, href.range(of: #"_\d+(?:[/?#]|$)"#, options: .regularExpression) == nil { continue }
+            // rebuy: Der Ankaufspreis steht im Element data-cy="product-price" (z. B. „4,44 €“).
+            if service == .rebuy, let t = o["rebuy"] as? String, let v = MomoxPrice.number(t) {
+                return Result(service: service, price: v, count: 1, url: web.url ?? url)
+            }
             let prices = amounts(in: text, service: service)
             guard !prices.isEmpty else { continue }
             // Warten, bis sich die gefundenen Preise zweimal hintereinander nicht mehr ändern (Seite lädt nach).
