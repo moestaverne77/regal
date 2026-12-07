@@ -15388,6 +15388,36 @@
           }
         }
       }
+    },
+    "Schritt: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step: %1$@"
+          }
+        }
+      }
+    },
+    "Schritt: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step: %1$lld"
+          }
+        }
+      }
+    },
+    "Schritt: %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step: %1$lf"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

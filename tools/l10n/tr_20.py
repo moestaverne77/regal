@@ -36,3 +36,4 @@ EXTRA.update({
 EXTRA.update({
     "Aktiviere bei eBay unter Verkäufercenter › Konto › Geschäftsrichtlinien die Verkaufsrichtlinien und lege je eine Versand-, Zahlungs- und Rückgaberichtlinie an. Die Freischaltung kann bis zu einem Tag dauern.": "On eBay, enable business policies under Seller Hub › Account › Business policies and create one shipping, payment and return policy. Activation can take up to a day.",
 })
+EXTRA.update({"Schritt: {}": "Step: {}"})

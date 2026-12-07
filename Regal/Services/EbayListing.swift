@@ -142,13 +142,25 @@ actor EbayListing {
 
     struct Published { let listingID: String; let url: URL }
 
+    private var step = ""
+
     func publish(item: Item, draft: ListingDraft, imageData: Data?, postalCode: String,
+                 progress: @escaping @MainActor (String) -> Void) async throws -> Published {
+        step = ""
+        do {
+            return try await publishSteps(item: item, draft: draft, imageData: imageData, postalCode: postalCode, progress: progress)
+        } catch let f as ListingFailure where !step.isEmpty {
+            throw ListingFailure(f.text + "\n" + String(localized: "Schritt: \(step)"))
+        }
+    }
+
+    private func publishSteps(item: Item, draft: ListingDraft, imageData: Data?, postalCode: String,
                  progress: @escaping @MainActor (String) -> Void) async throws -> Published {
         let token = try await userToken()
         let base = "https://api.ebay.com/sell"
         let mp = Self.marketplace
 
-        await progress(String(localized: "Versand- und Rückgaberichtlinien prüfen …"))
+        step = String(localized: "Versand- und Rückgaberichtlinien prüfen …"); await progress(step)
         // Verkaufsrichtlinien (Business Policies) einmalig aktivieren; ist das Konto schon angemeldet, ändert sich nichts.
         _ = try? await call("POST", "\(base)/account/v1/program/opt_in", token: token,
                             json: ["programType": "SELLING_POLICY_MANAGEMENT"], expect: [200, 201, 204, 409])
@@ -163,7 +175,7 @@ actor EbayListing {
         let payment = try await firstID("payment_policy", "paymentPolicies", "paymentPolicyId", String(localized: "Zahlungsrichtlinie"))
         let returns = try await firstID("return_policy", "returnPolicies", "returnPolicyId", String(localized: "Rückgaberichtlinie"))
 
-        await progress(String(localized: "Standort prüfen …"))
+        step = String(localized: "Standort prüfen …"); await progress(step)
         var locationKey: String
         let (ld, _) = try await call("GET", "\(base)/inventory/v1/location", token: token)
         if let k = (json(ld)["locations"] as? [[String: Any]])?.first?["merchantLocationKey"] as? String {
@@ -177,7 +189,7 @@ actor EbayListing {
                 "locationTypes": ["WAREHOUSE"], "name": "Regal", "merchantLocationStatus": "ENABLED"])
         }
 
-        await progress(String(localized: "Kategorie suchen …"))
+        step = String(localized: "Kategorie suchen …"); await progress(step)
         let app = try await appToken()
         let q = draft.title.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? draft.title
         let (cd, _) = try await call("GET", "https://api.ebay.com/commerce/taxonomy/v1/category_tree/\(Self.taxonomyTree)/get_category_suggestions?q=\(q)", token: app)
@@ -187,11 +199,11 @@ actor EbayListing {
 
         var imageURLs: [String] = []
         if let imageData {
-            await progress(String(localized: "Bild hochladen …"))
+            step = String(localized: "Bild hochladen …"); await progress(step)
             imageURLs = [try await uploadImage(imageData, token: token)]
         }
 
-        await progress(String(localized: "Artikel anlegen …"))
+        step = String(localized: "Artikel anlegen …"); await progress(step)
         let sku = "regal-" + String(item.uid.filter { $0.isLetter || $0.isNumber }.prefix(40))
         var product: [String: Any] = ["title": draft.title, "description": draft.fullDescription.replacingOccurrences(of: "\n", with: "<br>")]
         if !imageURLs.isEmpty { product["imageUrls"] = imageURLs }
@@ -206,7 +218,7 @@ actor EbayListing {
             "condition": Self.conditionValue(draft.condition),
             "product": product])
 
-        await progress(String(localized: "Angebot anlegen …"))
+        step = String(localized: "Angebot anlegen …"); await progress(step)
         let (od, _) = try await call("POST", "\(base)/inventory/v1/offer", token: token, json: [
             "sku": sku, "marketplaceId": mp, "format": "FIXED_PRICE", "availableQuantity": 1,
             "categoryId": cat, "listingDescription": draft.fullDescription.replacingOccurrences(of: "\n", with: "<br>"),
@@ -215,7 +227,7 @@ actor EbayListing {
             "pricingSummary": ["price": ["value": String(format: "%.2f", draft.price), "currency": mp == "EBAY_GB" ? "GBP" : (mp == "EBAY_US" ? "USD" : (mp == "EBAY_CH" ? "CHF" : "EUR"))]]])
         guard let offerID = json(od)["offerId"] as? String else { throw ListingFailure(String(localized: "eBay hat keine Angebotsnummer geliefert.")) }
 
-        await progress(String(localized: "Veröffentlichen …"))
+        step = String(localized: "Veröffentlichen …"); await progress(step)
         let (pd, _) = try await call("POST", "\(base)/inventory/v1/offer/\(offerID)/publish", token: token, expect: [200])
         guard let listing = json(pd)["listingId"] as? String else { throw ListingFailure(String(localized: "eBay hat keine Artikelnummer geliefert.")) }
         return Published(listingID: listing, url: URL(string: "https://www.\(Self.siteDomain)/itm/\(listing)")!)
