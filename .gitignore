@@ -8,3 +8,5 @@ Regal/Info.plist
 Regal/Regal.entitlements
 RegalScanner/Info.plist
 RegalScanner/*.entitlements
+RegalIOS/Info.plist
+RegalIOS/*.entitlements
