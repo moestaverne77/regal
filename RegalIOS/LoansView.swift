@@ -2,6 +2,7 @@ import SwiftData
 import SwiftUI
 
 struct LoansView: View {
+    @State private var showScan = false
     @Query(filter: #Predicate<Item> { $0.trashedAt == nil }) private var items: [Item]
 
     private var lent: [Loan] {
@@ -41,6 +42,12 @@ struct LoansView: View {
             }
         .navigationTitle("Verliehen")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Verleih-Scan", systemImage: "barcode.viewfinder") { showScan = true }
+            }
+        }
+        .fullScreenCover(isPresented: $showScan) { LendScanView() }
     }
 
     private func detail(_ loan: Loan) -> String {

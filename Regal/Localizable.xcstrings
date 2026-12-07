@@ -15328,6 +15328,26 @@
           }
         }
       }
+    },
+    "Verleih-Scan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lending scan"
+          }
+        }
+      }
+    },
+    "Kein Scanner verfügbar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No scanner available"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

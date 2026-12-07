@@ -24,3 +24,7 @@ EXTRA = {
     "Entfernen": "Remove",
     "Bestätigen": "Confirm",
 }
+EXTRA.update({
+    "Verleih-Scan": "Lending scan",
+    "Kein Scanner verfügbar": "No scanner available",
+})
