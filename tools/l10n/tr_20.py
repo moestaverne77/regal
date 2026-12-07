@@ -61,3 +61,7 @@ EXTRA.update({
 EXTRA.update({
     "eBay verlangt für diese Kategorie noch folgende Angaben, die Regal nicht kennt: {}. Trage sie beim Artikel ein oder lege das Angebot bei eBay selbst an.": "For this category eBay still requires the following details that Regal doesn't know: {}. Add them to the item or create the listing on eBay yourself.",
 })
+EXTRA.update({
+    "Sprache": "Language", "Deutsch": "German", "Englisch": "English", "Französisch": "French", "Spanisch": "Spanish",
+    "Italienisch": "Italian", "Niederländisch": "Dutch", "Mehrsprachig": "Multilingual",
+})

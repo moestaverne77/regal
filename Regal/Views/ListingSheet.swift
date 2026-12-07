@@ -18,13 +18,14 @@ struct ListingSheet: View {
     @State private var confirmDiscogs = false
     @State private var asDraft = true
     @AppStorage("ebayPostalCode") private var postalCode = ""
+    @AppStorage(ListingMemory.languageKey) private var language = "Deutsch"
 
     init(item: Item, suggestedPrice: Double?) {
         self.item = item
         self.suggestedPrice = suggestedPrice
         let d = ListingBuilder.draft(for: item, price: suggestedPrice)
         _draft = State(initialValue: d)
-        _flaws = State(initialValue: Set(item.saleFlawsRaw.split(separator: "|").map(String.init)))
+        _flaws = State(initialValue: ListingMemory.initialFlaws(for: item))
         _flawNote = State(initialValue: item.saleNote)
         _priceField = State(initialValue: d.price > 0 ? String(format: "%.2f", d.price).replacingOccurrences(of: ".", with: ",") : "")
     }
@@ -134,7 +135,7 @@ struct ListingSheet: View {
         }
         .frame(width: 640, height: 720)
         .sheet(item: $web) { WebPreviewSheet(request: $0) }
-        .onChange(of: flaws) { _, f in item.saleFlawsRaw = f.sorted().joined(separator: "|") }
+        .onChange(of: flaws) { _, f in item.saleFlawsRaw = f.sorted().joined(separator: "|"); ListingMemory.remember(f) }
         .onChange(of: flawNote) { _, n in item.saleNote = n }
         .confirmationDialog("Bei eBay veröffentlichen?", isPresented: $confirmEbay) {
             Button("Jetzt bei eBay einstellen") { Task { await listOnEbay() } }
@@ -248,6 +249,9 @@ struct ListingSheet: View {
             }
         } else {
             TextField("Postleitzahl", text: $postalCode, prompt: Text("z. B. 01067"))
+            Picker("Sprache", selection: $language) {
+                ForEach(ListingMemory.languages, id: \.self) { Text(LocalizedStringKey($0)).tag($0) }
+            }
             Text("Von hier aus verschickst du. eBay verlangt sie einmalig als Standort; Regal merkt sie sich.")
                 .font(.caption).foregroundStyle(.secondary)
             Button("Bei eBay einstellen", systemImage: "cart") { confirmEbay = true }
@@ -279,7 +283,7 @@ struct ListingSheet: View {
         busy = true; error = nil; status = String(localized: "eBay: Vorbereitung …")
         defer { busy = false }
         do {
-            let r = try await EbayListing.shared.publish(item: item, draft: current, imageData: item.coverData,
+            let r = try await EbayListing.shared.publish(item: item, draft: current, imageData: item.coverData, language: language,
                                                          postalCode: postalCode) { status = String(localized: "eBay: \($0)") }
             item.ebayListingID = r.listingID
             item.forSale = true

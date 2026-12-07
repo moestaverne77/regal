@@ -180,10 +180,12 @@ actor EbayListing {
     }
 
     private var step = ""
+    private var language = "Deutsch"
 
-    func publish(item: Item, draft: ListingDraft, imageData: Data?, postalCode: String,
+    func publish(item: Item, draft: ListingDraft, imageData: Data?, language: String = "Deutsch", postalCode: String,
                  progress: @escaping @MainActor (String) -> Void) async throws -> Published {
         step = ""
+        self.language = language
         do {
             return try await publishSteps(item: item, draft: draft, imageData: imageData, postalCode: postalCode, progress: progress)
         } catch let f as ListingFailure where !step.isEmpty {
@@ -292,7 +294,7 @@ actor EbayListing {
             let selectionOnly = (a["aspectConstraint"] as? [String: Any])?["aspectMode"] as? String == "SELECTION_ONLY"
             let n = name.lowercased()
             var value: String?
-            if n.contains("sprache") || n == "language" { value = String(localized: "Deutsch") }
+            if n.contains("sprache") || n == "language" { value = language }
             else if n.contains("verlag") || n.contains("publisher") { value = item.publisher }
             else if n.contains("jahr") || n.contains("year") { value = item.year.map(String.init) }
             else if n.contains("autor") || n.contains("interpret") || n.contains("künstler") || n.contains("author") || n.contains("artist") { value = item.creator }

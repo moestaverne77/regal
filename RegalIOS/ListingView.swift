@@ -16,7 +16,7 @@ struct IOSListingSheet: View {
         self.item = item
         let d = ListingBuilder.draft(for: item, price: nil)
         _draft = State(initialValue: d)
-        _flaws = State(initialValue: Set(item.saleFlawsRaw.split(separator: "|").map(String.init)))
+        _flaws = State(initialValue: ListingMemory.initialFlaws(for: item))
         _flawNote = State(initialValue: item.saleNote)
         _priceField = State(initialValue: d.price > 0 ? String(format: "%.2f", d.price).replacingOccurrences(of: ".", with: ",") : "")
     }
@@ -124,6 +124,7 @@ struct IOSListingSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Fertig") {
                         item.saleFlawsRaw = flaws.sorted().joined(separator: "|")
+                        ListingMemory.remember(flaws)
                         item.saleNote = flawNote
                         dismiss()
                     }

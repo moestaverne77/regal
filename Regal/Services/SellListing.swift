@@ -3,6 +3,25 @@ import AppKit
 #endif
 import Foundation
 
+/// Merkt sich Angaben, die für alle Inserate gelten (rauch- und tierfreier Haushalt, Sprache).
+enum ListingMemory {
+    private static let householdKey = "listingHouseholdFlags"
+    static let languageKey = "ebayLanguage"
+    static let languages = ["Deutsch", "Englisch", "Französisch", "Spanisch", "Italienisch", "Niederländisch", "Mehrsprachig"]
+
+    private static func isHousehold(_ f: String) -> Bool { f.hasPrefix("Aus ") && (f.contains("rauchfrei") || f.contains("tierfrei")) }
+
+    /// Angekreuzte Hinweise eines Artikels; ein Artikel ohne eigene Angaben startet mit den zuletzt gemerkten Haushalts-Hinweisen.
+    static func initialFlaws(for item: Item) -> Set<String> {
+        if !item.saleFlawsRaw.isEmpty || !item.saleNote.isEmpty { return Set(item.saleFlawsRaw.split(separator: "|").map(String.init)) }
+        return Set((UserDefaults.standard.string(forKey: householdKey) ?? "").split(separator: "|").map(String.init))
+    }
+
+    static func remember(_ flaws: Set<String>) {
+        UserDefaults.standard.set(flaws.filter(isHousehold).sorted().joined(separator: "|"), forKey: householdKey)
+    }
+}
+
 struct ListingFailure: LocalizedError {
     let text: String
     init(_ text: String) { self.text = text }
