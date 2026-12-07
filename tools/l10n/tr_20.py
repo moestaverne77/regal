@@ -105,3 +105,4 @@ EXTRA.update({"momox antwortet nicht (Status {}).": "momox is not responding (st
  "momox-Seite nicht lesbar (Seitenaufbau geändert?).": "momox page unreadable (layout changed?).",
  "momox Ankauf": "momox buyback", "Festpreis, sofort": "Fixed price, immediate",
  "momox: {}": "momox: {}", "kein Ankauf für diesen Titel.": "no buyback for this title."})
+EXTRA.update({"momox hat keinen Preis geliefert (Seitenaufbau geändert oder keine Verbindung?).": "momox returned no price (page layout changed or no connection?)."})

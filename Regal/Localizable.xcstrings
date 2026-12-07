@@ -16478,6 +16478,16 @@
           }
         }
       }
+    },
+    "momox hat keinen Preis geliefert (Seitenaufbau geändert oder keine Verbindung?).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "momox returned no price (page layout changed or no connection?)."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
