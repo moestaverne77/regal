@@ -11,6 +11,7 @@ struct IOSSettingsView: View {
     @State private var ebayID = ""
     @State private var ebaySecret = ""
     @State private var info: String?
+    @ObservedObject private var monitor = SyncMonitor.shared
 
     var body: some View {
         NavigationStack {
@@ -34,7 +35,19 @@ struct IOSSettingsView: View {
                     TextField("eBay Client-ID", text: $ebayID).textInputAutocapitalization(.never).autocorrectionDisabled()
                     SecureField("eBay Client-Secret", text: $ebaySecret)
                 } header: { Text("eBay (Preise)") } footer: {
-                    Text("Die Zugangsdaten liegen im Schlüsselbund dieses Geräts und werden nur an den jeweiligen Dienst gesendet. Sie werden nicht über iCloud synchronisiert.")
+                    Text("Die Zugangsdaten liegen im Schlüsselbund und werden nur an den jeweiligen Dienst gesendet.")
+                }
+                Section {
+                    LabeledContent("Sammlung", value: monitor.accountAvailable ? String(localized: "über iCloud") : String(localized: "nur auf diesem Gerät"))
+                    LabeledContent("Zugangsdaten", value: Keychain.isSynced ? String(localized: "über iCloud-Schlüsselbund") : String(localized: "nur auf diesem Gerät"))
+                    if let t = monitor.lastSync {
+                        LabeledContent("Letzter Abgleich", value: t.formatted(date: .abbreviated, time: .shortened))
+                    }
+                    if let e = monitor.lastError { Text(e).font(.caption).foregroundStyle(.red) }
+                } header: {
+                    Text("iCloud")
+                } footer: {
+                    Text("Die Zugangsdaten werden nur übertragen, wenn der iCloud-Schlüsselbund (Einstellungen › [dein Name] › iCloud › Passwörter und Schlüsselbund) eingeschaltet ist. Sie sind Ende-zu-Ende verschlüsselt.")
                 }
                 Section("Sammlung") {
                     Button("Doppelte Einträge zusammenführen") {

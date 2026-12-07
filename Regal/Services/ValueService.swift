@@ -1,29 +1,51 @@
 import Foundation
 import Security
 
-/// Alle Zugangsdaten liegen in EINEM Schlüsselbund-Eintrag (JSON) und werden pro Programmstart nur einmal gelesen.
+/// Alle Zugangsdaten liegen in EINEM Schlüsselbund-Eintrag (JSON) und werden nur gelegentlich gelesen.
 /// So fragt macOS höchstens einmal statt für jeden Schlüssel einzeln nach dem Passwort.
+///
+/// Der Eintrag wird – wenn möglich – als synchronisierbar gespeichert: Er wandert dann über den iCloud-Schlüsselbund
+/// (Ende-zu-Ende verschlüsselt) auf die anderen Geräte derselben Apple-ID. Geht das nicht (z. B. Mac-Build ohne
+/// Provisioning-Profil oder iCloud-Schlüsselbund aus), bleibt der Eintrag wie bisher nur auf diesem Gerät.
 enum Keychain {
     private static let service = "de.moestaverne.Regal"
     private static let bundleAccount = "bundle"
     private static let legacyKeys = ["discogsToken", "ebayClientID", "ebayClientSecret", "googleCSEKey", "googleCSEID",
                                      "twitchClientID", "twitchClientSecret"]
     nonisolated(unsafe) private static var cache: [String: String]?
+    nonisolated(unsafe) private static var cacheDate = Date.distantPast
+    nonisolated(unsafe) private static var syncedOK = false
     private static let lock = NSLock()
+    /// Wie oft ein synchronisierter Eintrag neu gelesen wird (damit Änderungen vom anderen Gerät ankommen).
+    private static let refreshInterval: TimeInterval = 20
 
+    /// Lokaler Eintrag (nur dieses Gerät), wie in früheren Versionen.
     private static func query(_ account: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account]
     }
 
-    private static func read(_ account: String) -> String? {
+    /// Synchronisierbarer Eintrag. Auf dem Mac nur im modernen Schlüsselbund möglich.
+    private static func syncQuery(_ account: String) -> [String: Any] {
         var q = query(account)
+        q[kSecAttrSynchronizable as String] = true
+        #if os(macOS)
+        q[kSecUseDataProtectionKeychain as String] = true
+        #endif
+        return q
+    }
+
+    private static func string(from q: [String: Any]) -> String? {
+        var q = q
         q[kSecReturnData as String] = true
         var out: CFTypeRef?
         guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data else { return nil }
         return String(data: d, encoding: .utf8)
     }
 
-    private static func write(_ value: String, _ account: String) {
+    private static func readLocal(_ account: String) -> String? { string(from: query(account)) }
+    private static func readSynced(_ account: String) -> String? { string(from: syncQuery(account)) }
+
+    private static func writeLocal(_ value: String, _ account: String) {
         let base = query(account)
         SecItemDelete(base as CFDictionary)
         var add = base
@@ -31,22 +53,56 @@ enum Keychain {
         SecItemAdd(add as CFDictionary, nil)
     }
 
+    /// true, wenn der Eintrag als synchronisierbar gespeichert werden konnte.
+    private static func writeSynced(_ value: String, _ account: String) -> Bool {
+        let data = Data(value.utf8)
+        if SecItemUpdate(syncQuery(account) as CFDictionary, [kSecValueData as String: data] as CFDictionary) == errSecSuccess {
+            return true
+        }
+        var add = syncQuery(account)
+        add[kSecValueData as String] = data
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        return SecItemAdd(add as CFDictionary, nil) == errSecSuccess
+    }
+
+    private static func decode(_ json: String?) -> [String: String]? {
+        guard let json else { return nil }
+        return try? JSONDecoder().decode([String: String].self, from: Data(json.utf8))
+    }
+
     private static func loaded() -> [String: String] {
-        if let cache { return cache }
+        if let cache, !syncedOK || Date.now.timeIntervalSince(cacheDate) < refreshInterval { return cache }
+        // 1. Synchronisierter Eintrag (auch von anderen Geräten).
+        if let d = decode(readSynced(bundleAccount)) {
+            syncedOK = true
+            cache = d
+            cacheDate = .now
+            return d
+        }
+        if let cache { cacheDate = .now; return cache }
+        // 2. Lokaler Eintrag oder frühere Einzel-Einträge; wird nach Möglichkeit in den synchronisierten übernommen.
         var dict: [String: String] = [:]
-        if let json = read(bundleAccount), let d = try? JSONDecoder().decode([String: String].self, from: Data(json.utf8)) {
+        if let d = decode(readLocal(bundleAccount)) {
             dict = d
         } else {
-            // Einmalige Übernahme der früheren Einzel-Einträge.
-            for key in legacyKeys { if let v = read(key), !v.isEmpty { dict[key] = v } }
-            if !dict.isEmpty { save(dict); legacyKeys.forEach { SecItemDelete(query($0) as CFDictionary) } }
+            for key in legacyKeys { if let v = readLocal(key), !v.isEmpty { dict[key] = v } }
+            if !dict.isEmpty { legacyKeys.forEach { SecItemDelete(query($0) as CFDictionary) } }
         }
         cache = dict
+        cacheDate = .now
+        if !dict.isEmpty { save(dict) }
         return dict
     }
 
     private static func save(_ dict: [String: String]) {
-        if let d = try? JSONEncoder().encode(dict), let s = String(data: d, encoding: .utf8) { write(s, bundleAccount) }
+        guard let d = try? JSONEncoder().encode(dict), let s = String(data: d, encoding: .utf8) else { return }
+        if writeSynced(s, bundleAccount) {
+            syncedOK = true
+            SecItemDelete(query(bundleAccount) as CFDictionary)   // alte, nur lokale Kopie entfernen
+        } else {
+            syncedOK = false
+            writeLocal(s, bundleAccount)
+        }
     }
 
     static func get(_ key: String) -> String? {
@@ -59,7 +115,15 @@ enum Keychain {
         var dict = loaded()
         if value.isEmpty { dict.removeValue(forKey: key) } else { dict[key] = value }
         cache = dict
+        cacheDate = .now
         save(dict)
+    }
+
+    /// Werden die Zugangsdaten über den iCloud-Schlüsselbund auf andere Geräte übertragen?
+    static var isSynced: Bool {
+        lock.lock(); defer { lock.unlock() }
+        _ = loaded()
+        return syncedOK
     }
 }
 

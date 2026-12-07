@@ -219,6 +219,9 @@ struct SettingsView: View {
         }
         Section {
             Toggle("Über iCloud synchronisieren", isOn: $iCloudSync)
+            LabeledContent("Zugangsdaten", value: Keychain.isSynced
+                ? String(localized: "über iCloud-Schlüsselbund")
+                : String(localized: "nur auf diesem Gerät"))
         } header: {
             Text("Synchronisierung")
         } footer: {

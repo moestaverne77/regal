@@ -3,6 +3,8 @@ import SwiftUI
 
 @main
 struct RegalIOSApp: App {
+    init() { SyncMonitor.shared.start() }
+
     var body: some Scene {
         WindowGroup {
             IOSRootView()
@@ -25,6 +27,7 @@ enum IOSStore {
 
 struct IOSRootView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
     @Query private var items: [Item]
 
     var body: some View {
@@ -41,6 +44,9 @@ struct IOSRootView: View {
         .task {
             Dedup.run(context)
             Reminders.resync(items)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { SyncMonitor.shared.refreshAccount() }
         }
     }
 }

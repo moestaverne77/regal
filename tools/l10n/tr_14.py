@@ -1,0 +1,17 @@
+EXTRA = {
+    "Lade aus iCloud …": "Loading from iCloud …",
+    "Sende an iCloud …": "Sending to iCloud …",
+    "Richte iCloud ein …": "Setting up iCloud …",
+    "iCloud nicht verfügbar – bitte bei iCloud anmelden": "iCloud unavailable – please sign in to iCloud",
+    "iCloud: warte auf Abgleich …": "iCloud: waiting to sync …",
+    "Synchronisierung fehlgeschlagen": "Sync failed",
+    "iCloud: synchronisiert {}": "iCloud: synced {}",
+    "über iCloud-Schlüsselbund": "via iCloud Keychain",
+    "nur auf diesem Gerät": "on this device only",
+    "über iCloud": "via iCloud",
+    "Zugangsdaten": "Credentials",
+    "Letzter Abgleich": "Last sync",
+    "iCloud": "iCloud",
+    "Die Zugangsdaten werden nur übertragen, wenn der iCloud-Schlüsselbund (Einstellungen › [dein Name] › iCloud › Passwörter und Schlüsselbund) eingeschaltet ist. Sie sind Ende-zu-Ende verschlüsselt.": "The credentials are only transferred if iCloud Keychain (Settings › [your name] › iCloud › Passwords and Keychain) is turned on. They are end-to-end encrypted.",
+    "Die Zugangsdaten liegen im Schlüsselbund und werden nur an den jeweiligen Dienst gesendet.": "The credentials are stored in the keychain and sent only to the respective service.",
+}

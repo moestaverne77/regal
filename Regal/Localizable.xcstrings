@@ -4281,6 +4281,26 @@
         }
       }
     },
+    "Die Zugangsdaten liegen im Schlüsselbund und werden nur an den jeweiligen Dienst gesendet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The credentials are stored in the keychain and sent only to the respective service."
+          }
+        }
+      }
+    },
+    "Die Zugangsdaten werden nur übertragen, wenn der iCloud-Schlüsselbund (Einstellungen › [dein Name] › iCloud › Passwörter und Schlüsselbund) eingeschaltet ist. Sie sind Ende-zu-Ende verschlüsselt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The credentials are only transferred if iCloud Keychain (Settings › [your name] › iCloud › Passwords and Keychain) is turned on. They are end-to-end encrypted."
+          }
+        }
+      }
+    },
     "Diesen Artikel löschen?": {
       "localizations": {
         "en": {
@@ -7081,6 +7101,16 @@
         }
       }
     },
+    "Lade aus iCloud …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading from iCloud …"
+          }
+        }
+      }
+    },
     "Lese ich gerade": {
       "localizations": {
         "en": {
@@ -7127,6 +7157,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reading, playing, rating"
+          }
+        }
+      }
+    },
+    "Letzter Abgleich": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last sync"
           }
         }
       }
@@ -8801,6 +8841,16 @@
         }
       }
     },
+    "Richte iCloud ein …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setting up iCloud …"
+          }
+        }
+      }
+    },
     "Ringwear am Cover": {
       "localizations": {
         "en": {
@@ -9307,6 +9357,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pages"
+          }
+        }
+      }
+    },
+    "Sende an iCloud …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending to iCloud …"
           }
         }
       }
@@ -9887,6 +9947,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sync"
+          }
+        }
+      }
+    },
+    "Synchronisierung fehlgeschlagen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync failed"
           }
         }
       }
@@ -11291,6 +11361,16 @@
         }
       }
     },
+    "Zugangsdaten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Credentials"
+          }
+        }
+      }
+    },
     "Zugänge: Überblick": {
       "localizations": {
         "en": {
@@ -12061,6 +12141,66 @@
         }
       }
     },
+    "iCloud": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud"
+          }
+        }
+      }
+    },
+    "iCloud nicht verfügbar – bitte bei iCloud anmelden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud unavailable – please sign in to iCloud"
+          }
+        }
+      }
+    },
+    "iCloud: synchronisiert %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud: synced %1$@"
+          }
+        }
+      }
+    },
+    "iCloud: synchronisiert %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud: synced %1$lf"
+          }
+        }
+      }
+    },
+    "iCloud: synchronisiert %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud: synced %1$lld"
+          }
+        }
+      }
+    },
+    "iCloud: warte auf Abgleich …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud: waiting to sync …"
+          }
+        }
+      }
+    },
     "iPhone als Scanner erlauben": {
       "localizations": {
         "en": {
@@ -12167,6 +12307,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "not chosen"
+          }
+        }
+      }
+    },
+    "nur auf diesem Gerät": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "on this device only"
           }
         }
       }
@@ -12755,6 +12905,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apply"
+          }
+        }
+      }
+    },
+    "über iCloud": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "via iCloud"
+          }
+        }
+      }
+    },
+    "über iCloud-Schlüsselbund": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "via iCloud Keychain"
           }
         }
       }

@@ -96,6 +96,7 @@ targets:
           - CoverImage.swift
           - CoverFinder.swift
           - Dedup.swift
+          - SyncMonitor.swift
       - path: Regal/Localizable.xcstrings
     settings:
       base:

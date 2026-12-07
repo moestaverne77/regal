@@ -84,6 +84,8 @@ struct HelpCommands: Commands {
 
 @main
 struct RegalApp: App {
+    init() { SyncMonitor.shared.start() }
+
     var body: some Scene {
         WindowGroup("Regal") {
             RootView()

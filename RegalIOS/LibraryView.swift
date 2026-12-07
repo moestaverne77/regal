@@ -39,6 +39,7 @@ struct LibraryView: View {
                 if items.isEmpty || visible.isEmpty { emptyState } else if grid { gridView } else { listView }
             }
             .navigationTitle(title)
+            .syncStatusBar(show: true, itemCount: items.count)
             .navigationDestination(for: Item.self) { ItemDetailView(item: $0) }
             .searchable(text: $search, prompt: Text("Regal durchsuchen"))
             .toolbar { toolbar }

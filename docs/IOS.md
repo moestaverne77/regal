@@ -21,3 +21,11 @@ Für Kamera und iCloud brauchst du ein echtes Gerät (im Simulator ist beides ei
 2. Dieselbe Bundle-ID `de.moestaverne.Regal` verwenden.
 3. In Xcode Schema **Regal-iOS**, Ziel „Any iOS Device (arm64)“ → Product → Archive → Distribute App → App Store Connect.
 4. Screenshots für iPhone (6,9″) und iPad (13″) hochladen, Texte wie im Mac-Eintrag.
+
+## Synchronisierung
+- **Sammlung:** über CloudKit (Mac: Einstellungen › „Über iCloud synchronisieren“, iPhone/iPad: immer an).
+- **Zugangsdaten (Tokens):** über den iCloud-Schlüsselbund, Ende-zu-Ende verschlüsselt. Geht das nicht (Mac-Build ohne
+  Provisioning-Profil, iCloud-Schlüsselbund aus), bleiben sie nur auf dem Gerät. Der Zustand steht in den Einstellungen.
+- **Statusleiste:** unten im Regal (Mac und iOS) zeigt, ob gerade aus iCloud geladen oder an iCloud gesendet wird, wann
+  zuletzt synchronisiert wurde und wie viele Artikel lokal liegen. iCloud selbst verrät nicht, wie viele Datensätze noch
+  ausstehen; beim ersten Abgleich wächst die Artikelzahl sichtbar.

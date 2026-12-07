@@ -9,6 +9,7 @@ enum ShelfFilter: Hashable {
 
 struct RootView: View {
     @Environment(\.modelContext) private var context
+    @AppStorage("iCloudSync") private var iCloudSync = false
     @Query(sort: \Item.addedAt, order: .reverse) private var items: [Item]
     @Query private var snapshots: [ValueSnapshot]
     @Query private var smartShelves: [SmartShelf]
@@ -61,6 +62,7 @@ struct RootView: View {
                 .navigationSplitViewColumnWidth(min: 190, ideal: 220, max: 290)
         } detail: {
             content
+                .syncStatusBar(show: iCloudSync, itemCount: items.count)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frameStore.viewport = $0 }
                 .safeAreaInset(edge: .top, spacing: 0) {
