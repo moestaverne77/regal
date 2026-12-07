@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Übersicht der bei eBay eingestellten Artikel mit Aufrufen und Beobachtern.
 struct EbayOnlineView: View {
+    @Environment(\.modelContext) private var context
     let items: [Item]
     var search = ""
 
@@ -164,5 +165,6 @@ struct EbayOnlineView: View {
             }
             catch { errors[id] = error.localizedDescription }
         }
+        try? context.save()
     }
 }
