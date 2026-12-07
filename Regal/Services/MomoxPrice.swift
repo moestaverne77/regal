@@ -23,8 +23,8 @@ enum MomoxPrice {
     /// nil = momox kauft diesen Titel nicht an.
     @MainActor
     static func offer(barcode: String) async throws -> Offer? {
-        let code = barcode.filter { $0.isNumber || $0 == "X" || $0 == "x" }
-        guard code.count == 10 || code.count == 13, let url = URL(string: "https://www.momox.de/offer/\(code)") else { return nil }
+        let code = PriceProbe.isbn13(barcode)
+        guard code.count == 13, let url = URL(string: "https://www.momox.de/offer/\(code)") else { return nil }
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 1200, height: 900), configuration: config)

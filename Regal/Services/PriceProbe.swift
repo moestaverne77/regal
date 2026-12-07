@@ -38,6 +38,17 @@ enum PriceProbe {
     /// Letzter Seitenzustand je Dienst, wenn kein Preis gefunden wurde (zur Fehlersuche).
     @MainActor static var diagnostics: [Service: String] = [:]
 
+    /// 10-stellige ISBN → 13-stellig (978 …), damit alle Dienste den Titel finden; andere Codes bleiben unverändert.
+    static func isbn13(_ raw: String) -> String {
+        let code = raw.filter { $0.isNumber || $0 == "X" || $0 == "x" }
+        guard code.count == 10 else { return code }
+        let body = "978" + code.prefix(9)
+        let digits = body.compactMap(\.wholeNumberValue)
+        guard digits.count == 12 else { return code }
+        let sum = digits.enumerated().reduce(0) { $0 + $1.element * ($1.offset % 2 == 0 ? 1 : 3) }
+        return body + String((10 - sum % 10) % 10)
+    }
+
     struct Result { let service: Service; let price: Double; let count: Int; let url: URL }
 
     /// Liefert Seitentext, aktuelle Adresse und – falls es eine Trefferliste ist – den ersten Link auf eine Produktseite (…_12345).
@@ -75,8 +86,8 @@ enum PriceProbe {
     /// nil = nichts gefunden (kein Angebot / kein Ankauf).
     @MainActor
     static func probe(_ service: Service, barcode: String) async -> Result? {
-        let code = barcode.filter { $0.isNumber || $0 == "X" || $0 == "x" }
-        guard code.count == 10 || code.count == 13, let url = service.url(code: code) else { return nil }
+        let code = isbn13(barcode)
+        guard code.count == 13, let url = service.url(code: code) else { return nil }
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 1200, height: 900), configuration: config)
