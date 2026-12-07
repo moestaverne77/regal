@@ -35,6 +35,9 @@ enum PriceProbe {
         }
     }
 
+    /// Letzter Seitenzustand je Dienst, wenn kein Preis gefunden wurde (zur Fehlersuche).
+    @MainActor static var diagnostics: [Service: String] = [:]
+
     struct Result { let service: Service; let price: Double; let count: Int; let url: URL }
 
     /// Liefert Seitentext, aktuelle Adresse und – falls es eine Trefferliste ist – den ersten Link auf eine Produktseite (…_12345).
@@ -83,12 +86,15 @@ enum PriceProbe {
         var last: [Double] = []
         var stable = 0
         var submitted = false
+        var seen = ""
+        diagnostics[service] = nil
         for tick in 0..<40 {
             try? await Task.sleep(for: .milliseconds(500))
             guard let json = try? await web.evaluateJavaScript(script) as? String,
                   let d = json.data(using: .utf8),
                   let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
                   let text = o["text"] as? String else { continue }
+            seen = "\((o["href"] as? String) ?? "") – " + text.replacingOccurrences(of: "\n", with: " ").prefix(160)
             // rebuy: Suchfeld auf der Startseite ausfüllen und abschicken (einmal, sobald das Feld da ist).
             if service == .rebuy, !submitted, let href = o["href"] as? String,
                href.range(of: #"_\d+(?:[/?#]|$)"#, options: .regularExpression) == nil,
@@ -127,7 +133,7 @@ enum PriceProbe {
             if prices == last { stable += 1 } else { stable = 0; last = prices }
             if stable >= 2 { break }
         }
-        guard !last.isEmpty else { return nil }
+        guard !last.isEmpty else { diagnostics[service] = seen.isEmpty ? String(localized: "Seite nicht geladen") : seen; return nil }
         let finalURL = web.url ?? url
         let price = service.isBuyback ? last[0] : (last.min() ?? last[0])
         return Result(service: service, price: price, count: last.count, url: finalURL)

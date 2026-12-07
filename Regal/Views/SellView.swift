@@ -190,6 +190,12 @@ struct SellView: View {
                             }
                         }
                     }
+                    ForEach(PriceProbe.Service.allCases.filter { svc in
+                        svc.applies(to: item.kind) && !item.priceOffers.contains { $0.name == svc.name } && PriceProbe.diagnostics[svc] != nil
+                    }, id: \.self) { svc in
+                        Text("\(svc.name): kein Preis gefunden – \(PriceProbe.diagnostics[svc] ?? "")")
+                            .font(.caption2).foregroundStyle(.secondary).lineLimit(3).textSelection(.enabled)
+                    }
                     if let n = momoxNote[item.uid] {
                         Text("momox: \(n)").font(.caption).foregroundStyle(.secondary)
                     }

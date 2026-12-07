@@ -16598,6 +16598,106 @@
           }
         }
       }
+    },
+    "Seite nicht geladen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page did not load"
+          }
+        }
+      }
+    },
+    "%@: kein Preis gefunden – %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: no price found – %2$@"
+          }
+        }
+      }
+    },
+    "%@: kein Preis gefunden – %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: no price found – %2$lld"
+          }
+        }
+      }
+    },
+    "%@: kein Preis gefunden – %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: no price found – %2$lf"
+          }
+        }
+      }
+    },
+    "%lld: kein Preis gefunden – %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld: no price found – %2$@"
+          }
+        }
+      }
+    },
+    "%lld: kein Preis gefunden – %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld: no price found – %2$lld"
+          }
+        }
+      }
+    },
+    "%lld: kein Preis gefunden – %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld: no price found – %2$lf"
+          }
+        }
+      }
+    },
+    "%lf: kein Preis gefunden – %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lf: no price found – %2$@"
+          }
+        }
+      }
+    },
+    "%lf: kein Preis gefunden – %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lf: no price found – %2$lld"
+          }
+        }
+      }
+    },
+    "%lf: kein Preis gefunden – %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lf: no price found – %2$lf"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
