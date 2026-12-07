@@ -98,3 +98,4 @@ EXTRA.update({
 EXTRA.update({"Als verkauft eintragen": "Mark as sold"})
 EXTRA.update({"Markierte als Paket bei eBay verkaufen ({}) …": "Sell marked items as a bundle on eBay ({}) …"})
 EXTRA.update({"{} Verkaufsmarkierungen wiederhergestellt.": "{} sale marks restored."})
+EXTRA.update({"Im Paket mit {} weiteren": "In a bundle with {} more", "eBay-Paket": "eBay bundle", "Paketpreis": "Bundle price"})

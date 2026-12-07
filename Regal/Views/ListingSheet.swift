@@ -315,7 +315,7 @@ struct ListingSheet: View {
         do {
             let r = try await EbayListing.shared.publish(item: item, draft: current, imageData: item.coverData, language: language, bundle: isBundle ? bundle : [],
                                                          postalCode: postalCode) { status = String(localized: "eBay: \($0)") }
-            for i in group { i.ebayListingID = r.listingID; i.forSale = true }
+            for i in group { i.ebayListingID = r.listingID; i.forSale = true; i.ebayPrice = current.price }
             status = String(localized: "Bei eBay veröffentlicht.")
             web = WebPreview.Request(url: r.url, title: "eBay")
         } catch {

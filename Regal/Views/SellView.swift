@@ -19,7 +19,17 @@ struct SellView: View {
         return items
             .filter { !onlyMarked || $0.forSale || keepVisible.contains($0.uid) }
             .filter { q.isEmpty || $0.matches(q) }
-            .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+            .sorted { a, b in
+                // Mitglieder eines Pakets stehen zusammen, die Gruppe sortiert nach ihrem ersten Titel.
+                let ka = groupKey(a), kb = groupKey(b)
+                if ka != kb { return ka.localizedStandardCompare(kb) == .orderedAscending }
+                return a.title.localizedStandardCompare(b.title) == .orderedAscending
+            }
+    }
+    private func members(_ item: Item) -> [Item] { EbayListing.members(of: item, in: items) }
+    private func groupKey(_ item: Item) -> String {
+        let m = members(item)
+        return m.count > 1 ? (m.map(\.title).min { $0.localizedStandardCompare($1) == .orderedAscending } ?? item.title) : item.title
     }
     private var marked: [Item] { items.filter(\.forSale) }
     private var bundleCandidates: [Item] { marked.filter { $0.ebayListingID == nil && $0.isOwned } }
@@ -99,14 +109,23 @@ struct SellView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title).lineLimit(1)
                 Text(item.creator).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                if members(item).count > 1 {
+                    Label("Im Paket mit \(members(item).count - 1) weiteren", systemImage: "shippingbox.fill")
+                        .font(.caption2).foregroundStyle(.green).lineLimit(1)
+                }
             }
             Spacer()
             if item.ebayListingID != nil {
-                Label("eBay", systemImage: "cart.fill")
+                Label(members(item).count > 1 ? String(localized: "eBay-Paket") : "eBay", systemImage: members(item).count > 1 ? "shippingbox.fill" : "cart.fill")
                     .font(.caption.bold()).foregroundStyle(.green)
                     .fixedSize()
             }
-            if loading.contains(item.uid) { ProgressView().controlSize(.small) }
+            if members(item).count > 1, let p = item.ebayPrice {
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text(p.formatted(.currency(code: "EUR"))).monospacedDigit().foregroundStyle(.green)
+                    Text("Paketpreis").font(.caption2).foregroundStyle(.secondary)
+                }
+            } else if loading.contains(item.uid) { ProgressView().controlSize(.small) }
             else if let best = bestPrice(for: item) {
                 Text(best.formatted(.currency(code: "EUR"))).monospacedDigit().foregroundStyle(.secondary)
             }

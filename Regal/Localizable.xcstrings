@@ -16308,6 +16308,56 @@
           }
         }
       }
+    },
+    "Im Paket mit %@ weiteren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In a bundle with %1$@ more"
+          }
+        }
+      }
+    },
+    "Im Paket mit %lld weiteren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In a bundle with %1$lld more"
+          }
+        }
+      }
+    },
+    "Im Paket mit %lf weiteren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In a bundle with %1$lf more"
+          }
+        }
+      }
+    },
+    "eBay-Paket": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eBay bundle"
+          }
+        }
+      }
+    },
+    "Paketpreis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundle price"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
