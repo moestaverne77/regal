@@ -35,14 +35,14 @@ private struct BackupItem: Codable {
 }
 
 enum Backup {
-    static func exportJSON(_ items: [Item]) throws -> Data {
+    static func exportJSON(_ items: [Item], covers: Bool = true) throws -> Data {
         let file = BackupFile(items: items.map { i in
             BackupItem(uid: i.uid, title: i.title, kind: i.kindRaw, creator: i.creator, genre: i.genre, publisher: i.publisher,
                        barcode: i.barcode, discogsID: i.discogsID, year: i.year, pageCount: i.pageCount, summary: i.summary,
                        notes: i.notes, addedAt: i.addedAt, condition: i.conditionRaw, purchasePrice: i.purchasePrice,
                        purchaseDate: i.purchaseDate, location: i.location, tags: i.tagsRaw, status: i.statusRaw,
                        rating: i.rating, isWishlist: i.isWishlist, forSale: i.forSale, valueMedian: i.valueMedian,
-                       valueUpdatedAt: i.valueUpdatedAt, cover: i.coverData,
+                       valueUpdatedAt: i.valueUpdatedAt, cover: covers ? i.coverData : nil,
                        manualOrder: i.manualOrder,
                        soldAt: i.soldAt, soldPrice: i.soldPrice, soldTo: i.soldTo, trashedAt: i.trashedAt,
                        sourceURL: i.sourceURL, wishPrice: i.wishPrice,

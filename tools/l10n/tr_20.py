@@ -129,3 +129,13 @@ EXTRA.update({
  "Ankaufs- und Marktpreise": "Buyback and market prices",
  "Abgerufen am Mac, {}.": "Fetched on the Mac, {}.",
 })
+EXTRA.update({
+ "Markierung bei {} Artikeln entfernen?": "Remove sale mark from {} items?",
+ "Nicht mehr zum Verkauf": "No longer for sale",
+ "Vorher legt Regal automatisch einen Sicherungspunkt an. Unter Einstellungen › Sicherungspunkte holst du die Markierungen zurück.": "Regal automatically creates a restore point first. You can get the marks back under Settings › Restore points.",
+ "Sicherungspunkte": "Restore points", "Vorhanden": "Available", "Neuester": "Latest",
+ "Verkaufsmarkierungen aus dem neuesten Sicherungspunkt wiederherstellen": "Restore sale marks from the latest restore point",
+ "Nichts zu ergänzen: Alle Markierungen sind schon gesetzt.": "Nothing to add: all marks are already set.",
+ "Im Finder zeigen": "Show in Finder",
+ "Vor Änderungen an mehreren Artikeln auf einmal (Markierungen entfernen, in den Papierkorb legen, löschen) speichert Regal automatisch den Bestand ohne Cover. Die letzten {} bleiben erhalten.": "Before changes to several items at once (removing marks, moving to the trash, deleting), Regal automatically saves your collection without covers. The last {} are kept.",
+})

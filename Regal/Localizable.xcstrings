@@ -17198,6 +17198,126 @@
           }
         }
       }
+    },
+    "Markierung bei %@ Artikeln entfernen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove sale mark from %1$@ items?"
+          }
+        }
+      }
+    },
+    "Markierung bei %lld Artikeln entfernen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove sale mark from %1$lld items?"
+          }
+        }
+      }
+    },
+    "Markierung bei %lf Artikeln entfernen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove sale mark from %1$lf items?"
+          }
+        }
+      }
+    },
+    "Vorher legt Regal automatisch einen Sicherungspunkt an. Unter Einstellungen › Sicherungspunkte holst du die Markierungen zurück.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal automatically creates a restore point first. You can get the marks back under Settings › Restore points."
+          }
+        }
+      }
+    },
+    "Sicherungspunkte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore points"
+          }
+        }
+      }
+    },
+    "Neuester": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest"
+          }
+        }
+      }
+    },
+    "Verkaufsmarkierungen aus dem neuesten Sicherungspunkt wiederherstellen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore sale marks from the latest restore point"
+          }
+        }
+      }
+    },
+    "Nichts zu ergänzen: Alle Markierungen sind schon gesetzt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing to add: all marks are already set."
+          }
+        }
+      }
+    },
+    "Im Finder zeigen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in Finder"
+          }
+        }
+      }
+    },
+    "Vor Änderungen an mehreren Artikeln auf einmal (Markierungen entfernen, in den Papierkorb legen, löschen) speichert Regal automatisch den Bestand ohne Cover. Die letzten %@ bleiben erhalten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before changes to several items at once (removing marks, moving to the trash, deleting), Regal automatically saves your collection without covers. The last %1$@ are kept."
+          }
+        }
+      }
+    },
+    "Vor Änderungen an mehreren Artikeln auf einmal (Markierungen entfernen, in den Papierkorb legen, löschen) speichert Regal automatisch den Bestand ohne Cover. Die letzten %lld bleiben erhalten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before changes to several items at once (removing marks, moving to the trash, deleting), Regal automatically saves your collection without covers. The last %1$lld are kept."
+          }
+        }
+      }
+    },
+    "Vor Änderungen an mehreren Artikeln auf einmal (Markierungen entfernen, in den Papierkorb legen, löschen) speichert Regal automatisch den Bestand ohne Cover. Die letzten %lf bleiben erhalten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before changes to several items at once (removing marks, moving to the trash, deleting), Regal automatically saves your collection without covers. The last %1$lf are kept."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -140,6 +140,7 @@ struct RootView: View {
                             isPresented: Binding(get: { !deleteTargets.isEmpty }, set: { if !$0 { deleteTargets = [] } }),
                             titleVisibility: .visible) {
             Button(filter == .trash ? String(localized: "Endgültig löschen") : String(localized: "In den Papierkorb legen"), role: .destructive) {
+                if deleteTargets.count > 1 { SafetySnapshot.take(allItems, reason: filter == .trash ? "Loeschen" : "Papierkorb") }
                 for t in deleteTargets {
                     selection.remove(t.id)
                     Reminders.cancelBorrowed(t)

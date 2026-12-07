@@ -11,6 +11,7 @@ struct SettingsView: View {
     @State private var googleKey = ""
     @State private var googleCX = ""
     @State private var bggToken = ""
+    @State private var snapshotMessage: String?
     @State private var momoxUser = ""
     @State private var momoxPassword = ""
     @State private var rawgKey = ""
@@ -227,6 +228,24 @@ struct SettingsView: View {
             Text("Backup")
         } footer: {
             Text("Wähle zuerst einen Ordner, am besten in iCloud Drive. Schreibt eine JSON-Datei mit allen Artikeln, Covern und Verleihdaten in den gewählten Ordner (z. B. iCloud Drive) und behält die letzten \(AutoBackup.keep).")
+        }
+        Section {
+            let points = SafetySnapshot.list()
+            LabeledContent("Vorhanden", value: "\(points.count)")
+            if let newest = points.first {
+                LabeledContent("Neuester", value: newest.deletingPathExtension().lastPathComponent.replacingOccurrences(of: "Sicherungspunkt-", with: ""))
+                Button("Verkaufsmarkierungen aus dem neuesten Sicherungspunkt wiederherstellen") {
+                    let n = SafetySnapshot.restoreSaleMarks(from: newest, items: items)
+                    snapshotMessage = n == 0 ? String(localized: "Nichts zu ergänzen: Alle Markierungen sind schon gesetzt.")
+                        : String(localized: "\(n) Verkaufsmarkierungen wiederhergestellt.")
+                }
+            }
+            Button("Im Finder zeigen") { NSWorkspace.shared.activateFileViewerSelecting([SafetySnapshot.folder]) }
+            if let snapshotMessage { Text(snapshotMessage).font(.caption).foregroundStyle(.secondary) }
+        } header: {
+            Text("Sicherungspunkte")
+        } footer: {
+            Text("Vor Änderungen an mehreren Artikeln auf einmal (Markierungen entfernen, in den Papierkorb legen, löschen) speichert Regal automatisch den Bestand ohne Cover. Die letzten \(SafetySnapshot.keep) bleiben erhalten.")
         }
         Section {
             Toggle("iPhone als Scanner erlauben", isOn: $phoneScanner)

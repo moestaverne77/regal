@@ -100,6 +100,7 @@ targets:
           - SellListing.swift
           - SellLinks.swift
           - Backup.swift
+          - SafetySnapshot.swift
           - Publishing.swift
           - ExportTemplate.swift
       - path: Regal/Views

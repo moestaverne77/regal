@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Sammelbearbeitung für mehrere ausgewählte Artikel.
 struct IOSBulkSheet: View {
+    @Query private var allItems: [Item]
     let items: [Item]
     var onDone: () -> Void
     @Environment(\.modelContext) private var context
@@ -78,10 +79,12 @@ struct IOSBulkSheet: View {
                 Section("Status") {
                     Button(allWishlist ? String(localized: "In Besitz übernehmen") : String(localized: "Auf die Wunschliste setzen"), systemImage: "heart") {
                         let target = !allWishlist
+                        SafetySnapshot.take(allItems, reason: "Wunschliste")
                         items.forEach { $0.isWishlist = target }
                     }
                     Button(allForSale ? String(localized: "Nicht mehr zum Verkauf") : String(localized: "Als „zu verkaufen“ markieren"), systemImage: "tag") {
                         let target = !allForSale
+                        SafetySnapshot.take(allItems, reason: "Verkauf")
                         items.forEach { $0.forSale = target }
                     }
                 }

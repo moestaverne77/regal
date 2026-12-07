@@ -1,9 +1,12 @@
+import SwiftData
 import SwiftUI
 
 /// Sammelbearbeitung, wenn mehrere Artikel ausgewählt sind.
 struct BulkInspector: View {
     let items: [Item]
     var onDelete: () -> Void
+    @Query private var allItems: [Item]
+    @State private var confirmUnmark = false
     @State private var tag = ""
     @State private var location = ""
     @State private var series = ""
@@ -72,11 +75,14 @@ struct BulkInspector: View {
             Section("Status") {
                 Button(allWishlist ? String(localized: "In Besitz übernehmen") : String(localized: "Auf die Wunschliste setzen"), systemImage: "heart") {
                     let target = !allWishlist
+                    SafetySnapshot.take(allItems, reason: "Wunschliste")
                     items.forEach { $0.isWishlist = target }
                 }
                 Button(allForSale ? String(localized: "Nicht mehr zum Verkauf") : String(localized: "Als „zu verkaufen“ markieren"), systemImage: "tag") {
-                    let target = !allForSale
-                    items.forEach { $0.forSale = target }
+                    if allForSale { confirmUnmark = true } else {
+                        SafetySnapshot.take(allItems, reason: "Verkauf")
+                        items.forEach { $0.forSale = true }
+                    }
                 }
             }
 
@@ -108,6 +114,15 @@ struct BulkInspector: View {
             }
         }
         .formStyle(.grouped)
+        .confirmationDialog("Markierung bei \(items.count) Artikeln entfernen?", isPresented: $confirmUnmark, titleVisibility: .visible) {
+            Button("Nicht mehr zum Verkauf", role: .destructive) {
+                SafetySnapshot.take(allItems, reason: "Verkauf")
+                items.forEach { $0.forSale = false }
+            }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text("Vorher legt Regal automatisch einen Sicherungspunkt an. Unter Einstellungen › Sicherungspunkte holst du die Markierungen zurück.")
+        }
     }
 
     private func addTag() {
