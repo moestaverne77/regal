@@ -26,6 +26,9 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: de.moestaverne.Regal
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       configs:
+        # Debug mit iCloud-Entitlements, damit der Sync mit der iOS-App (Development-Umgebung) getestet werden kann
+        Debug:
+          CODE_SIGN_ENTITLEMENTS: Regal/Regal-AppStore.entitlements
         # Mac-App-Store-Build: ohne eigenen Updater und Spendenlinks, mit iCloud-Entitlements
         Release-AppStore:
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) APPSTORE"
