@@ -137,6 +137,9 @@ struct ListingSheet: View {
         .sheet(item: $web) { WebPreviewSheet(request: $0) }
         .onChange(of: flaws) { _, f in item.saleFlawsRaw = f.sorted().joined(separator: "|"); ListingMemory.remember(f) }
         .onChange(of: flawNote) { _, n in item.saleNote = n }
+        .onChange(of: draft.condition) { old, new in
+            draft.description = ListingBuilder.updateCondition(in: draft.description, from: old, to: new)
+        }
         .confirmationDialog("Bei eBay veröffentlichen?", isPresented: $confirmEbay) {
             Button("Jetzt bei eBay einstellen") { Task { await listOnEbay() } }
         } message: {

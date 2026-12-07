@@ -51,6 +51,13 @@ struct ListingDraft {
 }
 
 enum ListingBuilder {
+    /// Übernimmt einen geänderten Zustand in die Zeile „Zustand: …“ der Beschreibung (hat der Nutzer sie umgeschrieben, bleibt der Text unverändert).
+    static func updateCondition(in text: String, from old: Condition, to new: Condition) -> String {
+        let oldLine = String(localized: "Zustand: \(conditionText(old)).")
+        let newLine = String(localized: "Zustand: \(conditionText(new)).")
+        return text.replacingOccurrences(of: oldLine, with: newLine)
+    }
+
     static func conditionText(_ c: Condition) -> String {
         switch c {
         case .unknown: String(localized: "gebraucht")

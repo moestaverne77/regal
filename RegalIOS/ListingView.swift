@@ -119,6 +119,9 @@ struct IOSListingSheet: View {
                 }
             }
             .navigationTitle("Inserat vorbereiten")
+            .onChange(of: draft.condition) { old, new in
+                draft.description = ListingBuilder.updateCondition(in: draft.description, from: old, to: new)
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
