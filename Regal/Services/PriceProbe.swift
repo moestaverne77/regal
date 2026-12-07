@@ -37,7 +37,18 @@ enum PriceProbe {
 
     struct Result { let service: Service; let price: Double; let count: Int; let url: URL }
 
-    private static let script = "JSON.stringify({text: document.body ? document.body.innerText.slice(0, 20000) : ''})"
+    /// Liefert Seitentext, aktuelle Adresse und – falls es eine Trefferliste ist – den ersten Link auf eine Produktseite (…_12345).
+    private static let script = """
+    (function(){
+      var link = null;
+      var as = document.querySelectorAll('a[href]');
+      for (var i = 0; i < as.length; i++) {
+        var h = as[i].getAttribute('href') || '';
+        if (/\\/verkaufen\\/[^\\/?#]+\\/[^\\/?#]+_\\d+/.test(h)) { link = as[i].href; break; }
+      }
+      return JSON.stringify({text: document.body ? document.body.innerText.slice(0, 20000) : '', href: location.href, link: link});
+    })()
+    """
 
     /// nil = nichts gefunden (kein Angebot / kein Ankauf).
     @MainActor
@@ -58,6 +69,16 @@ enum PriceProbe {
                   let d = json.data(using: .utf8),
                   let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
                   let text = o["text"] as? String else { continue }
+            // rebuy: Die Suche führt zu einer Produktseite (/verkaufen/buecher/titel_12345); steht noch eine Trefferliste da, dorthin springen.
+            if service == .rebuy, let href = o["href"] as? String,
+               href.range(of: #"_\d+(?:[/?#]|$)"#, options: .regularExpression) == nil,
+               let link = o["link"] as? String, let next = URL(string: link) {
+                web.load(URLRequest(url: next, timeoutInterval: 20))
+                last = []; stable = 0
+                continue
+            }
+            // Auf der Trefferliste (noch kein Produkt) keine Beträge lesen.
+            if service == .rebuy, let href = o["href"] as? String, href.range(of: #"_\d+(?:[/?#]|$)"#, options: .regularExpression) == nil { continue }
             let prices = amounts(in: text, service: service)
             guard !prices.isEmpty else { continue }
             // Warten, bis sich die gefundenen Preise zweimal hintereinander nicht mehr ändern (Seite lädt nach).
@@ -65,8 +86,9 @@ enum PriceProbe {
             if stable >= 2 { break }
         }
         guard !last.isEmpty else { return nil }
+        let finalURL = web.url ?? url
         let price = service.isBuyback ? last[0] : (last.min() ?? last[0])
-        return Result(service: service, price: price, count: last.count, url: url)
+        return Result(service: service, price: price, count: last.count, url: finalURL)
     }
 
     /// Beträge aus dem Seitentext; Zeilen zu Versand, Porto oder Gratis-Grenzen zählen nicht.
