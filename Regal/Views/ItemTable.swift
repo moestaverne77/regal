@@ -9,29 +9,11 @@ struct ItemTable: View {
     var onFindCover: (Item) -> Void
     var onDelete: ([Item]) -> Void
 
-    /// Preisspalten der Ankaufs- und Verkaufsdienste, einzeln ein- und ausblendbar (gespeichert).
-    @AppStorage("tablePriceColumns") private var priceColumnsRaw = ""
     @State private var fetching = false
     @State private var fetchProgress = ""
     @State private var fetchTask: Task<Void, Never>?
-
-    struct PriceColumn: Identifiable, Hashable {
-        let id: String            // Name des Dienstes bzw. "best"
-        var label: String { id == "best" ? String(localized: "Bester Ankauf") : id }
-        func price(_ item: Item) -> Double? {
-            id == "best" ? item.bestBuyback?.price : item.priceOffers.first { $0.name == id }?.price
-        }
-        static let all: [PriceColumn] = ["best", "momox", "rebuy", "medimops", "Booklooker", "ZVAB"].map { PriceColumn(id: $0) }
-    }
-    private var visiblePriceColumns: [PriceColumn] {
-        let chosen = Set(priceColumnsRaw.split(separator: ",").map(String.init))
-        return PriceColumn.all.filter { chosen.contains($0.id) }
-    }
-    private func setPriceColumn(_ col: PriceColumn, _ on: Bool) {
-        var chosen = Set(priceColumnsRaw.split(separator: ",").map(String.init))
-        if on { chosen.insert(col.id) } else { chosen.remove(col.id) }
-        priceColumnsRaw = chosen.sorted().joined(separator: ",")
-    }
+    /// Sichtbarkeit und Reihenfolge der Spalten (gespeichert).
+    @AppStorage("tableColumnCustomization") private var customization = TableColumnCustomization<Item>()
 
     @State private var sortOrder: [KeyPathComparator<Item>] = []
     @State private var filters: [Column: String] = [:]
@@ -43,19 +25,49 @@ struct ItemTable: View {
     enum Column: String, CaseIterable, Identifiable {
         case title = "Titel", kind = "Typ", creator = "Autor / Interpret", genre = "Genre"
         case year = "Jahr", value = "Wert", status = "Status"
+        case best = "Bester Ankauf", momox = "momox", rebuy = "rebuy", medimops = "medimops", booklooker = "Booklooker", zvab = "ZVAB"
         var id: String { rawValue }
         var label: String { String(localized: String.LocalizationValue(rawValue)) }
+        /// Preisspalten der Ankaufs- und Marktdienste sind anfangs ausgeblendet.
+        var hiddenByDefault: Bool { isDealer }
+        var isDealer: Bool { [.best, .momox, .rebuy, .medimops, .booklooker, .zvab].contains(self) }
+        /// Zahlenspalten werden mit Vergleichen gefiltert (>2, <9, 2-9 …).
+        var isNumeric: Bool { self == .year || self == .value || isDealer }
+        func number(_ item: Item) -> Double? {
+            switch self {
+            case .year: item.year.map(Double.init)
+            case .value: item.valueMedian
+            case .best: item.bestBuyback?.price
+            case .momox, .rebuy, .medimops, .booklooker, .zvab: item.priceOffers.first { $0.name == rawValue }?.price
+            default: nil
+            }
+        }
         func text(_ item: Item) -> String {
             switch self {
             case .title: item.title
             case .kind: item.kind.singular
             case .creator: item.creator
             case .genre: item.genre
-            case .year: item.year.map(String.init) ?? ""
-            case .value: item.valueMedian?.formatted(.currency(code: "EUR")) ?? ""
             case .status: item.activeLoan?.contactName ?? ""
+            case .year: item.year.map(String.init) ?? ""
+            default: number(item)?.formatted(.currency(code: "EUR")) ?? ""
             }
         }
+    }
+
+    private func isVisible(_ col: Column) -> Bool {
+        switch customization[visibility: col.id] {
+        case .visible: true
+        case .hidden: false
+        default: !col.hiddenByDefault
+        }
+    }
+    private var visibleColumns: [Column] { Column.allCases.filter(isVisible) }
+    /// Sichtbare Spalten in der Reihenfolge, in der sie wirklich stehen (auch nach Verschieben per Ziehen).
+    private var orderedVisible: [Column] {
+        let cols = visibleColumns
+        guard cols.allSatisfy({ columnFrames[$0] != nil }) else { return cols }
+        return cols.sorted { columnFrames[$0]!.minX < columnFrames[$1]!.minX }
     }
 
     /// Alle Spaltenfilter müssen zutreffen (UND); innerhalb einer Spalte genügt ein Treffer im Text.
@@ -65,7 +77,8 @@ struct ItemTable: View {
         if !active.isEmpty {
             list = list.filter { item in
                 active.allSatisfy { col, q in
-                    col.text(item).localizedStandardContains(q.trimmingCharacters(in: .whitespaces))
+                    col.isNumeric ? NumberFilter(q).matches(col.number(item))
+                                  : col.text(item).localizedStandardContains(q.trimmingCharacters(in: .whitespaces))
                 }
             }
         }
@@ -94,10 +107,12 @@ struct ItemTable: View {
             }
             Spacer()
             Menu {
-                ForEach(PriceColumn.all) { col in
-                    Toggle(col.label, isOn: Binding(get: { visiblePriceColumns.contains(col) }, set: { setPriceColumn(col, $0) }))
+                ForEach(Column.allCases) { col in
+                    Toggle(col.label, isOn: Binding(get: { isVisible(col) }, set: { customization[visibility: col.id] = $0 ? .visible : .hidden }))
                 }
-            } label: { Label("Preisspalten", systemImage: "tablecells.badge.ellipsis") }
+                Divider()
+                Button("Spalten zurücksetzen") { customization = TableColumnCustomization<Item>() }
+            } label: { Label("Spalten", systemImage: "tablecells.badge.ellipsis") }
                 .fixedSize()
             Menu {
                 Button("Preise der Auswahl abrufen") { fetch(selectedItems) }.disabled(selectedItems.isEmpty)
@@ -126,18 +141,19 @@ struct ItemTable: View {
     // MARK: Spaltensuche
 
     private var filterRow: some View {
-        let measured = Column.allCases.allSatisfy { columnFrames[$0] != nil }
+        let cols = orderedVisible
+        let measured = cols.allSatisfy { columnFrames[$0] != nil }
         return Group {
             if measured {
                 ZStack(alignment: .topLeading) {
-                    ForEach(Column.allCases) { col in
+                    ForEach(cols) { col in
                         let f = fieldFrame(col)
                         filterField(col).frame(width: f.width).offset(x: f.minX)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .topLeading)
             } else {
-                HStack(spacing: 0) { ForEach(Column.allCases) { filterField($0) } }
+                HStack(spacing: 0) { ForEach(cols) { filterField($0) } }
             }
         }
         .padding(.vertical, 6)
@@ -152,7 +168,7 @@ struct ItemTable: View {
 
     /// Von der linken Kante dieser Spalte bis zur linken Kante der nächsten (die Zellen haben links/rechts Innenabstand).
     private func fieldFrame(_ col: Column) -> (minX: CGFloat, width: CGFloat) {
-        let all = Column.allCases
+        let all = orderedVisible
         guard let f = columnFrames[col], let i = all.firstIndex(of: col) else { return (0, 80) }
         let inset: CGFloat = 6
         let x = f.minX - filterOriginX - inset
@@ -189,38 +205,58 @@ struct ItemTable: View {
             }
     }
 
+    /// Preisspalte eines Dienstes: sortierbar, filterbar, anfangs ausgeblendet.
+    private func dealerColumn(_ col: Column, _ key: KeyPath<Item, Double>) -> some TableColumnContent<Item, KeyPathComparator<Item>> {
+        TableColumn(col.label, value: key) { item in
+            measured(col, Text(col.number(item)?.formatted(.currency(code: "EUR")) ?? "–").monospacedDigit()
+                .foregroundStyle(col == .best ? Color.green : Color.secondary))
+        }
+        .width(min: 60, ideal: 80, max: 140)
+        .customizationID(col.id)
+        .defaultVisibility(.hidden)
+    }
+
     private var table: some View {
-        Table(of: Item.self, selection: $selection, sortOrder: $sortOrder) {
-            TableColumn("Titel", value: \.title) { item in
-                measured(.title, HStack(spacing: 8) {
-                    CoverView(item: item).frame(height: 28)
-                    Text(item.title).lineLimit(1)
-                })
-            }
-            TableColumn("Typ", value: \.kindLabel) { measured(.kind, Text($0.kind.singular)) }
-                .width(min: 50, ideal: 70, max: 200)
-            TableColumn("Autor / Interpret", value: \.creator) { measured(.creator, Text($0.creator).foregroundStyle(.secondary)) }
-            TableColumn("Genre", value: \.genre) { measured(.genre, Text($0.genre).foregroundStyle(.secondary)) }
-            TableColumn("Jahr", value: \.sortYear) { item in
-                measured(.year, Text(item.year.map(String.init) ?? "–").foregroundStyle(.secondary))
-            }.width(min: 40, ideal: 60, max: 200)
-            TableColumn("Wert", value: \.sortValue) { item in
-                measured(.value, Text(item.valueMedian?.formatted(.currency(code: "EUR")) ?? "–").monospacedDigit())
-            }.width(min: 50, ideal: 90, max: 250)
-            TableColumn("Status", value: \.statusLabel) { item in
-                measured(.status, Group {
-                    if let loan = item.activeLoan {
-                        Text(loan.isOverdue ? String(localized: "überfällig · \(loan.contactName)") : loan.contactName)
-                            .foregroundStyle(loan.isOverdue ? .red : .orange)
-                    } else { Text("") }
-                })
-            }
-            TableColumnForEach(visiblePriceColumns) { col in
-                TableColumn(col.label) { item in
-                    Text(col.price(item)?.formatted(.currency(code: "EUR")) ?? "–").monospacedDigit()
-                        .foregroundStyle(col.id == "best" ? Color.green : Color.secondary)
+        Table(of: Item.self, selection: $selection, sortOrder: $sortOrder, columnCustomization: $customization) {
+            Group {
+                TableColumn("Titel", value: \.title) { item in
+                    measured(.title, HStack(spacing: 8) {
+                        CoverView(item: item).frame(height: 28)
+                        Text(item.title).lineLimit(1)
+                    })
                 }
-                .width(min: 60, ideal: 80, max: 140)
+                .customizationID(Column.title.id)
+                TableColumn("Typ", value: \.kindLabel) { measured(.kind, Text($0.kind.singular)) }
+                    .width(min: 50, ideal: 70, max: 200).customizationID(Column.kind.id)
+                TableColumn("Autor / Interpret", value: \.creator) { measured(.creator, Text($0.creator).foregroundStyle(.secondary)) }
+                    .customizationID(Column.creator.id)
+                TableColumn("Genre", value: \.genre) { measured(.genre, Text($0.genre).foregroundStyle(.secondary)) }
+                    .customizationID(Column.genre.id)
+                TableColumn("Jahr", value: \.sortYear) { item in
+                    measured(.year, Text(item.year.map(String.init) ?? "–").foregroundStyle(.secondary))
+                }
+                .width(min: 40, ideal: 60, max: 200).customizationID(Column.year.id)
+                TableColumn("Wert", value: \.sortValue) { item in
+                    measured(.value, Text(item.valueMedian?.formatted(.currency(code: "EUR")) ?? "–").monospacedDigit())
+                }
+                .width(min: 50, ideal: 90, max: 250).customizationID(Column.value.id)
+                TableColumn("Status", value: \.statusLabel) { item in
+                    measured(.status, Group {
+                        if let loan = item.activeLoan {
+                            Text(loan.isOverdue ? String(localized: "überfällig · \(loan.contactName)") : loan.contactName)
+                                .foregroundStyle(loan.isOverdue ? .red : .orange)
+                        } else { Text("") }
+                    })
+                }
+                .customizationID(Column.status.id)
+            }
+            Group {
+                dealerColumn(.best, \.sortBest)
+                dealerColumn(.momox, \.sortMomox)
+                dealerColumn(.rebuy, \.sortRebuy)
+                dealerColumn(.medimops, \.sortMedimops)
+                dealerColumn(.booklooker, \.sortBooklooker)
+                dealerColumn(.zvab, \.sortZvab)
             }
         } rows: {
             ForEach(shown) { item in
@@ -243,5 +279,58 @@ extension Item {
     var kindLabel: String { kind.singular }
     var sortYear: Int { year ?? 0 }
     var sortValue: Double { valueMedian ?? -1 }
+    private func offer(_ name: String) -> Double { priceOffers.first { $0.name == name }?.price ?? -1 }
+    var sortBest: Double { bestBuyback?.price ?? -1 }
+    var sortMomox: Double { offer("momox") }
+    var sortRebuy: Double { offer("rebuy") }
+    var sortMedimops: Double { offer("medimops") }
+    var sortBooklooker: Double { offer("Booklooker") }
+    var sortZvab: Double { offer("ZVAB") }
     var statusLabel: String { activeLoan.map { ($0.isOverdue ? "0 " : "1 ") + $0.contactName } ?? "" }
+}
+
+/// Filter für Zahlenspalten. Mehrere Bedingungen, durch Leerzeichen getrennt, müssen alle zutreffen:
+/// `>2` größer als, `>=2` mindestens, `<9` kleiner als, `<=9` höchstens, `=5` genau, `2-9` oder `2..9` von–bis,
+/// `leer` oder `-` ohne Wert, `*` mit irgendeinem Wert. Eine Zahl allein bedeutet genau diesen Wert.
+struct NumberFilter {
+    private enum Rule { case gt(Double), ge(Double), lt(Double), le(Double), eq(Double), range(Double, Double), empty, any }
+    private var rules: [Rule] = []
+
+    init(_ text: String) {
+        func num(_ s: String) -> Double? { Double(s.replacingOccurrences(of: ",", with: ".").replacingOccurrences(of: "€", with: "")) }
+        for raw in text.split(whereSeparator: { $0 == " " || $0 == ";" }).map(String.init) {
+            let t = raw.trimmingCharacters(in: .whitespaces)
+            if t.isEmpty { continue }
+            if t == "-" || t == "–" || t.lowercased() == "leer" { rules.append(.empty); continue }
+            if t == "*" || t.lowercased() == "mit" { rules.append(.any); continue }
+            if t.hasPrefix(">="), let v = num(String(t.dropFirst(2))) { rules.append(.ge(v)) }
+            else if t.hasPrefix("<="), let v = num(String(t.dropFirst(2))) { rules.append(.le(v)) }
+            else if t.hasPrefix(">"), let v = num(String(t.dropFirst())) { rules.append(.gt(v)) }
+            else if t.hasPrefix("<"), let v = num(String(t.dropFirst())) { rules.append(.lt(v)) }
+            else if t.hasPrefix("="), let v = num(String(t.dropFirst())) { rules.append(.eq(v)) }
+            else if let r = t.range(of: "..") ?? t.range(of: "-", range: t.index(after: t.startIndex)..<t.endIndex),
+                    let a = num(String(t[..<r.lowerBound])), let b = num(String(t[r.upperBound...])) { rules.append(.range(min(a, b), max(a, b))) }
+            else if let v = num(t) { rules.append(.eq(v)) }
+        }
+    }
+
+    func matches(_ value: Double?) -> Bool {
+        rules.allSatisfy { rule in
+            switch rule {
+            case .empty: return value == nil
+            case .any: return value != nil
+            default: break
+            }
+            guard let v = value else { return false }
+            switch rule {
+            case .gt(let x): return v > x
+            case .ge(let x): return v >= x
+            case .lt(let x): return v < x
+            case .le(let x): return v <= x
+            case .eq(let x): return abs(v - x) < 0.005
+            case .range(let a, let b): return v >= a - 0.0001 && v <= b + 0.0001
+            default: return true
+            }
+        }
+    }
 }

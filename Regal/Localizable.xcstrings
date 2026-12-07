@@ -17368,6 +17368,26 @@
           }
         }
       }
+    },
+    "Spalten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Columns"
+          }
+        }
+      }
+    },
+    "Spalten zurücksetzen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset columns"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -145,3 +145,4 @@ EXTRA.update({
  "Fehlende oder alte Preise aller angezeigten Artikel abrufen": "Fetch missing or old prices for all shown items",
  "Preise aller angezeigten Artikel neu abrufen": "Refetch prices for all shown items",
 })
+EXTRA.update({"Spalten": "Columns", "Spalten zurücksetzen": "Reset columns"})
