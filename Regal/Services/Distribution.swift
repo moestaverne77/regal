@@ -7,6 +7,9 @@ enum Distribution {
     static let isAppStore: Bool = {
         #if APPSTORE
         true
+        #elseif DEBUG
+        // Zum Testen des Store-Verhaltens (Trinkgeld, kein Updater): Schema „Regal-AppStore“ starten.
+        UserDefaults.standard.bool(forKey: "forceAppStore")
         #else
         false
         #endif

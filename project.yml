@@ -161,6 +161,8 @@ schemes:
         Regal: all
     run:
       config: Debug
+      commandLineArguments:
+        "-forceAppStore YES": true
       storeKitConfiguration: Regal/Regal.storekit
     archive:
       config: Release-AppStore
