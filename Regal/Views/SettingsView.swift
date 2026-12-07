@@ -11,6 +11,8 @@ struct SettingsView: View {
     @State private var googleKey = ""
     @State private var googleCX = ""
     @State private var bggToken = ""
+    @State private var momoxUser = ""
+    @State private var momoxPassword = ""
     @State private var rawgKey = ""
     @State private var twitchID = ""
     @State private var twitchSecret = ""
@@ -153,6 +155,14 @@ struct SettingsView: View {
             Text("Kostenlos: Twitch-Entwicklerkonto auf dev.twitch.tv, dort eine Anwendung registrieren. Liefert Box-Cover für PlayStation, Xbox, Nintendo und PC.")
         }
         Section {
+            TextField("E-Mail-Adresse", text: $momoxUser).textContentType(.username)
+            SecureField("Passwort", text: $momoxPassword)
+        } header: {
+            Text("momox (Ankauf)")
+        } footer: {
+            Text("Dein momox-Konto. Die Daten liegen im Schlüsselbund deines Macs und gehen nur an momox.de. Regal speichert sie vorerst nur, für den Abruf von Ankaufspreisen.")
+        }
+        Section {
             SecureField("BoardGameGeek-Token", text: $bggToken)
             signupLink("Anwendung bei BoardGameGeek registrieren", "https://boardgamegeek.com/applications")
         } header: {
@@ -263,6 +273,8 @@ struct SettingsView: View {
             googleKey = Keychain.get("googleCSEKey") ?? ""
             googleCX = Keychain.get("googleCSEID") ?? ""
             bggToken = Keychain.get("bggToken") ?? ""
+            momoxUser = Keychain.get("momoxUser") ?? ""
+            momoxPassword = Keychain.get("momoxPassword") ?? ""
             rawgKey = Keychain.get("rawgKey") ?? ""
             twitchID = Keychain.get("twitchClientID") ?? ""
             twitchSecret = Keychain.get("twitchClientSecret") ?? ""
@@ -284,6 +296,8 @@ struct SettingsView: View {
         .onChange(of: googleKey) { _, v in Keychain.set(v, for: "googleCSEKey") }
         .onChange(of: googleCX) { _, v in Keychain.set(v, for: "googleCSEID") }
         .onChange(of: bggToken) { _, v in Keychain.set(v, for: "bggToken") }
+        .onChange(of: momoxUser) { _, v in Keychain.set(v, for: "momoxUser") }
+        .onChange(of: momoxPassword) { _, v in Keychain.set(v, for: "momoxPassword") }
         .onChange(of: rawgKey) { _, v in Keychain.set(v, for: "rawgKey") }
         .onChange(of: twitchID) { _, v in Keychain.set(v, for: "twitchClientID") }
         .onChange(of: twitchSecret) { _, v in Keychain.set(v, for: "twitchClientSecret") }

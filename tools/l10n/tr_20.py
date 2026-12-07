@@ -99,3 +99,5 @@ EXTRA.update({"Als verkauft eintragen": "Mark as sold"})
 EXTRA.update({"Markierte als Paket bei eBay verkaufen ({}) …": "Sell marked items as a bundle on eBay ({}) …"})
 EXTRA.update({"{} Verkaufsmarkierungen wiederhergestellt.": "{} sale marks restored."})
 EXTRA.update({"Im Paket mit {} weiteren": "In a bundle with {} more", "eBay-Paket": "eBay bundle", "Paketpreis": "Bundle price"})
+EXTRA.update({"momox (Ankauf)": "momox (buyback)",
+ "Dein momox-Konto. Die Daten liegen im Schlüsselbund deines Macs und gehen nur an momox.de. Regal speichert sie vorerst nur, für den Abruf von Ankaufspreisen.": "Your momox account. The data is kept in your Mac's keychain and is sent only to momox.de. For now Regal only stores it, for retrieving buyback prices."})

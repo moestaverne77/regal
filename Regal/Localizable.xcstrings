@@ -16358,6 +16358,26 @@
           }
         }
       }
+    },
+    "momox (Ankauf)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "momox (buyback)"
+          }
+        }
+      }
+    },
+    "Dein momox-Konto. Die Daten liegen im Schlüsselbund deines Macs und gehen nur an momox.de. Regal speichert sie vorerst nur, für den Abruf von Ankaufspreisen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your momox account. The data is kept in your Mac's keychain and is sent only to momox.de. For now Regal only stores it, for retrieving buyback prices."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
