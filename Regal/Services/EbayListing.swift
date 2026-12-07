@@ -168,8 +168,11 @@ actor EbayListing {
         let (data, _) = try await URLSession.shared.data(for: req)
         let xml = String(decoding: data, as: UTF8.self)
         func tag(_ name: String) -> String? {
-            guard let a = xml.range(of: "<\(name)>"), let b = xml.range(of: "</\(name)>", range: a.upperBound..<xml.endIndex) else { return nil }
-            return String(xml[a.upperBound..<b.lowerBound])
+            // Der Anfangs-Tag kann Attribute tragen (z. B. <CurrentPrice currencyID="EUR">).
+            guard let start = xml.range(of: "<\(name)>") ?? xml.range(of: "<\(name) "),
+                  let close = xml.range(of: ">", range: start.lowerBound..<xml.endIndex),
+                  let end = xml.range(of: "</\(name)>", range: close.upperBound..<xml.endIndex) else { return nil }
+            return String(xml[close.upperBound..<end.lowerBound])
         }
         if tag("Ack")?.hasPrefix("Failure") == true {
             throw ListingFailure(String(localized: "eBay: ") + (tag("LongMessage") ?? tag("ShortMessage") ?? String(localized: "Statistik nicht abrufbar.")))

@@ -65,3 +65,6 @@ EXTRA.update({
     "Sprache": "Language", "Deutsch": "German", "Englisch": "English", "Französisch": "French", "Spanisch": "Spanish",
     "Italienisch": "Italian", "Niederländisch": "Dutch", "Mehrsprachig": "Multilingual",
 })
+EXTRA.update({
+    "Preis": "Price", "Sortieren": "Sort", "Reihenfolge": "Order", "Aufsteigend": "Ascending", "Absteigend": "Descending",
+})

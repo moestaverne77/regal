@@ -3,12 +3,51 @@ import SwiftUI
 /// Übersicht der bei eBay eingestellten Artikel mit Aufrufen und Beobachtern.
 struct EbayOnlineView: View {
     let items: [Item]
+    var search = ""
+
+    enum Order: String, CaseIterable, Identifiable {
+        case title, price, views, watchers, added
+        var id: String { rawValue }
+        var label: String {
+            switch self {
+            case .title: String(localized: "Titel")
+            case .price: String(localized: "Preis")
+            case .views: String(localized: "Aufrufe")
+            case .watchers: String(localized: "Beobachter")
+            case .added: String(localized: "Zuletzt hinzugefügt")
+            }
+        }
+    }
+    @AppStorage("ebayOnlineOrder") private var order = Order.title
+    @AppStorage("ebayOnlineDescending") private var descending = false
     @State private var stats: [String: EbayListing.Stats] = [:]
     @State private var errors: [String: String] = [:]
     @State private var loading = false
     @State private var lastLoad: Date?
 
-    private var sorted: [Item] { items.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending } }
+    private var sorted: [Item] {
+        let q = search.trimmingCharacters(in: .whitespaces)
+        let base = q.isEmpty ? items : items.filter { $0.matches(q) }
+        func number(_ i: Item) -> Double {
+            let s = stats[i.ebayListingID ?? ""]
+            switch order {
+            case .price: return s?.price ?? -1
+            case .views: return Double(s?.views ?? -1)
+            case .watchers: return Double(s?.watchers ?? -1)
+            case .added: return i.addedAt.timeIntervalSince1970
+            case .title: return 0
+            }
+        }
+        return base.sorted { a, b in
+            if order == .title {
+                let r = a.title.localizedStandardCompare(b.title) == .orderedAscending
+                return descending ? !r : r
+            }
+            let x = number(a), y = number(b)
+            if x == y { return a.title.localizedStandardCompare(b.title) == .orderedAscending }
+            return descending ? x > y : x < y
+        }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -16,6 +55,15 @@ struct EbayOnlineView: View {
                 if loading { ProgressView().controlSize(.small) }
                 Text(summary).font(.callout).foregroundStyle(.secondary)
                 Spacer()
+                Menu {
+                    Picker("Sortierung", selection: $order) { ForEach(Order.allCases) { Text($0.label).tag($0) } }
+                    Divider()
+                    Picker("Reihenfolge", selection: $descending) {
+                        Text("Aufsteigend").tag(false)
+                        Text("Absteigend").tag(true)
+                    }
+                } label: { Label("Sortieren", systemImage: "arrow.up.arrow.down") }
+                    .fixedSize()
                 Button("Aktualisieren", systemImage: "arrow.clockwise") { Task { await load() } }
                     .disabled(loading || !EbayListing.isConnected)
             }
@@ -28,7 +76,8 @@ struct EbayOnlineView: View {
                 ContentUnavailableView("Noch nichts bei eBay eingestellt", systemImage: "cart",
                                        description: Text("Artikel, die du über „Bei eBay einstellen“ veröffentlichst, erscheinen hier."))
             } else {
-                List(sorted) { item in row(item) }.listStyle(.inset)
+                if sorted.isEmpty { ContentUnavailableView.search(text: search) }
+                else { List(sorted) { item in row(item) }.listStyle(.inset) }
             }
         }
         .task { if lastLoad == nil { await load() } }
@@ -58,6 +107,13 @@ struct EbayOnlineView: View {
                 }
             }
             Spacer()
+            if let p = s?.price {
+                VStack(spacing: 1) {
+                    Text(p.formatted(.currency(code: "EUR"))).font(.title3.monospacedDigit())
+                    Text("Preis").font(.caption2).foregroundStyle(.secondary)
+                }
+                .frame(minWidth: 80)
+            }
             if let s, s.isActive || s.views != nil || s.watchers != nil {
                 metric("eye", s.views, String(localized: "Aufrufe"))
                 metric("heart", s.watchers, String(localized: "Beobachter"))
@@ -86,7 +142,6 @@ struct EbayOnlineView: View {
         case "Completed", "Ended": parts.append(s.sold > 0 ? String(localized: "Verkauft") : String(localized: "Beendet"))
         default: parts.append(s.status)
         }
-        if let p = s.price { parts.append(p.formatted(.currency(code: "EUR"))) }
         return parts.joined(separator: " · ")
     }
 

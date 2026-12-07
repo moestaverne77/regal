@@ -222,7 +222,7 @@ struct RootView: View {
         } else if filter == .recommendations {
             RecommendationsView(items: items)
         } else if filter == .ebayOnline {
-            EbayOnlineView(items: items.filter { $0.ebayListingID != nil })
+            EbayOnlineView(items: items.filter { $0.ebayListingID != nil }, search: query)
         } else if filter == .sell {
             SellView(items: items.filter(\.isOwned))
         } else if filter == .trash {
