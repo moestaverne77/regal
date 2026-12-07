@@ -158,7 +158,7 @@ struct ListingSheet: View {
             if let url = URL(string: u) { t.append(Target(name: n, symbol: s, hint: h, url: url, copyBarcode: barcode)) }
         }
         add(String(localized: "Kleinanzeigen"), "megaphone", String(localized: "Anzeige aufgeben"), "https://www.kleinanzeigen.de/p-anzeige-aufgeben.html")
-        add("eBay", "cart", String(localized: "Verkaufen"), "https://www.\(EbayListing.siteDomain)/sl/sell")
+        add("eBay", "cart", String(localized: "Verkaufen"), "https://www.\(EbayListing.siteDomain)/sl/prelist/suggest")
         if let id = item.discogsID { add("Discogs", "opticaldisc", String(localized: "Eintrag erstellen"), "https://www.discogs.com/sell/post/\(id)") }
         if item.kind == .book { add("Booklooker", "books.vertical", String(localized: "Anmelden und einstellen"), "https://www.booklooker.de/") }
         if [.book, .cd, .lp, .dvd, .bluray, .game].contains(item.kind) {
