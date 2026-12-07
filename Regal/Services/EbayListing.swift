@@ -142,6 +142,43 @@ actor EbayListing {
 
     struct Published { let listingID: String; let url: URL }
 
+    // MARK: Statistik (Trading API: GetItem)
+
+    struct Stats {
+        var status: String          // Active, Completed, Ended …
+        var views: Int?
+        var watchers: Int?
+        var sold: Int
+        var price: Double?
+        var isActive: Bool { status == "Active" }
+    }
+
+    /// Aufrufe und Beobachter eines Angebots. Die Aufrufzahl liefert eBay nur, wenn der Seitenzähler dafür verfügbar ist.
+    func stats(listingID: String) async throws -> Stats {
+        let token = try await userToken()
+        var req = URLRequest(url: URL(string: "https://api.ebay.com/ws/api.dll")!, timeoutInterval: 30)
+        req.httpMethod = "POST"
+        let site = ["EBAY_DE": "77", "EBAY_AT": "16", "EBAY_CH": "193", "EBAY_GB": "3", "EBAY_US": "0",
+                    "EBAY_FR": "71", "EBAY_IT": "101", "EBAY_ES": "186"][Self.marketplace] ?? "77"
+        for (k, v) in ["X-EBAY-API-SITEID": site, "X-EBAY-API-COMPATIBILITY-LEVEL": "1193", "X-EBAY-API-CALL-NAME": "GetItem",
+                       "X-EBAY-API-IAF-TOKEN": token, "Content-Type": "text/xml"] { req.setValue(v, forHTTPHeaderField: k) }
+        req.httpBody = Data("""
+        <?xml version="1.0" encoding="utf-8"?><GetItemRequest xmlns="urn:ebay:apis:eBLBaseComponents"><ItemID>\(listingID)</ItemID><DetailLevel>ReturnAll</DetailLevel><IncludeWatchCount>true</IncludeWatchCount></GetItemRequest>
+        """.utf8)
+        let (data, _) = try await URLSession.shared.data(for: req)
+        let xml = String(decoding: data, as: UTF8.self)
+        func tag(_ name: String) -> String? {
+            guard let a = xml.range(of: "<\(name)>"), let b = xml.range(of: "</\(name)>", range: a.upperBound..<xml.endIndex) else { return nil }
+            return String(xml[a.upperBound..<b.lowerBound])
+        }
+        if tag("Ack")?.hasPrefix("Failure") == true {
+            throw ListingFailure(String(localized: "eBay: ") + (tag("LongMessage") ?? tag("ShortMessage") ?? String(localized: "Statistik nicht abrufbar.")))
+        }
+        let price = tag("CurrentPrice").flatMap { Double($0) }
+        return Stats(status: tag("ListingStatus") ?? "", views: tag("HitCount").flatMap { Int($0) },
+                     watchers: tag("WatchCount").flatMap { Int($0) }, sold: tag("QuantitySold").flatMap { Int($0) } ?? 0, price: price)
+    }
+
     private var step = ""
 
     func publish(item: Item, draft: ListingDraft, imageData: Data?, postalCode: String,

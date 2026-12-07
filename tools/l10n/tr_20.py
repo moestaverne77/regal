@@ -37,3 +37,20 @@ EXTRA.update({
     "Aktiviere bei eBay unter Verkäufercenter › Konto › Geschäftsrichtlinien die Verkaufsrichtlinien und lege je eine Versand-, Zahlungs- und Rückgaberichtlinie an. Die Freischaltung kann bis zu einem Tag dauern.": "On eBay, enable business policies under Seller Hub › Account › Business policies and create one shipping, payment and return policy. Activation can take up to a day.",
 })
 EXTRA.update({"Schritt: {}": "Step: {}"})
+EXTRA.update({
+    "Bei eBay online": "Online on eBay",
+    "Aktualisieren": "Refresh",
+    "Nicht mit eBay verbunden": "Not connected to eBay",
+    "Verbinde Regal im Verkaufs-Assistenten mit eBay, dann erscheinen hier Aufrufe und Beobachter.": "Connect Regal to eBay in the selling assistant and views and watchers will appear here.",
+    "Noch nichts bei eBay eingestellt": "Nothing listed on eBay yet",
+    "Artikel, die du über „Bei eBay einstellen“ veröffentlichst, erscheinen hier.": "Items you publish via “List on eBay” appear here.",
+    "{} Angebote": "{} listings",
+    "{} online · {} Aufrufe · {} Beobachter": "{} online · {} views · {} watchers",
+    "Aufrufe": "Views",
+    "Beobachter": "Watchers",
+    "Wird geladen …": "Loading…",
+    "Online": "Online",
+    "Beendet": "Ended",
+    "eBay: ": "eBay: ",
+    "Statistik nicht abrufbar.": "Statistics unavailable.",
+})

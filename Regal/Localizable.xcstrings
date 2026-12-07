@@ -15418,6 +15418,216 @@
           }
         }
       }
+    },
+    "Bei eBay online": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online on eBay"
+          }
+        }
+      }
+    },
+    "Aktualisieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh"
+          }
+        }
+      }
+    },
+    "Nicht mit eBay verbunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not connected to eBay"
+          }
+        }
+      }
+    },
+    "Verbinde Regal im Verkaufs-Assistenten mit eBay, dann erscheinen hier Aufrufe und Beobachter.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect Regal to eBay in the selling assistant and views and watchers will appear here."
+          }
+        }
+      }
+    },
+    "Noch nichts bei eBay eingestellt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing listed on eBay yet"
+          }
+        }
+      }
+    },
+    "Artikel, die du über „Bei eBay einstellen“ veröffentlichst, erscheinen hier.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Items you publish via “List on eBay” appear here."
+          }
+        }
+      }
+    },
+    "%@ online · %@ Aufrufe · %@ Beobachter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ online · %2$@ views · %3$@ watchers"
+          }
+        }
+      }
+    },
+    "%@ online · %@ Aufrufe · %lld Beobachter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ online · %2$@ views · %3$lld watchers"
+          }
+        }
+      }
+    },
+    "%@ online · %lld Aufrufe · %@ Beobachter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ online · %2$lld views · %3$@ watchers"
+          }
+        }
+      }
+    },
+    "%@ online · %lld Aufrufe · %lld Beobachter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ online · %2$lld views · %3$lld watchers"
+          }
+        }
+      }
+    },
+    "%lld online · %@ Aufrufe · %@ Beobachter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld online · %2$@ views · %3$@ watchers"
+          }
+        }
+      }
+    },
+    "%lld online · %@ Aufrufe · %lld Beobachter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld online · %2$@ views · %3$lld watchers"
+          }
+        }
+      }
+    },
+    "%lld online · %lld Aufrufe · %@ Beobachter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld online · %2$lld views · %3$@ watchers"
+          }
+        }
+      }
+    },
+    "%lld online · %lld Aufrufe · %lld Beobachter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld online · %2$lld views · %3$lld watchers"
+          }
+        }
+      }
+    },
+    "Aufrufe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Views"
+          }
+        }
+      }
+    },
+    "Beobachter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watchers"
+          }
+        }
+      }
+    },
+    "Wird geladen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading…"
+          }
+        }
+      }
+    },
+    "Online": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online"
+          }
+        }
+      }
+    },
+    "Beendet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ended"
+          }
+        }
+      }
+    },
+    "eBay: ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eBay: "
+          }
+        }
+      }
+    },
+    "Statistik nicht abrufbar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistics unavailable."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
