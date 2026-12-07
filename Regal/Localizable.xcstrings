@@ -4361,6 +4361,26 @@
         }
       }
     },
+    "Dieser Build hat keine iCloud-Berechtigung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This build has no iCloud entitlement"
+          }
+        }
+      }
+    },
+    "Dieser Build ist nicht für iCloud signiert. Starte Regal aus Xcode mit dem Schema „Regal“ (Debug) oder verwende die App-Store-Version.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This build is not signed for iCloud. Run Regal from Xcode with the “Regal” scheme (Debug) or use the App Store version."
+          }
+        }
+      }
+    },
     "Dieses Ziehen wird nicht unterstützt.": {
       "localizations": {
         "en": {
@@ -8391,6 +8411,16 @@
         }
       }
     },
+    "Push-Berechtigung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push entitlement"
+          }
+        }
+      }
+    },
     "QR-Code": {
       "localizations": {
         "en": {
@@ -12181,6 +12211,16 @@
         }
       }
     },
+    "fehlt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "missing"
+          }
+        }
+      }
+    },
     "fällig %@": {
       "localizations": {
         "en": {
@@ -12307,6 +12347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "iCloud unavailable – please sign in to iCloud"
+          }
+        }
+      }
+    },
+    "iCloud-Berechtigung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud entitlement"
           }
         }
       }
@@ -12775,6 +12825,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "from whom?"
+          }
+        }
+      }
+    },
+    "vorhanden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "present"
           }
         }
       }

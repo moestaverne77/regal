@@ -1,4 +1,5 @@
 import CoreData
+import Security
 import SwiftUI
 
 /// Beobachtet die iCloud-Synchronisierung (SwiftData nutzt dafür intern NSPersistentCloudKitContainer)
@@ -22,6 +23,17 @@ final class SyncMonitor: ObservableObject {
     /// Wird beim Anlegen des Speichers gesetzt: Wurde iCloud verlangt, und wenn ja, ist es gescheitert?
     nonisolated(unsafe) static var cloudRequested = false
     nonisolated(unsafe) static var storeFailure: String?
+    /// Hat dieser Build die iCloud-/Push-Berechtigung? (nur macOS prüfbar; auf iOS nil)
+    static var entitlementStatus: (icloud: Bool, push: Bool)? {
+        #if os(macOS)
+        guard let task = SecTaskCreateFromSelf(nil) else { return nil }
+        func has(_ key: String) -> Bool { SecTaskCopyValueForEntitlement(task, key as CFString, nil) != nil }
+        return (has("com.apple.developer.icloud-services"), has("com.apple.developer.aps-environment"))
+        #else
+        return nil
+        #endif
+    }
+
     nonisolated static func reportStore(cloudRequested: Bool, failure: String?) {
         self.cloudRequested = cloudRequested
         self.storeFailure = failure
@@ -140,7 +152,7 @@ struct SyncStatusBar: View {
     }
 
     @ViewBuilder private var icon: some View {
-        if SyncMonitor.storeFailure != nil {
+        if SyncMonitor.storeFailure != nil || SyncMonitor.entitlementStatus?.icloud == false {
             Image(systemName: "exclamationmark.icloud").foregroundStyle(.red)
         } else if !monitor.accountAvailable {
             Image(systemName: "icloud.slash").foregroundStyle(.orange)
@@ -155,7 +167,9 @@ struct SyncStatusBar: View {
     }
 
     @ViewBuilder private var text: some View {
-        if SyncMonitor.storeFailure != nil {
+        if SyncMonitor.entitlementStatus?.icloud == false {
+            Text("Dieser Build hat keine iCloud-Berechtigung")
+        } else if SyncMonitor.storeFailure != nil {
             Text("iCloud nicht aktiv – Details im Verlauf")
         } else if !monitor.accountAvailable {
             Text("iCloud nicht verfügbar – bitte bei iCloud anmelden")
@@ -210,6 +224,17 @@ struct SyncHistoryView: View {
                     : SyncMonitor.cloudRequested ? String(localized: "iCloud (CloudKit)") : String(localized: "iCloud aus"))
             }
             .font(.caption)
+            if let ent = SyncMonitor.entitlementStatus {
+                VStack(alignment: .leading, spacing: 4) {
+                    LabeledContent("iCloud-Berechtigung", value: ent.icloud ? String(localized: "vorhanden") : String(localized: "fehlt"))
+                    LabeledContent("Push-Berechtigung", value: ent.push ? String(localized: "vorhanden") : String(localized: "fehlt"))
+                }
+                .font(.caption)
+                if !ent.icloud {
+                    Text("Dieser Build ist nicht für iCloud signiert. Starte Regal aus Xcode mit dem Schema „Regal“ (Debug) oder verwende die App-Store-Version.")
+                        .font(.caption).foregroundStyle(.red)
+                }
+            }
             if let f = SyncMonitor.storeFailure {
                 Text("CloudKit konnte nicht gestartet werden: \(f)").font(.caption).foregroundStyle(.red)
             }
