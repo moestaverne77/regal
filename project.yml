@@ -31,6 +31,8 @@ targets:
         # Debug mit iCloud-Entitlements, damit der Sync mit der iOS-App (Development-Umgebung) getestet werden kann
         Debug:
           CODE_SIGN_ENTITLEMENTS: Regal/Regal-AppStore.entitlements
+          CODE_SIGN_STYLE: Automatic
+          CODE_SIGN_IDENTITY: "Apple Development"
         # Mac-App-Store-Build: ohne eigenen Updater und Spendenlinks, mit iCloud-Entitlements
         Release-AppStore:
           SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) APPSTORE"
