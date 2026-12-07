@@ -148,7 +148,24 @@ struct SyncStatusBar: View {
         }
         .buttonStyle(.plain)
         .background(.bar)
+        #if os(iOS)
+        .sheet(isPresented: $showHistory) {
+            NavigationStack {
+                ScrollView { SyncHistoryView(itemCount: itemCount) }
+                    .navigationTitle("iCloud")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Fertig") { showHistory = false }
+                        }
+                    }
+            }
+            .presentationDetents([.large])
+            .presentationDragIndicator(.visible)
+        }
+        #else
         .popover(isPresented: $showHistory) { SyncHistoryView(itemCount: itemCount) }
+        #endif
     }
 
     @ViewBuilder private var icon: some View {
@@ -205,12 +222,29 @@ extension View {
 struct SyncHistoryView: View {
     @ObservedObject private var monitor = SyncMonitor.shared
     var itemCount: Int
-
     private func title(_ kind: String) -> String {
         switch kind {
         case "import": String(localized: "Aus iCloud geladen")
         case "export": String(localized: "An iCloud gesendet")
         default: String(localized: "iCloud eingerichtet")
+        }
+    }
+
+    private var logRows: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(monitor.log) { e in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: e.ok ? "checkmark.circle.fill" : "xmark.octagon.fill")
+                        .foregroundStyle(e.ok ? Color.green : Color.red)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(title(e.kind)).font(.caption)
+                        if let m = e.message { Text(m).font(.caption2).foregroundStyle(.red).lineLimit(3) }
+                    }
+                    Spacer(minLength: 8)
+                    Text(e.date.formatted(date: .abbreviated, time: .standard))
+                        .font(.caption2).foregroundStyle(.secondary)
+                }
+            }
         }
     }
 
@@ -243,28 +277,19 @@ struct SyncHistoryView: View {
                 Text("Noch keine Vorgänge seit dem Start. Der erste Abgleich kann einige Minuten dauern.")
                     .font(.caption).foregroundStyle(.secondary)
             } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 6) {
-                        ForEach(monitor.log) { e in
-                            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Image(systemName: e.ok ? "checkmark.circle.fill" : "xmark.octagon.fill")
-                                    .foregroundStyle(e.ok ? Color.green : Color.red)
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text(title(e.kind)).font(.caption)
-                                    if let m = e.message { Text(m).font(.caption2).foregroundStyle(.red).lineLimit(3) }
-                                }
-                                Spacer(minLength: 8)
-                                Text(e.date.formatted(date: .abbreviated, time: .standard))
-                                    .font(.caption2).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                }
-                .frame(maxHeight: 260)
+                #if os(iOS)
+                logRows
+                #else
+                ScrollView { logRows }.frame(maxHeight: 260)
+                #endif
                 Button("Verlauf löschen", role: .destructive) { monitor.clearLog() }.font(.caption)
             }
         }
         .padding(14)
+        #if os(macOS)
         .frame(minWidth: 340, idealWidth: 380)
+        #else
+        .frame(maxWidth: .infinity, alignment: .leading)
+        #endif
     }
 }
