@@ -46,3 +46,47 @@ Regal is a virtual shelf for everything you collect: books, LPs, CDs, DVDs, Blu-
 **Keywords:** collection,library,books,records,CD,DVD,board games,catalog,barcode,inventory
 
 Hinweis: Brettspiel-Daten stammen von BoardGameGeek.
+
+---
+
+# Update 1.1.0 – „Was ist neu“
+
+## Deutsch
+**Was ist neu (max. 4000):**
+• Direkt bei eBay verkaufen: Angebote einstellen, mehrere Artikel als Paket anbieten, Angebote beenden und als verkauft eintragen
+• Preisabruf: Ankaufs- und Marktpreise von momox, rebuy, medimops, Booklooker und ZVAB, gespeichert am Artikel und auf dem iPhone sichtbar
+• Ankauf-Liste: Preise nebeneinander vergleichen, besten Ankäufer erkennen, „Verkauft an …“ eintragen
+• Listenansicht: alle Spalten ein- und ausblendbar, neue Preisspalten, Sortierung und Zahlenfilter (z. B. >2, <9, 2-9)
+• Beim Preisabruf werden leere Felder wie Autor, Jahr, Seitenzahl und Verlag automatisch ergänzt
+• Papierkorb statt endgültigem Löschen
+• Sicherungspunkte schützen Verkaufsmarkierungen vor versehentlichem Verlust
+• Verbesserte Verkaufssuche, Hilfe und Übersetzungen
+• 3D-Ansicht: Zwei-Finger-Wischen verschiebt das Buch nicht mehr
+
+## English
+**What's New:**
+• Sell directly on eBay: list items, offer several items as a bundle, end listings and record them as sold
+• Price lookup: buyback and market prices from momox, rebuy, medimops, Booklooker and ZVAB, stored on the item and visible on iPhone
+• Buyback list: compare prices side by side, spot the best buyer, record “Sold to …”
+• List view: every column can be shown or hidden, new price columns, sorting and number filters (e.g. >2, <9, 2-9)
+• Price lookup automatically fills empty fields such as author, year, page count and publisher
+• Trash instead of permanent deletion
+• Restore points protect your sale marks from accidental loss
+• Improved selling search, help and translations
+• 3D view: two-finger swipes no longer move the book
+
+## Zusatz für Beschreibung (Zeile ergänzen)
+DE: • Verkaufen: eBay-Inserate und -Pakete, Preisvergleich bei momox, rebuy, medimops, Booklooker und ZVAB
+EN: • Selling: eBay listings and bundles, price comparison across momox, rebuy, medimops, Booklooker and ZVAB
+
+## Screenshot-Vorschläge
+1. Liste mit Preisspalten und Zahlenfilter (z. B. „>2“ im Filter)
+2. Artikel-Detail mit Ankaufs- und Marktpreisen (Bester Sofort-Ankauf grün)
+3. Ankauf-Liste mit Preisen nebeneinander
+4. „Bei eBay online“ mit einem Paket
+5. iPhone: Detail mit „Ankaufs- und Marktpreise“
+
+## Hinweise zur Einreichung
+- Marketingversion 1.1.0; Buildnummer höher als der zuletzt hochgeladene Build
+- iOS 1.1.0 (28) wartet auf Antwort zu Guideline 2.1; Mac 1.0 (30) ist noch in Prüfung
+- Review-Notiz: Preisabruf nutzt öffentliche Webseiten ohne Konto; momox-Login ist optional
