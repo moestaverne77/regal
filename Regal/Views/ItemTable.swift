@@ -12,8 +12,8 @@ struct ItemTable: View {
     @State private var fetching = false
     @State private var fetchProgress = ""
     @State private var fetchTask: Task<Void, Never>?
-    /// Sichtbarkeit und Reihenfolge der Spalten (gespeichert).
-    @AppStorage("tableColumnCustomization") private var customization = TableColumnCustomization<Item>()
+    /// Sichtbare Spalten (gespeichert, durch Komma getrennt; leer = Standardauswahl).
+    @AppStorage("tableVisibleColumns") private var visibleRaw = ""
 
     @State private var sortOrder: [KeyPathComparator<Item>] = []
     @State private var filters: [Column: String] = [:]
@@ -32,6 +32,9 @@ struct ItemTable: View {
         var hiddenByDefault: Bool { isDealer }
         var isDealer: Bool { [.best, .momox, .rebuy, .medimops, .booklooker, .zvab].contains(self) }
         /// Zahlenspalten werden mit Vergleichen gefiltert (>2, <9, 2-9 …).
+        var minWidth: CGFloat? { self == .title || self == .creator || self == .genre || self == .status ? nil : (self == .kind || self == .year ? 40 : 60) }
+        var idealWidth: CGFloat? { self == .title ? nil : (self == .kind ? 70 : (self == .year ? 60 : (self == .value ? 90 : (isDealer ? 80 : nil)))) }
+        var maxWidth: CGFloat? { self == .title || self == .creator || self == .genre || self == .status ? nil : 250 }
         var isNumeric: Bool { self == .year || self == .value || isDealer }
         func number(_ item: Item) -> Double? {
             switch self {
@@ -56,13 +59,14 @@ struct ItemTable: View {
     }
 
     private func isVisible(_ col: Column) -> Bool {
-        switch customization[visibility: col.id] {
-        case .visible: true
-        case .hidden: false
-        default: !col.hiddenByDefault
-        }
+        visibleRaw.isEmpty ? !col.hiddenByDefault : visibleRaw.split(separator: ",").contains { $0 == col.id }
     }
-    private var visibleColumns: [Column] { Column.allCases.filter(isVisible) }
+    private func setVisible(_ col: Column, _ on: Bool) {
+        var set = Set(visibleColumns.map(\.id))
+        if on { set.insert(col.id) } else { set.remove(col.id) }
+        guard !set.isEmpty else { return }                      // mindestens eine Spalte bleibt
+        visibleRaw = Column.allCases.map(\.id).filter(set.contains).joined(separator: ",")
+    }
     /// Sichtbare Spalten in der Reihenfolge, in der sie wirklich stehen (auch nach Verschieben per Ziehen).
     private var orderedVisible: [Column] {
         let cols = visibleColumns
@@ -108,10 +112,10 @@ struct ItemTable: View {
             Spacer()
             Menu {
                 ForEach(Column.allCases) { col in
-                    Toggle(col.label, isOn: Binding(get: { isVisible(col) }, set: { customization[visibility: col.id] = $0 ? .visible : .hidden }))
+                    Toggle(col.label, isOn: Binding(get: { isVisible(col) }, set: { setVisible(col, $0) }))
                 }
                 Divider()
-                Button("Spalten zurücksetzen") { customization = TableColumnCustomization<Item>() }
+                Button("Spalten zurücksetzen") { visibleRaw = "" }
             } label: { Label("Spalten", systemImage: "tablecells.badge.ellipsis") }
                 .fixedSize()
             Menu {
@@ -205,64 +209,59 @@ struct ItemTable: View {
             }
     }
 
-    /// Preisspalte eines Dienstes: sortierbar, filterbar, anfangs ausgeblendet.
-    private func dealerColumn(_ col: Column, _ key: KeyPath<Item, Double>) -> some TableColumnContent<Item, KeyPathComparator<Item>> {
-        TableColumn(col.label, value: key) { item in
-            measured(col, Text(col.number(item)?.formatted(.currency(code: "EUR")) ?? "–").monospacedDigit()
-                .foregroundStyle(col == .best ? Color.green : Color.secondary))
+    /// Sortierung je Spalte (alle vom gleichen Typ, damit sich die Spalten frei zusammenstellen lassen).
+    private func comparator(_ col: Column) -> KeyPathComparator<Item> {
+        switch col {
+        case .title: KeyPathComparator(\Item.title)
+        case .kind: KeyPathComparator(\Item.kindLabel)
+        case .creator: KeyPathComparator(\Item.creator)
+        case .genre: KeyPathComparator(\Item.genre)
+        case .year: KeyPathComparator(\Item.sortYear)
+        case .value: KeyPathComparator(\Item.sortValue)
+        case .status: KeyPathComparator(\Item.statusLabel)
+        case .best: KeyPathComparator(\Item.sortBest)
+        case .momox: KeyPathComparator(\Item.sortMomox)
+        case .rebuy: KeyPathComparator(\Item.sortRebuy)
+        case .medimops: KeyPathComparator(\Item.sortMedimops)
+        case .booklooker: KeyPathComparator(\Item.sortBooklooker)
+        case .zvab: KeyPathComparator(\Item.sortZvab)
         }
-        .width(min: 60, ideal: 80, max: 140)
-        .customizationID(col.id)
-        .defaultVisibility(.hidden)
+    }
+
+    @ViewBuilder private func cell(_ col: Column, _ item: Item) -> some View {
+        switch col {
+        case .title:
+            HStack(spacing: 8) { CoverView(item: item).frame(height: 28); Text(item.title).lineLimit(1) }
+        case .kind: Text(item.kind.singular)
+        case .creator: Text(item.creator).foregroundStyle(.secondary)
+        case .genre: Text(item.genre).foregroundStyle(.secondary)
+        case .year: Text(item.year.map(String.init) ?? "–").foregroundStyle(.secondary)
+        case .value: Text(item.valueMedian?.formatted(.currency(code: "EUR")) ?? "–").monospacedDigit()
+        case .status:
+            if let loan = item.activeLoan {
+                Text(loan.isOverdue ? String(localized: "überfällig · \(loan.contactName)") : loan.contactName)
+                    .foregroundStyle(loan.isOverdue ? .red : .orange)
+            } else { Text("") }
+        default:
+            Text(col.number(item)?.formatted(.currency(code: "EUR")) ?? "–").monospacedDigit()
+                .foregroundStyle(col == .best ? Color.green : Color.secondary)
+        }
     }
 
     private var table: some View {
-        Table(of: Item.self, selection: $selection, sortOrder: $sortOrder, columnCustomization: $customization) {
-            Group {
-                TableColumn("Titel", value: \.title) { item in
-                    measured(.title, HStack(spacing: 8) {
-                        CoverView(item: item).frame(height: 28)
-                        Text(item.title).lineLimit(1)
-                    })
+        Table(of: Item.self, selection: $selection, sortOrder: $sortOrder) {
+            TableColumnForEach(visibleColumns) { col in
+                TableColumn(col.label, sortUsing: comparator(col)) { item in
+                    measured(col, cell(col, item))
                 }
-                .customizationID(Column.title.id)
-                TableColumn("Typ", value: \.kindLabel) { measured(.kind, Text($0.kind.singular)) }
-                    .width(min: 50, ideal: 70, max: 200).customizationID(Column.kind.id)
-                TableColumn("Autor / Interpret", value: \.creator) { measured(.creator, Text($0.creator).foregroundStyle(.secondary)) }
-                    .customizationID(Column.creator.id)
-                TableColumn("Genre", value: \.genre) { measured(.genre, Text($0.genre).foregroundStyle(.secondary)) }
-                    .customizationID(Column.genre.id)
-                TableColumn("Jahr", value: \.sortYear) { item in
-                    measured(.year, Text(item.year.map(String.init) ?? "–").foregroundStyle(.secondary))
-                }
-                .width(min: 40, ideal: 60, max: 200).customizationID(Column.year.id)
-                TableColumn("Wert", value: \.sortValue) { item in
-                    measured(.value, Text(item.valueMedian?.formatted(.currency(code: "EUR")) ?? "–").monospacedDigit())
-                }
-                .width(min: 50, ideal: 90, max: 250).customizationID(Column.value.id)
-                TableColumn("Status", value: \.statusLabel) { item in
-                    measured(.status, Group {
-                        if let loan = item.activeLoan {
-                            Text(loan.isOverdue ? String(localized: "überfällig · \(loan.contactName)") : loan.contactName)
-                                .foregroundStyle(loan.isOverdue ? .red : .orange)
-                        } else { Text("") }
-                    })
-                }
-                .customizationID(Column.status.id)
-            }
-            Group {
-                dealerColumn(.best, \.sortBest)
-                dealerColumn(.momox, \.sortMomox)
-                dealerColumn(.rebuy, \.sortRebuy)
-                dealerColumn(.medimops, \.sortMedimops)
-                dealerColumn(.booklooker, \.sortBooklooker)
-                dealerColumn(.zvab, \.sortZvab)
+                .width(min: col.minWidth, ideal: col.idealWidth, max: col.maxWidth)
             }
         } rows: {
             ForEach(shown) { item in
                 TableRow(item).draggable(ItemDrag.payload(item, among: selectedItems))
             }
         }
+        .id(visibleColumns.map(\.id).joined(separator: ","))      // bei geänderter Spaltenauswahl neu aufbauen
         .contextMenu(forSelectionType: PersistentIdentifier.self) { ids in
             let targets = shown.filter { ids.contains($0.id) }
             if !targets.isEmpty {
