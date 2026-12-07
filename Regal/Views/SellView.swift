@@ -20,6 +20,7 @@ struct SellView: View {
             .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }
     private var marked: [Item] { items.filter(\.forSale) }
+    private var bundleCandidates: [Item] { marked.filter { $0.ebayListingID == nil && $0.isOwned } }
     private var selected: Item? { list.first { $0.id == selectedID } }
 
     var body: some View {
@@ -71,6 +72,10 @@ struct SellView: View {
                 status = String(localized: "\(marked.filter { !$0.barcode.isEmpty }.count) Strichcodes in der Zwischenablage.")
             }
             .disabled(marked.isEmpty)
+            Button("Markierte als Paket bei eBay verkaufen (\(bundleCandidates.count)) …", systemImage: "shippingbox") {
+                SellRouter.shared.bundle = ItemBundle(items: bundleCandidates.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending })
+            }
+            .disabled(bundleCandidates.count < 2)
         }
         .padding(12)
     }
@@ -79,6 +84,7 @@ struct SellView: View {
         HStack(spacing: 10) {
             Toggle("Zu verkaufen", isOn: Binding(get: { item.forSale }, set: { item.forSale = $0 }))
                 .toggleStyle(.checkbox).labelsHidden()
+                .disabled(item.ebayListingID != nil)
             CoverView(item: item).frame(width: 32, height: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title).lineLimit(1)
@@ -110,6 +116,7 @@ struct SellView: View {
                         if !item.creator.isEmpty { Text(item.creator).foregroundStyle(.secondary) }
                         if !item.barcode.isEmpty { Text("EAN/ISBN \(item.barcode)").font(.caption).foregroundStyle(.secondary) }
                         Toggle("Zu verkaufen", isOn: Binding(get: { item.forSale }, set: { item.forSale = $0 }))
+                            .disabled(item.ebayListingID != nil)
                             .padding(.top, 4)
                         if let id = item.ebayListingID {
                             Button {

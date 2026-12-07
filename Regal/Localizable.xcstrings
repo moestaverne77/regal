@@ -16248,6 +16248,36 @@
           }
         }
       }
+    },
+    "Markierte als Paket bei eBay verkaufen (%@) …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sell marked items as a bundle on eBay (%1$@) …"
+          }
+        }
+      }
+    },
+    "Markierte als Paket bei eBay verkaufen (%lld) …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sell marked items as a bundle on eBay (%1$lld) …"
+          }
+        }
+      }
+    },
+    "Markierte als Paket bei eBay verkaufen (%lf) …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sell marked items as a bundle on eBay (%1$lf) …"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
