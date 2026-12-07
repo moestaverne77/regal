@@ -15638,6 +15638,36 @@
           }
         }
       }
+    },
+    "eBay verlangt für diese Kategorie noch folgende Angaben, die Regal nicht kennt: %@. Trage sie beim Artikel ein oder lege das Angebot bei eBay selbst an.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For this category eBay still requires the following details that Regal doesn't know: %1$@. Add them to the item or create the listing on eBay yourself."
+          }
+        }
+      }
+    },
+    "eBay verlangt für diese Kategorie noch folgende Angaben, die Regal nicht kennt: %lld. Trage sie beim Artikel ein oder lege das Angebot bei eBay selbst an.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For this category eBay still requires the following details that Regal doesn't know: %1$lld. Add them to the item or create the listing on eBay yourself."
+          }
+        }
+      }
+    },
+    "eBay verlangt für diese Kategorie noch folgende Angaben, die Regal nicht kennt: %lf. Trage sie beim Artikel ein oder lege das Angebot bei eBay selbst an.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For this category eBay still requires the following details that Regal doesn't know: %1$lf. Add them to the item or create the listing on eBay yourself."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

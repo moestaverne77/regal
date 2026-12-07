@@ -249,6 +249,7 @@ actor EbayListing {
         var aspects: [String: [String]] = [:]
         if !item.creator.isEmpty { aspects[item.kind == .book ? "Autor" : "Interpret"] = [item.creator] }
         if item.kind == .book { aspects["Buchtitel"] = [item.title] }
+        try await fillRequiredAspects(&aspects, category: cat, item: item, token: app)
         if !aspects.isEmpty { product["aspects"] = aspects }
         _ = try await call("PUT", "\(base)/inventory/v1/inventory_item/\(sku)", token: token, json: [
             "availability": ["shipToLocationAvailability": ["quantity": 1]],
@@ -256,6 +257,13 @@ actor EbayListing {
             "product": product])
 
         step = String(localized: "Angebot anlegen …"); await progress(step)
+        // Reste eines früheren, abgebrochenen Versuchs entfernen (ein Artikel kann nur ein Angebot pro Marktplatz haben).
+        if let (od, _) = try? await call("GET", "\(base)/inventory/v1/offer?sku=\(sku)&marketplace_id=\(mp)", token: token),
+           let offers = json(od)["offers"] as? [[String: Any]] {
+            for o in offers where (o["status"] as? String) != "PUBLISHED" {
+                if let id = o["offerId"] as? String { _ = try? await call("DELETE", "\(base)/inventory/v1/offer/\(id)", token: token) }
+            }
+        }
         let (od, _) = try await call("POST", "\(base)/inventory/v1/offer", token: token, json: [
             "sku": sku, "marketplaceId": mp, "format": "FIXED_PRICE", "availableQuantity": 1,
             "categoryId": cat, "listingDescription": draft.fullDescription.replacingOccurrences(of: "\n", with: "<br>"),
@@ -268,6 +276,40 @@ actor EbayListing {
         let (pd, _) = try await call("POST", "\(base)/inventory/v1/offer/\(offerID)/publish", token: token, expect: [200])
         guard let listing = json(pd)["listingId"] as? String else { throw ListingFailure(String(localized: "eBay hat keine Artikelnummer geliefert.")) }
         return Published(listingID: listing, url: URL(string: "https://www.\(Self.siteDomain)/itm/\(listing)")!)
+    }
+
+    /// Ergänzt Pflicht-Artikelmerkmale der Kategorie (z. B. Sprache, Verlag) aus den Artikeldaten; fehlt etwas, wird es benannt.
+    private func fillRequiredAspects(_ aspects: inout [String: [String]], category: String, item: Item, token: String) async throws {
+        let (d, _) = try await call("GET", "https://api.ebay.com/commerce/taxonomy/v1/category_tree/\(Self.taxonomyTree)/get_item_aspects_for_category?category_id=\(category)", token: token)
+        guard let list = json(d)["aspects"] as? [[String: Any]] else { return }
+        let have = Set(aspects.keys.map { $0.lowercased() })
+        var missing: [String] = []
+        for a in list {
+            guard let name = a["localizedAspectName"] as? String,
+                  (a["aspectConstraint"] as? [String: Any])?["aspectRequired"] as? Bool == true,
+                  !have.contains(name.lowercased()) else { continue }
+            let allowed = (a["aspectValues"] as? [[String: Any]])?.compactMap { $0["localizedValue"] as? String } ?? []
+            let selectionOnly = (a["aspectConstraint"] as? [String: Any])?["aspectMode"] as? String == "SELECTION_ONLY"
+            let n = name.lowercased()
+            var value: String?
+            if n.contains("sprache") || n == "language" { value = String(localized: "Deutsch") }
+            else if n.contains("verlag") || n.contains("publisher") { value = item.publisher }
+            else if n.contains("jahr") || n.contains("year") { value = item.year.map(String.init) }
+            else if n.contains("autor") || n.contains("interpret") || n.contains("künstler") || n.contains("author") || n.contains("artist") { value = item.creator }
+            else if n.contains("titel") || n.contains("title") { value = item.title }
+            else if n.contains("genre") || n.contains("thema") { value = item.genre }
+            else if n.contains("seiten") { value = item.pageCount.map(String.init) }
+            if var v = value, !v.isEmpty {
+                if selectionOnly, !allowed.isEmpty, !allowed.contains(v) {
+                    guard let m = allowed.first(where: { $0.localizedCaseInsensitiveContains(v) }) else { missing.append(name); continue }
+                    v = m
+                }
+                aspects[name] = [v]
+            } else { missing.append(name) }
+        }
+        if !missing.isEmpty {
+            throw ListingFailure(String(localized: "eBay verlangt für diese Kategorie noch folgende Angaben, die Regal nicht kennt: \(missing.joined(separator: ", ")). Trage sie beim Artikel ein oder lege das Angebot bei eBay selbst an."))
+        }
     }
 
     /// Lädt ein Foto zu eBay hoch (Media API) und liefert die Bildadresse.

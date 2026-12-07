@@ -58,3 +58,6 @@ EXTRA.update({
     "Bei eBay eingestellt": "Listed on eBay",
     "Bei eBay online – Angebot ansehen": "Online on eBay – view listing",
 })
+EXTRA.update({
+    "eBay verlangt für diese Kategorie noch folgende Angaben, die Regal nicht kennt: {}. Trage sie beim Artikel ein oder lege das Angebot bei eBay selbst an.": "For this category eBay still requires the following details that Regal doesn't know: {}. Add them to the item or create the listing on eBay yourself.",
+})
