@@ -11,6 +11,8 @@ struct SellView: View {
     @State private var loading: Set<String> = []
     @State private var status: String?
     @State private var listingItem: Item?
+    @State private var momox: [String: MomoxPrice.Offer] = [:]
+    @State private var momoxNote: [String: String] = [:]
     /// Abgehakte Artikel bleiben sichtbar, bis die Ansicht gewechselt wird – so lässt sich ein Haken zurücksetzen.
     @State private var keepVisible: Set<String> = []
 
@@ -126,6 +128,12 @@ struct SellView: View {
                     Text("Paketpreis").font(.caption2).foregroundStyle(.secondary)
                 }
             } else if loading.contains(item.uid) { ProgressView().controlSize(.small) }
+            if let o = momox[item.uid], members(item).count <= 1 {
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text(o.price.formatted(.currency(code: "EUR"))).monospacedDigit().foregroundStyle(.orange)
+                    Text("momox").font(.caption2).foregroundStyle(.secondary)
+                }
+            }
             else if let best = bestPrice(for: item) {
                 Text(best.formatted(.currency(code: "EUR"))).monospacedDigit().foregroundStyle(.secondary)
             }
@@ -175,6 +183,19 @@ struct SellView: View {
                             .font(.callout).foregroundStyle(.secondary)
                     }
                     ForEach(Array(q.enumerated()), id: \.offset) { _, e in quoteRow(e) }
+                    if let o = momox[item.uid] {
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text("momox Ankauf")
+                                Text("Festpreis, sofort").font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Text(o.price.formatted(.currency(code: "EUR"))).monospacedDigit().bold()
+                            Button("Öffnen") { WebPreview.shared.open(o.url, title: "momox", item: item) }
+                        }
+                    } else if let n = momoxNote[item.uid] {
+                        Text("momox: \(n)").font(.caption).foregroundStyle(.secondary)
+                    }
                     if let best = recommendation(q) {
                         Label(best, systemImage: "star.fill").font(.callout).foregroundStyle(.orange)
                     }
@@ -248,11 +269,21 @@ struct SellView: View {
         let q = await EbayValueService.shared.quotes(title: item.title, creator: item.creator,
                                                      barcode: item.barcode, discogsID: item.discogsID)
         quotes[item.uid] = q
+        await checkMomox(item)
         if let best = q.max(by: { $0.median < $1.median }) {
             item.valueLow = best.low; item.valueMedian = best.median; item.valueHigh = best.high
             item.valueCount = best.count; item.valueSource = best.source; item.valueUpdatedAt = .now
         }
         loading.remove(item.uid)
+    }
+
+    /// Ankaufspreis bei momox (nur Artikel mit ISBN/EAN).
+    private func checkMomox(_ item: Item) async {
+        guard !item.barcode.isEmpty else { return }
+        do {
+            if let o = try await MomoxPrice.offer(barcode: item.barcode) { momox[item.uid] = o; momoxNote[item.uid] = nil }
+            else { momox[item.uid] = nil; momoxNote[item.uid] = String(localized: "kein Ankauf für diesen Titel.") }
+        } catch { momoxNote[item.uid] = error.localizedDescription }
     }
 
     private func compareAll() async {

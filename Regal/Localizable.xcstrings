@@ -16378,6 +16378,106 @@
           }
         }
       }
+    },
+    "momox antwortet nicht (Status %@).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "momox is not responding (status %1$@)."
+          }
+        }
+      }
+    },
+    "momox antwortet nicht (Status %lld).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "momox is not responding (status %1$lld)."
+          }
+        }
+      }
+    },
+    "momox antwortet nicht (Status %lf).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "momox is not responding (status %1$lf)."
+          }
+        }
+      }
+    },
+    "momox-Seite nicht lesbar (Seitenaufbau geändert?).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "momox page unreadable (layout changed?)."
+          }
+        }
+      }
+    },
+    "momox Ankauf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "momox buyback"
+          }
+        }
+      }
+    },
+    "Festpreis, sofort": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixed price, immediate"
+          }
+        }
+      }
+    },
+    "momox: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "momox: %1$@"
+          }
+        }
+      }
+    },
+    "momox: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "momox: %1$lld"
+          }
+        }
+      }
+    },
+    "momox: %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "momox: %1$lf"
+          }
+        }
+      }
+    },
+    "kein Ankauf für diesen Titel.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no buyback for this title."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

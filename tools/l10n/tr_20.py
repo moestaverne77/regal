@@ -101,3 +101,7 @@ EXTRA.update({"{} Verkaufsmarkierungen wiederhergestellt.": "{} sale marks resto
 EXTRA.update({"Im Paket mit {} weiteren": "In a bundle with {} more", "eBay-Paket": "eBay bundle", "Paketpreis": "Bundle price"})
 EXTRA.update({"momox (Ankauf)": "momox (buyback)",
  "Dein momox-Konto. Die Daten liegen im Schlüsselbund deines Macs und gehen nur an momox.de. Regal speichert sie vorerst nur, für den Abruf von Ankaufspreisen.": "Your momox account. The data is kept in your Mac's keychain and is sent only to momox.de. For now Regal only stores it, for retrieving buyback prices."})
+EXTRA.update({"momox antwortet nicht (Status {}).": "momox is not responding (status {}).",
+ "momox-Seite nicht lesbar (Seitenaufbau geändert?).": "momox page unreadable (layout changed?).",
+ "momox Ankauf": "momox buyback", "Festpreis, sofort": "Fixed price, immediate",
+ "momox: {}": "momox: {}", "kein Ankauf für diesen Titel.": "no buyback for this title."})
