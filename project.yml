@@ -16,6 +16,8 @@ settings:
     DEVELOPMENT_TEAM: "64L64HAPWZ"
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "26"
+    # Die String-Kataloge werden von tools/l10n erzeugt; Xcode soll sie beim Bauen nicht umschreiben.
+    SWIFT_EMIT_LOC_STRINGS: NO
 targets:
   Regal:
     type: application
