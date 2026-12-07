@@ -201,6 +201,12 @@ final class Item {
         get { (try? JSONDecoder().decode([StoredOffer].self, from: Data(priceOffersRaw.utf8))) ?? [] }
         set { priceOffersRaw = (try? String(decoding: JSONEncoder().encode(newValue), as: UTF8.self)) ?? ""; priceOffersAt = .now }
     }
+    /// Höchster Sofort-Ankaufspreis aus den zuletzt abgerufenen Preisen.
+    var bestBuyback: StoredOffer? { priceOffers.filter(\.buyback).max { $0.price < $1.price } }
+    /// Trägt den Artikel als an diesen Ankäufer verkauft ein (Preis = Festpreis).
+    func sell(to offer: StoredOffer) {
+        soldAt = .now; soldPrice = offer.price; soldTo = offer.name; forSale = false
+    }
     var isTrashed: Bool { trashedAt != nil }
     func moveToTrash() { trashedAt = .now }
     func restoreFromTrash() { trashedAt = nil }

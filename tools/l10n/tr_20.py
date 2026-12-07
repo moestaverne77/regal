@@ -109,3 +109,23 @@ EXTRA.update({"momox hat keinen Preis geliefert (Seitenaufbau geändert oder kei
 EXTRA.update({"{} Ankauf": "{} buyback", "{} ab": "{} from", "Richtwert, Festpreis": "Estimate, fixed price", "Richtwert, günstigstes Angebot": "Estimate, lowest offer"})
 EXTRA.update({"Preise von {}": "Prices from {}"})
 EXTRA.update({"Seite nicht geladen": "Page did not load", "{}: kein Preis gefunden – {}": "{}: no price found – {}"})
+EXTRA.update({
+ "Bester Sofort-Ankauf: {} – {}": "Best instant buyback: {} – {}",
+ "Verkauft …": "Sold …",
+ "Als verkauft eintragen?": "Mark as sold?",
+ "Als an {} verkauft eintragen": "Mark as sold to {}",
+ "„{}“ für {} an {}. Der Artikel verlässt das Regal und zählt als Einnahme.": "“{}” for {} to {}. The item leaves your shelf and counts as income.",
+ "„{}“ für {} an {}.": "“{}” for {} to {}.",
+ "Ankauf-Liste der markierten …": "Buyback list of marked items …",
+ "Ankauf-Liste": "Buyback list",
+ "Strichcodes kopieren": "Copy barcodes",
+ "Preise abrufen": "Fetch prices",
+ "ohne Strichcode": "no barcode",
+ "Verkauft": "Sold",
+ "An {} für {}": "To {} for {}",
+ "Noch keine Preise": "No prices yet",
+ "Mit „Preise abrufen“ holt Regal die Festpreise von momox und rebuy für alle Artikel in der Liste.": "“Fetch prices” gets the fixed prices from momox and rebuy for all items in the list.",
+ "Wenn du jeden Artikel beim besten Ankäufer verkaufst:": "If you sell each item to the best buyer:",
+ "Ankaufs- und Marktpreise": "Buyback and market prices",
+ "Abgerufen am Mac, {}.": "Fetched on the Mac, {}.",
+})

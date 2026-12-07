@@ -28,6 +28,7 @@ struct ItemDetailView: View {
             detailsSection
             ownershipSection
             valueSection
+            priceOffersSection
             loanSection
             Section("Notizen") {
                 TextField("Notizen", text: $item.notes, axis: .vertical).lineLimit(2...8)
@@ -177,6 +178,32 @@ struct ItemDetailView: View {
             Text("Wert")
         } footer: {
             Text("Der eigene Wert wird beim Aktualisieren nicht überschrieben. Entferne ihn, um wieder die Schätzung zu nutzen.")
+        }
+    }
+
+    @ViewBuilder private var priceOffersSection: some View {
+        if !item.priceOffers.isEmpty {
+            Section {
+                ForEach(item.priceOffers, id: \.self) { o in
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(o.buyback ? String(localized: "\(o.name) Ankauf") : String(localized: "\(o.name) ab"))
+                            Text(o.buyback ? String(localized: "Festpreis, sofort") : String(localized: "Richtwert, günstigstes Angebot"))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        if let u = URL(string: o.url) {
+                            Link(o.price.formatted(.currency(code: "EUR")), destination: u).bold()
+                        } else {
+                            Text(o.price.formatted(.currency(code: "EUR"))).bold()
+                        }
+                    }
+                }
+            } header: {
+                Text("Ankaufs- und Marktpreise")
+            } footer: {
+                if let at = item.priceOffersAt { Text("Abgerufen am Mac, \(at.formatted(date: .abbreviated, time: .shortened)).") }
+            }
         }
     }
 

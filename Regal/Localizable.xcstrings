@@ -16698,6 +16698,506 @@
           }
         }
       }
+    },
+    "Bester Sofort-Ankauf: %@ – %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best instant buyback: %1$@ – %2$@"
+          }
+        }
+      }
+    },
+    "Bester Sofort-Ankauf: %@ – %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best instant buyback: %1$@ – %2$lld"
+          }
+        }
+      }
+    },
+    "Bester Sofort-Ankauf: %@ – %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best instant buyback: %1$@ – %2$lf"
+          }
+        }
+      }
+    },
+    "Bester Sofort-Ankauf: %lld – %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best instant buyback: %1$lld – %2$@"
+          }
+        }
+      }
+    },
+    "Bester Sofort-Ankauf: %lld – %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best instant buyback: %1$lld – %2$lld"
+          }
+        }
+      }
+    },
+    "Bester Sofort-Ankauf: %lld – %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best instant buyback: %1$lld – %2$lf"
+          }
+        }
+      }
+    },
+    "Bester Sofort-Ankauf: %lf – %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best instant buyback: %1$lf – %2$@"
+          }
+        }
+      }
+    },
+    "Bester Sofort-Ankauf: %lf – %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best instant buyback: %1$lf – %2$lld"
+          }
+        }
+      }
+    },
+    "Bester Sofort-Ankauf: %lf – %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best instant buyback: %1$lf – %2$lf"
+          }
+        }
+      }
+    },
+    "Verkauft …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sold …"
+          }
+        }
+      }
+    },
+    "Als verkauft eintragen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as sold?"
+          }
+        }
+      }
+    },
+    "Als an %@ verkauft eintragen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as sold to %1$@"
+          }
+        }
+      }
+    },
+    "Als an %lld verkauft eintragen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as sold to %1$lld"
+          }
+        }
+      }
+    },
+    "Als an %lf verkauft eintragen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as sold to %1$lf"
+          }
+        }
+      }
+    },
+    "„%@“ für %@ an %@. Der Artikel verlässt das Regal und zählt als Einnahme.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” for %2$@ to %3$@. The item leaves your shelf and counts as income."
+          }
+        }
+      }
+    },
+    "„%@“ für %@ an %lld. Der Artikel verlässt das Regal und zählt als Einnahme.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” for %2$@ to %3$lld. The item leaves your shelf and counts as income."
+          }
+        }
+      }
+    },
+    "„%@“ für %lld an %@. Der Artikel verlässt das Regal und zählt als Einnahme.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” for %2$lld to %3$@. The item leaves your shelf and counts as income."
+          }
+        }
+      }
+    },
+    "„%@“ für %lld an %lld. Der Artikel verlässt das Regal und zählt als Einnahme.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” for %2$lld to %3$lld. The item leaves your shelf and counts as income."
+          }
+        }
+      }
+    },
+    "„%lld“ für %@ an %@. Der Artikel verlässt das Regal und zählt als Einnahme.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$lld” for %2$@ to %3$@. The item leaves your shelf and counts as income."
+          }
+        }
+      }
+    },
+    "„%lld“ für %@ an %lld. Der Artikel verlässt das Regal und zählt als Einnahme.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$lld” for %2$@ to %3$lld. The item leaves your shelf and counts as income."
+          }
+        }
+      }
+    },
+    "„%lld“ für %lld an %@. Der Artikel verlässt das Regal und zählt als Einnahme.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$lld” for %2$lld to %3$@. The item leaves your shelf and counts as income."
+          }
+        }
+      }
+    },
+    "„%lld“ für %lld an %lld. Der Artikel verlässt das Regal und zählt als Einnahme.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$lld” for %2$lld to %3$lld. The item leaves your shelf and counts as income."
+          }
+        }
+      }
+    },
+    "„%@“ für %@ an %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” for %2$@ to %3$@."
+          }
+        }
+      }
+    },
+    "„%@“ für %@ an %lld.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” for %2$@ to %3$lld."
+          }
+        }
+      }
+    },
+    "„%@“ für %lld an %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” for %2$lld to %3$@."
+          }
+        }
+      }
+    },
+    "„%@“ für %lld an %lld.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$@” for %2$lld to %3$lld."
+          }
+        }
+      }
+    },
+    "„%lld“ für %@ an %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$lld” for %2$@ to %3$@."
+          }
+        }
+      }
+    },
+    "„%lld“ für %@ an %lld.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$lld” for %2$@ to %3$lld."
+          }
+        }
+      }
+    },
+    "„%lld“ für %lld an %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$lld” for %2$lld to %3$@."
+          }
+        }
+      }
+    },
+    "„%lld“ für %lld an %lld.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%1$lld” for %2$lld to %3$lld."
+          }
+        }
+      }
+    },
+    "Ankauf-Liste der markierten …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buyback list of marked items …"
+          }
+        }
+      }
+    },
+    "Ankauf-Liste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buyback list"
+          }
+        }
+      }
+    },
+    "Strichcodes kopieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy barcodes"
+          }
+        }
+      }
+    },
+    "ohne Strichcode": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no barcode"
+          }
+        }
+      }
+    },
+    "An %@ für %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To %1$@ for %2$@"
+          }
+        }
+      }
+    },
+    "An %@ für %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To %1$@ for %2$lld"
+          }
+        }
+      }
+    },
+    "An %@ für %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To %1$@ for %2$lf"
+          }
+        }
+      }
+    },
+    "An %lld für %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To %1$lld for %2$@"
+          }
+        }
+      }
+    },
+    "An %lld für %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To %1$lld for %2$lld"
+          }
+        }
+      }
+    },
+    "An %lld für %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To %1$lld for %2$lf"
+          }
+        }
+      }
+    },
+    "An %lf für %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To %1$lf for %2$@"
+          }
+        }
+      }
+    },
+    "An %lf für %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To %1$lf for %2$lld"
+          }
+        }
+      }
+    },
+    "An %lf für %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To %1$lf for %2$lf"
+          }
+        }
+      }
+    },
+    "Noch keine Preise": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No prices yet"
+          }
+        }
+      }
+    },
+    "Mit „Preise abrufen“ holt Regal die Festpreise von momox und rebuy für alle Artikel in der Liste.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Fetch prices” gets the fixed prices from momox and rebuy for all items in the list."
+          }
+        }
+      }
+    },
+    "Wenn du jeden Artikel beim besten Ankäufer verkaufst:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you sell each item to the best buyer:"
+          }
+        }
+      }
+    },
+    "Ankaufs- und Marktpreise": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buyback and market prices"
+          }
+        }
+      }
+    },
+    "Abgerufen am Mac, %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fetched on the Mac, %1$@."
+          }
+        }
+      }
+    },
+    "Abgerufen am Mac, %lld.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fetched on the Mac, %1$lld."
+          }
+        }
+      }
+    },
+    "Abgerufen am Mac, %lf.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fetched on the Mac, %1$lf."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -12,6 +12,14 @@ struct SellView: View {
     @State private var status: String?
     @State private var listingItem: Item?
     @State private var momoxNote: [String: String] = [:]
+    @State private var pendingSale: PendingSale?
+    @State private var showBuybackList = false
+
+    struct PendingSale: Identifiable {
+        let id = UUID()
+        let item: Item
+        let offer: StoredOffer
+    }
     /// Abgehakte Artikel bleiben sichtbar, bis die Ansicht gewechselt wird – so lässt sich ein Haken zurücksetzen.
     @State private var keepVisible: Set<String> = []
 
@@ -63,6 +71,16 @@ struct SellView: View {
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .sheet(item: $listingItem) { ListingSheet(item: $0, suggestedPrice: bestPrice(for: $0)) }
+        .sheet(isPresented: $showBuybackList) {
+            BuybackListSheet(items: bundleCandidates.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending },
+                             refresh: { item in await checkOffers(item) })
+        }
+        .confirmationDialog("Als verkauft eintragen?", isPresented: Binding(get: { pendingSale != nil }, set: { if !$0 { pendingSale = nil } }), titleVisibility: .visible, presenting: pendingSale) { p in
+            Button("Als an \(p.offer.name) verkauft eintragen") { p.item.sell(to: p.offer) }
+            Button("Abbrechen", role: .cancel) {}
+        } message: { p in
+            Text("„\(p.item.title)“ für \(p.offer.price.formatted(.currency(code: "EUR"))) an \(p.offer.name). Der Artikel verlässt das Regal und zählt als Einnahme.")
+        }
     }
 
     // MARK: Liste
@@ -90,6 +108,8 @@ struct SellView: View {
                 SellRouter.shared.bundle = ItemBundle(items: bundleCandidates.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending })
             }
             .disabled(bundleCandidates.count < 2)
+            Button("Ankauf-Liste der markierten …", systemImage: "list.bullet.clipboard") { showBuybackList = true }
+                .disabled(bundleCandidates.isEmpty)
         }
         .padding(12)
     }
@@ -188,6 +208,9 @@ struct SellView: View {
                             if let u = URL(string: o.url) {
                                 Button("Öffnen") { WebPreview.shared.open(u, title: o.name, item: item) }
                             }
+                            if o.buyback {
+                                Button("Verkauft …") { pendingSale = PendingSale(item: item, offer: o) }
+                            }
                         }
                     }
                     ForEach(PriceProbe.Service.allCases.filter { svc in
@@ -204,6 +227,10 @@ struct SellView: View {
                     }
                     if let best = recommendation(q) {
                         Label(best, systemImage: "star.fill").font(.callout).foregroundStyle(.orange)
+                    }
+                    if let b = item.bestBuyback {
+                        Label(String(localized: "Bester Sofort-Ankauf: \(b.name) – \(b.price.formatted(.currency(code: "EUR")))"), systemImage: "bolt.fill")
+                            .font(.callout).foregroundStyle(.green)
                     }
                 }
 
