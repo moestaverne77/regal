@@ -94,6 +94,9 @@ targets:
           - CoverFinder.swift
           - Dedup.swift
           - SyncMonitor.swift
+      - path: Regal/Views
+        includes:
+          - StatsView.swift
       - path: Regal/Localizable.xcstrings
     settings:
       base:

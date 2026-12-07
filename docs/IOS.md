@@ -4,10 +4,12 @@ Die iOS-App ist ein eigenes Ziel (`RegalIOS`) im selben Projekt, mit eigener, au
 Sie teilt sich Datenmodell, Suchdienste (Google Books, Discogs, BoardGameGeek …), Wertschätzung und Schlüsselbund-Code
 mit der Mac-App und synchronisiert über denselben iCloud-Container (`iCloud.de.moestaverne.Regal`).
 
-Enthalten: Regal (Raster/Liste, Suche, Filter, Sortierung), Wunschliste, Verleih mit Erinnerung, Detailansicht mit
-Bearbeiten, Strichcode-Scan (Kamera), Titelsuche, Wert aktualisieren oder selbst eintragen, Einstellungen für die Zugänge,
-Zusammenführen doppelter Einträge.
-Noch nicht enthalten: 3D-Regal, Buchrücken-Ansicht, Etiketten, Versicherungsbericht, Verkaufshilfen, Serien-Scan.
+Enthalten: Seitenleiste (iPad) bzw. Startliste (iPhone) mit allen Ansichten wie am Mac – Typen, Status, Lesen/Nutzung,
+Reihen (mit Lücken: „Fehlt: 4, 7“), eigene intelligente Regale mit Regeln, Tags, Wertvoll/Ohne Preis, Statistik;
+Raster oder Liste mit Suche, Typ-Filter und Sortierung; Detailansicht mit Bearbeiten; Cover suchen, fotografieren,
+aus Fotos wählen und drehen; Verleih mit Erinnerung; Strichcode-Scan, Titelsuche, manuell; Wert aktualisieren oder selbst
+eintragen; CSV-Export; Einstellungen für die Zugänge; Zusammenführen doppelter Einträge.
+Noch nicht enthalten: 3D-Regal, Buchrücken-Ansicht, Etiketten, Versicherungsbericht, Verkaufshilfen, Serien-Scan, Empfehlungen.
 
 ## Bauen
 ```bash

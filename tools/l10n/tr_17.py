@@ -1,0 +1,16 @@
+EXTRA = {
+    "Vorhanden: {}": "Owned: {}",
+    "Gewünscht: {}": "Wished: {}",
+    "Fehlt: {}": "Missing: {}",
+    "Neues Regal": "New shelf",
+    "Regal bearbeiten": "Edit shelf",
+    "Bearbeiten": "Edit",
+    "Feld": "Field",
+    "Bedingung": "Condition",
+    "Cover": "Cover",
+    "Aus Fotos wählen …": "Choose from Photos …",
+    "Suche Cover …": "Searching covers …",
+    "Keine Cover gefunden.": "No covers found.",
+    "Als CSV-Datei exportieren": "Export as CSV file",
+    "Cover suchen": "Search cover",
+}

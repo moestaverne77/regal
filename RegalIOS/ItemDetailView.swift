@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftData
 import SwiftUI
 
@@ -11,6 +12,9 @@ struct ItemDetailView: View {
     @State private var message: String?
     @State private var manualText = ""
     @FocusState private var manualFocused: Bool
+    @State private var pickedPhoto: PhotosPickerItem?
+    @State private var showCamera = false
+    @State private var showCoverSearch = false
 
     var body: some View {
         Form {
@@ -18,6 +22,7 @@ struct ItemDetailView: View {
                 HStack { Spacer(); ItemCoverView(item: item, maxPixel: 900).frame(maxHeight: 260); Spacer() }
                     .listRowBackground(Color.clear)
             }
+            coverSection
             detailsSection
             ownershipSection
             valueSection
@@ -44,11 +49,49 @@ struct ItemDetailView: View {
             }
         }
         .sheet(isPresented: $showLend) { LendSheet(item: item) }
+        .sheet(isPresented: $showCoverSearch) { CoverSearchSheet(item: item) }
+        .fullScreenCover(isPresented: $showCamera) {
+            CameraPicker { image in
+                if let data = image.jpegData(compressionQuality: 0.9), let small = CoverImage.compress(data) { item.coverData = small }
+            }
+            .ignoresSafeArea()
+        }
+        .onChange(of: pickedPhoto) { _, new in
+            guard let new else { return }
+            Task {
+                if let data = try? await new.loadTransferable(type: Data.self) { item.coverData = CoverImage.optimized(data) }
+                pickedPhoto = nil
+            }
+        }
         .confirmationDialog("Diesen Artikel löschen?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Löschen", role: .destructive) { dismiss(); context.delete(item) }
         }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button("OK", role: .cancel) {}
+        }
+    }
+
+    private var coverSection: some View {
+        Section("Cover") {
+            Button("Cover suchen …", systemImage: "photo.on.rectangle.angled") { showCoverSearch = true }
+            if CameraPicker.isAvailable {
+                Button("Cover fotografieren …", systemImage: "camera") { showCamera = true }
+            }
+            PhotosPicker(selection: $pickedPhoto, matching: .images) {
+                Label("Aus Fotos wählen …", systemImage: "photo")
+            }
+            if let data = item.coverData {
+                HStack {
+                    Button("Links drehen", systemImage: "rotate.left") {
+                        if let r = CoverImage.rotate(data, turns: -1) { item.coverData = r }
+                    }
+                    Spacer()
+                    Button("Rechts drehen", systemImage: "rotate.right") {
+                        if let r = CoverImage.rotate(data, turns: 1) { item.coverData = r }
+                    }
+                }
+                .buttonStyle(.borderless)
+            }
         }
     }
 

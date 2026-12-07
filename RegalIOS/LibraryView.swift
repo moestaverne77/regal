@@ -1,12 +1,12 @@
 import SwiftData
 import SwiftUI
 
-enum LibraryMode { case owned, wishlist }
-
+/// Artikelliste einer Ansicht (Raster oder Liste) mit Suche, Typ-Filter und Sortierung.
 struct LibraryView: View {
-    let mode: LibraryMode
+    let filter: IOSFilter
     @Environment(\.modelContext) private var context
     @Query private var items: [Item]
+    @Query(sort: \SmartShelf.createdAt) private var shelves: [SmartShelf]
     @State private var search = ""
     @State private var kind: MediaKind?
     @AppStorage("iosSort") private var sortRaw = SortKey.addedAt.rawValue
@@ -14,51 +14,58 @@ struct LibraryView: View {
     @State private var showAdd = false
     @State private var addStart: AddItemView.Start = .search
 
-    private var sortKey: SortKey { SortKey(rawValue: sortRaw) ?? .addedAt }
+    private var isSeries: Bool { if case .series = filter { return true } else { return false } }
+    private var sortKey: SortKey { isSeries ? .series : (SortKey(rawValue: sortRaw) ?? .addedAt) }
+    private var isWishlist: Bool { filter == .wishlist }
 
     private var visible: [Item] {
-        items
-            .filter { mode == .wishlist ? $0.isWishlist : (!$0.isWishlist && !$0.isSold) }
+        filter.items(from: items, shelves: shelves)
             .filter { kind == nil || $0.kind == kind }
             .filter { search.isEmpty || $0.matches(search) }
             .sorted(by: sortKey.areInIncreasingOrder)
     }
 
-    private var title: String { mode == .wishlist ? String(localized: "Wunschliste") : String(localized: "Regal") }
-
-    private var subtitle: String {
+    private var summary: String {
         let list = visible
         let total = list.compactMap(\.valueMedian).reduce(0, +)
         let count = String(localized: "\(list.count) Artikel")
         return total > 0 ? "\(count) · ca. \(total.formatted(.currency(code: "EUR").precision(.fractionLength(0))))" : count
     }
 
+    private var seriesInfo: String? {
+        guard case .series(let name) = filter else { return nil }
+        let s = SeriesInfo.summary(of: name, in: items)
+        guard s.highest > 0 else { return nil }
+        var parts = [String(localized: "Vorhanden: \(SeriesInfo.ranges(s.owned))")]
+        if !s.wished.isEmpty { parts.append(String(localized: "Gewünscht: \(SeriesInfo.ranges(s.wished))")) }
+        if !s.missing.isEmpty { parts.append(String(localized: "Fehlt: \(SeriesInfo.ranges(s.missing))")) }
+        return parts.joined(separator: " · ")
+    }
+
     var body: some View {
-        NavigationStack {
-            Group {
-                if items.isEmpty || visible.isEmpty { emptyState } else if grid { gridView } else { listView }
-            }
-            .navigationTitle(title)
-            .syncStatusBar(show: true, itemCount: items.count)
-            .navigationDestination(for: Item.self) { ItemDetailView(item: $0) }
-            .searchable(text: $search, prompt: Text("Regal durchsuchen"))
-            .toolbar { toolbar }
-            .sheet(isPresented: $showAdd) {
-                AddItemView(start: addStart, wishlist: mode == .wishlist)
-            }
+        Group {
+            if visible.isEmpty { emptyState } else if grid { gridView } else { listView }
         }
+        .navigationTitle(filter.title(shelves: shelves))
+        .navigationBarTitleDisplayMode(.inline)
+        .syncStatusBar(show: true, itemCount: items.count)
+        .searchable(text: $search, prompt: Text("Regal durchsuchen"))
+        .toolbar { toolbar }
+        .sheet(isPresented: $showAdd) { AddItemView(start: addStart, wishlist: isWishlist) }
     }
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
+        ToolbarItem(placement: .topBarTrailing) {
             Menu {
                 Picker("Typ", selection: $kind) {
                     Text("Alle Typen").tag(MediaKind?.none)
                     ForEach(MediaKind.allCases) { Text($0.title).tag(MediaKind?.some($0)) }
                 }
-                Picker("Sortierung", selection: $sortRaw) {
-                    ForEach(SortKey.allCases) { Text($0.label).tag($0.rawValue) }
+                if !isSeries {
+                    Picker("Sortierung", selection: $sortRaw) {
+                        ForEach(SortKey.allCases) { Text($0.label).tag($0.rawValue) }
+                    }
                 }
                 Toggle(isOn: $grid) { Label("Als Raster anzeigen", systemImage: "square.grid.2x2") }
             } label: {
@@ -78,9 +85,16 @@ struct LibraryView: View {
         }
     }
 
+    private var header: some View {
+        VStack(spacing: 2) {
+            Text(summary).font(.footnote).foregroundStyle(.secondary)
+            if let info = seriesInfo { Text(info).font(.caption).foregroundStyle(.secondary) }
+        }
+    }
+
     private var gridView: some View {
         ScrollView {
-            Text(subtitle).font(.footnote).foregroundStyle(.secondary).padding(.top, 4)
+            header.padding(.top, 4)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 14)], spacing: 18) {
                 ForEach(visible) { item in
                     NavigationLink(value: item) {
@@ -103,32 +117,35 @@ struct LibraryView: View {
 
     private var listView: some View {
         List {
-            Section(footer: Text(subtitle)) {
-            ForEach(visible) { item in
-                NavigationLink(value: item) {
-                    HStack(spacing: 12) {
-                        ItemCoverView(item: item, maxPixel: 160)
-                            .frame(width: 44, height: 60)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(item.title).lineLimit(2)
-                            Text([item.creator, item.kind.singular].filter { !$0.isEmpty }.joined(separator: " · "))
-                                .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                        }
-                        Spacer()
-                        if let v = item.valueMedian {
-                            Text(v.formatted(.currency(code: "EUR"))).font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
+            Section(footer: header) {
+                ForEach(visible) { item in
+                    NavigationLink(value: item) { listRow(item) }
+                        .swipeActions { Button("Löschen", role: .destructive) { context.delete(item) } }
                 }
-                .swipeActions { Button("Löschen", role: .destructive) { context.delete(item) } }
             }
+        }
+    }
+
+    private func listRow(_ item: Item) -> some View {
+        HStack(spacing: 12) {
+            ItemCoverView(item: item, maxPixel: 160)
+                .frame(width: 44, height: 60)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.title).lineLimit(2)
+                Text([item.creator, item.kind.singular].filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Spacer()
+            if let v = item.valueMedian {
+                Text(v.formatted(.currency(code: "EUR"))).font(.caption).foregroundStyle(.secondary)
             }
         }
     }
 
     @ViewBuilder
     private func contextActions(_ item: Item) -> some View {
-        Button(item.isWishlist ? String(localized: "Ins Regal stellen") : String(localized: "Auf die Wunschliste"), systemImage: item.isWishlist ? "books.vertical" : "heart") {
+        Button(item.isWishlist ? String(localized: "Ins Regal stellen") : String(localized: "Auf die Wunschliste"),
+               systemImage: item.isWishlist ? "books.vertical" : "heart") {
             item.isWishlist.toggle()
         }
         Button("Löschen", systemImage: "trash", role: .destructive) { context.delete(item) }
@@ -142,5 +159,29 @@ struct LibraryView: View {
                  ? String(localized: "Tippe auf +, um einen Strichcode zu scannen oder nach einem Titel zu suchen. Mit iCloud erscheinen hier auch die Artikel von deinem Mac.")
                  : String(localized: "Ändere Suche oder Filter."))
         }
+    }
+}
+
+/// Wählt die passende Ansicht für den Eintrag der Seitenleiste.
+struct IOSDetailView: View {
+    let filter: IOSFilter
+    var body: some View {
+        switch filter {
+        case .stats: IOSStatsScreen()
+        case .settings: IOSSettingsView()
+        case .lent: LoansView()
+        default: LibraryView(filter: filter)
+        }
+    }
+}
+
+struct IOSStatsScreen: View {
+    @Query private var items: [Item]
+    @Query private var snapshots: [ValueSnapshot]
+
+    var body: some View {
+        StatsView(items: items.filter(\.isOwned), snapshots: snapshots, sold: items.filter(\.isSold))
+            .navigationTitle("Statistik")
+            .navigationBarTitleDisplayMode(.inline)
     }
 }

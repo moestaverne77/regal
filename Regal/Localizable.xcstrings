@@ -2241,6 +2241,16 @@
         }
       }
     },
+    "Als CSV-Datei exportieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export as CSV file"
+          }
+        }
+      }
+    },
     "Als Cover übernehmen": {
       "localizations": {
         "en": {
@@ -2731,6 +2741,16 @@
         }
       }
     },
+    "Aus Fotos wählen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose from Photos …"
+          }
+        }
+      }
+    },
     "Aus Kontakten wählen …": {
       "localizations": {
         "en": {
@@ -3017,6 +3037,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volume"
+          }
+        }
+      }
+    },
+    "Bearbeiten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        }
+      }
+    },
+    "Bedingung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condition"
           }
         }
       }
@@ -3781,6 +3821,16 @@
         }
       }
     },
+    "Cover": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover"
+          }
+        }
+      }
+    },
     "Cover als Datei sichern …": {
       "localizations": {
         "en": {
@@ -3827,6 +3877,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copy cover"
+          }
+        }
+      }
+    },
+    "Cover suchen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search cover"
           }
         }
       }
@@ -5491,6 +5551,46 @@
         }
       }
     },
+    "Fehlt: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing: %1$@"
+          }
+        }
+      }
+    },
+    "Fehlt: %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing: %1$lf"
+          }
+        }
+      }
+    },
+    "Fehlt: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing: %1$lld"
+          }
+        }
+      }
+    },
+    "Feld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Field"
+          }
+        }
+      }
+    },
     "Fertig": {
       "localizations": {
         "en": {
@@ -5897,6 +5997,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Profit / loss (with purchase price)"
+          }
+        }
+      }
+    },
+    "Gewünscht: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wished: %1$@"
+          }
+        }
+      }
+    },
+    "Gewünscht: %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wished: %1$lf"
+          }
+        }
+      }
+    },
+    "Gewünscht: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wished: %1$lld"
           }
         }
       }
@@ -6851,6 +6981,16 @@
         }
       }
     },
+    "Keine Cover gefunden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No covers found."
+          }
+        }
+      }
+    },
     "Keine Doppelten gefunden.": {
       "localizations": {
         "en": {
@@ -7627,6 +7767,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "New item …"
+          }
+        }
+      }
+    },
+    "Neues Regal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New shelf"
           }
         }
       }
@@ -8507,6 +8657,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Regal Help"
+          }
+        }
+      }
+    },
+    "Regal bearbeiten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit shelf"
           }
         }
       }
@@ -9981,6 +10141,16 @@
         }
       }
     },
+    "Suche Cover …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searching covers …"
+          }
+        }
+      }
+    },
     "Suche in mehreren Quellen …": {
       "localizations": {
         "en": {
@@ -11007,6 +11177,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Owned"
+          }
+        }
+      }
+    },
+    "Vorhanden: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Owned: %1$@"
+          }
+        }
+      }
+    },
+    "Vorhanden: %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Owned: %1$lf"
+          }
+        }
+      }
+    },
+    "Vorhanden: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Owned: %1$lld"
           }
         }
       }

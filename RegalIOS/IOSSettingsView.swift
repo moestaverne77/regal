@@ -1,8 +1,34 @@
 import SwiftData
 import SwiftUI
+import UniformTypeIdentifiers
+
+/// Artikelliste als CSV-Datei zum Teilen.
+struct CSVFile: Transferable {
+    let text: String
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .commaSeparatedText) { Data($0.text.utf8) }
+    }
+
+    static func make(from items: [Item]) -> CSVFile {
+        func esc(_ s: String) -> String { "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+        var lines = ["Titel;Typ;Autor/Interpret;Genre;Verlag/Label;Jahr;EAN/ISBN;Wert;Kaufpreis;Standort;Reihe;Band;Wunschliste"]
+        for i in items.sorted(by: { $0.title.localizedStandardCompare($1.title) == .orderedAscending }) {
+            let year: String = i.year.map { String($0) } ?? ""
+            let value: String = i.valueMedian.map { String(format: "%.2f", $0) } ?? ""
+            let paid: String = i.purchasePrice.map { String(format: "%.2f", $0) } ?? ""
+            let number: String = i.seriesNumber.map { String($0) } ?? ""
+            let wish: String = i.isWishlist ? "ja" : "nein"
+            var cols: [String] = [i.title, i.kind.singular, i.creator, i.genre, i.publisher, year, i.barcode]
+            cols += [value, paid, i.location, i.series, number, wish]
+            lines.append(cols.map(esc).joined(separator: ";"))
+        }
+        return CSVFile(text: lines.joined(separator: "\n"))
+    }
+}
 
 struct IOSSettingsView: View {
     @Environment(\.modelContext) private var context
+    @Query private var allItems: [Item]
     @State private var discogs = ""
     @State private var twitchID = ""
     @State private var twitchSecret = ""
@@ -14,8 +40,7 @@ struct IOSSettingsView: View {
     @ObservedObject private var monitor = SyncMonitor.shared
 
     var body: some View {
-        NavigationStack {
-            Form {
+        Form {
                 Section {
                     SecureField("Discogs-Token", text: $discogs)
                     Link("Token bei Discogs erzeugen", destination: URL(string: "https://www.discogs.com/settings/developers")!)
@@ -50,6 +75,9 @@ struct IOSSettingsView: View {
                     Text("Die Zugangsdaten werden nur übertragen, wenn der iCloud-Schlüsselbund (Einstellungen › [dein Name] › iCloud › Passwörter und Schlüsselbund) eingeschaltet ist. Sie sind Ende-zu-Ende verschlüsselt.")
                 }
                 Section("Sammlung") {
+                    ShareLink(item: CSVFile.make(from: allItems), preview: SharePreview("Regal.csv")) {
+                        Label("Als CSV-Datei exportieren", systemImage: "square.and.arrow.up")
+                    }
                     Button("Doppelte Einträge zusammenführen") {
                         let n = Dedup.run(context)
                         info = n == 0 ? String(localized: "Keine Doppelten gefunden.") : String(localized: "\(n) Doppelte zusammengeführt.")
@@ -63,6 +91,7 @@ struct IOSSettingsView: View {
                 }
             }
             .navigationTitle("Einstellungen")
+            .navigationBarTitleDisplayMode(.inline)
             .onAppear(perform: load)
             .onChange(of: discogs) { _, v in Keychain.set(v, for: "discogsToken") }
             .onChange(of: twitchID) { _, v in Keychain.set(v, for: "twitchClientID") }
@@ -74,7 +103,6 @@ struct IOSSettingsView: View {
             .alert(info ?? "", isPresented: Binding(get: { info != nil }, set: { if !$0 { info = nil } })) {
                 Button("OK", role: .cancel) {}
             }
-        }
     }
 
     private func load() {

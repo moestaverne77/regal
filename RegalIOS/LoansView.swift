@@ -10,8 +10,7 @@ struct LoansView: View {
     private var borrowed: [Item] { items.filter(\.isBorrowed).sorted { $0.title < $1.title } }
 
     var body: some View {
-        NavigationStack {
-            List {
+        List {
                 Section("Verliehen") {
                     if lent.isEmpty { Text("Gerade ist nichts verliehen.").foregroundStyle(.secondary) }
                     ForEach(lent, id: \.uid) { loan in
@@ -40,9 +39,8 @@ struct LoansView: View {
                     }
                 }
             }
-            .navigationTitle("Verliehen")
-            .navigationDestination(for: Item.self) { ItemDetailView(item: $0) }
-        }
+        .navigationTitle("Verliehen")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func detail(_ loan: Loan) -> String {

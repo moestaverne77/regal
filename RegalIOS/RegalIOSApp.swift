@@ -35,17 +35,18 @@ struct IOSRootView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
     @Query private var items: [Item]
+    @State private var selection: IOSFilter? = .all
+    @State private var column: NavigationSplitViewColumn = .detail
 
     var body: some View {
-        TabView {
-            LibraryView(mode: .owned)
-                .tabItem { Label("Regal", systemImage: "books.vertical") }
-            LibraryView(mode: .wishlist)
-                .tabItem { Label("Wunschliste", systemImage: "heart") }
-            LoansView()
-                .tabItem { Label("Verliehen", systemImage: "arrow.left.arrow.right") }
-            IOSSettingsView()
-                .tabItem { Label("Einstellungen", systemImage: "gearshape") }
+        NavigationSplitView(preferredCompactColumn: $column) {
+            IOSSidebarView(selection: $selection, items: items)
+        } detail: {
+            NavigationStack {
+                IOSDetailView(filter: selection ?? .all)
+                    .navigationDestination(for: Item.self) { ItemDetailView(item: $0) }
+            }
+            .id(selection)
         }
         .task {
             Dedup.run(context)
