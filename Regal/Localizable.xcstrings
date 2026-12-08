@@ -19628,6 +19628,26 @@
           }
         }
       }
+    },
+    "Für Aufrufe braucht Regal ein neues Recht von eBay.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For views, Regal needs a new permission from eBay."
+          }
+        }
+      }
+    },
+    "Jetzt neu verbinden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnect now"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

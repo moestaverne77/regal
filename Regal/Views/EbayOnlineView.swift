@@ -24,6 +24,7 @@ struct EbayOnlineView: View {
     @State private var stats: [String: EbayListing.Stats] = [:]
     @State private var errors: [String: String] = [:]
     @State private var loading = false
+    @State private var web: WebPreview.Request?
     @State private var lastLoad: Date?
 
     @State private var toEnd: [Item]?
@@ -63,8 +64,12 @@ struct EbayOnlineView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(summary).font(.callout).foregroundStyle(.secondary)
                     if !loading, !stats.isEmpty, stats.values.allSatisfy({ $0.views == nil }) {
-                        Text("Für Aufrufe: eBay-Verbindung trennen und neu verbinden (Verkaufs-Assistent), dann erlaubt eBay Regal die Aufrufzahlen.")
-                            .font(.caption).foregroundStyle(.orange)
+                        HStack(spacing: 6) {
+                            Text("Für Aufrufe braucht Regal ein neues Recht von eBay.")
+                                .font(.caption).foregroundStyle(.orange)
+                            Button("Jetzt neu verbinden") { reconnect() }
+                                .buttonStyle(.link).font(.caption)
+                        }
                     }
                 }
                 Spacer()
@@ -93,6 +98,7 @@ struct EbayOnlineView: View {
                 else { List(sorted) { item in row(item) }.listStyle(.inset) }
             }
         }
+        .sheet(item: $web, onDismiss: { Task { await load() } }) { WebPreviewSheet(request: $0) }
         .task { if lastLoad == nil { await load() } }
         .confirmationDialog("Angebot bei eBay beenden?", isPresented: Binding(get: { toEnd != nil }, set: { if !$0 { toEnd = nil } }), titleVisibility: .visible) {
             Button("Beenden", role: .destructive) { if let g = toEnd { Task { await end(g) } } }
@@ -199,6 +205,17 @@ struct EbayOnlineView: View {
         default: parts.append(s.status)
         }
         return parts.joined(separator: " · ")
+    }
+
+    private func reconnect() {
+        guard let url = EbayListing.consentURL else { return }
+        var req = WebPreview.Request(url: url, title: String(localized: "eBay-Anmeldung"))
+        req.interceptor = { visited in
+            guard let code = EbayListing.authCode(from: visited) else { return false }
+            Task { try? await EbayListing.shared.connect(code: code) }
+            return true
+        }
+        web = req
     }
 
     @MainActor private func load() async {
