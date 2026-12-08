@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// Sammelstelle, damit Menüs aus beliebigen Ansichten den Verkaufs-Assistenten oder „Verkauft“ öffnen können.
@@ -7,6 +8,15 @@ final class SellRouter {
     var listing: Item?
     var sold: Item?
     var bundle: ItemBundle?
+    /// Wechselt in die Verkaufssuche; `focus` ist der Artikel, der dort gewählt werden soll.
+    var showSell = false
+    var focus: PersistentIdentifier?
+
+    func sell(_ items: [Item]) {
+        for i in items { i.forSale = true; i.isWishlist = false }
+        focus = items.count == 1 ? items[0].persistentModelID : nil
+        showSell = true
+    }
 }
 
 /// Mehrere Artikel, die als ein Paket verkauft werden.

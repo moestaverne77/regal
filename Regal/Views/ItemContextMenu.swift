@@ -34,6 +34,9 @@ struct ItemContextMenu: View {
                 Task { _ = await WorkTracker.shared.enrich(targets) }
             }
         }
+        if targets.allSatisfy({ $0.isOwned && !$0.isSold }) {
+            Button("Verkaufen", systemImage: "tag") { SellRouter.shared.sell(targets) }
+        }
         if targets.count > 1, targets.allSatisfy(\.isOwned) {
             Button("Als Paket verkaufen …", systemImage: "shippingbox") { SellRouter.shared.bundle = ItemBundle(items: targets) }
         }

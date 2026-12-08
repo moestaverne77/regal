@@ -133,6 +133,9 @@ struct RootView: View {
         .sheet(item: $coverTarget) { CoverPickerSheet(item: $0) }
         .sheet(item: $photoCoverTarget) { PhotoCaptureSheet(coverFor: $0) }
         .sheet(item: Bindable(WebPreview.shared).request) { WebPreviewSheet(request: $0) }
+        .onChange(of: SellRouter.shared.showSell) { _, go in
+            if go { filter = .sell; SellRouter.shared.showSell = false }
+        }
         .sheet(item: Bindable(SellRouter.shared).listing) { ListingSheet(item: $0, suggestedPrice: $0.valueMedian) }
         .sheet(item: Bindable(SellRouter.shared).sold) { SoldSheet(item: $0) }
         .sheet(item: Bindable(SellRouter.shared).bundle) { ListingSheet(item: $0.items[0], suggestedPrice: nil, bundle: $0.items) }

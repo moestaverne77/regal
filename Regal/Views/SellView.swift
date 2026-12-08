@@ -70,6 +70,7 @@ struct SellView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(maxHeight: .infinity, alignment: .top)
+        .onAppear { if let id = SellRouter.shared.focus { selectedID = id; SellRouter.shared.focus = nil } }
         .sheet(item: $listingItem) { ListingSheet(item: $0, suggestedPrice: bestPrice(for: $0)) }
         .sheet(isPresented: $showBuybackList) {
             BuybackListSheet(items: bundleCandidates.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending },
