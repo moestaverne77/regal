@@ -109,6 +109,7 @@ targets:
           - StatsView.swift
           - RecommendationsView.swift
           - CoverCropSheet.swift
+      - path: Regal/Cues
       - path: Regal/Localizable.xcstrings
     settings:
       base:
