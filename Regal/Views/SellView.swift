@@ -17,6 +17,7 @@ struct SellView: View {
     @State private var momoxNote: [String: String] = [:]
     @State private var pendingSale: PendingSale?
     @State private var showBuybackList = false
+    @State private var matchesRequest: MatchesRequest?
 
     struct PendingSale: Identifiable {
         let id = UUID()
@@ -82,6 +83,7 @@ struct SellView: View {
                 Task { await compare(item) }
             }
         }
+        .sheet(item: $matchesRequest) { MatchesSheet(offer: $0.offer, item: $0.item) }
         .sheet(item: $discogsItem) { DiscogsSellSheet(item: $0, suggestedPrice: discogsPrice) }
         .sheet(item: $listingItem) { ListingSheet(item: $0, suggestedPrice: bestPrice(for: $0)) }
         .sheet(isPresented: $showBuybackList) {
@@ -218,6 +220,9 @@ struct SellView: View {
                             }
                             Spacer()
                             Text(o.price.formatted(.currency(code: "EUR"))).monospacedDigit().bold()
+                            if let ms = o.matches, ms.count > 1 {
+                                Button("\(ms.count) Treffer") { matchesRequest = MatchesRequest(offer: o, item: item) }
+                            }
                             if let u = URL(string: o.url) {
                                 Button("Öffnen") { WebPreview.shared.open(u, title: o.name, item: item) }
                             }

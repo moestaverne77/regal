@@ -19748,6 +19748,26 @@
           }
         }
       }
+    },
+    "%lld Treffer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld matches"
+          }
+        }
+      }
+    },
+    "Richtwerte aus der Trefferliste; Titel und Preis wie in der Anzeige.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guide values from the result list; title and price as shown in the ad."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

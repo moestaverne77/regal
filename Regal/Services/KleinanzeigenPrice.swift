@@ -49,7 +49,7 @@ enum KleinanzeigenPrice {
         web.load(URLRequest(url: url, timeoutInterval: 20))
         defer { web.stopLoading() }
 
-        var best: [(price: Double, href: String)] = []
+        var best: [(price: Double, href: String, title: String)] = []
         var stable = 0, lastCount = -1
         for _ in 0..<30 {
             try? await Task.sleep(for: .milliseconds(500))
@@ -60,13 +60,16 @@ enum KleinanzeigenPrice {
             best = ads.compactMap { ad in
                 let title = (ad["title"] ?? "").lowercased()
                 guard words.allSatisfy({ title.contains($0) }), let p = amount(ad["price"] ?? ""), p >= 1 else { return nil }
-                return (p, ad["href"] ?? "")
+                return (p, ad["href"] ?? "", (ad["title"] ?? "").trimmingCharacters(in: .whitespacesAndNewlines))
             }
             if ads.count == lastCount { stable += 1 } else { stable = 0; lastCount = ads.count }
             if stable >= 2 { break }
         }
-        guard let cheapest = best.min(by: { $0.price < $1.price }) else { return nil }
+        let sorted = best.sorted { $0.price < $1.price }
+        guard let cheapest = sorted.first else { return nil }
+        let matches = sorted.prefix(40).map { StoredOffer.Match(title: $0.title, price: $0.price, url: $0.href) }
         return StoredOffer(name: name, price: cheapest.price, buyback: false,
-                           url: cheapest.href.isEmpty ? url.absoluteString : cheapest.href)
+                           url: cheapest.href.isEmpty ? url.absoluteString : cheapest.href,
+                           matches: matches.count > 1 ? Array(matches) : nil)
     }
 }

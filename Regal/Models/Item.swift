@@ -391,4 +391,13 @@ struct StoredOffer: Codable, Hashable {
     var price: Double
     var buyback: Bool
     var url: String
+    /// Alle gefundenen Einzelangebote (z. B. bei Kleinanzeigen), günstigstes zuerst.
+    var matches: [Match]? = nil
+
+    struct Match: Codable, Hashable, Identifiable {
+        var title: String
+        var price: Double
+        var url: String
+        var id: String { url.isEmpty ? title : url }
+    }
 }
