@@ -17988,6 +17988,26 @@
           }
         }
       }
+    },
+    "Entwurf online ansehen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View draft online"
+          }
+        }
+      }
+    },
+    "Online ansehen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View online"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

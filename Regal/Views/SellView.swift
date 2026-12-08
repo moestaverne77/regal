@@ -241,7 +241,7 @@ struct SellView: View {
                             }
                             Spacer()
                             if let p = st?.price { Text(p.formatted(.currency(code: "EUR"))).monospacedDigit().bold() }
-                            Button("Ansehen") {
+                            Button(st?.isDraft == true ? String(localized: "Entwurf online ansehen") : String(localized: "Online ansehen")) {
                                 if let u = URL(string: "https://www.discogs.com/sell/item/\(lid)") { WebPreview.shared.open(u, title: "Discogs", item: item) }
                             }
                         }

@@ -184,3 +184,4 @@ EXTRA.update({
 })
 EXTRA.update({"Discogs-Inserat": "Discogs listing", "Wird geprüft …": "Checking …",
  "Entwurf – bei Discogs noch nicht veröffentlicht": "Draft – not yet published on Discogs", "Online bei Discogs": "Online on Discogs"})
+EXTRA.update({"Entwurf online ansehen": "View draft online", "Online ansehen": "View online"})
