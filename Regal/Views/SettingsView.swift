@@ -170,7 +170,7 @@ struct SettingsView: View {
         } header: {
             Text("BoardGameGeek (Brettspiele)")
         } footer: {
-            Text("Für die Titelsuche nach Brett- und Gesellschaftsspielen. Kostenloser Token für nicht-kommerzielle Nutzung. Daten von [BoardGameGeek](https://boardgamegeek.com). Ohne Token geht die Suche per Strichcode, manuell oder per Foto.")
+            Text("Für die Titelsuche nach Brett- und Gesellschaftsspielen. Token nach Antrag bei BoardGameGeek (wird dort geprüft, siehe Hilfe). Daten von [BoardGameGeek](https://boardgamegeek.com). Ohne Token geht die Suche per Strichcode, manuell oder per Foto.")
         }
         Section {
             SecureField("RAWG API-Schlüssel", text: $rawgKey).id("rawg").focused($focus, equals: "rawg")

@@ -1,7 +1,7 @@
 import Foundation
 
 /// Brettspiele per Titel über BoardGameGeek. BGG verlangt seit 2025 einen kostenlosen Zugriffstoken
-/// (boardgamegeek.com/applications) und eine Quellenangabe; nur für nicht-kommerzielle Nutzung.
+/// (boardgamegeek.com/applications) und eine Quellenangabe; BGG prüft jeden Antrag (Spenden gelten dort als kommerziell).
 enum BoardGameGeek {
     private struct Thing {
         var id = ""

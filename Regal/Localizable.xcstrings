@@ -19008,6 +19008,76 @@
           }
         }
       }
+    },
+    "**Wofür?** Brett- und Gesellschaftsspiele per Titel finden, mit Autor, Verlag, Jahr, Spielerzahl, Spieldauer und Schachtel-Bild.\n\n**Kosten:** kein Preis für den Token, aber **BGG prüft jeden Antrag von Hand**. Das kann Tage oder länger dauern. **Dauer für dich:** etwa 10 Minuten plus Wartezeit.\n\n**Das brauchst du:** Ein BoardGameGeek-Konto. BGG verlangt seit Herbst 2025 für die Schnittstelle einen Zugriffstoken.\n\n**So geht's:**\n1) Lege auf [boardgamegeek.com](https://boardgamegeek.com) ein Konto an und bestätige die E-Mail.\n2) Lies [Using the XML API](https://boardgamegeek.com/using_the_xml_api) und die [Nutzungsbedingungen](https://boardgamegeek.com/xmlapi/termsofuse).\n3) Öffne [boardgamegeek.com/applications](https://boardgamegeek.com/applications) und stelle einen **Antrag**. Beschreibe ehrlich, was die App macht (Suche per /search, Details per /thing, nur auf Nutzeraktion, Daten bleiben lokal), für wen sie ist und ob sie kommerziell ist. **Spenden oder ein Trinkgeld zählen für BGG als kommerziell.**\n4) Warte auf die E-Mail von BGG. Verlangt BGG eine Überarbeitung, folge dem Link in der Mail.\n5) Nach der Freigabe erzeugst du auf der Anwendungsseite einen **Token** und kopierst ihn.\n\n**In Regal eintragen:** Regal › Einstellungen › **BoardGameGeek (Brettspiele)** › BoardGameGeek-Token.\n\n**Prüfen:** Wähle beim Hinzufügen den Typ „Brettspiel“ und suche „Catan“. Treffer mit „BoardGameGeek“ als Quelle zeigen, dass es klappt.\n\n**Wenn etwas nicht klappt:**\n• **Ablauf anders:** BGG hat das Verfahren erst kürzlich eingeführt. Folge den Hinweisen auf der Seite und trage nur den Token ein.\n• **Status:** Auf der Seite deines Antrags steht „pending“, bis BGG entschieden hat. Rückfragen: api@boardgamegeek.com.\n• **Token abgelaufen:** Neuen Token erzeugen und in Regal ersetzen.\n• **Ohne Token:** Brettspiele gehen weiter per Strichcode, manuell oder mit „Buch fotografieren“.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**What for?** Find board games by title, with designer, publisher, year, player count, play time and box image.\n\n**Cost:** the token is free, but **BGG reviews every application by hand**. That can take days or longer. **Time for you:** about 10 minutes plus waiting.\n\n**You need:** A BoardGameGeek account. Since autumn 2025 BGG requires an access token for the interface.\n\n**How:**\n1) Create an account on [boardgamegeek.com](https://boardgamegeek.com) and confirm the email.\n2) Read [Using the XML API](https://boardgamegeek.com/using_the_xml_api) and the [terms of use](https://boardgamegeek.com/xmlapi/termsofuse).\n3) Open [boardgamegeek.com/applications](https://boardgamegeek.com/applications) and submit an **application**. Describe honestly what the app does (search via /search, details via /thing, only on user action, data stays local), who it is for and whether it is commercial. **Donations or a tip jar count as commercial for BGG.**\n4) Wait for BGG's email. If BGG asks for a revision, follow the link in the email.\n5) After approval, create a **token** on the application page and copy it.\n\n**Enter in Regal:** Regal › Settings › **BoardGameGeek (board games)** › BoardGameGeek token.\n\n**Check:** When adding, choose the type “Board game” and search “Catan”. Results with “BoardGameGeek” as source show it works.\n\n**If something does not work:**\n• **Different process:** BGG introduced this procedure only recently. Follow the instructions on the page and enter only the token.\n• **Status:** Your application page says “pending” until BGG has decided. Questions: api@boardgamegeek.com.\n• **Token expired:** Create a new token and replace it in Regal.\n• **Without token:** Board games still work via barcode, manually or with “Photograph book”."
+          }
+        }
+      }
+    },
+    "Lege auf boardgamegeek.com ein Konto an und lies die [Nutzungsbedingungen](https://boardgamegeek.com/xmlapi/termsofuse).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create an account on boardgamegeek.com and read the [terms of use](https://boardgamegeek.com/xmlapi/termsofuse)."
+          }
+        }
+      }
+    },
+    "Stelle auf [boardgamegeek.com/applications](https://boardgamegeek.com/applications) einen **Antrag**. Beschreibe ehrlich, was Regal tut, für wen es ist und dass Spenden als kommerziell gelten. Textvorschläge stehen in der Hilfe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submit an **application** at [boardgamegeek.com/applications](https://boardgamegeek.com/applications). Describe honestly what Regal does, who it is for, and that donations count as commercial. Suggested texts are in Help."
+          }
+        }
+      }
+    },
+    "**Warte auf die E-Mail von BGG.** BGG prüft von Hand. Verlangt BGG eine Überarbeitung, folge dem Link in der Mail. Den Stand siehst du auf der Seite deines Antrags („pending“).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Wait for BGG's email.** BGG reviews by hand. If it asks for a revision, follow the link in the email. You can see the status on your application page (“pending”)."
+          }
+        }
+      }
+    },
+    "Nach der Freigabe: **Token** erzeugen und in Regal › Einstellungen › **BoardGameGeek** eintragen. Bis dahin geht die Suche per Strichcode weiter.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After approval: create a **token** and enter it in Regal › Settings › **BoardGameGeek**. Until then, search by barcode keeps working."
+          }
+        }
+      }
+    },
+    "plus Wartezeit auf Freigabe durch BGG": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "plus waiting for approval by BGG"
+          }
+        }
+      }
+    },
+    "Meine Anträge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My applications"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
