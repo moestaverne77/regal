@@ -85,7 +85,11 @@ struct HelpCommands: Commands {
 
 @main
 struct RegalApp: App {
-    init() { SyncMonitor.shared.start() }
+    init() {
+        SyncMonitor.shared.start()
+        // Regal braucht keine Fenster-Tabs; so fehlen im Fenster-Menü die Tab-Einträge immer.
+        NSWindow.allowsAutomaticWindowTabbing = false
+    }
 
     var body: some Scene {
         WindowGroup("Regal") {
