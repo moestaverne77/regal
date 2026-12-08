@@ -28,8 +28,7 @@ Glas nur in Systemleisten und schwebenden Steuerelementen).
 
 ## Herunterladen und aktualisieren
 
-Fertige Versionen findest du unter [**Releases**](https://github.com/moestaverne77/regal/releases/latest) (ZIP entpacken, nach *Programme* ziehen). Beim ersten Start:
-Rechtsklick › Öffnen, da die App noch nicht von Apple notarisiert ist. Updates meldet die App selbst
+Fertige Versionen findest du unter [**Releases**](https://github.com/moestaverne77/regal/releases/latest) (ZIP entpacken, nach *Programme* ziehen). Updates meldet die App selbst
 (*Regal › Nach Updates suchen …*); sie öffnen den Download – nichts muss gebaut werden.
 Hilfe gibt es in der App unter *Hilfe › Regal Hilfe*, Fehler meldest du über *Hilfe › Fehler melden …*.
 Datenschutz: siehe [PRIVACY.md](PRIVACY.md). [Impressum](IMPRESSUM.md).
