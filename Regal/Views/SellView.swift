@@ -19,6 +19,7 @@ struct SellView: View {
     @State private var showBuybackList = false
     @State private var matchesRequest: MatchesRequest?
     @State private var steps: [String: String] = [:]
+    @State private var kleinanzeigenItem: Item?
 
     struct PendingSale: Identifiable {
         let id = UUID()
@@ -84,6 +85,7 @@ struct SellView: View {
                 Task { await compare(item) }
             }
         }
+        .sheet(item: $kleinanzeigenItem) { KleinanzeigenSheet(item: $0, suggestedPrice: bestPrice(for: $0)) }
         .sheet(item: $matchesRequest) { MatchesSheet(offer: $0.offer, item: $0.item) }
         .sheet(item: $discogsItem) { DiscogsSellSheet(item: $0, suggestedPrice: discogsPrice) }
         .sheet(item: $listingItem) { ListingSheet(item: $0, suggestedPrice: bestPrice(for: $0)) }
@@ -316,6 +318,7 @@ struct SellView: View {
                 }
 
                 Button("Inserat vorbereiten und einstellen …", systemImage: "square.and.arrow.up") { listingItem = item }
+                Button("Bei Kleinanzeigen einstellen …", systemImage: "megaphone") { kleinanzeigenItem = item }
                     .buttonStyle(.borderedProminent)
 
                 Button("Verkaufstext kopieren", systemImage: "doc.on.doc") {

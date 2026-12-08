@@ -19798,6 +19798,76 @@
           }
         }
       }
+    },
+    "Bei Kleinanzeigen einstellen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List on Kleinanzeigen"
+          }
+        }
+      }
+    },
+    "Bei Kleinanzeigen einstellen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List on Kleinanzeigen …"
+          }
+        }
+      }
+    },
+    "Du meldest dich dort selbst an. Regal bereitet alles zum Einfügen vor.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You sign in there yourself. Regal prepares everything to paste."
+          }
+        }
+      }
+    },
+    "Foto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo"
+          }
+        }
+      }
+    },
+    "Cover sichern …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save cover …"
+          }
+        }
+      }
+    },
+    "Kleinanzeigen öffnen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Kleinanzeigen"
+          }
+        }
+      }
+    },
+    "**So geht's:** 1) „Kleinanzeigen öffnen“, dort anmelden und eine Kategorie wählen. 2) Titel, Beschreibung und Preis hier kopieren und einfügen. 3) Foto hochladen (die gesicherte Datei) und die Anzeige absenden. Hat der Artikel einen Käufer, trägst du ihn danach in Regal als verkauft ein (Plattform „Kleinanzeigen“).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**How it works:** 1) “Open Kleinanzeigen”, sign in there and pick a category. 2) Copy title, description and price here and paste them. 3) Upload the photo (the saved file) and submit the ad. Once it sells, mark the item as sold in Regal (platform “Kleinanzeigen”)."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
