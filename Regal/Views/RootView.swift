@@ -25,6 +25,7 @@ struct RootView: View {
     @AppStorage("setupAssistantShown") private var setupShown = false
     @AppStorage("setupManualDone") private var setupManualRaw = ""
     @State private var setupTick = 0
+    @State private var showIOSPromo = false
     private var setupFraction: Double { _ = setupTick; _ = setupManualRaw; return SetupProgress.fraction }
     @State private var showLendScan = false
     @StateObject private var updater = UpdateChecker.shared
@@ -78,6 +79,7 @@ struct RootView: View {
                     VStack(spacing: 0) {
                         viewBar
                         if let progress = work.progress { WorkProgressBar(progress: progress) { work.cancel() } }
+                        if filter == .all && query.isEmpty { IOSPromoCard() }
                     }
                 }
                 .onPreferenceChange(ItemFramesKey.self) { frameStore.frames = $0 }
@@ -147,6 +149,7 @@ struct RootView: View {
         .sheet(isPresented: $showLabels) { LabelSheet(all: items, selected: selectedItems, current: visibleItems) }
         .sheet(isPresented: $showInsurance) { InsuranceSheet(items: items) }
         .sheet(item: $loanTarget) { LoanSheet(item: $0) }
+        .sheet(isPresented: $showIOSPromo) { IOSPromoSheet() }
         .sheet(item: $coverTarget) { CoverPickerSheet(item: $0) }
         .sheet(item: $photoCoverTarget) { PhotoCaptureSheet(coverFor: $0) }
         .sheet(item: Bindable(WebPreview.shared).request) { WebPreviewSheet(request: $0) }
@@ -401,6 +404,7 @@ struct RootView: View {
                 Button("Importieren (Backup, Goodreads, Discogs) …") { showImporter = true }
                 Divider()
                 Button("Einrichtungsassistent …", systemImage: "checklist") { openWindow(id: "setup") }
+                Button("Regal für iPhone und iPad …", systemImage: "ipad.and.iphone") { showIOSPromo = true }
                 Divider()
                 Button("Fehlende Cover und Daten suchen") { Task { await enrich() } }
                 Button("Alle Preise aktualisieren") { Task { await refreshValues(onlyStale: false) } }

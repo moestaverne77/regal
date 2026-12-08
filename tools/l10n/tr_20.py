@@ -233,3 +233,22 @@ EXTRA.update({
  "Verkaufssuche mit Preisen, Discogs-Inserat und Verkaufsplattformen": "Selling search with prices, Discogs listing and selling platforms",
  "Bei eBay online: alle Angebote und Pakete im Blick": "Online on eBay: all listings and bundles at a glance",
  "Statistik mit Wert im Zeitverlauf": "Statistics with value over time"})
+EXTRA.update({
+ "Scannen mit der iPhone-Kamera": "Scan with the iPhone camera",
+ "Strichcodes von Büchern, Platten, DVDs und Spielen scannen, auch viele nacheinander. Die Artikel landen sofort in deiner Sammlung.": "Scan barcodes of books, records, DVDs and games, even many in a row. Items land in your collection right away.",
+ "Deine Sammlung immer dabei": "Your collection always with you",
+ "Über iCloud ist dein Regal auf Mac, iPhone und iPad gleich. Im Laden siehst du, ob du ein Buch oder eine Platte schon hast.": "Via iCloud your shelf is the same on Mac, iPhone and iPad. In the shop you can see whether you already own a book or record.",
+ "Verleih mit Erinnerung": "Lending with reminders",
+ "Verleihen und zurücknehmen per Scan, mit Erinnerung, wenn etwas überfällig ist.": "Lend and take back by scanning, with a reminder when something is overdue.",
+ "Preise und Verkäufe unterwegs": "Prices and sales on the go",
+ "Die am Mac abgerufenen Ankaufs- und Marktpreise siehst du bei jedem Artikel. Inserat vorbereiten und „Verkauft“ eintragen geht auch vom Sofa aus.": "You see the buyback and market prices fetched on the Mac on every item. Preparing a listing and recording “Sold” also works from the sofa.",
+ "Für iPhone und iPad": "For iPhone and iPad",
+ "Auf dem iPad mit Seitenleiste wie am Mac, auf dem iPhone als übersichtliche Startliste.": "On the iPad with a sidebar like on the Mac, on the iPhone as a clear start list.",
+ "Regal für iPhone und iPad": "Regal for iPhone and iPad",
+ "Dein Regal gibt es auch für unterwegs. Es ist derselbe Kauf, du zahlst nichts extra, und deine Sammlung erscheint dort automatisch.": "Your shelf is also available on the go. It is the same purchase, you pay nothing extra, and your collection appears there automatically.",
+ "So bekommst du es: Suche auf dem iPhone oder iPad im App Store nach „Regal“ (Regal Sammlungsverwaltung) und lade die App mit derselben Apple-ID. Aktiviere auf dem Mac in den Einstellungen die iCloud-Synchronisierung.": "How to get it: on your iPhone or iPad, search the App Store for “Regal” (Regal Sammlungsverwaltung) and download the app with the same Apple ID. On the Mac, turn on iCloud sync in Settings.",
+ "Willkommen: Regal für iPhone und iPad": "Welcome: Regal for iPhone and iPad",
+ "Scannen, Sammlung und Preise unterwegs. Im selben Kauf enthalten.": "Scanning, collection and prices on the go. Included in the same purchase.",
+ "Mehr erfahren": "Learn more",
+ "Hinweis ausblenden (unter Mehr wieder aufrufbar)": "Hide notice (available again under More)",
+ "Regal für iPhone und iPad …": "Regal for iPhone and iPad …"})

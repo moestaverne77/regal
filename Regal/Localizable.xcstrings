@@ -19398,6 +19398,186 @@
           }
         }
       }
+    },
+    "Scannen mit der iPhone-Kamera": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan with the iPhone camera"
+          }
+        }
+      }
+    },
+    "Strichcodes von Büchern, Platten, DVDs und Spielen scannen, auch viele nacheinander. Die Artikel landen sofort in deiner Sammlung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan barcodes of books, records, DVDs and games, even many in a row. Items land in your collection right away."
+          }
+        }
+      }
+    },
+    "Deine Sammlung immer dabei": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your collection always with you"
+          }
+        }
+      }
+    },
+    "Über iCloud ist dein Regal auf Mac, iPhone und iPad gleich. Im Laden siehst du, ob du ein Buch oder eine Platte schon hast.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Via iCloud your shelf is the same on Mac, iPhone and iPad. In the shop you can see whether you already own a book or record."
+          }
+        }
+      }
+    },
+    "Verleih mit Erinnerung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lending with reminders"
+          }
+        }
+      }
+    },
+    "Verleihen und zurücknehmen per Scan, mit Erinnerung, wenn etwas überfällig ist.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lend and take back by scanning, with a reminder when something is overdue."
+          }
+        }
+      }
+    },
+    "Preise und Verkäufe unterwegs": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prices and sales on the go"
+          }
+        }
+      }
+    },
+    "Die am Mac abgerufenen Ankaufs- und Marktpreise siehst du bei jedem Artikel. Inserat vorbereiten und „Verkauft“ eintragen geht auch vom Sofa aus.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You see the buyback and market prices fetched on the Mac on every item. Preparing a listing and recording “Sold” also works from the sofa."
+          }
+        }
+      }
+    },
+    "Für iPhone und iPad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For iPhone and iPad"
+          }
+        }
+      }
+    },
+    "Auf dem iPad mit Seitenleiste wie am Mac, auf dem iPhone als übersichtliche Startliste.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the iPad with a sidebar like on the Mac, on the iPhone as a clear start list."
+          }
+        }
+      }
+    },
+    "Regal für iPhone und iPad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal for iPhone and iPad"
+          }
+        }
+      }
+    },
+    "Dein Regal gibt es auch für unterwegs. Es ist derselbe Kauf, du zahlst nichts extra, und deine Sammlung erscheint dort automatisch.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your shelf is also available on the go. It is the same purchase, you pay nothing extra, and your collection appears there automatically."
+          }
+        }
+      }
+    },
+    "So bekommst du es: Suche auf dem iPhone oder iPad im App Store nach „Regal“ (Regal Sammlungsverwaltung) und lade die App mit derselben Apple-ID. Aktiviere auf dem Mac in den Einstellungen die iCloud-Synchronisierung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to get it: on your iPhone or iPad, search the App Store for “Regal” (Regal Sammlungsverwaltung) and download the app with the same Apple ID. On the Mac, turn on iCloud sync in Settings."
+          }
+        }
+      }
+    },
+    "Willkommen: Regal für iPhone und iPad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome: Regal for iPhone and iPad"
+          }
+        }
+      }
+    },
+    "Scannen, Sammlung und Preise unterwegs. Im selben Kauf enthalten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanning, collection and prices on the go. Included in the same purchase."
+          }
+        }
+      }
+    },
+    "Mehr erfahren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Learn more"
+          }
+        }
+      }
+    },
+    "Hinweis ausblenden (unter Mehr wieder aufrufbar)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide notice (available again under More)"
+          }
+        }
+      }
+    },
+    "Regal für iPhone und iPad …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal for iPhone and iPad …"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
