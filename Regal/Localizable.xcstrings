@@ -17948,6 +17948,46 @@
           }
         }
       }
+    },
+    "Discogs-Inserat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discogs listing"
+          }
+        }
+      }
+    },
+    "Wird geprüft …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking …"
+          }
+        }
+      }
+    },
+    "Entwurf – bei Discogs noch nicht veröffentlicht": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draft – not yet published on Discogs"
+          }
+        }
+      }
+    },
+    "Online bei Discogs": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online on Discogs"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

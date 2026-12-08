@@ -182,3 +182,5 @@ EXTRA.update({
  "Entwurf bei Discogs angelegt.": "Draft created on Discogs.", "Entwurf anlegen": "Create draft", "Veröffentlichen": "Publish",
  "Fertig": "Done", "Zustand": "Condition", "Angebot": "Offer", "Beschreibung": "Description",
 })
+EXTRA.update({"Discogs-Inserat": "Discogs listing", "Wird geprüft …": "Checking …",
+ "Entwurf – bei Discogs noch nicht veröffentlicht": "Draft – not yet published on Discogs", "Online bei Discogs": "Online on Discogs"})

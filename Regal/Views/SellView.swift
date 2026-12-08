@@ -7,6 +7,7 @@ struct SellView: View {
     @State private var onlyMarked = true
     @State private var discogsItem: Item?
     @State private var discogsPrice = 0.0
+    @State private var discogsStates: [Int: DiscogsListing.Status] = [:]
     @State private var search = ""
     @State private var selectedID: PersistentIdentifier?
     @State private var quotes: [String: [ValueEstimate]] = [:]
@@ -226,6 +227,27 @@ struct SellView: View {
                             if o.name == DiscogsPrice.lowName, item.discogsID != nil, item.discogsListingID == nil {
                                 Button("Verkaufen") { discogsItem = item; discogsPrice = o.price }
                             }
+                        }
+                    }
+                    if let lid = item.discogsListingID {
+                        let st = discogsStates[lid]
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text("Discogs-Inserat")
+                                Text(st == nil ? String(localized: "Wird geprüft …")
+                                     : (st!.isDraft ? String(localized: "Entwurf – bei Discogs noch nicht veröffentlicht")
+                                        : (st!.isActive ? String(localized: "Online bei Discogs") : st!.status)))
+                                    .font(.caption).foregroundStyle(st?.isActive == true ? Color.green : Color.orange)
+                            }
+                            Spacer()
+                            if let p = st?.price { Text(p.formatted(.currency(code: "EUR"))).monospacedDigit().bold() }
+                            Button("Ansehen") {
+                                if let u = URL(string: "https://www.discogs.com/sell/item/\(lid)") { WebPreview.shared.open(u, title: "Discogs", item: item) }
+                            }
+                        }
+                        .task(id: lid) {
+                            if let s = try? await DiscogsListing.status(id: lid) { discogsStates[lid] = s }
+                            else { item.discogsListingID = nil }   // bei Discogs nicht mehr vorhanden
                         }
                     }
                     ForEach(PriceProbe.Service.allCases.filter { svc in
