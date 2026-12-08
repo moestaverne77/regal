@@ -19618,6 +19618,16 @@
           }
         }
       }
+    },
+    "Für Aufrufe: eBay-Verbindung trennen und neu verbinden (Verkaufs-Assistent), dann erlaubt eBay Regal die Aufrufzahlen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For views: disconnect and reconnect eBay (selling assistant); then eBay allows Regal to read the view counts."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

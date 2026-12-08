@@ -60,7 +60,13 @@ struct EbayOnlineView: View {
         VStack(spacing: 0) {
             HStack {
                 if loading { ProgressView().controlSize(.small) }
-                Text(summary).font(.callout).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(summary).font(.callout).foregroundStyle(.secondary)
+                    if !loading, !stats.isEmpty, stats.values.allSatisfy({ $0.views == nil }) {
+                        Text("Für Aufrufe: eBay-Verbindung trennen und neu verbinden (Verkaufs-Assistent), dann erlaubt eBay Regal die Aufrufzahlen.")
+                            .font(.caption).foregroundStyle(.orange)
+                    }
+                }
                 Spacer()
                 Menu {
                     Picker("Sortierung", selection: $order) { ForEach(Order.allCases) { Text($0.label).tag($0) } }

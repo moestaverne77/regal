@@ -7,7 +7,10 @@ import ImageIO
 actor EbayListing {
     static let shared = EbayListing()
 
-    static let scopes = "https://api.ebay.com/oauth/api_scope/sell.inventory https://api.ebay.com/oauth/api_scope/sell.account"
+    /// Bisherige Rechte (Angebote und Konto). Ältere Anmeldungen haben nur diese; sie funktionieren weiter.
+    static let baseScopes = "https://api.ebay.com/oauth/api_scope/sell.inventory https://api.ebay.com/oauth/api_scope/sell.account"
+    /// Für neue Anmeldungen zusätzlich: Aufrufzahlen (Sell Analytics).
+    static let scopes = baseScopes + " https://api.ebay.com/oauth/api_scope/sell.analytics.readonly"
     /// Zieladresse, die im eBay-Entwicklerportal als „Auth accepted URL“ eingetragen wird.
     static let acceptURL = "https://github.com/\(Support.repository)"
 
@@ -80,10 +83,42 @@ actor EbayListing {
     private func userToken() async throws -> String {
         if let access, access.expires > .now { return access.value }
         guard let refresh = Keychain.get("ebayRefreshToken"), !refresh.isEmpty else { throw ListingFailure(String(localized: "Nicht bei eBay angemeldet.")) }
-        let j = try await tokenRequest([("grant_type", "refresh_token"), ("refresh_token", refresh), ("scope", Self.scopes)])
+        let j = try await tokenRequest([("grant_type", "refresh_token"), ("refresh_token", refresh), ("scope", Self.baseScopes)])
         guard let t = j["access_token"] as? String, let e = j["expires_in"] as? Double else { throw ListingFailure(String(localized: "eBay hat kein Token geliefert.")) }
         access = (t, .now.addingTimeInterval(e - 60))
         return t
+    }
+
+    private var analyticsAccess: (value: String, expires: Date)?
+
+    /// Token mit dem Recht für Aufrufzahlen; nil, wenn die Anmeldung älter ist und das Recht fehlt (dann neu verbinden).
+    private func analyticsToken() async -> String? {
+        if let a = analyticsAccess, a.expires > .now { return a.value }
+        guard let refresh = Keychain.get("ebayRefreshToken"), !refresh.isEmpty,
+              let j = try? await tokenRequest([("grant_type", "refresh_token"), ("refresh_token", refresh), ("scope", Self.scopes)]),
+              let t = j["access_token"] as? String, let e = j["expires_in"] as? Double else { return nil }
+        analyticsAccess = (t, .now.addingTimeInterval(e - 60))
+        return t
+    }
+
+    /// Aufrufe der Angebotsseite in den letzten 89 Tagen (eBay Sell Analytics); nil, wenn nicht abrufbar.
+    func views(listingID: String) async -> Int? {
+        guard let token = await analyticsToken() else { return nil }
+        let f = DateFormatter(); f.dateFormat = "yyyyMMdd"; f.locale = Locale(identifier: "en_US_POSIX")
+        let end = f.string(from: .now), start = f.string(from: Calendar.current.date(byAdding: .day, value: -89, to: .now) ?? .now)
+        let filter = "marketplace_ids:{\(Self.marketplace)},listing_ids:{\(listingID)},date_range:[\(start)..\(end)]"
+        var allowed = CharacterSet.alphanumerics; allowed.insert(charactersIn: "-._~")
+        let encoded = filter.addingPercentEncoding(withAllowedCharacters: allowed) ?? filter
+        guard let url = URL(string: "https://api.ebay.com/sell/analytics/v1/traffic_report?dimension=LISTING&metric=LISTING_VIEWS_TOTAL&filter=\(encoded)") else { return nil }
+        var req = URLRequest(url: url, timeoutInterval: 30)
+        req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        guard let (data, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200,
+              let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        let records = j["records"] as? [[String: Any]] ?? []
+        guard let first = records.first, let m = (first["metricValues"] as? [[String: Any]])?.first else { return 0 }
+        if let v = m["value"] as? Double { return Int(v) }
+        if let v = m["value"] as? Int { return v }
+        return nil
     }
 
     private func appToken() async throws -> String {
@@ -179,7 +214,9 @@ actor EbayListing {
             throw ListingFailure(String(localized: "eBay: ") + (tag("LongMessage") ?? tag("ShortMessage") ?? String(localized: "Statistik nicht abrufbar.")))
         }
         let price = tag("CurrentPrice").flatMap { Double($0) }
-        return Stats(status: tag("ListingStatus") ?? "", views: tag("HitCount").flatMap { Int($0) },
+        var views = tag("HitCount").flatMap { Int($0) }
+        if views == nil { views = await self.views(listingID: listingID) }
+        return Stats(status: tag("ListingStatus") ?? "", views: views,
                      watchers: tag("WatchCount").flatMap { Int($0) }, sold: tag("QuantitySold").flatMap { Int($0) } ?? 0, price: price)
     }
 
