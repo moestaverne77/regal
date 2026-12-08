@@ -264,6 +264,7 @@ struct PhotoCaptureSheet: View {
         item.isWishlist = wishlist
         if item.title.isEmpty { item.title = String(localized: "Ohne Titel") }
         context.insert(item)
+        EasterEggs.added(item)
         try? context.save()
         onAdded(item)
         addedCount += 1

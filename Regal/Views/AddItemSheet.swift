@@ -327,6 +327,7 @@ struct AddItemSheet: View {
         }
         if item.title.isEmpty { item.title = String(localized: "Ohne Titel") }
         context.insert(item)
+        EasterEggs.added(item)
         try? context.save()
         onAdded(item)
         if mode == .camera { DonationPrompt.shared.registerScan() }

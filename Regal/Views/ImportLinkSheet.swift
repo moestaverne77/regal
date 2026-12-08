@@ -129,6 +129,7 @@ struct ImportLinkSheet: View {
         item.foundPriceAt = page.price == nil ? nil : .now
         item.wishPrice = Double(priceText.replacingOccurrences(of: ",", with: "."))
         context.insert(item)
+        EasterEggs.added(item)
         try? context.save()
         SpotlightIndexer.index([item])
         dismiss()
