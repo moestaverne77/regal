@@ -1,3 +1,4 @@
+import AppKit
 import CoreSpotlight
 import SwiftData
 import SwiftUI
@@ -20,6 +21,11 @@ struct RootView: View {
     @AppStorage("phonePairCode") private var phonePairCode = ""
     @AppStorage("autoBackup") private var autoBackup = true
     @Environment(\.openWindow) private var openWindow
+    @AppStorage("setupButtonHidden") private var setupButtonHidden = false
+    @AppStorage("setupAssistantShown") private var setupShown = false
+    @AppStorage("setupManualDone") private var setupManualRaw = ""
+    @State private var setupTick = 0
+    private var setupFraction: Double { _ = setupTick; _ = setupManualRaw; return SetupProgress.fraction }
     @State private var showLendScan = false
     @StateObject private var updater = UpdateChecker.shared
     @StateObject private var donation = DonationPrompt.shared
@@ -89,6 +95,10 @@ struct RootView: View {
                 .navigationTitle(title)
                 .navigationSubtitle(workStatus ?? subtitle)
         }
+        .onAppear {
+            if !setupShown { setupShown = true; openWindow(id: "setup") }      // beim ersten Start den Einrichtungsassistenten zeigen
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in setupTick += 1 }
         .onAppear { reorderCoordinator.enabled = sortKey == .manual; reorderCoordinator.base = { visibleItems }
             reorderCoordinator.commit = { commitOrder($0) } }
         .onChange(of: sortKey) { _, k in reorderCoordinator.enabled = k == .manual; reorderCoordinator.reset() }
@@ -359,6 +369,19 @@ struct RootView: View {
                 .menuIndicator(.hidden)
                 .fixedSize()
                 .help("Sortieren – „Eigene Reihenfolge“: Artikel im Regal per Ziehen umordnen")
+            }
+            if !setupButtonHidden || !SetupProgress.canHide(setupFraction) {
+                Button { openWindow(id: "setup") } label: {
+                    Label("Einrichtung \(Int((setupFraction * 100).rounded())) %", systemImage: "checklist")
+                        .foregroundStyle(SetupProgress.color(setupFraction))
+                }
+                .tint(SetupProgress.color(setupFraction))
+                .help("Einrichtungsassistent: zeigt, was du noch einrichten kannst")
+                .contextMenu {
+                    if SetupProgress.canHide(setupFraction) {
+                        Button("Knopf ausblenden") { setupButtonHidden = true }
+                    }
+                }
             }
             Menu("Mehr", systemImage: "ellipsis.circle") {
                 Button("Backup exportieren (JSON) …") { export(json: true) }

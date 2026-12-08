@@ -18938,6 +18938,76 @@
           }
         }
       }
+    },
+    "Knopf „Einrichtung“ im Hauptfenster ausblenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide the “Setup” button in the main window"
+          }
+        }
+      }
+    },
+    "Der Assistent bleibt immer über Hilfe › Einrichtungsassistent und das Mehr-Menü erreichbar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The assistant always stays available via Help › Setup assistant and the More menu."
+          }
+        }
+      }
+    },
+    "Einrichtung %@ %%": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup %1$@ %%"
+          }
+        }
+      }
+    },
+    "Einrichtung %lld %%": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup %1$lld %%"
+          }
+        }
+      }
+    },
+    "Einrichtung %lf %%": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup %1$lf %%"
+          }
+        }
+      }
+    },
+    "Einrichtungsassistent: zeigt, was du noch einrichten kannst": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup assistant: shows what you can still set up"
+          }
+        }
+      }
+    },
+    "Knopf ausblenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide button"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

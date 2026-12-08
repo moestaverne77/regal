@@ -24,12 +24,25 @@ final class HelpRouter {
     var topic: String?
 }
 
+/// Gesamtstand der Einrichtung (für den Knopf im Hauptfenster).
+@MainActor enum SetupProgress {
+    static var manual: Set<String> { Set((UserDefaults.standard.string(forKey: "setupManualDone") ?? "").split(separator: ",").map(String.init)) }
+    static func isDone(_ s: SetupStep) -> Bool { manual.contains(s.id) || s.detect() }
+    static var finished: Int { SetupStep.all.filter(isDone).count }
+    static var fraction: Double { SetupStep.all.isEmpty ? 1 : Double(finished) / Double(SetupStep.all.count) }
+    /// Rot bis 40 %, Orange bis 80 %, danach Grün.
+    static func color(_ f: Double) -> Color { f >= 0.8 ? .green : (f >= 0.4 ? .orange : .red) }
+    /// Ab 80 % darf der Knopf ausgeblendet werden.
+    static func canHide(_ f: Double) -> Bool { f >= 0.8 }
+}
+
 /// Einrichtungsassistent (Hilfe › Einrichtungsassistent): alle Zugänge und Funktionen, sortiert nach Aufwand.
 struct SetupAssistantView: View {
     @Environment(\.openWindow) private var openWindow
     @AppStorage("setupManualDone") private var manualRaw = ""
     @State private var expanded: Set<String> = []
     @State private var tick = 0
+    @AppStorage("setupButtonHidden") private var buttonHidden = false
 
     private var manual: Set<String> { Set(manualRaw.split(separator: ",").map(String.init)) }
     private func isDone(_ s: SetupStep) -> Bool { _ = tick; return manual.contains(s.id) || s.detect() }
@@ -63,6 +76,12 @@ struct SetupAssistantView: View {
                 if !done.isEmpty {
                     Text("Erledigt").font(.title3.bold()).padding(.top, 6)
                     ForEach(done) { card($0, done: true, highlight: false) }
+                }
+                if SetupProgress.canHide(SetupProgress.fraction) {
+                    Toggle("Knopf „Einrichtung“ im Hauptfenster ausblenden", isOn: $buttonHidden)
+                        .toggleStyle(.checkbox)
+                    Text("Der Assistent bleibt immer über Hilfe › Einrichtungsassistent und das Mehr-Menü erreichbar.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
                 Text("Deine Zugangsdaten liegen im Schlüsselbund deines Macs und gehen nur an den jeweiligen Dienst. Regal läuft auch ohne jede Einrichtung: Scannen, Bücher, Musik und Cover funktionieren sofort.")
                     .font(.caption).foregroundStyle(.secondary)

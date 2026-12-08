@@ -195,3 +195,7 @@ EXTRA.update({"Einrichtungsassistent": "Setup assistant", "Einrichtungsassistent
  "Empfohlen": "Recommended", "ca. {} Min.": "approx. {} min.",
  "Einstellungen öffnen": "Open Settings", "Ausführliche Hilfe": "Detailed help",
  "Als erledigt markieren": "Mark as done", "Regal hat die Einrichtung erkannt.": "Regal detected the setup."})
+EXTRA.update({"Knopf „Einrichtung“ im Hauptfenster ausblenden": "Hide the “Setup” button in the main window",
+ "Der Assistent bleibt immer über Hilfe › Einrichtungsassistent und das Mehr-Menü erreichbar.": "The assistant always stays available via Help › Setup assistant and the More menu.",
+ "Einrichtung {} %": "Setup {} %", "Einrichtungsassistent: zeigt, was du noch einrichten kannst": "Setup assistant: shows what you can still set up",
+ "Knopf ausblenden": "Hide button"})
