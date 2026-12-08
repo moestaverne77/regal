@@ -261,6 +261,11 @@ struct SellView: View {
                         Text("\(svc.name): kein Preis gefunden – \(PriceProbe.diagnostics[svc] ?? "")")
                             .font(.caption2).foregroundStyle(.secondary).lineLimit(3).textSelection(.enabled)
                     }
+                    if !item.priceOffers.isEmpty, !item.priceOffers.contains(where: { $0.name == KleinanzeigenPrice.name }),
+                       let d = KleinanzeigenPrice.diagnostics[item.uid] {
+                        Text("Kleinanzeigen: kein Preis gefunden – \(d)")
+                            .font(.caption2).foregroundStyle(.secondary).lineLimit(3).textSelection(.enabled)
+                    }
                     if let n = momoxNote[item.uid] {
                         Text("momox: \(n)").font(.caption).foregroundStyle(.secondary)
                     }

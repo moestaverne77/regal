@@ -7,6 +7,9 @@ import WebKit
 enum KleinanzeigenPrice {
     static let name = "Kleinanzeigen"
 
+    /// Zur Fehlersuche: was die Seite zuletzt zeigte, wenn kein Preis gefunden wurde (je Artikel).
+    @MainActor static var diagnostics: [String: String] = [:]
+
     private static let script = """
     (function(){
       var arts = document.querySelectorAll('article[data-adid], article.aditem');
@@ -49,6 +52,9 @@ enum KleinanzeigenPrice {
         web.load(URLRequest(url: url, timeoutInterval: 20))
         defer { web.stopLoading() }
 
+        diagnostics[item.uid] = nil
+        var seen = String(localized: "Seite nicht geladen")
+        var adCount = 0
         var best: [(price: Double, href: String, title: String)] = []
         var stable = 0, lastCount = -1
         for _ in 0..<30 {
@@ -56,7 +62,10 @@ enum KleinanzeigenPrice {
             guard let json = try? await web.evaluateJavaScript(script) as? String,
                   let d = json.data(using: .utf8),
                   let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
-                  let ads = o["ads"] as? [[String: String]], !ads.isEmpty else { continue }
+                  let ads = o["ads"] as? [[String: String]] else { continue }
+            seen = ((o["text"] as? String) ?? "").replacingOccurrences(of: "\n", with: " ").prefix(140).description
+            guard !ads.isEmpty else { continue }
+            adCount = ads.count
             best = ads.compactMap { ad in
                 let title = (ad["title"] ?? "").lowercased()
                 guard words.allSatisfy({ title.contains($0) }), let p = amount(ad["price"] ?? ""), p >= 1 else { return nil }
@@ -66,7 +75,12 @@ enum KleinanzeigenPrice {
             if stable >= 2 { break }
         }
         let sorted = best.sorted { $0.price < $1.price }
-        guard let cheapest = sorted.first else { return nil }
+        guard let cheapest = sorted.first else {
+            diagnostics[item.uid] = adCount == 0
+                ? "„\(search)“: keine Anzeigenliste gelesen – \(seen)"
+                : "„\(search)“: \(adCount) Anzeigen gelesen, keine passt mit Titel und Preis"
+            return nil
+        }
         let matches = sorted.prefix(40).map { StoredOffer.Match(title: $0.title, price: $0.price, url: $0.href) }
         return StoredOffer(name: name, price: cheapest.price, buyback: false,
                            url: cheapest.href.isEmpty ? url.absoluteString : cheapest.href,

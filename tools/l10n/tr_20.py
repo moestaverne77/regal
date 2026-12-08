@@ -258,3 +258,4 @@ EXTRA.update({"Für Aufrufe: eBay-Verbindung trennen und neu verbinden (Verkaufs
 EXTRA.update({"Für Aufrufe braucht Regal ein neues Recht von eBay.": "For views, Regal needs a new permission from eBay.", "Jetzt neu verbinden": "Reconnect now"})
 EXTRA.update({"Cover zuschneiden": "Crop cover", "Frei": "Free", "Format des Typs": "Format of type", "Quadrat": "Square", "Seitenverhältnis": "Aspect ratio", "Ziehe die Ecken oder verschiebe den Ausschnitt.": "Drag the corners or move the selection.", "Zurücksetzen": "Reset", "Zuschneiden": "Crop", "Zuschneiden …": "Crop …", "Kein Bild": "No image"})
 EXTRA.update({"%lld Treffer": "%lld matches", "Richtwerte aus der Trefferliste; Titel und Preis wie in der Anzeige.": "Guide values from the result list; title and price as shown in the ad.", "Fertig": "Done"})
+EXTRA.update({"Seite nicht geladen": "Page not loaded"})
