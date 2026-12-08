@@ -3,6 +3,7 @@ import SwiftUI
 /// Hinweis auf den Mehrwert der Mac-App: gleicher Kauf (universeller Kauf), gleiche Sammlung über iCloud.
 struct MacBenefitsView: View {
     @Environment(\.dismiss) private var dismiss
+    var embedded = false
 
     private struct Benefit: Identifiable {
         let id = UUID(); let symbol: String; let color: Color; let title: LocalizedStringKey; let text: LocalizedStringKey
@@ -22,8 +23,19 @@ struct MacBenefitsView: View {
                 text: "Führt Schritt für Schritt durch alle Zugänge, sortiert nach Aufwand."),
     ]
 
+    private let shots: [(String, LocalizedStringKey)] = [
+        ("MacShotShelf", "Das Regal am Mac"),
+        ("MacShot3D", "Das 3D-Regal"),
+        ("MacShotSell", "Verkaufssuche mit Preisen von Discogs, eBay und mehr"),
+        ("MacShotTable", "Liste mit Spalten und Filtern"),
+    ]
+
     var body: some View {
-        NavigationStack {
+        if embedded { content } else { NavigationStack { content } }
+    }
+
+    private var content: some View {
+        Group {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 8) {
@@ -47,16 +59,60 @@ struct MacBenefitsView: View {
                         }
                     }
 
+                    VStack(alignment: .leading, spacing: 16) {
+                        ForEach(shots, id: \.0) { name, caption in
+                            VStack(alignment: .leading, spacing: 6) {
+                                Image(name).resizable().scaledToFit()
+                                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.quaternary))
+                                Text(caption).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+
                     Text("So bekommst du es: Suche auf deinem Mac im Mac App Store nach „Regal“ (Regal Sammlungsverwaltung) und lade die App mit derselben Apple-ID. Deine Sammlung erscheint dort automatisch.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 .padding(20)
             }
-            .navigationTitle("Regal für den Mac")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
+        }
+        .navigationTitle("Regal für den Mac")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { if !embedded { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } } }
+    }
+}
+
+/// Der erste Eintrag der Sammlung (nur in „Alle Artikel“): bleibt, bis der Nutzer ihn entfernt. Kein Datensatz, wird also nicht synchronisiert.
+struct WelcomeRow: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "laptopcomputer.and.iphone").font(.title2).foregroundStyle(.white)
+                .frame(width: 44, height: 60)
+                .background(LinearGradient(colors: [.blue, .purple], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 6))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Willkommen: Regal für den Mac").lineLimit(2)
+                Text("Tipps und Bilder · wischen zum Entfernen").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
         }
     }
+}
+
+struct WelcomeCell: View {
+    var body: some View {
+        VStack(spacing: 4) {
+            Image(systemName: "laptopcomputer.and.iphone").font(.system(size: 44)).foregroundStyle(.white)
+                .frame(width: 100, height: 140)
+                .background(LinearGradient(colors: [.blue, .purple], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 6))
+                .frame(height: 150, alignment: .bottom)
+            Text("Willkommen: Regal für den Mac").font(.caption).lineLimit(2).multilineTextAlignment(.center)
+            Text("Tipps und Bilder").font(.caption2).foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// Seite, in die der Willkommens-Eintrag führt.
+struct WelcomeDetail: View {
+    var body: some View { MacBenefitsView(embedded: true) }
 }
 
 /// Kleine Karte für Listen: öffnet die Übersicht der Mac-Vorteile.

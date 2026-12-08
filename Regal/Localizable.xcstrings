@@ -19288,6 +19288,66 @@
           }
         }
       }
+    },
+    "Das Regal am Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shelf on the Mac"
+          }
+        }
+      }
+    },
+    "Das 3D-Regal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The 3D shelf"
+          }
+        }
+      }
+    },
+    "Verkaufssuche mit Preisen von Discogs, eBay und mehr": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selling search with prices from Discogs, eBay and more"
+          }
+        }
+      }
+    },
+    "Willkommen: Regal für den Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome: Regal for Mac"
+          }
+        }
+      }
+    },
+    "Tipps und Bilder · wischen zum Entfernen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tips and pictures · swipe to remove"
+          }
+        }
+      }
+    },
+    "Tipps und Bilder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tips and pictures"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

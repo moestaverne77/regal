@@ -222,3 +222,8 @@ EXTRA.update({
  "Ausblenden": "Hide",
  "Ankaufs- und Marktpreise holt Regal am Mac ein und zeigt sie hier an.": "Regal fetches buyback and market prices on the Mac and shows them here.",
 })
+EXTRA.update({"Das Regal am Mac": "The shelf on the Mac", "Das 3D-Regal": "The 3D shelf",
+ "Verkaufssuche mit Preisen von Discogs, eBay und mehr": "Selling search with prices from Discogs, eBay and more",
+ "Liste mit Spalten und Filtern": "List with columns and filters",
+ "Willkommen: Regal für den Mac": "Welcome: Regal for Mac",
+ "Tipps und Bilder · wischen zum Entfernen": "Tips and pictures · swipe to remove", "Tipps und Bilder": "Tips and pictures"})
