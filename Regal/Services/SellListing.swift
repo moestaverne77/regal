@@ -193,4 +193,65 @@ enum DiscogsListing {
         }
         return Created(id: id, url: URL(string: "https://www.discogs.com/sell/item/\(id)")!)
     }
+
+    // MARK: Verwalten
+
+    struct Status { let status: String; let price: Double?
+        var isActive: Bool { status == "For Sale" }
+        var isDraft: Bool { status == "Draft" } }
+
+    private static func request(_ path: String, method: String = "GET") throws -> URLRequest {
+        guard let token = Keychain.get("discogsToken"), !token.isEmpty else { throw ListingFailure(String(localized: "Discogs-Token fehlt (Einstellungen).")) }
+        var req = URLRequest(url: URL(string: "https://api.discogs.com\(path)")!)
+        req.httpMethod = method
+        req.setValue("Discogs token=\(token)", forHTTPHeaderField: "Authorization")
+        req.setValue("Regal/1.1 (private collection app for macOS)", forHTTPHeaderField: "User-Agent")
+        req.timeoutInterval = 25
+        return req
+    }
+
+    /// Stand eines Inserats; nil, wenn es bei Discogs nicht mehr existiert (gelöscht oder verkauft und entfernt).
+    static func status(id: Int) async throws -> Status? {
+        let (data, resp) = try await URLSession.shared.data(for: request("/marketplace/listings/\(id)?curr_abbr=EUR"))
+        let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+        if code == 404 { return nil }
+        guard code == 200, let j = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+            throw ListingFailure(String(localized: "Discogs antwortete mit Code \(code)."))
+        }
+        let price = ((j["price"] as? [String: Any])?["value"] as? Double)
+        return Status(status: j["status"] as? String ?? "", price: price)
+    }
+
+    /// Nimmt das Inserat bei Discogs heraus.
+    static func delete(id: Int) async throws {
+        let (_, resp) = try await URLSession.shared.data(for: request("/marketplace/listings/\(id)", method: "DELETE"))
+        let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+        guard code == 204 || code == 404 else { throw ListingFailure(String(localized: "Discogs konnte das Inserat nicht beenden (Code \(code)).")) }
+    }
+
+    struct Sale { let listingID: Int; let price: Double?; let buyer: String; let date: Date? }
+
+    /// Bestellungen der letzten Zeit (bezahlt oder weiter), je verkauftem Inserat ein Eintrag.
+    static func recentSales() async throws -> [Sale] {
+        let (data, resp) = try await URLSession.shared.data(for: request("/marketplace/orders?per_page=100&sort=created&sort_order=desc"))
+        let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+        guard code == 200, let j = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let orders = j["orders"] as? [[String: Any]] else {
+            throw ListingFailure(String(localized: "Discogs antwortete mit Code \(code)."))
+        }
+        let iso = ISO8601DateFormatter()
+        var out: [Sale] = []
+        for o in orders {
+            let st = o["status"] as? String ?? ""
+            if st.hasPrefix("Cancelled") || st == "Merged" { continue }
+            let buyer = (o["buyer"] as? [String: Any])?["username"] as? String ?? ""
+            let date = (o["created"] as? String).flatMap { iso.date(from: $0) }
+            for it in (o["items"] as? [[String: Any]]) ?? [] {
+                guard let id = it["id"] as? Int else { continue }
+                let price = (it["price"] as? [String: Any])?["value"] as? Double
+                out.append(Sale(listingID: id, price: price, buyer: buyer, date: date))
+            }
+        }
+        return out
+    }
 }

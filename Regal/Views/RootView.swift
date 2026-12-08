@@ -4,7 +4,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum ShelfFilter: Hashable {
-    case all, kind(MediaKind), lent, borrowed, wishlist, forSale, sold, valuable, noValue, tag(String), series(String), readStatus(ReadStatus), smart(String), stats, recommendations, sell, trash, ebayOnline
+    case all, kind(MediaKind), lent, borrowed, wishlist, forSale, sold, valuable, noValue, tag(String), series(String), readStatus(ReadStatus), smart(String), stats, recommendations, sell, trash, ebayOnline, discogsOnline
 }
 
 struct RootView: View {
@@ -225,6 +225,8 @@ struct RootView: View {
             RecommendationsView(items: items)
         } else if filter == .ebayOnline {
             EbayOnlineView(items: items.filter { $0.ebayListingID != nil }, search: query)
+        } else if filter == .discogsOnline {
+            DiscogsOnlineView(items: items.filter { $0.discogsListingID != nil }, search: query)
         } else if filter == .sell {
             SellView(items: items.filter(\.isOwned))
         } else if filter == .trash {
@@ -298,7 +300,7 @@ struct RootView: View {
             }
     }
 
-    private var showsLayoutControls: Bool { filter != .stats && filter != .recommendations && filter != .sell && filter != .ebayOnline }
+    private var showsLayoutControls: Bool { filter != .stats && filter != .recommendations && filter != .sell && filter != .ebayOnline && filter != .discogsOnline }
 
     /// Immer sichtbare Leiste über dem Inhalt (die System-Toolbar blendet Symbole sonst ins Überlaufmenü aus).
     private var viewBar: some View {
@@ -464,7 +466,7 @@ struct RootView: View {
         case .tag(let t): base = owned.filter { $0.tags.contains(t) }
         case .series(let name): base = items.filter { SeriesInfo.same($0.series, name) && !$0.isSold && !$0.isBorrowed }
         case .readStatus(let st): base = owned.filter { $0.status == st }
-        case .stats, .recommendations, .sell, .ebayOnline: base = []
+        case .stats, .recommendations, .sell, .ebayOnline, .discogsOnline: base = []
         case .trash: base = trashed
         }
         let q = query.trimmingCharacters(in: .whitespaces)
@@ -491,6 +493,7 @@ struct RootView: View {
         case .recommendations: String(localized: "Empfehlungen")
         case .sell: String(localized: "Verkaufssuche")
         case .ebayOnline: String(localized: "Bei eBay online")
+        case .discogsOnline: String(localized: "Bei Discogs online")
         case .wishlist: String(localized: "Wunschliste")
         case .forSale: String(localized: "Zu verkaufen")
         case .sold: String(localized: "Verkauft")
@@ -505,7 +508,7 @@ struct RootView: View {
     }
 
     private var subtitle: String {
-        if filter == .stats || filter == .recommendations || filter == .sell || filter == .ebayOnline { return "" }
+        if filter == .stats || filter == .recommendations || filter == .sell || filter == .ebayOnline || filter == .discogsOnline { return "" }
         let total = visibleItems.compactMap(\.valueMedian).reduce(0, +)
         let count = String(localized: "\(visibleItems.count) Artikel")
         return total > 0 ? String(localized: "\(count) · ca. \(total.formatted(.currency(code: "EUR").precision(.fractionLength(0))))") : count

@@ -17518,6 +17518,266 @@
           }
         }
       }
+    },
+    "Bei Discogs online": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online on Discogs"
+          }
+        }
+      }
+    },
+    "%@ Inserate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ listings"
+          }
+        }
+      }
+    },
+    "%lld Inserate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld listings"
+          }
+        }
+      }
+    },
+    "%lf Inserate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lf listings"
+          }
+        }
+      }
+    },
+    "Aktualisieren und Verkäufe prüfen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh and check sales"
+          }
+        }
+      }
+    },
+    "Kein Discogs-Token": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Discogs token"
+          }
+        }
+      }
+    },
+    "Trage den Token in den Einstellungen ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the token in Settings."
+          }
+        }
+      }
+    },
+    "Noch nichts bei Discogs eingestellt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing listed on Discogs yet"
+          }
+        }
+      }
+    },
+    "Artikel, die du über „Bei Discogs einstellen“ anlegst, erscheinen hier.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Items you create via “List on Discogs” appear here."
+          }
+        }
+      }
+    },
+    "Inserat bei Discogs beenden?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End listing on Discogs?"
+          }
+        }
+      }
+    },
+    "Das Inserat wird bei Discogs gelöscht. Der Artikel bleibt in Regal.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The listing is deleted on Discogs. The item stays in Regal."
+          }
+        }
+      }
+    },
+    "Nicht mehr bei Discogs": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No longer on Discogs"
+          }
+        }
+      }
+    },
+    "Entwurf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draft"
+          }
+        }
+      }
+    },
+    "Aus Liste entfernen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from list"
+          }
+        }
+      }
+    },
+    "Prüfe Discogs …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking Discogs …"
+          }
+        }
+      }
+    },
+    "%@ Verkäufe automatisch eingetragen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sales recorded automatically."
+          }
+        }
+      }
+    },
+    "%lld Verkäufe automatisch eingetragen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld sales recorded automatically."
+          }
+        }
+      }
+    },
+    "%lf Verkäufe automatisch eingetragen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lf sales recorded automatically."
+          }
+        }
+      }
+    },
+    "Discogs antwortete mit Code %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discogs responded with code %1$@."
+          }
+        }
+      }
+    },
+    "Discogs antwortete mit Code %lld.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discogs responded with code %1$lld."
+          }
+        }
+      }
+    },
+    "Discogs antwortete mit Code %lf.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discogs responded with code %1$lf."
+          }
+        }
+      }
+    },
+    "Discogs konnte das Inserat nicht beenden (Code %@).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discogs could not end the listing (code %1$@)."
+          }
+        }
+      }
+    },
+    "Discogs konnte das Inserat nicht beenden (Code %lld).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discogs could not end the listing (code %1$lld)."
+          }
+        }
+      }
+    },
+    "Discogs konnte das Inserat nicht beenden (Code %lf).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discogs could not end the listing (code %1$lf)."
+          }
+        }
+      }
+    },
+    "Discogs-Verkauf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selling on Discogs"
+          }
+        }
+      }
+    },
+    "**Einstellen:** Im Verkaufs-Assistenten bei LPs und CDs mit Discogs-Nummer **Bei Discogs einstellen** (als Entwurf oder gleich veröffentlicht). Dafür brauchst du den Discogs-Token und ein eingerichtetes Verkäuferkonto. Bilder lädt Discogs nur über die Webseite hoch.\n\n**Bei Discogs online:** Alle Inserate mit Stand und Preis. **Beenden …** löscht das Inserat. **Aktualisieren und Verkäufe prüfen** liest deine Bestellungen und trägt verkaufte Platten mit Preis und Käufer automatisch als verkauft ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Listing:** In the selling assistant, for LPs and CDs with a Discogs number choose **List on Discogs** (as a draft or published right away). You need the Discogs token and a set-up seller account. Discogs only accepts images via the website.\n\n**Online on Discogs:** All listings with status and price. **End …** deletes the listing. **Refresh and check sales** reads your orders and automatically records sold records with price and buyer as sold."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

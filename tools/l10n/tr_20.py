@@ -158,3 +158,17 @@ EXTRA.update({
  "Vor Änderungen an mehreren Artikeln (Markierungen entfernen, in den Papierkorb legen, löschen) speichert Regal automatisch den Bestand ohne Cover als **Sicherungspunkt**. Die letzten 10 bleiben erhalten.\n\n**Zurückholen:** Einstellungen › Sicherungspunkte › Verkaufsmarkierungen aus dem neuesten Sicherungspunkt wiederherstellen. Auch beim Import einer JSON-Datei werden fehlende Verkaufsmarkierungen ergänzt.": "Before changes to several items (removing marks, moving to the trash, deleting), Regal automatically saves your collection without covers as a **restore point**. The last 10 are kept.\n\n**Restore:** Settings › Restore points › Restore sale marks from the latest restore point. Importing a JSON file also adds missing sale marks.",
 })
 EXTRA.update({"Bei {} öffnen": "Open at {}"})
+EXTRA.update({
+ "Bei Discogs online": "Online on Discogs", "{} Inserate": "{} listings",
+ "Aktualisieren und Verkäufe prüfen": "Refresh and check sales",
+ "Kein Discogs-Token": "No Discogs token", "Trage den Token in den Einstellungen ein.": "Enter the token in Settings.",
+ "Noch nichts bei Discogs eingestellt": "Nothing listed on Discogs yet",
+ "Artikel, die du über „Bei Discogs einstellen“ anlegst, erscheinen hier.": "Items you create via “List on Discogs” appear here.",
+ "Inserat bei Discogs beenden?": "End listing on Discogs?",
+ "Das Inserat wird bei Discogs gelöscht. Der Artikel bleibt in Regal.": "The listing is deleted on Discogs. The item stays in Regal.",
+ "Nicht mehr bei Discogs": "No longer on Discogs", "Entwurf": "Draft", "Aus Liste entfernen": "Remove from list",
+ "Prüfe Discogs …": "Checking Discogs …", "{} Verkäufe automatisch eingetragen.": "{} sales recorded automatically.",
+ "Discogs antwortete mit Code {}.": "Discogs responded with code {}.",
+ "Discogs konnte das Inserat nicht beenden (Code {}).": "Discogs could not end the listing (code {}).",
+})
+EXTRA.update({"Discogs-Verkauf": "Selling on Discogs", "**Einstellen:** Im Verkaufs-Assistenten bei LPs und CDs mit Discogs-Nummer **Bei Discogs einstellen** (als Entwurf oder gleich veröffentlicht). Dafür brauchst du den Discogs-Token und ein eingerichtetes Verkäuferkonto. Bilder lädt Discogs nur über die Webseite hoch.\n\n**Bei Discogs online:** Alle Inserate mit Stand und Preis. **Beenden …** löscht das Inserat. **Aktualisieren und Verkäufe prüfen** liest deine Bestellungen und trägt verkaufte Platten mit Preis und Käufer automatisch als verkauft ein.": "**Listing:** In the selling assistant, for LPs and CDs with a Discogs number choose **List on Discogs** (as a draft or published right away). You need the Discogs token and a set-up seller account. Discogs only accepts images via the website.\n\n**Online on Discogs:** All listings with status and price. **End …** deletes the listing. **Refresh and check sales** reads your orders and automatically records sold records with price and buyer as sold."})
