@@ -18018,6 +18018,926 @@
           }
         }
       }
+    },
+    "**Einstellen:** Im Verkaufs-Assistenten bei LPs und CDs mit Discogs-Nummer **Bei Discogs einstellen** (als Entwurf oder gleich veröffentlicht). **Wichtig:** Dein Discogs-Konto muss vollständig eingerichtet sein, bevor du ein Inserat anlegst: Verkäufer-Einstellungen mit Zahlungsart (Discogs Payments oder PayPal), Versandeinstellungen und Standort. Sonst lehnt Discogs den Eintrag ab. Außerdem brauchst du den Discogs-Token (Einstellungen). **Wartezeit:** Discogs prüft bei Discogs Payments deine Identität. Das dauert etwa eine Woche; bis dahin kannst du Entwürfe anlegen, aber nicht veröffentlichen. Die Schritte nach Aufwand sortiert findest du im **Einrichtungsassistenten** (Hilfe › Einrichtungsassistent). Bilder lädt Discogs nur über die Webseite hoch.\n\n**Bei Discogs online:** Alle Inserate mit Stand und Preis. **Beenden …** löscht das Inserat. **Aktualisieren und Verkäufe prüfen** liest deine Bestellungen und trägt verkaufte Platten mit Preis und Käufer automatisch als verkauft ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Listing:** In the selling assistant, for LPs and CDs with a Discogs number choose **List on Discogs** (as a draft or published right away). **Important:** Your Discogs account must be fully set up before you create a listing: seller settings with a payment method (Discogs Payments or PayPal), shipping settings and location. Otherwise Discogs rejects the listing. You also need the Discogs token (Settings). **Waiting time:** For Discogs Payments, Discogs verifies your identity. This takes about a week; until then you can create drafts but not publish them. You can find the steps sorted by effort in the **setup assistant** (Help › Setup assistant). Discogs only accepts images via the website.\n\n**Online on Discogs:** All listings with status and price. **End …** deletes the listing. **Refresh and check sales** reads your orders and automatically records sold records with price and buyer as sold."
+          }
+        }
+      }
+    },
+    "Einrichtungsassistent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup assistant"
+          }
+        }
+      }
+    },
+    "Einrichtungsassistent …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup assistant …"
+          }
+        }
+      }
+    },
+    "Alles eingerichtet. Viel Freude mit Regal!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All set up. Enjoy Regal!"
+          }
+        }
+      }
+    },
+    "Als Nächstes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up next"
+          }
+        }
+      }
+    },
+    "Sortiert nach Aufwand: Was am schnellsten geht, steht oben. Alles ist freiwillig und jederzeit nachholbar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorted by effort: the quickest things are on top. Everything is optional and can be done any time."
+          }
+        }
+      }
+    },
+    "von %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "of %1$@"
+          }
+        }
+      }
+    },
+    "von %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "of %1$lld"
+          }
+        }
+      }
+    },
+    "von %lf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "of %1$lf"
+          }
+        }
+      }
+    },
+    "Deine Zugangsdaten liegen im Schlüsselbund deines Macs und gehen nur an den jeweiligen Dienst. Regal läuft auch ohne jede Einrichtung: Scannen, Bücher, Musik und Cover funktionieren sofort.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your credentials are stored in your Mac's keychain and only go to the respective service. Regal also works without any setup: scanning, books, music and covers work right away."
+          }
+        }
+      }
+    },
+    "Hol das Beste aus Regal heraus. Hier siehst du, was noch fehlt, wie lange es dauert und was es dir bringt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get the most out of Regal. See what is still missing, how long it takes and what it gives you."
+          }
+        }
+      }
+    },
+    "Noch etwa %@ Minuten für alles": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About %1$@ minutes left for everything"
+          }
+        }
+      }
+    },
+    "Noch etwa %lld Minuten für alles": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About %1$lld minutes left for everything"
+          }
+        }
+      }
+    },
+    "Noch etwa %lf Minuten für alles": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About %1$lf minutes left for everything"
+          }
+        }
+      }
+    },
+    "Empfohlen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommended"
+          }
+        }
+      }
+    },
+    "ca. %@ Min.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "approx. %1$@ min."
+          }
+        }
+      }
+    },
+    "ca. %lld Min.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "approx. %1$lld min."
+          }
+        }
+      }
+    },
+    "ca. %lf Min.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "approx. %1$lf min."
+          }
+        }
+      }
+    },
+    "Einstellungen öffnen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        }
+      }
+    },
+    "Ausführliche Hilfe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detailed help"
+          }
+        }
+      }
+    },
+    "Als erledigt markieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as done"
+          }
+        }
+      }
+    },
+    "Regal hat die Einrichtung erkannt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal detected the setup."
+          }
+        }
+      }
+    },
+    "iCloud-Abgleich": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud sync"
+          }
+        }
+      }
+    },
+    "Regal auf Mac und iPhone zeigt immer dieselben Artikel.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal shows the same items on Mac and iPhone."
+          }
+        }
+      }
+    },
+    "Öffne Regal › Einstellungen und suche den Abschnitt „Synchronisierung“.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Regal › Settings and find the “Sync” section."
+          }
+        }
+      }
+    },
+    "Schalte **Über iCloud synchronisieren** ein und starte Regal einmal neu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on **Sync via iCloud** and restart Regal once."
+          }
+        }
+      }
+    },
+    "Auf dem iPhone: in den iOS-Einstellungen mit **derselben Apple-ID** angemeldet sein, iCloud für Regal erlauben und die App Regal installieren.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the iPhone: be signed in with the **same Apple ID**, allow iCloud for Regal and install the Regal app."
+          }
+        }
+      }
+    },
+    "Automatisches Backup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic backup"
+          }
+        }
+      }
+    },
+    "Dein Bestand wird täglich gesichert, auch gegen Fehlbedienung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your collection is backed up daily, also against mistakes."
+          }
+        }
+      }
+    },
+    "Öffne Regal › Einstellungen › **Backup**.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Regal › Settings › **Backup**."
+          }
+        }
+      }
+    },
+    "Klicke **Ordner wählen …** und nimm am besten einen Ordner in iCloud Drive oder auf einer externen Platte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click **Choose folder …** and pick a folder in iCloud Drive or on an external disk."
+          }
+        }
+      }
+    },
+    "Lass **Täglich automatisch sichern** eingeschaltet. Regal behält die letzten 10 Dateien.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep **Back up daily** turned on. Regal keeps the last 10 files."
+          }
+        }
+      }
+    },
+    "momox-Zugang (optional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "momox login (optional)"
+          }
+        }
+      }
+    },
+    "Sofort-Ankaufspreise für Bücher, LPs, CDs und DVDs.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instant buyback prices for books, LPs, CDs and DVDs."
+          }
+        }
+      }
+    },
+    "Falls noch nicht vorhanden: Konto auf momox.de anlegen (kostenlos).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you do not have one yet: create a free account on momox.de."
+          }
+        }
+      }
+    },
+    "Öffne Regal › Einstellungen › **momox** und trage E-Mail und Passwort ein. Sie liegen im Schlüsselbund deines Macs.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Regal › Settings › **momox** and enter email and password. They are stored in your Mac's keychain."
+          }
+        }
+      }
+    },
+    "Prüfen: In der Verkaufssuche ein Buch wählen und **Preise abrufen** klicken.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check: in the selling search pick a book and click **Fetch prices**."
+          }
+        }
+      }
+    },
+    "momox.de": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "momox.de"
+          }
+        }
+      }
+    },
+    "iPhone als Scanner": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone as scanner"
+          }
+        }
+      }
+    },
+    "Strichcodes bequem mit dem iPhone scannen, die Artikel landen im Regal.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan barcodes comfortably with your iPhone; items land on your shelf."
+          }
+        }
+      }
+    },
+    "Öffne Regal › Einstellungen › **iPhone-Scanner** und schalte **iPhone als Scanner erlauben** ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Regal › Settings › **iPhone scanner** and turn on **Allow iPhone as scanner**."
+          }
+        }
+      }
+    },
+    "Notiere den **Kopplungscode**.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note the **pairing code**."
+          }
+        }
+      }
+    },
+    "Öffne auf dem iPhone die Scanner-Funktion der App und gib den Code ein. Beide Geräte müssen im selben WLAN sein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the iPhone open the app's scanner and enter the code. Both devices must be on the same Wi-Fi."
+          }
+        }
+      }
+    },
+    "Platten und CDs finden, Cover, Marktpreise und später direkt verkaufen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find records and CDs, covers, market prices and later sell directly."
+          }
+        }
+      }
+    },
+    "Öffne [discogs.com/users/create](https://www.discogs.com/users/create), lege ein Konto an und bestätige die E-Mail.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open [discogs.com/users/create](https://www.discogs.com/users/create), create an account and confirm the email."
+          }
+        }
+      }
+    },
+    "Melde dich an und öffne [discogs.com/settings/developers](https://www.discogs.com/settings/developers).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in and open [discogs.com/settings/developers](https://www.discogs.com/settings/developers)."
+          }
+        }
+      }
+    },
+    "Klicke **Generate new token** und kopiere den langen Text (den Token).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click **Generate new token** and copy the long text (the token)."
+          }
+        }
+      }
+    },
+    "Trage ihn in Regal › Einstellungen › **Discogs** ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter it in Regal › Settings › **Discogs**."
+          }
+        }
+      }
+    },
+    "Token erzeugen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create token"
+          }
+        }
+      }
+    },
+    "RAWG (Videospiele, optional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAWG (video games, optional)"
+          }
+        }
+      }
+    },
+    "Zweite Quelle für Videospiele.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A second source for video games."
+          }
+        }
+      }
+    },
+    "Lege auf [rawg.io/apidocs](https://rawg.io/apidocs) ein kostenloses Konto an.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a free account at [rawg.io/apidocs](https://rawg.io/apidocs)."
+          }
+        }
+      }
+    },
+    "Kopiere deinen API-Schlüssel und trage ihn in Regal › Einstellungen › **RAWG** ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy your API key and enter it in Regal › Settings › **RAWG**."
+          }
+        }
+      }
+    },
+    "rawg.io/apidocs": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rawg.io/apidocs"
+          }
+        }
+      }
+    },
+    "IGDB / Twitch (Videospiele)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IGDB / Twitch (video games)"
+          }
+        }
+      }
+    },
+    "Videospiele per Titel finden, mit Box-Cover.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find video games by title, with box covers."
+          }
+        }
+      }
+    },
+    "Lege ein Twitch-Konto an und aktiviere die Zwei-Faktor-Anmeldung (Twitch verlangt das).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a Twitch account and enable two-factor login (Twitch requires it)."
+          }
+        }
+      }
+    },
+    "Öffne [dev.twitch.tv/console](https://dev.twitch.tv/console) und registriere eine **Anwendung** (Kategorie „Application Integration“, OAuth-URL `http://localhost`).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open [dev.twitch.tv/console](https://dev.twitch.tv/console) and register an **application** (category “Application Integration”, OAuth URL `http://localhost`)."
+          }
+        }
+      }
+    },
+    "Kopiere **Client-ID** und erzeuge ein **Client-Secret**. Trage beides in Regal › Einstellungen › **IGDB** ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy the **Client ID** and generate a **Client Secret**. Enter both in Regal › Settings › **IGDB**."
+          }
+        }
+      }
+    },
+    "Twitch-Konsole": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twitch console"
+          }
+        }
+      }
+    },
+    "Brett- und Gesellschaftsspiele per Titel finden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find board games by title."
+          }
+        }
+      }
+    },
+    "Lege auf boardgamegeek.com ein Konto an.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create an account on boardgamegeek.com."
+          }
+        }
+      }
+    },
+    "Folge der ausführlichen Anleitung in der Hilfe, um den Zugriffstoken zu bekommen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow the detailed guide in Help to get the access token."
+          }
+        }
+      }
+    },
+    "Trage ihn in Regal › Einstellungen › **BoardGameGeek** ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter it in Regal › Settings › **BoardGameGeek**."
+          }
+        }
+      }
+    },
+    "boardgamegeek.com": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "boardgamegeek.com"
+          }
+        }
+      }
+    },
+    "Discogs-Verkäuferkonto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discogs seller account"
+          }
+        }
+      }
+    },
+    "Platten direkt aus Regal bei Discogs einstellen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List records on Discogs directly from Regal."
+          }
+        }
+      }
+    },
+    "Öffne [discogs.com/settings/seller](https://www.discogs.com/settings/seller) und fülle die **Verkäufer-Einstellungen** aus (Name, Standort, Währung).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open [discogs.com/settings/seller](https://www.discogs.com/settings/seller) and fill in the **seller settings** (name, location, currency)."
+          }
+        }
+      }
+    },
+    "Richte die **Zahlungsart** ein (Discogs Payments oder PayPal). Discogs prüft dabei deine **Identität**. Das dauert etwa **eine Woche**. Bis dahin kannst du keine Inserate veröffentlichen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up the **payment method** (Discogs Payments or PayPal). Discogs verifies your **identity**, which takes about **one week**. Until then you cannot publish listings."
+          }
+        }
+      }
+    },
+    "Lege **Versandbedingungen** an. Wichtig: Der Wert „Die Zwischensumme beträgt mindestens“ muss **0** sein, sonst meldet Discogs die Bedingung als unvollständig. Prüfe auch die Versandkosten (für eine LP in Deutschland sind etwa 5–7 € üblich).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create **shipping terms**. Important: the “subtotal is at least” value must be **0**, otherwise Discogs reports the terms as incomplete. Also check the shipping cost."
+          }
+        }
+      }
+    },
+    "Warte, bis die Identitätsprüfung abgeschlossen ist. Entwürfe kannst du in Regal schon vorher anlegen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait until the identity check is complete. You can already create drafts in Regal before that."
+          }
+        }
+      }
+    },
+    "Danach in der Verkaufssuche bei einer LP **Verkaufen** klicken und **Sofort veröffentlichen** wählen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then in the selling search click **Sell** on an LP and choose **Publish right away**."
+          }
+        }
+      }
+    },
+    "plus ca. 1 Woche Wartezeit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "plus about 1 week of waiting"
+          }
+        }
+      }
+    },
+    "Verkäufer-Einstellungen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seller settings"
+          }
+        }
+      }
+    },
+    "Inventar verwalten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage inventory"
+          }
+        }
+      }
+    },
+    "eBay-Preise": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eBay prices"
+          }
+        }
+      }
+    },
+    "Marktwert-Schätzung und Preisvergleich aus aktuellen eBay-Angeboten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Market value estimate and price comparison from current eBay listings."
+          }
+        }
+      }
+    },
+    "Öffne [developer.ebay.com](https://developer.ebay.com) und melde dich mit deinem eBay-Konto an. Registriere dich als Entwickler.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open [developer.ebay.com](https://developer.ebay.com) and sign in with your eBay account. Register as a developer."
+          }
+        }
+      }
+    },
+    "Erzeuge unter **Application Keys** ein Schlüsselpaar für die **Production**-Umgebung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Under **Application Keys** create a key set for the **Production** environment."
+          }
+        }
+      }
+    },
+    "Trage **Client-ID** und **Client-Secret** in Regal › Einstellungen › **eBay** ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter **Client ID** and **Client Secret** in Regal › Settings › **eBay**."
+          }
+        }
+      }
+    },
+    "eBay Developer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eBay Developer"
+          }
+        }
+      }
+    },
+    "Google-Bildersuche (optional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google image search (optional)"
+          }
+        }
+      }
+    },
+    "Zusätzliche Cover-Vorschläge, wenn andere Quellen nichts finden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra cover suggestions when other sources find nothing."
+          }
+        }
+      }
+    },
+    "Folge der ausführlichen Anleitung in der Hilfe (Programmable Search Engine und API-Schlüssel).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow the detailed guide in Help (Programmable Search Engine and API key)."
+          }
+        }
+      }
+    },
+    "Trage Schlüssel und Suchmaschinen-ID in Regal › Einstellungen › **Google** ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter key and search engine ID in Regal › Settings › **Google**."
+          }
+        }
+      }
+    },
+    "Hinweis: Google schränkt diese Schnittstelle für neue Kunden zeitweise ein. Es ist nicht schlimm, wenn es nicht klappt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note: Google sometimes restricts this interface for new customers. It is fine if it does not work."
+          }
+        }
+      }
+    },
+    "eBay-Verkauf direkt aus Regal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sell on eBay directly from Regal"
+          }
+        }
+      }
+    },
+    "Angebote und Pakete bei eBay einstellen, beenden und Verkäufe eintragen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create and end eBay listings and bundles and record sales."
+          }
+        }
+      }
+    },
+    "Erledige zuerst den Schritt **eBay-Preise** (Entwicklerschlüssel).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First complete the **eBay prices** step (developer keys)."
+          }
+        }
+      }
+    },
+    "Lege in deinem eBay-Konto Versand-, Zahlungs- und Rückgaberichtlinien an (Verkäufercenter › Konto › Geschäftsrichtlinien).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In your eBay account create shipping, payment and return policies (Seller Hub › Account › Business policies)."
+          }
+        }
+      }
+    },
+    "Erzeuge im Entwicklerportal einen **RuName** und trage ihn in Regal › Einstellungen ein. Die genaue Anleitung steht in der Hilfe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a **RuName** in the developer portal and enter it in Regal › Settings. The exact guide is in Help."
+          }
+        }
+      }
+    },
+    "Klicke im Verkaufs-Assistenten **Mit eBay verbinden** und melde dich einmalig an.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the selling assistant click **Connect to eBay** and sign in once."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

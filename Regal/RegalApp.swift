@@ -67,6 +67,7 @@ struct HelpCommands: Commands {
         CommandGroup(replacing: .help) {
             Button("Regal Hilfe") { openWindow(id: "help") }
                 .keyboardShortcut("?", modifiers: .command)
+            Button("Einrichtungsassistent …") { openWindow(id: "setup") }
             Divider()
             Link("Feedback senden …", destination: Support.feedbackURL)
             Link("Fehler melden …", destination: Support.issuesURL)
@@ -105,6 +106,12 @@ struct RegalApp: App {
             HelpView()
         }
         .defaultSize(width: 860, height: 560)
+        .windowResizability(.contentMinSize)
+
+        Window(String(localized: "Einrichtungsassistent"), id: "setup") {
+            SetupAssistantView()
+        }
+        .defaultSize(width: 760, height: 760)
         .windowResizability(.contentMinSize)
 
         Window(String(localized: "Einstellungen"), id: "settings") {

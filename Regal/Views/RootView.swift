@@ -19,6 +19,7 @@ struct RootView: View {
     @AppStorage("phoneScanner") private var phoneScanner = false
     @AppStorage("phonePairCode") private var phonePairCode = ""
     @AppStorage("autoBackup") private var autoBackup = true
+    @Environment(\.openWindow) private var openWindow
     @State private var showLendScan = false
     @StateObject private var updater = UpdateChecker.shared
     @StateObject private var donation = DonationPrompt.shared
@@ -368,6 +369,8 @@ struct RootView: View {
                 Button("Inventar für die Versicherung (PDF) …") { showInsurance = true }
                 Button("Etiketten und Regalschilder drucken …") { showLabels = true }
                 Button("Importieren (Backup, Goodreads, Discogs) …") { showImporter = true }
+                Divider()
+                Button("Einrichtungsassistent …", systemImage: "checklist") { openWindow(id: "setup") }
                 Divider()
                 Button("Fehlende Cover und Daten suchen") { Task { await enrich() } }
                 Button("Alle Preise aktualisieren") { Task { await refreshValues(onlyStale: false) } }
