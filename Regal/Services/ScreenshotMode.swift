@@ -45,26 +45,28 @@ enum ScreenshotMode {
     static func install() {
         guard !installed else { return }
         installed = true
-        NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { refreshMenu() }
+        let nc = NotificationCenter.default
+        nc.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { ensureMenuItem() }
         }
+        nc.addObserver(forName: NSWindow.didBecomeMainNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { ensureMenuItem() }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { ensureMenuItem() }
     }
 
-    private static func refreshMenu() {
+    /// Echte Alternative („Option“-Variante) zu „Alle nach vorne bringen“: erscheint nur, solange die Optionstaste gehalten wird,
+    /// auch wenn das Menü schon offen ist.
+    private static func ensureMenuItem() {
         guard let menu = NSApp.windowsMenu else { return }
-        if !menu.items.contains(where: { $0.representedObject as? String == marker }) {
-            func add(_ title: String, _ action: Selector, _ tag: Int = 0) {
-                let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
-                item.target = handler; item.tag = tag; item.representedObject = marker
-                menu.addItem(item)
-            }
-            let sep = NSMenuItem.separator(); sep.representedObject = marker; menu.addItem(sep)
-            add(String(localized: "Fenstergröße 1440 × 900 (App Store 2880 × 1800)"), #selector(Handler.resize(_:)), 1440)
-            add(String(localized: "Fenstergröße 1280 × 800 (App Store 2560 × 1600)"), #selector(Handler.resize(_:)), 1280)
-            add(String(localized: "App-Store-Bilder erstellen …"), #selector(Handler.record))
-        }
-        let option = NSEvent.modifierFlags.contains(.option)
-        for i in menu.items where i.representedObject as? String == marker { i.isHidden = !option }
+        if menu.items.contains(where: { $0.representedObject as? String == marker }) { return }
+        guard let idx = menu.items.firstIndex(where: { $0.action == #selector(NSApplication.arrangeInFront(_:)) }) else { return }
+        let item = NSMenuItem(title: String(localized: "App-Store-Bilder …"), action: #selector(Handler.showPanel), keyEquivalent: "")
+        item.target = handler
+        item.isAlternate = true
+        item.keyEquivalentModifierMask = [.option]
+        item.representedObject = marker
+        menu.insertItem(item, at: idx + 1)
     }
 
     private static var window: NSWindow? {
@@ -72,10 +74,24 @@ enum ScreenshotMode {
     }
 
     final class Handler: NSObject {
-        @objc func resize(_ sender: NSMenuItem) {
-            MainActor.assumeIsolated { ScreenshotMode.resize(width: CGFloat(sender.tag), height: CGFloat(sender.tag == 1440 ? 900 : 800)) }
+        @objc func showPanel() { Task { @MainActor in await ScreenshotMode.panel() } }
+    }
+
+    /// Kleine Auswahl: Fenstergröße einstellen oder die Bilderstrecke aufnehmen.
+    static func panel() async {
+        let a = NSAlert()
+        a.messageText = String(localized: "App-Store-Bilder")
+        a.informativeText = String(localized: "Stelle zuerst die Fenstergröße ein (die Bilder bekommen genau diese Größe), dann starte die Aufnahme. Regal wechselt dabei selbst durch die Ansichten und legt die Bilder in einen neuen Ordner.")
+        a.addButton(withTitle: String(localized: "Bilder erstellen …"))
+        a.addButton(withTitle: String(localized: "Fenster 1440 × 900 (→ 2880 × 1800)"))
+        a.addButton(withTitle: String(localized: "Fenster 1280 × 800 (→ 2560 × 1600)"))
+        a.addButton(withTitle: String(localized: "Abbrechen"))
+        switch a.runModal() {
+        case .alertFirstButtonReturn: await record()
+        case .alertSecondButtonReturn: resize(width: 1440, height: 900)
+        case .alertThirdButtonReturn: resize(width: 1280, height: 800)
+        default: break
         }
-        @objc func record() { Task { @MainActor in await ScreenshotMode.record() } }
     }
 
     static func resize(width: CGFloat, height: CGFloat) {

@@ -19988,6 +19988,66 @@
           }
         }
       }
+    },
+    "App-Store-Bilder …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store screenshots …"
+          }
+        }
+      }
+    },
+    "App-Store-Bilder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store screenshots"
+          }
+        }
+      }
+    },
+    "Bilder erstellen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create screenshots …"
+          }
+        }
+      }
+    },
+    "Fenster 1440 × 900 (→ 2880 × 1800)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Window 1440 × 900 (→ 2880 × 1800)"
+          }
+        }
+      }
+    },
+    "Fenster 1280 × 800 (→ 2560 × 1600)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Window 1280 × 800 (→ 2560 × 1600)"
+          }
+        }
+      }
+    },
+    "Stelle zuerst die Fenstergröße ein (die Bilder bekommen genau diese Größe), dann starte die Aufnahme. Regal wechselt dabei selbst durch die Ansichten und legt die Bilder in einen neuen Ordner.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set the window size first (the images will have exactly this size), then start the capture. Regal switches through the views by itself and saves the images in a new folder."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
