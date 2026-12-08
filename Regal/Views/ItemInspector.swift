@@ -37,10 +37,12 @@ struct ItemInspector: View {
     @State private var isRefreshing = false
     @State private var valueError: String?
     @State private var dropError: String?
+    @State private var showCrop = false
 
     var body: some View {
         form
             .coverDrop(onCover: { item.coverData = $0; dropError = nil }, onFail: { dropError = $0 })
+            .sheet(isPresented: $showCrop) { CoverCropSheet(item: item) }
     }
 
     @State private var checkingPrice = false
@@ -146,6 +148,7 @@ struct ItemInspector: View {
                 Button(item.coverData == nil ? String(localized: "Cover suchen …") : String(localized: "Anderes Cover suchen …"), systemImage: "photo.badge.magnifyingglass", action: onFindCover)
                 Button("Cover fotografieren …", systemImage: "camera", action: onPhotoCover)
                 if let data = item.coverData {
+                    Button("Zuschneiden …", systemImage: "crop") { showCrop = true }
                     HStack {
                         Button("Links drehen", systemImage: "rotate.left") {
                             if let d = CoverImage.rotate(data, turns: -1) { item.coverData = d }

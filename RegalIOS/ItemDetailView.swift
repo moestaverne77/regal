@@ -15,6 +15,7 @@ struct ItemDetailView: View {
     @State private var pickedPhoto: PhotosPickerItem?
     @State private var showCamera = false
     @State private var showCoverSearch = false
+    @State private var showCrop = false
     @State private var showSold = false
     @State private var showListing = false
 
@@ -55,6 +56,7 @@ struct ItemDetailView: View {
         .sheet(isPresented: $showSold) { IOSSoldSheet(item: item) }
         .sheet(isPresented: $showListing) { IOSListingSheet(item: item) }
         .sheet(isPresented: $showCoverSearch) { CoverSearchSheet(item: item) }
+        .sheet(isPresented: $showCrop) { CoverCropSheet(item: item) }
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker { image in
                 if let data = image.jpegData(compressionQuality: 0.9), let small = CoverImage.compress(data) { item.coverData = small }
@@ -89,6 +91,7 @@ struct ItemDetailView: View {
                 Label("Aus Fotos wählen …", systemImage: "photo")
             }
             if let data = item.coverData {
+                Button("Zuschneiden …", systemImage: "crop") { showCrop = true }
                 HStack {
                     Button("Links drehen", systemImage: "rotate.left") {
                         if let r = CoverImage.rotate(data, turns: -1) { item.coverData = r }

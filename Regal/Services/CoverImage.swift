@@ -60,6 +60,19 @@ enum CoverImage {
         return jpeg(rotate(cg, turns: turns))
     }
 
+    /// Schneidet ein gespeichertes Cover zu. `area` in Bruchteilen des Bildes (0…1), Ursprung oben links.
+    static func crop(_ data: Data, area: CGRect) -> Data? {
+        guard let src = CGImageSourceCreateWithData(data as CFData, nil),
+              let cg = CGImageSourceCreateImageAtIndex(src, 0, [kCGImageSourceCreateThumbnailWithTransform: true] as CFDictionary)
+        else { return nil }
+        let w = CGFloat(cg.width), h = CGFloat(cg.height)
+        let r = CGRect(x: (area.minX * w).rounded(), y: (area.minY * h).rounded(),
+                       width: max(1, (area.width * w).rounded()), height: max(1, (area.height * h).rounded()))
+            .intersection(CGRect(x: 0, y: 0, width: w, height: h))
+        guard !r.isEmpty, let out = cg.cropping(to: r) else { return nil }
+        return jpeg(out)
+    }
+
     private static func jpeg(_ cg: CGImage) -> Data? {
         let out = NSMutableData()
         guard let dest = CGImageDestinationCreateWithData(out, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }

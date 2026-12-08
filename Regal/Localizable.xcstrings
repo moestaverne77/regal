@@ -5541,16 +5541,6 @@
         }
       }
     },
-    "Fehlt ein Cover? Im Informationsbereich auf **Cover suchen …** klicken. Regal sucht in mehreren Quellen.\n\n**Cover fotografieren:** Im Informationsbereich auf **Cover fotografieren …** klicken, das Medium vor die Kamera halten (oder „Manuell aufnehmen“ und den Rahmen selbst ziehen) und „Als Cover übernehmen“ wählen.\n\n**Cover drehen:** Im Informationsbereich unter dem Cover auf **Links drehen** oder **Rechts drehen** klicken (90° pro Klick). Beim Fotografieren gibt es dieselben Knöpfe in der Vorschau.\n\n**Eigenes Bild:** Ziehe ein Bild (aus Finder oder Safari) auf die geöffnete Informationsleiste oder in das Cover-Fenster. Alternativ „Datei wählen …“ oder „Einfügen“ aus der Zwischenablage.\n\n**Spiele:** Mit einem kostenlosen IGDB-Zugang (Einstellungen) findest du Spiele per Titel und Box-Cover für Game Boy, NES, PlayStation, Xbox, Switch und PC. Tippe in der Suche den Titel, gern mit Plattform („Tetris Game Boy“), und stelle den Typ auf „Spiel“. Als zweite Quelle kannst du einen kostenlosen RAWG-Schlüssel eintragen (Einstellungen; Daten von rawg.io). Alte Module haben oft keinen Strichcode – dann ist die Titelsuche der Weg.\n\n**Fehlende Daten nachladen:** Mehr (…) › Fehlende Cover und Daten suchen.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Missing a cover? Click **Find cover …** in the info panel. Regal searches several sources.\n\n**Photograph cover:** In the info panel click **Photograph cover …**, hold the item in front of the camera (or “Capture manually” and drag the frame yourself) and choose “Use as cover”.\n\n**Rotate cover:** In the info panel under the cover click **Rotate left** or **Rotate right** (90° per click). The same buttons appear in the preview while photographing.\n\n**Your own image:** Drag an image (from Finder or Safari) onto the open info panel or into the cover window. Alternatively “Choose file …” or “Paste” from the clipboard.\n\n**Games:** With a free IGDB account (Settings) you can find games by title and box covers for Game Boy, NES, PlayStation, Xbox, Switch and PC. Type the title in the search, optionally with the platform (“Tetris Game Boy”), and set the type to “Game”. As a second source you can enter a free RAWG key (Settings; data from rawg.io). Old cartridges often have no barcode – then the title search is the way.\n\n**Fetching missing data:** More (…) › Find missing covers and data."
-          }
-        }
-      }
-    },
     "Fehlt: %@": {
       "localizations": {
         "en": {
@@ -19645,6 +19635,116 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reconnect now"
+          }
+        }
+      }
+    },
+    "Fehlt ein Cover? Im Informationsbereich auf **Cover suchen …** klicken. Regal sucht in mehreren Quellen.\n\n**Cover fotografieren:** Im Informationsbereich auf **Cover fotografieren …** klicken, das Medium vor die Kamera halten (oder „Manuell aufnehmen“ und den Rahmen selbst ziehen) und „Als Cover übernehmen“ wählen.\n\n**Cover zuschneiden:** Im Informationsbereich unter dem Cover auf **Zuschneiden …** klicken. Ziehe die Ecken des Rahmens oder verschiebe ihn und wähle bei Bedarf das Seitenverhältnis (frei, Format des Typs oder Quadrat). So entfernst du Ränder, damit das Cover in Regal, 3D-Ansicht und Buchrücken passt.\n\n**Cover drehen:** Im Informationsbereich unter dem Cover auf **Links drehen** oder **Rechts drehen** klicken (90° pro Klick). Beim Fotografieren gibt es dieselben Knöpfe in der Vorschau.\n\n**Eigenes Bild:** Ziehe ein Bild (aus Finder oder Safari) auf die geöffnete Informationsleiste oder in das Cover-Fenster. Alternativ „Datei wählen …“ oder „Einfügen“ aus der Zwischenablage.\n\n**Spiele:** Mit einem kostenlosen IGDB-Zugang (Einstellungen) findest du Spiele per Titel und Box-Cover für Game Boy, NES, PlayStation, Xbox, Switch und PC. Tippe in der Suche den Titel, gern mit Plattform („Tetris Game Boy“), und stelle den Typ auf „Spiel“. Als zweite Quelle kannst du einen kostenlosen RAWG-Schlüssel eintragen (Einstellungen; Daten von rawg.io). Alte Module haben oft keinen Strichcode – dann ist die Titelsuche der Weg.\n\n**Fehlende Daten nachladen:** Mehr (…) › Fehlende Cover und Daten suchen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing a cover? Click **Find cover …** in the info panel. Regal searches several sources.\n\n**Photograph cover:** In the info panel click **Photograph cover …**, hold the item in front of the camera (or “Capture manually” and drag the frame yourself) and choose “Use as cover”.\n\n**Crop cover:** In the info panel under the cover, click **Crop …**. Drag the corners of the frame or move it, and choose an aspect ratio if needed (free, format of the type, or square). This removes borders so the cover fits the shelf, 3D view and spine view.\n\n**Rotate cover:** In the info panel under the cover click **Rotate left** or **Rotate right** (90° per click). The same buttons appear in the preview while photographing.\n\n**Your own image:** Drag an image (from Finder or Safari) onto the open info panel or into the cover window. Alternatively “Choose file …” or “Paste” from the clipboard.\n\n**Games:** With a free IGDB account (Settings) you can find games by title and box covers for Game Boy, NES, PlayStation, Xbox, Switch and PC. Type the title in the search, optionally with the platform (“Tetris Game Boy”), and set the type to “Game”. As a second source you can enter a free RAWG key (Settings; data from rawg.io). Old cartridges often have no barcode – then the title search is the way.\n\n**Fetching missing data:** More (…) › Find missing covers and data."
+          }
+        }
+      }
+    },
+    "Cover zuschneiden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crop cover"
+          }
+        }
+      }
+    },
+    "Frei": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free"
+          }
+        }
+      }
+    },
+    "Format des Typs": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format of type"
+          }
+        }
+      }
+    },
+    "Quadrat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Square"
+          }
+        }
+      }
+    },
+    "Seitenverhältnis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aspect ratio"
+          }
+        }
+      }
+    },
+    "Ziehe die Ecken oder verschiebe den Ausschnitt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag the corners or move the selection."
+          }
+        }
+      }
+    },
+    "Zurücksetzen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        }
+      }
+    },
+    "Zuschneiden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crop"
+          }
+        }
+      }
+    },
+    "Zuschneiden …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crop …"
+          }
+        }
+      }
+    },
+    "Kein Bild": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No image"
           }
         }
       }
