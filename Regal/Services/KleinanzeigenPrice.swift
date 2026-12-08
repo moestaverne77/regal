@@ -16,10 +16,13 @@ enum KleinanzeigenPrice {
       var out = [];
       for (var i = 0; i < arts.length; i++) {
         var a = arts[i];
-        var t = a.querySelector('h2, [class*="text-module-begin"]');
         var p = a.querySelector('[class*="price"]');
-        var l = a.querySelector('a[href*="/s-anzeige/"]');
-        out.push({title: (t ? t.innerText : '') || (l ? l.innerText : ''), price: p ? p.innerText : '', href: l ? l.href : '', full: (a.innerText || '').slice(0, 500)});
+        var links = a.querySelectorAll('a[href*="/s-anzeige/"]');
+        var l = links.length ? links[0] : null;
+        var best = '';
+        var cands = Array.prototype.slice.call(a.querySelectorAll('h2, h2 a, [class*="text-module-begin"]')).concat(Array.prototype.slice.call(links));
+        for (var k = 0; k < cands.length; k++) { var s = (cands[k].innerText || '').trim(); if (s.length > best.length) best = s; }
+        out.push({title: best, price: p ? p.innerText : '', href: l ? l.href : '', full: (a.innerText || '').slice(0, 500)});
       }
       return JSON.stringify({ads: out, text: document.body ? document.body.innerText.slice(0, 600) : ''});
     })()
@@ -74,7 +77,12 @@ enum KleinanzeigenPrice {
                 guard words.allSatisfy({ hay.contains($0) }),
                       let p = amount(ad["price"] ?? "") ?? amount(full), p >= 1 else { return nil }
                 var t = (ad["title"] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-                if t.isEmpty { t = full.split(separator: "\n").first.map(String.init) ?? search }
+                if t.filter(\.isLetter).count < 4 {
+                    // Überschrift nicht erkannt (z. B. nur eine Bildzahl): längste Textzeile ohne Preis nehmen
+                    t = full.split(separator: "\n").map(String.init)
+                        .filter { !$0.contains("€") && $0.filter(\.isLetter).count >= 4 }
+                        .max { $0.count < $1.count } ?? search
+                }
                 return (p, ad["href"] ?? "", t)
             }
             if ads.count == lastCount { stable += 1 } else { stable = 0; lastCount = ads.count }
