@@ -93,7 +93,11 @@ struct RootView: View {
                     }
                 }
                 .navigationTitle(title)
-                .navigationSubtitle(workStatus.map { Text($0) } ?? subtitleText)
+                .toolbar(removing: .title)
+                .toolbar {
+                    // Eigener Titel, damit die Wertänderung farbig sein kann (die System-Titelzeile färbt nicht).
+                    ToolbarItem(placement: .navigation) { titleBlock }
+                }
         }
         .onAppear {
             if !setupShown { setupShown = true; openWindow(id: "setup") }      // beim ersten Start den Einrichtungsassistenten zeigen
@@ -554,12 +558,23 @@ struct RootView: View {
         return abs(d) >= 0.5 ? d : nil
     }
 
-    private var subtitleText: Text {
-        let base = Text(subtitle)
-        guard let d = valueChange else { return base }
-        let money = abs(d).formatted(.currency(code: "EUR").precision(.fractionLength(0)))
-        let change = Text(" \(d > 0 ? "▲" : "▼") \(money)").foregroundStyle(d > 0 ? Color.green : Color.red)
-        return base + change
+    private var titleBlock: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title).font(.headline).lineLimit(1)
+            if let status = workStatus {
+                Text(status).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            } else {
+                HStack(spacing: 4) {
+                    Text(subtitle).foregroundStyle(.secondary)
+                    if let d = valueChange {
+                        Text(d.formatted(.currency(code: "EUR").precision(.fractionLength(0)).sign(strategy: .always())))
+                            .foregroundStyle(d > 0 ? Color.green : Color.red)
+                            .help("Wertänderung der letzten 30 Tage")
+                    }
+                }
+                .font(.caption).lineLimit(1)
+            }
+        }
     }
 
     private var subtitle: String {

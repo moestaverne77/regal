@@ -19078,6 +19078,16 @@
           }
         }
       }
+    },
+    "Wertänderung der letzten 30 Tage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Value change over the last 30 days"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
