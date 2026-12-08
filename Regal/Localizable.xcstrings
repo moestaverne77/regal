@@ -19768,6 +19768,36 @@
           }
         }
       }
+    },
+    "Frage %@ ab …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asking %@ …"
+          }
+        }
+      }
+    },
+    "Frage eBay ab …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asking eBay …"
+          }
+        }
+      }
+    },
+    "Ergänze Stammdaten …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filling in details …"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

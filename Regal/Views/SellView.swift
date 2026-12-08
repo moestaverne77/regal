@@ -18,6 +18,7 @@ struct SellView: View {
     @State private var pendingSale: PendingSale?
     @State private var showBuybackList = false
     @State private var matchesRequest: MatchesRequest?
+    @State private var steps: [String: String] = [:]
 
     struct PendingSale: Identifiable {
         let id = UUID()
@@ -196,12 +197,23 @@ struct SellView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text("Aktuelle Marktpreise").font(.headline)
-                        Spacer()
+                        Text("Aktuelle Marktpreise").font(.headline).fixedSize()
+                        HStack(spacing: 6) {
+                            if loading.contains(item.uid) {
+                                ProgressView().controlSize(.small)
+                                Text(steps[item.uid] ?? "")
+                                    .font(.callout).foregroundStyle(.secondary)
+                                    .lineLimit(1).truncationMode(.tail)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 8)
+                        .animation(.default, value: steps[item.uid])
                         Button(loading.contains(item.uid) ? String(localized: "Suche läuft …") : String(localized: "Preise abrufen"), systemImage: "magnifyingglass") {
                             Task { await compare(item) }
                         }
                         .disabled(loading.contains(item.uid))
+                        .fixedSize()
                     }
                     if !ValueSources.isConfigured {
                         Text("Für Live-Preise trage in den Einstellungen einen eBay-Zugang oder Discogs-Token ein. Die Vergleichslinks unten funktionieren auch ohne.")
@@ -346,6 +358,7 @@ struct SellView: View {
 
     private func compare(_ item: Item) async {
         loading.insert(item.uid)
+        steps[item.uid] = String(localized: "Frage eBay ab …")
         let q = await EbayValueService.shared.quotes(title: item.title, creator: item.creator,
                                                      barcode: item.barcode, discogsID: item.discogsID)
         quotes[item.uid] = q
@@ -355,11 +368,12 @@ struct SellView: View {
             item.valueCount = best.count; item.valueSource = best.source; item.valueUpdatedAt = .now
         }
         loading.remove(item.uid)
+        steps[item.uid] = nil
     }
 
     /// Ankaufs- und Marktplatzpreise abrufen und am Artikel speichern.
     private func checkOffers(_ item: Item) async {
-        momoxNote[item.uid] = await OfferFetcher.fetch(item)
+        momoxNote[item.uid] = await OfferFetcher.fetch(item) { steps[item.uid] = $0 }
     }
 
     private func compareAll() async {
