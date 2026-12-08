@@ -5,9 +5,11 @@ enum OfferFetcher {
     /// Liefert einen Hinweis, wenn momox den Titel nicht ankauft oder nicht antwortet.
     @MainActor @discardableResult
     static func fetch(_ item: Item) async -> String? {
-        guard !item.barcode.isEmpty else { return nil }
+        guard !item.barcode.isEmpty || item.discogsID != nil else { return nil }
         var found: [StoredOffer] = []
         var note: String?
+        found += await DiscogsPrice.offers(for: item)
+        if !item.barcode.isEmpty {
         do {
             if let o = try await MomoxPrice.offer(barcode: item.barcode) {
                 found.append(StoredOffer(name: "momox", price: o.price, buyback: true, url: o.url.absoluteString))
@@ -18,6 +20,7 @@ enum OfferFetcher {
                 found.append(StoredOffer(name: svc.name, price: r.price, buyback: svc.isBuyback, url: r.url.absoluteString))
             }
             try? await Task.sleep(for: .milliseconds(800))
+        }
         }
         item.priceOffers = found
         // Beim Preisabruf auch leere Stammdaten (Autor, Jahr, Seitenzahl, Verlag, Genre …) aus den Katalogen ergänzen.
@@ -30,7 +33,7 @@ enum OfferFetcher {
     /// Wählt aus `items` die Artikel mit Strichcode, deren Preise fehlen oder älter als `maxAge` sind.
     static func stale(_ items: [Item], maxAge: TimeInterval = 24 * 3600) -> [Item] {
         items.filter { i in
-            guard !i.barcode.isEmpty, i.isOwned || i.forSale else { return false }
+            guard !i.barcode.isEmpty || i.discogsID != nil, i.isOwned || i.forSale else { return false }
             guard let at = i.priceOffersAt else { return true }
             return Date.now.timeIntervalSince(at) > maxAge
         }

@@ -27,11 +27,12 @@ struct ItemTable: View {
         case title = "Titel", kind = "Typ", creator = "Autor / Interpret", genre = "Genre"
         case year = "Jahr", value = "Wert", status = "Status"
         case best = "Bester Ankauf", momox = "momox", rebuy = "rebuy", medimops = "medimops", booklooker = "Booklooker", zvab = "ZVAB"
+        case discogs = "Discogs", discogsVG = "Discogs VG+"
         var id: String { rawValue }
         var label: String { String(localized: String.LocalizationValue(rawValue)) }
         /// Preisspalten der Ankaufs- und Marktdienste sind anfangs ausgeblendet.
         var hiddenByDefault: Bool { isDealer }
-        var isDealer: Bool { [.best, .momox, .rebuy, .medimops, .booklooker, .zvab].contains(self) }
+        var isDealer: Bool { [.best, .momox, .rebuy, .medimops, .booklooker, .zvab, .discogs, .discogsVG].contains(self) }
         /// Zahlenspalten werden mit Vergleichen gefiltert (>2, <9, 2-9 …).
         var minWidth: CGFloat? { self == .title || self == .creator || self == .genre || self == .status ? nil : (self == .kind || self == .year ? 40 : 60) }
         var idealWidth: CGFloat? { self == .title ? nil : (self == .kind ? 70 : (self == .year ? 60 : (self == .value ? 90 : (isDealer ? 80 : nil)))) }
@@ -42,7 +43,7 @@ struct ItemTable: View {
             case .year: item.year.map(Double.init)
             case .value: item.valueMedian
             case .best: item.bestBuyback?.price
-            case .momox, .rebuy, .medimops, .booklooker, .zvab: item.priceOffers.first { $0.name == rawValue }?.price
+            case .momox, .rebuy, .medimops, .booklooker, .zvab, .discogs, .discogsVG: item.priceOffers.first { $0.name == rawValue }?.price
             default: nil
             }
         }
@@ -229,6 +230,8 @@ struct ItemTable: View {
         case .medimops: KeyPathComparator(\Item.sortMedimops)
         case .booklooker: KeyPathComparator(\Item.sortBooklooker)
         case .zvab: KeyPathComparator(\Item.sortZvab)
+        case .discogs: KeyPathComparator(\Item.sortDiscogs)
+        case .discogsVG: KeyPathComparator(\Item.sortDiscogsVG)
         }
     }
 
@@ -289,6 +292,8 @@ extension Item {
     var sortMedimops: Double { offer("medimops") }
     var sortBooklooker: Double { offer("Booklooker") }
     var sortZvab: Double { offer("ZVAB") }
+    var sortDiscogs: Double { offer("Discogs") }
+    var sortDiscogsVG: Double { offer("Discogs VG+") }
     var statusLabel: String { activeLoan.map { ($0.isOverdue ? "0 " : "1 ") + $0.contactName } ?? "" }
 }
 
