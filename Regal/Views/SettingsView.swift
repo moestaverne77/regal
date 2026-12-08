@@ -285,9 +285,13 @@ struct SettingsView: View {
     /// Springt zu einem Eintrag und setzt, wenn es ein Eingabefeld ist, den Cursor hinein.
     private func jump(_ target: String?, _ proxy: ScrollViewProxy) {
         guard let target else { return }
-        withAnimation { proxy.scrollTo(target, anchor: .center) }
         focus = target
         SettingsRouter.shared.target = nil
+        // Erst nach dem Fokus (macOS scrollt das Feld dabei nur knapp ins Bild) mittig ausrichten.
+        Task {
+            try? await Task.sleep(for: .milliseconds(250))
+            withAnimation { proxy.scrollTo(target, anchor: .center) }
+        }
     }
 
     private var settingsForm: some View {
