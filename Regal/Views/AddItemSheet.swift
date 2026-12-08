@@ -58,6 +58,7 @@ struct AddItemSheet: View {
                     Button("Text lesen", systemImage: "text.viewfinder") { scanner.readText() }
                         .labelStyle(.iconOnly)
                         .help("Titel vom Cover per Texterkennung lesen")
+                    CameraMenu(scanner: scanner)
                 }
                 Spacer(minLength: 8)
                 Picker("Typ", selection: $kindFilter) {

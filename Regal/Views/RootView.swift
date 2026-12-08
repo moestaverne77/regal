@@ -97,6 +97,7 @@ struct RootView: View {
                 .toolbar {
                     // Eigener Titel, damit die Wertänderung farbig sein kann (die System-Titelzeile färbt nicht).
                     ToolbarItem(placement: .navigation) { titleBlock }
+                        .sharedBackgroundVisibility(.hidden)
                 }
         }
         .onAppear {
@@ -337,6 +338,7 @@ struct RootView: View {
                 showAdd = true
             }
             .fixedSize()
+            .focusEffectDisabled()
             .help("Artikel hinzufügen")
             Spacer()
             if showsLayoutControls {

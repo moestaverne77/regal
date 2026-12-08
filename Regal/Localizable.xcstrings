@@ -19088,6 +19088,36 @@
           }
         }
       }
+    },
+    "Kamera wählen. Ein iPhone in der Nähe erscheint hier als Kamera (Continuity Camera) und liest Strichcodes am besten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a camera. An iPhone nearby appears here as a camera (Continuity Camera) and reads barcodes best."
+          }
+        }
+      }
+    },
+    "Kameras neu suchen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for cameras again"
+          }
+        }
+      }
+    },
+    "Kameras neu suchen (z. B. nach dem Anschließen oder wenn das iPhone in der Nähe ist)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for cameras again (e.g. after plugging one in or when the iPhone is nearby)"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

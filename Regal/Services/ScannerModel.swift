@@ -201,12 +201,16 @@ struct CameraPreview: NSViewRepresentable {
 struct CameraMenu: View {
     @ObservedObject var scanner: ScannerModel
     var body: some View {
-        if scanner.devices.count > 1 {
+        HStack(spacing: 4) {
             Picker("Kamera", selection: Binding(get: { scanner.activeDeviceID }, set: { scanner.selectCamera($0) })) {
                 ForEach(scanner.devices, id: \.uniqueID) { Text($0.localizedName).tag($0.uniqueID) }
             }
-            .frame(width: 220)
-            .help("Ein iPhone in der Nähe erscheint hier als Kamera (Continuity Camera) und liest Strichcodes am besten.")
+            .labelsHidden()
+            .frame(width: 190)
+            .help("Kamera wählen. Ein iPhone in der Nähe erscheint hier als Kamera (Continuity Camera) und liest Strichcodes am besten.")
+            Button("Kameras neu suchen", systemImage: "arrow.clockwise") { scanner.refreshDevices() }
+                .labelStyle(.iconOnly).buttonStyle(.borderless)
+                .help("Kameras neu suchen (z. B. nach dem Anschließen oder wenn das iPhone in der Nähe ist)")
         }
     }
 }
