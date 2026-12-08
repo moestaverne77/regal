@@ -17938,6 +17938,16 @@
           }
         }
       }
+    },
+    "**Einstellen:** Im Verkaufs-Assistenten bei LPs und CDs mit Discogs-Nummer **Bei Discogs einstellen** (als Entwurf oder gleich veröffentlicht). **Wichtig:** Dein Discogs-Konto muss vollständig eingerichtet sein, bevor du ein Inserat anlegst: Verkäufer-Einstellungen mit Zahlungsart (Discogs Payments oder PayPal), Versandeinstellungen und Standort. Sonst lehnt Discogs den Eintrag ab. Außerdem brauchst du den Discogs-Token (Einstellungen). Bilder lädt Discogs nur über die Webseite hoch.\n\n**Bei Discogs online:** Alle Inserate mit Stand und Preis. **Beenden …** löscht das Inserat. **Aktualisieren und Verkäufe prüfen** liest deine Bestellungen und trägt verkaufte Platten mit Preis und Käufer automatisch als verkauft ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Listing:** In the selling assistant, for LPs and CDs with a Discogs number choose **List on Discogs** (as a draft or published right away). **Important:** Your Discogs account must be fully set up before you create a listing: seller settings with a payment method (Discogs Payments or PayPal), shipping settings and location. Otherwise Discogs rejects the listing. You also need the Discogs token (Settings). Discogs only accepts images via the website.\n\n**Online on Discogs:** All listings with status and price. **End …** deletes the listing. **Refresh and check sales** reads your orders and automatically records sold records with price and buyer as sold."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

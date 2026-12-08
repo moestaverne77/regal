@@ -16,6 +16,7 @@ struct DiscogsSellSheet: View {
     @State private var busy = false
     @State private var error: String?
     @State private var done: DiscogsListing.Created?
+    @State private var web: WebPreview.Request?
 
     init(item: Item, suggestedPrice: Double) {
         self.item = item
@@ -69,7 +70,7 @@ struct DiscogsSellSheet: View {
                     HStack {
                         Label(publish ? "Bei Discogs veröffentlicht." : "Entwurf bei Discogs angelegt.", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
                         Spacer()
-                        Button("Ansehen") { WebPreview.shared.open(done.url, title: "Discogs", item: item) }
+                        Button("Ansehen") { web = WebPreview.Request(url: done.url, title: "Discogs") }
                     }
                 }
             }
@@ -84,6 +85,7 @@ struct DiscogsSellSheet: View {
             .padding()
         }
         .frame(width: 540, height: 720)
+        .sheet(item: $web) { WebPreviewSheet(request: $0) }
     }
 
     @MainActor private func send() async {
