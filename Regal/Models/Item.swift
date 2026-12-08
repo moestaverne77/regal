@@ -264,12 +264,37 @@ final class Item {
         return lines.joined(separator: "\n")
     }
 
+    /// Einheitliche Schreibweise der Nummer: gültige ISBN-10 wird zur ISBN-13 (978 …), Bindestriche und Leerzeichen
+    /// fallen weg. Alles andere (EAN, UPC, unklare Eingaben) bleibt unverändert.
+    static func normalizedBarcode(_ raw: String) -> String {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let c = trimmed.filter { $0.isNumber || $0 == "X" || $0 == "x" }.uppercased()
+        if c.count == 13, c.allSatisfy(\.isNumber) { return c }
+        guard c.count == 10, c.dropLast().allSatisfy(\.isNumber) else { return trimmed }
+        let vals = c.map { $0 == "X" ? 10 : ($0.wholeNumberValue ?? -1) }
+        guard !vals.contains(-1), vals.enumerated().reduce(0, { $0 + $1.element * (10 - $1.offset) }) % 11 == 0 else { return trimmed }
+        let body = "978" + c.prefix(9)
+        let sum = body.compactMap(\.wholeNumberValue).enumerated().reduce(0) { $0 + $1.element * ($1.offset % 2 == 0 ? 1 : 3) }
+        return body + String((10 - sum % 10) % 10)
+    }
+
+    /// Bringt alle gespeicherten Nummern in die einheitliche Schreibweise (läuft beim Start, vor dem Duplikat-Abgleich).
+    @MainActor static func normalizeBarcodes(in context: ModelContext) {
+        guard let all = try? context.fetch(FetchDescriptor<Item>()) else { return }
+        var changed = false
+        for i in all {
+            let n = normalizedBarcode(i.barcode)
+            if n != i.barcode { i.barcode = n; changed = true }
+        }
+        if changed { try? context.save() }
+    }
+
     static func make(from draft: ItemDraft, kind: MediaKind, cover: Data?) -> Item {
         let item = Item(title: draft.title, kind: kind)
         item.creator = draft.creator
         item.genre = draft.genre
         item.publisher = draft.publisher
-        item.barcode = draft.barcode
+        item.barcode = normalizedBarcode(draft.barcode)
         item.discogsID = draft.discogsID
         item.year = draft.year
         item.pageCount = draft.pageCount

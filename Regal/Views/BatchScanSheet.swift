@@ -181,7 +181,7 @@ struct BatchScanSheet: View {
         guard let draft = await lookup.search(code, kind: kindFilter).first else {
             if keepUnknown {
                 let item = Item(title: String(localized: "Unbekannt (\(code))"), kind: kindFilter ?? .other)
-                item.barcode = code
+                item.barcode = Item.normalizedBarcode(code)
                 item.isWishlist = asWishlist
                 context.insert(item)
                 try? context.save()
@@ -202,7 +202,7 @@ struct BatchScanSheet: View {
                                              query: "\(draft.title) \(draft.creator)", kind: kindFilter ?? draft.kind)
         }
         let item = Item.make(from: draft, kind: kindFilter ?? draft.kind, cover: cover)
-        if item.barcode.isEmpty { item.barcode = code }
+        if item.barcode.isEmpty { item.barcode = Item.normalizedBarcode(code) }
         item.isWishlist = asWishlist
         context.insert(item)
         try? context.save()

@@ -81,7 +81,7 @@ enum PhoneScan {
         let lookup = LookupService()
         guard let draft = await lookup.search(code, kind: nil).first else {
             let item = Item(title: String(localized: "Unbekannt (\(code))"), kind: .other)
-            item.barcode = code
+            item.barcode = Item.normalizedBarcode(code)
             context.insert(item)
             try? context.save()
             return (item, String(localized: "Nicht gefunden – als Unbekannt angelegt"))

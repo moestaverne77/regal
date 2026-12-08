@@ -1,0 +1,72 @@
+import Foundation
+import WebKit
+
+/// Niedrigster Preis passender Angebote bei Kleinanzeigen. Keine offizielle Schnittstelle: Die Suche wird unsichtbar
+/// geladen und die Trefferliste ausgelesen. Gesucht wird über den Titel, denn die ISBN/EAN steht dort meist nicht
+/// in einem durchsuchten Feld. Es zählen nur Anzeigen, deren Titel alle Titelwörter enthält. Ein Richtwert, kein Ankauf.
+enum KleinanzeigenPrice {
+    static let name = "Kleinanzeigen"
+
+    private static let script = """
+    (function(){
+      var arts = document.querySelectorAll('article[data-adid], article.aditem');
+      var out = [];
+      for (var i = 0; i < arts.length; i++) {
+        var a = arts[i];
+        var t = a.querySelector('h2, [class*="text-module-begin"]');
+        var p = a.querySelector('[class*="price"]');
+        var l = a.querySelector('a[href*="/s-anzeige/"]');
+        out.push({title: t ? t.innerText : '', price: p ? p.innerText : '', href: l ? l.href : ''});
+      }
+      return JSON.stringify({ads: out, text: document.body ? document.body.innerText.slice(0, 600) : ''});
+    })()
+    """
+
+    /// Betrag aus „20 € VB“ oder „1.250,50 €“; nil bei „Zu verschenken“ oder ohne Preis.
+    static func amount(_ text: String) -> Double? {
+        guard let re = try? NSRegularExpression(pattern: #"(\d{1,3}(?:\.\d{3})*|\d+)(?:,(\d{1,2}))?\s*€"#),
+              let m = re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+              let a = Range(m.range(at: 1), in: text) else { return nil }
+        var s = text[a].replacingOccurrences(of: ".", with: "")
+        if let b = Range(m.range(at: 2), in: text) { s += "." + text[b] }
+        return Double(s)
+    }
+
+    @MainActor
+    static func offer(for item: Item) async -> StoredOffer? {
+        guard [.book, .cd, .lp, .dvd, .bluray, .game, .boardgame].contains(item.kind) else { return nil }
+        let search = SellLinks.adSearch(item)
+        let words = search.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init).filter { $0.count >= 2 }
+        guard !words.isEmpty, !search.allSatisfy(\.isNumber) else { return nil }
+        var comps = URLComponents(string: "https://www.kleinanzeigen.de/s-suchanfrage.html")!
+        comps.queryItems = [URLQueryItem(name: "keywords", value: search)]
+        guard let url = comps.url else { return nil }
+
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .nonPersistent()
+        let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 1200, height: 900), configuration: config)
+        web.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17 Safari/605.1.15"
+        web.load(URLRequest(url: url, timeoutInterval: 20))
+        defer { web.stopLoading() }
+
+        var best: [(price: Double, href: String)] = []
+        var stable = 0, lastCount = -1
+        for _ in 0..<30 {
+            try? await Task.sleep(for: .milliseconds(500))
+            guard let json = try? await web.evaluateJavaScript(script) as? String,
+                  let d = json.data(using: .utf8),
+                  let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+                  let ads = o["ads"] as? [[String: String]], !ads.isEmpty else { continue }
+            best = ads.compactMap { ad in
+                let title = (ad["title"] ?? "").lowercased()
+                guard words.allSatisfy({ title.contains($0) }), let p = amount(ad["price"] ?? ""), p >= 1 else { return nil }
+                return (p, ad["href"] ?? "")
+            }
+            if ads.count == lastCount { stable += 1 } else { stable = 0; lastCount = ads.count }
+            if stable >= 2 { break }
+        }
+        guard let cheapest = best.min(by: { $0.price < $1.price }) else { return nil }
+        return StoredOffer(name: name, price: cheapest.price, buyback: false,
+                           url: cheapest.href.isEmpty ? url.absoluteString : cheapest.href)
+    }
+}

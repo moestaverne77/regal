@@ -50,6 +50,7 @@ struct IOSRootView: View {
         }
         .donationPrompts()
         .task {
+            Item.normalizeBarcodes(in: context)
             Dedup.run(context)
             Reminders.resync(items)
         }

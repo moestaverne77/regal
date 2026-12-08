@@ -21,6 +21,7 @@ enum OfferFetcher {
             }
             try? await Task.sleep(for: .milliseconds(800))
         }
+        if let k = await KleinanzeigenPrice.offer(for: item) { found.append(k) }
         }
         item.priceOffers = found
         // Beim Preisabruf auch leere Stammdaten (Autor, Jahr, Seitenzahl, Verlag, Genre …) aus den Katalogen ergänzen.

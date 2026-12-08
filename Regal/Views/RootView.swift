@@ -225,6 +225,7 @@ struct RootView: View {
         }
         .onChange(of: phoneScanner) { _, on in syncReceiver(on) }
         .task {
+            Item.normalizeBarcodes(in: context)
             Dedup.run(context)
             syncReceiver(phoneScanner)
             Task { await updater.checkOnLaunchIfDue() }

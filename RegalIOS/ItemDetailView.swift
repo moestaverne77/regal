@@ -117,6 +117,7 @@ struct ItemDetailView: View {
             TextField("Verlag / Label", text: $item.publisher)
             TextField("Jahr", value: $item.year, format: .number.grouping(.never)).keyboardType(.numberPad)
             TextField("EAN / ISBN", text: $item.barcode).keyboardType(.numbersAndPunctuation)
+                .onSubmit { item.barcode = Item.normalizedBarcode(item.barcode) }
             TextField("Standort", text: $item.location)
         }
     }
