@@ -32,9 +32,12 @@ enum OfferFetcher {
 
     /// Wählt aus `items` die Artikel mit Strichcode, deren Preise fehlen oder älter als `maxAge` sind.
     static func stale(_ items: [Item], maxAge: TimeInterval = 24 * 3600) -> [Item] {
-        items.filter { i in
+        let hasDiscogs = !(Keychain.get("discogsToken") ?? "").isEmpty
+        return items.filter { i in
             guard !i.barcode.isEmpty || i.discogsID != nil, i.isOwned || i.forSale else { return false }
             guard let at = i.priceOffersAt else { return true }
+            // LPs/CDs ohne Discogs-Preis nachholen (z. B. Abruf von vor dem Discogs-Update).
+            if (i.kind == .lp || i.kind == .cd), hasDiscogs, !i.priceOffers.contains(where: { $0.name == DiscogsPrice.lowName }) { return true }
             return Date.now.timeIntervalSince(at) > maxAge
         }
     }
