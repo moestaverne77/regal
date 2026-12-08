@@ -7,6 +7,18 @@ enum SellLinks {
         var id: String { name }
     }
 
+    /// Suchtext für Kleinanzeigen: Private schreiben selten die ISBN/EAN in den durchsuchten Teil,
+    /// finden lässt sich ein Angebot über den Titel. Lange Untertitel („Titel: Untertitel“) werden abgeschnitten,
+    /// sonst passt kein Angebot mehr. Ohne Titel bleibt die Nummer.
+    static func adSearch(_ item: Item) -> String {
+        var t = item.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        for sep in [":", " – ", " - ", " — ", "(", "["] {
+            if let r = t.range(of: sep), r.lowerBound > t.startIndex { t = String(t[..<r.lowerBound]) }
+        }
+        t = t.trimmingCharacters(in: .whitespacesAndNewlines)
+        return t.isEmpty ? item.barcode.trimmingCharacters(in: .whitespaces) : t
+    }
+
     static func all(for item: Item) -> [Link] {
         let text = "\(item.title) \(item.creator)".trimmingCharacters(in: .whitespaces)
         let code = item.barcode.trimmingCharacters(in: .whitespaces)
@@ -34,7 +46,7 @@ enum SellLinks {
               link(String(localized: "eBay – aktuelle Angebote"), String(localized: "Konkurrenz und Startpreise"), "cart",
                    "https://www.ebay.de/sch/i.html?_nkw=\(enc(key))"),
               link("Kleinanzeigen", String(localized: "Privat, ohne Gebühren, Abholung möglich"), "megaphone",
-                   "https://www.kleinanzeigen.de/s-suchanfrage.html?keywords=\(enc(key))"),
+                   "https://www.kleinanzeigen.de/s-suchanfrage.html?keywords=\(enc(adSearch(item)))"),
               link("Amazon Marketplace", String(localized: "Gebrauchtpreise der Händler"), "shippingbox.circle",
                    "https://www.amazon.de/s?k=\(enc(key))")]
         if item.kind == .book {
