@@ -150,7 +150,7 @@ struct AddItemView: View {
         let item = Item.make(from: draft, kind: draft.kind, cover: cover)
         item.isWishlist = asWishlist
         context.insert(item)
-        EasterEggs.added(item)
+        TitleCues.added(item)
         IOSDonation.shared.registerScan()
         adding = nil
         dismiss()

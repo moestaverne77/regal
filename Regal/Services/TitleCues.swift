@@ -1,17 +1,17 @@
 import AVFoundation
 import Foundation
 
-/// Kleine Überraschungen beim Hinzufügen bestimmter Titel. Gesprochen wird mit der Systemstimme (keine Tonaufnahmen).
+/// Akustische Rückmeldung beim Hinzufügen bestimmter Titel (Systemstimme).
 @MainActor
-enum EasterEggs {
+enum TitleCues {
     private static let synth = AVSpeechSynthesizer()
     private static var lastPlayed = Date.distantPast
 
-    private enum Egg {
+    private enum Cue {
         case starWars, harryPotter
     }
 
-    private static func egg(for item: Item) -> Egg? {
+    private static func cue(for item: Item) -> Cue? {
         let text = "\(item.title) \(item.series)".folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
         if text.contains("star wars") || text.contains("krieg der sterne") { return .starWars }
         if text.contains("harry potter") { return .harryPotter }
@@ -20,10 +20,10 @@ enum EasterEggs {
 
     /// Nach dem Einfügen eines neuen Artikels aufrufen. Höchstens alle 8 Sekunden, damit ein Stapel-Scan nicht nervt.
     static func added(_ item: Item) {
-        guard !item.isWishlist, let egg = egg(for: item), Date.now.timeIntervalSince(lastPlayed) > 8 else { return }
+        guard !item.isWishlist, let cue = cue(for: item), Date.now.timeIntervalSince(lastPlayed) > 8 else { return }
         lastPlayed = .now
         let u: AVSpeechUtterance
-        switch egg {
+        switch cue {
         case .starWars:
             u = AVSpeechUtterance(string: "I am your father")
             u.voice = AVSpeechSynthesisVoice(language: "en-US")

@@ -94,7 +94,7 @@ enum PhoneScan {
         let item = Item.make(from: draft, kind: draft.kind, cover: cover)
         if item.title.isEmpty { item.title = String(localized: "Ohne Titel") }
         context.insert(item)
-        EasterEggs.added(item)
+        TitleCues.added(item)
         try? context.save()
         DonationPrompt.shared.registerScan()
         return (item, "✓ \(item.title)")

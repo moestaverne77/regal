@@ -103,7 +103,7 @@ targets:
           - SafetySnapshot.swift
           - Publishing.swift
           - ExportTemplate.swift
-          - EasterEggs.swift
+          - TitleCues.swift
       - path: Regal/Views
         includes:
           - StatsView.swift

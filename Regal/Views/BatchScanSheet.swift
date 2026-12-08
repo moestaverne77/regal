@@ -205,7 +205,7 @@ struct BatchScanSheet: View {
         if item.barcode.isEmpty { item.barcode = Item.normalizedBarcode(code) }
         item.isWishlist = asWishlist
         context.insert(item)
-        EasterEggs.added(item)
+        TitleCues.added(item)
         try? context.save()
         sessionCodes.insert(code)
         onAdded(item)
