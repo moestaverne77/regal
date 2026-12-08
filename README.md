@@ -16,6 +16,10 @@ Glas nur in Systemleisten und schwebenden Steuerelementen).
 |---|---|
 | ![Tabelle](docs/screenshots/table-filters.png) | ![Verkaufssuche](docs/screenshots/sell-search.png) |
 
+| Buchrücken-Ansicht | Bei eBay online mit Aufrufen |
+|---|---|
+| ![Buchrücken](docs/screenshots/spines.png) | ![Bei eBay online](docs/screenshots/ebay-online.png) |
+
 | Statistik |
 |---|
 | ![Statistik](docs/screenshots/statistics.png) |
