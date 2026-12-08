@@ -24,10 +24,11 @@ struct MacBenefitsView: View {
     ]
 
     private let shots: [(String, LocalizedStringKey)] = [
-        ("MacShotShelf", "Das Regal am Mac"),
-        ("MacShot3D", "Das 3D-Regal"),
-        ("MacShotSell", "Verkaufssuche mit Preisen von Discogs, eBay und mehr"),
-        ("MacShotTable", "Liste mit Spalten und Filtern"),
+        ("MacShot3D", "Das Regal mit Großansicht und allen Angaben zum Buch"),
+        ("MacShotTable", "Liste mit Preisspalten von momox, rebuy, medimops, Booklooker, ZVAB und Discogs"),
+        ("MacShotSell", "Verkaufssuche mit Preisen, Discogs-Inserat und Verkaufsplattformen"),
+        ("MacShotEbay", "Bei eBay online: alle Angebote und Pakete im Blick"),
+        ("MacShotStats", "Statistik mit Wert im Zeitverlauf"),
     ]
 
     var body: some View {

@@ -227,3 +227,9 @@ EXTRA.update({"Das Regal am Mac": "The shelf on the Mac", "Das 3D-Regal": "The 3
  "Liste mit Spalten und Filtern": "List with columns and filters",
  "Willkommen: Regal für den Mac": "Welcome: Regal for Mac",
  "Tipps und Bilder · wischen zum Entfernen": "Tips and pictures · swipe to remove", "Tipps und Bilder": "Tips and pictures"})
+EXTRA.update({
+ "Das Regal mit Großansicht und allen Angaben zum Buch": "The shelf with large view and all details of the book",
+ "Liste mit Preisspalten von momox, rebuy, medimops, Booklooker, ZVAB und Discogs": "List with price columns from momox, rebuy, medimops, Booklooker, ZVAB and Discogs",
+ "Verkaufssuche mit Preisen, Discogs-Inserat und Verkaufsplattformen": "Selling search with prices, Discogs listing and selling platforms",
+ "Bei eBay online: alle Angebote und Pakete im Blick": "Online on eBay: all listings and bundles at a glance",
+ "Statistik mit Wert im Zeitverlauf": "Statistics with value over time"})
