@@ -24,6 +24,15 @@ final class HelpRouter {
     var topic: String?
 }
 
+/// Damit der Assistent in den Einstellungen direkt zu einem Feld springen kann.
+@MainActor @Observable
+final class SettingsRouter {
+    static let shared = SettingsRouter()
+    var target: String?
+    /// Schritt-ID → Eintrag in den Einstellungen.
+    static func target(for step: String) -> String { step == "ebaySell" ? "ruName" : step }
+}
+
 /// Gesamtstand der Einrichtung (für den Knopf im Hauptfenster).
 @MainActor enum SetupProgress {
     static var manual: Set<String> { Set((UserDefaults.standard.string(forKey: "setupManualDone") ?? "").split(separator: ",").map(String.init)) }
@@ -179,7 +188,10 @@ struct SetupAssistantView: View {
                             Link(destination: l.1) { Label(l.0, systemImage: "arrow.up.right.square") }
                         }
                         if step.opensSettings {
-                            Button("Einstellungen öffnen", systemImage: "gearshape") { openWindow(id: "settings") }
+                            Button("Einstellungen öffnen", systemImage: "gearshape") {
+                                SettingsRouter.shared.target = SettingsRouter.target(for: step.id)
+                                openWindow(id: "settings")
+                            }
                         }
                         if let topic = step.helpTopic {
                             Button("Ausführliche Hilfe", systemImage: "questionmark.circle") {

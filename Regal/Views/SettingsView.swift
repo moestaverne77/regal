@@ -22,6 +22,7 @@ struct SettingsView: View {
     @AppStorage("autoRefreshBatch") private var refreshBatch = 15
     @AppStorage("autoRefreshDays") private var refreshDays = 7
     @AppStorage("iCloudSync") private var iCloudSync = false
+    @FocusState private var focus: String?
     @AppStorage("autoBackup") private var autoBackup = true
     @AppStorage("autoUpdateCheck") private var autoUpdateCheck = true
     @ObservedObject private var updater = UpdateChecker.shared
@@ -111,7 +112,7 @@ struct SettingsView: View {
 
     @ViewBuilder private var serviceSections: some View {
         Section {
-            SecureField("Persönlicher Zugriffstoken", text: $discogsToken)
+            SecureField("Persönlicher Zugriffstoken", text: $discogsToken).id("discogs").focused($focus, equals: "discogs")
             signupLink("Discogs-Konto erstellen", "https://www.discogs.com/users/create")
             signupLink("Token erzeugen (Developers)", "https://www.discogs.com/settings/developers")
         } header: {
@@ -120,14 +121,14 @@ struct SettingsView: View {
             Text("Token erzeugen unter discogs.com › Einstellungen › Developers › „Generate new token“. Er dient für die Suche per EAN/Titel, Cover und den Marktplatzpreis. Die Daten liegen im Schlüsselbund.")
         }
         Section {
-            TextField("Client-ID (App-ID)", text: $clientID)
+            TextField("Client-ID (App-ID)", text: $clientID).id("ebay").focused($focus, equals: "ebay")
             SecureField("Client-Secret (Cert-ID)", text: $clientSecret)
             Picker("Marktplatz", selection: $marketplace) {
                 Text("eBay Deutschland").tag("EBAY_DE")
                 Text("eBay Österreich").tag("EBAY_AT")
                 Text("eBay Schweiz").tag("EBAY_CH")
             }
-            TextField("RuName (nur zum Einstellen von Angeboten)", text: $ruName)
+            TextField("RuName (nur zum Einstellen von Angeboten)", text: $ruName).id("ruName").focused($focus, equals: "ruName")
             signupLink("Als eBay-Entwickler registrieren", "https://developer.ebay.com/signin?tab=register")
             signupLink("Schlüssel abrufen (Application Keys)", "https://developer.ebay.com/my/keys")
         } header: {
@@ -136,7 +137,7 @@ struct SettingsView: View {
             Text("Kostenlose Zugangsdaten gibt es im eBay Developer Program (Produktionsschlüssel, Browse API). Der Wert basiert auf aktuellen Angeboten, nicht auf Verkaufspreisen.")
         }
         Section {
-            SecureField("API-Schlüssel", text: $googleKey)
+            SecureField("API-Schlüssel", text: $googleKey).id("google").focused($focus, equals: "google")
             TextField("Suchmaschinen-ID (cx)", text: $googleCX)
             signupLink("Suchmaschine anlegen (Programmable Search)", "https://programmablesearchengine.google.com/controlpanel/create")
             signupLink("API-Schlüssel erzeugen (Google Cloud)", "https://console.cloud.google.com/apis/credentials")
@@ -146,7 +147,7 @@ struct SettingsView: View {
             Text("Offizielle Schnittstelle, 100 Anfragen pro Tag kostenlos. Lege unter programmablesearchengine.google.com eine Suchmaschine an (Bildersuche aktivieren, „Gesamtes Web durchsuchen“) und erzeuge in der Google Cloud Console einen API-Schlüssel für die „Custom Search API“.")
         }
         Section {
-            TextField("Twitch Client-ID", text: $twitchID)
+            TextField("Twitch Client-ID", text: $twitchID).id("igdb").focused($focus, equals: "igdb")
             SecureField("Twitch Client-Secret", text: $twitchSecret)
             signupLink("Twitch-Entwicklerkonto anlegen", "https://dev.twitch.tv/login")
             signupLink("Anwendung registrieren (Client-ID und Secret)", "https://dev.twitch.tv/console/apps")
@@ -156,7 +157,7 @@ struct SettingsView: View {
             Text("Kostenlos: Twitch-Entwicklerkonto auf dev.twitch.tv, dort eine Anwendung registrieren. Liefert Box-Cover für PlayStation, Xbox, Nintendo und PC.")
         }
         Section {
-            TextField("E-Mail-Adresse", text: $momoxUser).textContentType(.username)
+            TextField("E-Mail-Adresse", text: $momoxUser).textContentType(.username).id("momox").focused($focus, equals: "momox")
             SecureField("Passwort", text: $momoxPassword)
         } header: {
             Text("momox (Ankauf)")
@@ -164,7 +165,7 @@ struct SettingsView: View {
             Text("Dein momox-Konto. Die Daten liegen im Schlüsselbund deines Macs und gehen nur an momox.de. Regal speichert sie vorerst nur, für den Abruf von Ankaufspreisen.")
         }
         Section {
-            SecureField("BoardGameGeek-Token", text: $bggToken)
+            SecureField("BoardGameGeek-Token", text: $bggToken).id("bgg").focused($focus, equals: "bgg")
             signupLink("Anwendung bei BoardGameGeek registrieren", "https://boardgamegeek.com/applications")
         } header: {
             Text("BoardGameGeek (Brettspiele)")
@@ -172,7 +173,7 @@ struct SettingsView: View {
             Text("Für die Titelsuche nach Brett- und Gesellschaftsspielen. Kostenloser Token für nicht-kommerzielle Nutzung. Daten von [BoardGameGeek](https://boardgamegeek.com). Ohne Token geht die Suche per Strichcode, manuell oder per Foto.")
         }
         Section {
-            SecureField("RAWG API-Schlüssel", text: $rawgKey)
+            SecureField("RAWG API-Schlüssel", text: $rawgKey).id("rawg").focused($focus, equals: "rawg")
             signupLink("Kostenlosen Schlüssel bei RAWG holen", "https://rawg.io/apidocs")
         } header: {
             Text("RAWG (Spiele-Suche)")
@@ -214,7 +215,7 @@ struct SettingsView: View {
             Text("Regal fragt eBay und Discogs mit Pausen ab, damit die Dienste nicht sperren. Bei größeren Mengen dauert der Start länger. Alle auf einmal: Mehr › Alle Preise aktualisieren. Eigene Werte werden übersprungen.")
         }
         Section {
-            Toggle("Täglich automatisch sichern", isOn: $autoBackup)
+            Toggle("Täglich automatisch sichern", isOn: $autoBackup).id("backup")
             LabeledContent("Ordner", value: folderName ?? String(localized: "nicht gewählt"))
             HStack {
                 Button("Ordner wählen …") { pickFolder = true }
@@ -248,7 +249,7 @@ struct SettingsView: View {
             Text("Vor Änderungen an mehreren Artikeln auf einmal (Markierungen entfernen, in den Papierkorb legen, löschen) speichert Regal automatisch den Bestand ohne Cover. Die letzten \(SafetySnapshot.keep) bleiben erhalten.")
         }
         Section {
-            Toggle("iPhone als Scanner erlauben", isOn: $phoneScanner)
+            Toggle("iPhone als Scanner erlauben", isOn: $phoneScanner).id("scanner")
             if phoneScanner {
                 LabeledContent("Kopplungscode") {
                     Text(phonePairCode).font(.title3.monospacedDigit()).textSelection(.enabled)
@@ -262,7 +263,7 @@ struct SettingsView: View {
             Text("Installiere die App „Regal Scanner“ (Ziel RegalScanner im Xcode-Projekt) auf dem iPhone, gib dort den Code ein – gescannte Artikel landen direkt im Regal. Beide Geräte müssen im selben WLAN sein.")
         }
         Section {
-            Toggle("Über iCloud synchronisieren", isOn: $iCloudSync)
+            Toggle("Über iCloud synchronisieren", isOn: $iCloudSync).id("icloud")
             LabeledContent("Zugangsdaten", value: Keychain.isSynced
                 ? String(localized: "über iCloud-Schlüsselbund")
                 : String(localized: "nur auf diesem Gerät"))
@@ -274,6 +275,22 @@ struct SettingsView: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
+            settingsForm
+                .onChange(of: SettingsRouter.shared.target) { _, t in jump(t, proxy) }
+                .task { try? await Task.sleep(for: .milliseconds(350)); jump(SettingsRouter.shared.target, proxy) }
+        }
+    }
+
+    /// Springt zu einem Eintrag und setzt, wenn es ein Eingabefeld ist, den Cursor hinein.
+    private func jump(_ target: String?, _ proxy: ScrollViewProxy) {
+        guard let target else { return }
+        withAnimation { proxy.scrollTo(target, anchor: .center) }
+        focus = target
+        SettingsRouter.shared.target = nil
+    }
+
+    private var settingsForm: some View {
         Form {
             accessSections
             serviceSections
