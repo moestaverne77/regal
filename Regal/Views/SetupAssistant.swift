@@ -102,6 +102,8 @@ struct SetupAssistantView: View {
         .frame(minWidth: 620, minHeight: 520)
         .background(.background)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in tick += 1 }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in tick += 1 }
+        .onReceive(Timer.publish(every: 1.5, on: .main, in: .common).autoconnect()) { _ in tick += 1 }   // Eingaben in den Einstellungen sofort erkennen
         .onAppear { tick += 1; if let first = open.first { expanded.insert(first.id) } }
     }
 

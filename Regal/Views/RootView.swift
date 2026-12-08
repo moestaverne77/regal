@@ -99,6 +99,7 @@ struct RootView: View {
             if !setupShown { setupShown = true; openWindow(id: "setup") }      // beim ersten Start den Einrichtungsassistenten zeigen
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in setupTick += 1 }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in setupTick += 1 }
         .onAppear { reorderCoordinator.enabled = sortKey == .manual; reorderCoordinator.base = { visibleItems }
             reorderCoordinator.commit = { commitOrder($0) } }
         .onChange(of: sortKey) { _, k in reorderCoordinator.enabled = k == .manual; reorderCoordinator.reset() }
