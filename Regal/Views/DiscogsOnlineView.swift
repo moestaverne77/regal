@@ -77,7 +77,7 @@ struct DiscogsOnlineView: View {
                 Button("Beenden …") { toEnd = item }
             }
             Button("Ansehen") {
-                if let url = URL(string: "https://www.discogs.com/sell/item/\(id)") { WebPreview.shared.open(url, title: "Discogs", item: item) }
+                WebPreview.shared.open(DiscogsListing.pageURL(id: id, draft: s?.isDraft == true), title: "Discogs", item: item)
             }
         }
         .padding(.vertical, 3)

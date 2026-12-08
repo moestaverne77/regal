@@ -166,6 +166,11 @@ enum DiscogsListing {
 
     static var isConfigured: Bool { !(Keychain.get("discogsToken") ?? "").isEmpty }
 
+    /// Entwürfe haben keine öffentliche Seite; sie stehen in der Inventarverwaltung des Verkäufers.
+    static func pageURL(id: Int, draft: Bool) -> URL {
+        URL(string: draft ? "https://www.discogs.com/sell/manage" : "https://www.discogs.com/sell/item/\(id)")!
+    }
+
     static let mediaGrades = ["Mint (M)", "Near Mint (NM or M-)", "Very Good Plus (VG+)", "Very Good (VG)", "Good Plus (G+)", "Good (G)", "Fair (F)", "Poor (P)"]
     static let sleeveGrades = mediaGrades + ["Generic", "Not Graded", "No Cover"]
 

@@ -63,14 +63,14 @@ struct DiscogsSellSheet: View {
                     }
                     .pickerStyle(.radioGroup)
                 } footer: {
-                    Text("Discogs erhebt eine Verkaufsgebühr. Eigene Fotos kannst du nur auf der Discogs-Webseite hinzufügen.")
+                    Text("Entwürfe findest du bei Discogs unter Verkaufen › Inventar verwalten. Discogs erhebt eine Verkaufsgebühr. Eigene Fotos kannst du nur auf der Discogs-Webseite hinzufügen.")
                 }
                 if let error { Text(error).font(.callout).foregroundStyle(.red).textSelection(.enabled) }
                 if let done {
                     HStack {
                         Label(publish ? "Bei Discogs veröffentlicht." : "Entwurf bei Discogs angelegt.", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
                         Spacer()
-                        Button("Ansehen") { web = WebPreview.Request(url: done.url, title: "Discogs") }
+                        Button("Ansehen") { web = WebPreview.Request(url: DiscogsListing.pageURL(id: done.id, draft: !publish), title: "Discogs") }
                     }
                 }
             }
