@@ -252,3 +252,5 @@ EXTRA.update({
  "Mehr erfahren": "Learn more",
  "Hinweis ausblenden (unter Mehr wieder aufrufbar)": "Hide notice (available again under More)",
  "Regal für iPhone und iPad …": "Regal for iPhone and iPad …"})
+EXTRA.update({"Trinkgeld geben ☕️": "Leave a tip ☕️",
+ "Du hast schon {} Artikel eingescannt – schön! Regal ist kostenlos und wird in der Freizeit gepflegt. Wenn dir die App gefällt, freue ich mich über ein kleines Trinkgeld. Es ist freiwillig und schaltet nichts frei.": "You have already scanned {} items – nice! Regal is free and maintained in spare time. If you like the app, I would be glad about a small tip. It is voluntary and unlocks nothing."})

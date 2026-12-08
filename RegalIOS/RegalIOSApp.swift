@@ -48,6 +48,7 @@ struct IOSRootView: View {
             }
             .id(selection)
         }
+        .donationPrompts()
         .task {
             Dedup.run(context)
             Reminders.resync(items)

@@ -28,7 +28,12 @@ struct IOSSidebarView: View {
             moreSection
         }
         .navigationTitle("Regal")
-        .safeAreaInset(edge: .bottom, spacing: 0) { SyncStatusBar(itemCount: items.count) }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                SupportButton()
+                SyncStatusBar(itemCount: items.count)
+            }
+        }
         .sheet(item: $editing) { ShelfEditorView(shelf: $0, isNew: editingIsNew) }
     }
 

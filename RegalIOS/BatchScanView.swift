@@ -94,6 +94,7 @@ struct BatchScanView: View {
             let item = Item.make(from: draft, kind: draft.kind, cover: cover)
             item.isWishlist = asWishlist
             context.insert(item)
+            IOSDonation.shared.registerScan()
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             update(entry.id) { $0.title = draft.title; $0.state = .added }
         }

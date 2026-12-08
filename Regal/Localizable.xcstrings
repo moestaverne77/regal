@@ -19578,6 +19578,46 @@
           }
         }
       }
+    },
+    "Trinkgeld geben ☕️": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave a tip ☕️"
+          }
+        }
+      }
+    },
+    "Du hast schon %@ Artikel eingescannt – schön! Regal ist kostenlos und wird in der Freizeit gepflegt. Wenn dir die App gefällt, freue ich mich über ein kleines Trinkgeld. Es ist freiwillig und schaltet nichts frei.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have already scanned %1$@ items – nice! Regal is free and maintained in spare time. If you like the app, I would be glad about a small tip. It is voluntary and unlocks nothing."
+          }
+        }
+      }
+    },
+    "Du hast schon %lld Artikel eingescannt – schön! Regal ist kostenlos und wird in der Freizeit gepflegt. Wenn dir die App gefällt, freue ich mich über ein kleines Trinkgeld. Es ist freiwillig und schaltet nichts frei.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have already scanned %1$lld items – nice! Regal is free and maintained in spare time. If you like the app, I would be glad about a small tip. It is voluntary and unlocks nothing."
+          }
+        }
+      }
+    },
+    "Du hast schon %lf Artikel eingescannt – schön! Regal ist kostenlos und wird in der Freizeit gepflegt. Wenn dir die App gefällt, freue ich mich über ein kleines Trinkgeld. Es ist freiwillig und schaltet nichts frei.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have already scanned %1$lf items – nice! Regal is free and maintained in spare time. If you like the app, I would be glad about a small tip. It is voluntary and unlocks nothing."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
