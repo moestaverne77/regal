@@ -18008,6 +18008,16 @@
           }
         }
       }
+    },
+    "Entwürfe findest du bei Discogs unter Verkaufen › Inventar verwalten. Discogs erhebt eine Verkaufsgebühr. Eigene Fotos kannst du nur auf der Discogs-Webseite hinzufügen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can find drafts on Discogs under Sell › Manage inventory. Discogs charges a selling fee. You can only add your own photos on the Discogs website."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

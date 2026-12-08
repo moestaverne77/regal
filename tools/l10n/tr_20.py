@@ -178,7 +178,7 @@ EXTRA.update({
  "Preis (€)": "Price (€)", "Preisvorschläge erlauben": "Allow offers", "Gewicht (Gramm)": "Weight (grams)",
  "z. B. 230 für eine LP": "e.g. 230 for an LP", "Standort": "Location", "z. B. Dresden, Deutschland": "e.g. Dresden, Germany",
  "Veröffentlichung": "Publishing", "Als Entwurf anlegen": "Save as draft", "Sofort veröffentlichen": "Publish right away",
- "Discogs erhebt eine Verkaufsgebühr. Eigene Fotos kannst du nur auf der Discogs-Webseite hinzufügen.": "Discogs charges a selling fee. You can only add your own photos on the Discogs website.",
+ "Entwürfe findest du bei Discogs unter Verkaufen › Inventar verwalten. Discogs erhebt eine Verkaufsgebühr. Eigene Fotos kannst du nur auf der Discogs-Webseite hinzufügen.": "You can find drafts on Discogs under Sell › Manage inventory. Discogs charges a selling fee. You can only add your own photos on the Discogs website.",
  "Entwurf bei Discogs angelegt.": "Draft created on Discogs.", "Entwurf anlegen": "Create draft", "Veröffentlichen": "Publish",
  "Fertig": "Done", "Zustand": "Condition", "Angebot": "Offer", "Beschreibung": "Description",
 })

@@ -213,7 +213,12 @@ struct ListingSheet: View {
                 HStack {
                     Label("Bei Discogs eingetragen", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
                     Spacer()
-                    Button("Ansehen") { web = WebPreview.Request(url: URL(string: "https://www.discogs.com/sell/item/\(listing)")!, title: "Discogs") }
+                    Button("Ansehen") {
+                        Task {
+                            let draft = (try? await DiscogsListing.status(id: listing))??.isDraft == true
+                            web = WebPreview.Request(url: DiscogsListing.pageURL(id: listing, draft: draft), title: "Discogs")
+                        }
+                    }
                 }
             } else if DiscogsListing.isConfigured {
                 Toggle("Zuerst als Entwurf anlegen (empfohlen)", isOn: $asDraft)
