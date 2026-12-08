@@ -58,7 +58,6 @@ struct AddItemSheet: View {
                     Button("Text lesen", systemImage: "text.viewfinder") { scanner.readText() }
                         .labelStyle(.iconOnly)
                         .help("Titel vom Cover per Texterkennung lesen")
-                    CameraMenu(scanner: scanner)
                 }
                 Spacer(minLength: 8)
                 Picker("Typ", selection: $kindFilter) {
@@ -167,6 +166,12 @@ struct AddItemSheet: View {
                 CameraPreview(session: scanner.session)
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .overlay(alignment: .bottom) { hint.padding(14) }
+                    .overlay(alignment: .topTrailing) {
+                        CameraMenu(scanner: scanner)
+                            .padding(.horizontal, 8).padding(.vertical, 5)
+                            .background(.regularMaterial, in: .capsule)
+                            .padding(10)
+                    }
                     .padding(.horizontal)
             }
         }
