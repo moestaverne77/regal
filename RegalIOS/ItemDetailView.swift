@@ -182,7 +182,15 @@ struct ItemDetailView: View {
     }
 
     @ViewBuilder private var priceOffersSection: some View {
-        if !item.priceOffers.isEmpty {
+        if item.priceOffers.isEmpty {
+            if item.isOwned && !item.barcode.isEmpty {
+                Section {
+                    MacBenefitsCard()
+                } footer: {
+                    Text("Ankaufs- und Marktpreise holt Regal am Mac ein und zeigt sie hier an.")
+                }
+            }
+        } else {
             Section {
                 ForEach(item.priceOffers, id: \.self) { o in
                     HStack {

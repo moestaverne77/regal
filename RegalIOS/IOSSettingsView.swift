@@ -44,6 +44,7 @@ struct IOSSettingsView: View {
 
     var body: some View {
         Form {
+                Section { MacBenefitsCard() }
                 Section {
                     SecureField("Discogs-Token", text: $discogs)
                     Link("Token bei Discogs erzeugen", destination: URL(string: "https://www.discogs.com/settings/developers")!)

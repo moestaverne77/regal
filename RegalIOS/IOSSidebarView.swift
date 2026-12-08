@@ -19,6 +19,7 @@ struct IOSSidebarView: View {
 
     var body: some View {
         List(selection: $selection) {
+            Section { MacBenefitsCard(dismissible: true) }
             shelfSection
             statusSection
             readingSection

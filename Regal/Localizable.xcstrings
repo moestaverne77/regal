@@ -19118,6 +19118,176 @@
           }
         }
       }
+    },
+    "Preise automatisch abrufen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fetch prices automatically"
+          }
+        }
+      }
+    },
+    "momox, rebuy, medimops, Booklooker, ZVAB und Discogs: Regal holt für deine ganze Sammlung Ankaufs- und Marktpreise. Auf dem iPhone siehst du sie danach bei jedem Artikel.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "momox, rebuy, medimops, Booklooker, ZVAB and Discogs: Regal fetches buyback and market prices for your whole collection. On the iPhone you then see them on every item."
+          }
+        }
+      }
+    },
+    "Direkt verkaufen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sell directly"
+          }
+        }
+      }
+    },
+    "Inserate bei eBay und Discogs einstellen, mehrere Artikel als Paket anbieten, Angebote beenden und Verkäufe automatisch eintragen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List items on eBay and Discogs, offer several items as a bundle, end listings and record sales automatically."
+          }
+        }
+      }
+    },
+    "Die Preise aller Ankäufer nebeneinander. Der beste ist grün markiert, die Strichcodes lassen sich kopieren.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The prices of all buyers side by side. The best is marked green and the barcodes can be copied."
+          }
+        }
+      }
+    },
+    "Liste mit Spalten und Filtern": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List with columns and filters"
+          }
+        }
+      }
+    },
+    "Alle Spalten ein- und ausblenden, nach Preisen sortieren und mit Filtern wie „>2“ oder „2-9“ durchsuchen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show or hide any column, sort by prices and search with filters like “>2” or “2-9”."
+          }
+        }
+      }
+    },
+    "3D-Regal und Großansicht": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D shelf and large view"
+          }
+        }
+      }
+    },
+    "Dein Regal als 3D-Szene, Bücher in der Großansicht drehen und betrachten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your shelf as a 3D scene; rotate and inspect books in the large view."
+          }
+        }
+      }
+    },
+    "Führt Schritt für Schritt durch alle Zugänge, sortiert nach Aufwand.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guides you step by step through all accesses, sorted by effort."
+          }
+        }
+      }
+    },
+    "Mehr mit Regal für den Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More with Regal for Mac"
+          }
+        }
+      }
+    },
+    "Dein Regal ist über iCloud schon auf dem Mac. Dort kann Regal noch deutlich mehr für dich erledigen. Es ist derselbe Kauf, du zahlst nichts extra.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your shelf is already on the Mac via iCloud. There, Regal can do a lot more for you. It is the same purchase; you pay nothing extra."
+          }
+        }
+      }
+    },
+    "So bekommst du es: Suche auf deinem Mac im Mac App Store nach „Regal“ (Regal Sammlungsverwaltung) und lade die App mit derselben Apple-ID. Deine Sammlung erscheint dort automatisch.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to get it: on your Mac, search the Mac App Store for “Regal” (Regal Sammlungsverwaltung) and download the app with the same Apple ID. Your collection appears there automatically."
+          }
+        }
+      }
+    },
+    "Regal für den Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal for Mac"
+          }
+        }
+      }
+    },
+    "Preise abrufen, bei eBay und Discogs verkaufen und mehr. Im selben Kauf enthalten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fetch prices, sell on eBay and Discogs and more. Included in the same purchase."
+          }
+        }
+      }
+    },
+    "Ausblenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide"
+          }
+        }
+      }
+    },
+    "Ankaufs- und Marktpreise holt Regal am Mac ein und zeigt sie hier an.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal fetches buyback and market prices on the Mac and shows them here."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
