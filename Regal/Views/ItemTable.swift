@@ -250,8 +250,16 @@ struct ItemTable: View {
                     .foregroundStyle(loan.isOverdue ? .red : .orange)
             } else { Text("") }
         default:
+            let offer = col == .best ? item.bestBuyback : item.priceOffers.first { $0.name == col.rawValue }
             Text(col.number(item)?.formatted(.currency(code: "EUR")) ?? "–").monospacedDigit()
                 .foregroundStyle(col == .best ? Color.green : Color.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .contextMenu {
+                    if let o = offer, let url = URL(string: o.url) {
+                        Button(String(localized: "Bei \(o.name) öffnen"), systemImage: "arrow.up.right.square") { NSWorkspace.shared.open(url) }
+                    }
+                }
         }
     }
 

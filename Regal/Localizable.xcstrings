@@ -17488,6 +17488,36 @@
           }
         }
       }
+    },
+    "Bei %@ öffnen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open at %1$@"
+          }
+        }
+      }
+    },
+    "Bei %lld öffnen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open at %1$lld"
+          }
+        }
+      }
+    },
+    "Bei %lf öffnen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open at %1$lf"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
