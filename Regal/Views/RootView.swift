@@ -26,6 +26,7 @@ struct RootView: View {
     @AppStorage("setupManualDone") private var setupManualRaw = ""
     @State private var setupTick = 0
     @State private var showIOSPromo = false
+    @State private var shotSaved: (filter: ShelfFilter?, layout: ShelfLayout, selection: Set<PersistentIdentifier>, inspector: Bool)?
     private var setupFraction: Double { _ = setupTick; _ = setupManualRaw; return SetupProgress.fraction }
     @State private var showLendScan = false
     @StateObject private var updater = UpdateChecker.shared
@@ -153,6 +154,7 @@ struct RootView: View {
         .sheet(item: $coverTarget) { CoverPickerSheet(item: $0) }
         .sheet(item: $photoCoverTarget) { PhotoCaptureSheet(coverFor: $0) }
         .sheet(item: Bindable(WebPreview.shared).request) { WebPreviewSheet(request: $0) }
+        .onChange(of: ScreenshotRouter.shared.step) { _, step in applyScreenshotStep(step) }
         .onChange(of: SellRouter.shared.showSell) { _, go in
             if go { filter = .sell; SellRouter.shared.showSell = false }
         }
@@ -225,6 +227,7 @@ struct RootView: View {
         }
         .onChange(of: phoneScanner) { _, on in syncReceiver(on) }
         .task {
+            ScreenshotMode.install()
             Item.normalizeBarcodes(in: context)
             Dedup.run(context)
             syncReceiver(phoneScanner)
@@ -449,6 +452,26 @@ struct RootView: View {
                 if self.viewer?.item.uid == current.item.uid { self.viewer = BookViewerRequest(item: next) }
             }
         }
+    }
+
+    /// App-Store-Bilderstrecke: Ansicht für den Schritt einstellen; nil stellt den vorherigen Zustand wieder her.
+    private func applyScreenshotStep(_ step: ScreenshotStep?) {
+        guard let step else {
+            if let s = shotSaved {
+                viewer = nil
+                filter = s.filter; layout = s.layout; selection = s.selection; showInspector = s.inspector
+                shotSaved = nil
+            }
+            return
+        }
+        if shotSaved == nil { shotSaved = (filter, layout, selection, showInspector) }
+        viewer = nil
+        filter = step.filter
+        if let l = step.layout { layout = l }
+        let demo = items.first { $0.coverData != nil && $0.isOwned }
+        selection = step.inspector ? Set(demo.map { [$0.persistentModelID] } ?? []) : []
+        showInspector = step.inspector
+        if step.viewer, let demo { openBook(demo, 0) }
     }
 
     private func openBook(_ item: Item, _ startX: CGFloat) {   // startX wird nicht mehr gebraucht, die Regalposition kommt aus ItemFrames

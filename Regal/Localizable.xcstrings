@@ -19868,6 +19868,126 @@
           }
         }
       }
+    },
+    "Fenstergröße 1440 × 900 (App Store 2880 × 1800)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Window size 1440 × 900 (App Store 2880 × 1800)"
+          }
+        }
+      }
+    },
+    "Fenstergröße 1280 × 800 (App Store 2560 × 1600)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Window size 1280 × 800 (App Store 2560 × 1600)"
+          }
+        }
+      }
+    },
+    "App-Store-Bilder erstellen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create App Store screenshots …"
+          }
+        }
+      }
+    },
+    "Der Bildschirm ist für diese Fenstergröße zu klein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The screen is too small for this window size."
+          }
+        }
+      }
+    },
+    "Bildschirmaufnahme erlauben": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow screen recording"
+          }
+        }
+      }
+    },
+    "Trotzdem aufnehmen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture anyway"
+          }
+        }
+      }
+    },
+    "Fenster nicht gefunden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Window not found."
+          }
+        }
+      }
+    },
+    "Datei konnte nicht angelegt werden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File could not be created."
+          }
+        }
+      }
+    },
+    "Bild konnte nicht gespeichert werden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image could not be saved."
+          }
+        }
+      }
+    },
+    "Erlaube Regal unter Systemeinstellungen › Datenschutz & Sicherheit › Bildschirm- & Systemaudioaufnahme und starte Regal danach neu. Dann noch einmal „App-Store-Bilder erstellen …“ wählen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Regal under System Settings › Privacy & Security › Screen & System Audio Recording, then restart Regal and choose “Create App Store screenshots …” again."
+          }
+        }
+      }
+    },
+    "Erlaubt sind 1280 × 800, 1440 × 900, 2560 × 1600 und 2880 × 1800. Stelle die Größe mit gedrückter Optionstaste im Fenster-Menü ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allowed sizes are 1280 × 800, 1440 × 900, 2560 × 1600 and 2880 × 1800. Set the size with the Option key held in the Window menu."
+          }
+        }
+      }
+    },
+    "Wähle den Ordner, in dem ein neuer Ordner mit den Bildern angelegt wird (z. B. Schreibtisch).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the folder in which a new folder with the images will be created (e.g. Desktop)."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
