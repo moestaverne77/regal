@@ -93,7 +93,7 @@ struct RootView: View {
                     }
                 }
                 .navigationTitle(title)
-                .navigationSubtitle(workStatus ?? subtitle)
+                .navigationSubtitle(workStatus.map { Text($0) } ?? subtitleText)
         }
         .onAppear {
             if !setupShown { setupShown = true; openWindow(id: "setup") }      // beim ersten Start den Einrichtungsassistenten zeigen
@@ -535,6 +535,31 @@ struct RootView: View {
         case .stats: String(localized: "Statistik")
         case .trash: String(localized: "Papierkorb")
         }
+    }
+
+    /// Wertänderung der angezeigten Artikel gegenüber dem Stand vor 30 Tagen (aus den gespeicherten Preisständen), sonst nil.
+    private var valueChange: Double? {
+        let ref = Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .now
+        var now = 0.0, before = 0.0, counted = 0
+        for item in visibleItems {
+            guard let current = item.valueMedian else { continue }
+            let snaps = item.snapshots.sorted { $0.date < $1.date }
+            guard let base = snaps.last(where: { $0.date <= ref }) ?? snaps.first, snaps.count > 0 else { continue }
+            // ohne älteren Stand als heute gibt es keine Veränderung zu zeigen
+            guard base.date < Calendar.current.startOfDay(for: .now) else { continue }
+            now += current; before += base.median; counted += 1
+        }
+        guard counted > 0 else { return nil }
+        let d = now - before
+        return abs(d) >= 0.5 ? d : nil
+    }
+
+    private var subtitleText: Text {
+        let base = Text(subtitle)
+        guard let d = valueChange else { return base }
+        let money = abs(d).formatted(.currency(code: "EUR").precision(.fractionLength(0)))
+        let change = Text(" \(d > 0 ? "▲" : "▼") \(money)").foregroundStyle(d > 0 ? Color.green : Color.red)
+        return base + change
     }
 
     private var subtitle: String {
