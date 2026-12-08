@@ -173,3 +173,12 @@ EXTRA.update({
 })
 EXTRA.update({"Discogs-Verkauf": "Selling on Discogs", "**Einstellen:** Im Verkaufs-Assistenten bei LPs und CDs mit Discogs-Nummer **Bei Discogs einstellen** (als Entwurf oder gleich veröffentlicht). Dafür brauchst du den Discogs-Token und ein eingerichtetes Verkäuferkonto. Bilder lädt Discogs nur über die Webseite hoch.\n\n**Bei Discogs online:** Alle Inserate mit Stand und Preis. **Beenden …** löscht das Inserat. **Aktualisieren und Verkäufe prüfen** liest deine Bestellungen und trägt verkaufte Platten mit Preis und Käufer automatisch als verkauft ein.": "**Listing:** In the selling assistant, for LPs and CDs with a Discogs number choose **List on Discogs** (as a draft or published right away). You need the Discogs token and a set-up seller account. Discogs only accepts images via the website.\n\n**Online on Discogs:** All listings with status and price. **End …** deletes the listing. **Refresh and check sales** reads your orders and automatically records sold records with price and buyer as sold."})
 EXTRA.update({"Verkaufen": "Sell"})
+EXTRA.update({
+ "Bei Discogs verkaufen": "Sell on Discogs", "Platte / Medium": "Record / media", "Hülle": "Sleeve",
+ "Preis (€)": "Price (€)", "Preisvorschläge erlauben": "Allow offers", "Gewicht (Gramm)": "Weight (grams)",
+ "z. B. 230 für eine LP": "e.g. 230 for an LP", "Standort": "Location", "z. B. Dresden, Deutschland": "e.g. Dresden, Germany",
+ "Veröffentlichung": "Publishing", "Als Entwurf anlegen": "Save as draft", "Sofort veröffentlichen": "Publish right away",
+ "Discogs erhebt eine Verkaufsgebühr. Eigene Fotos kannst du nur auf der Discogs-Webseite hinzufügen.": "Discogs charges a selling fee. You can only add your own photos on the Discogs website.",
+ "Entwurf bei Discogs angelegt.": "Draft created on Discogs.", "Entwurf anlegen": "Create draft", "Veröffentlichen": "Publish",
+ "Fertig": "Done", "Zustand": "Condition", "Angebot": "Offer", "Beschreibung": "Description",
+})

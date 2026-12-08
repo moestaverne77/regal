@@ -166,7 +166,18 @@ enum DiscogsListing {
 
     static var isConfigured: Bool { !(Keychain.get("discogsToken") ?? "").isEmpty }
 
-    static func create(releaseID: Int, draft: ListingDraft, publish: Bool) async throws -> Created {
+    static let mediaGrades = ["Mint (M)", "Near Mint (NM or M-)", "Very Good Plus (VG+)", "Very Good (VG)", "Good Plus (G+)", "Good (G)", "Fair (F)", "Poor (P)"]
+    static let sleeveGrades = mediaGrades + ["Generic", "Not Graded", "No Cover"]
+
+    struct Extras {
+        var media = "Very Good Plus (VG+)", sleeve = "Very Good Plus (VG+)"
+        var allowOffers = false
+        var location = ""
+        var weight: Int?          // Gramm
+        var comments: String? = nil
+    }
+
+    static func create(releaseID: Int, draft: ListingDraft, publish: Bool, extras: Extras? = nil) async throws -> Created {
         guard let token = Keychain.get("discogsToken"), !token.isEmpty else { throw ListingFailure(String(localized: "Discogs-Token fehlt (Einstellungen).")) }
         var req = URLRequest(url: URL(string: "https://api.discogs.com/marketplace/listings")!)
         req.httpMethod = "POST"
@@ -174,15 +185,17 @@ enum DiscogsListing {
         req.setValue("Regal/1.0 (private collection app for macOS)", forHTTPHeaderField: "User-Agent")
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let cond = condition(draft.condition)
-        let body: [String: Any] = [
+        var body: [String: Any] = [
             "release_id": releaseID,
-            "condition": cond,
-            "sleeve_condition": cond,
+            "condition": extras?.media ?? cond,
+            "sleeve_condition": extras?.sleeve ?? cond,
             "price": (draft.price * 100).rounded() / 100,
-            "comments": draft.fullDescription,
+            "comments": extras?.comments ?? draft.fullDescription,
             "status": publish ? "For Sale" : "Draft",
-            "allow_offers": false,
+            "allow_offers": extras?.allowOffers ?? false,
         ]
+        if let l = extras?.location, !l.isEmpty { body["location"] = l }
+        if let w = extras?.weight, w > 0 { body["weight"] = w }
         req.httpBody = try JSONSerialization.data(withJSONObject: body)
         let (data, resp) = try await URLSession.shared.data(for: req)
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0

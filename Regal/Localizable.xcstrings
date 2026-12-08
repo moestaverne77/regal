@@ -17778,6 +17778,166 @@
           }
         }
       }
+    },
+    "Bei Discogs verkaufen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sell on Discogs"
+          }
+        }
+      }
+    },
+    "Platte / Medium": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record / media"
+          }
+        }
+      }
+    },
+    "Hülle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleeve"
+          }
+        }
+      }
+    },
+    "Preis (€)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price (€)"
+          }
+        }
+      }
+    },
+    "Preisvorschläge erlauben": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow offers"
+          }
+        }
+      }
+    },
+    "Gewicht (Gramm)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight (grams)"
+          }
+        }
+      }
+    },
+    "z. B. 230 für eine LP": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. 230 for an LP"
+          }
+        }
+      }
+    },
+    "z. B. Dresden, Deutschland": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Dresden, Germany"
+          }
+        }
+      }
+    },
+    "Veröffentlichung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publishing"
+          }
+        }
+      }
+    },
+    "Als Entwurf anlegen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save as draft"
+          }
+        }
+      }
+    },
+    "Sofort veröffentlichen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publish right away"
+          }
+        }
+      }
+    },
+    "Discogs erhebt eine Verkaufsgebühr. Eigene Fotos kannst du nur auf der Discogs-Webseite hinzufügen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discogs charges a selling fee. You can only add your own photos on the Discogs website."
+          }
+        }
+      }
+    },
+    "Entwurf bei Discogs angelegt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draft created on Discogs."
+          }
+        }
+      }
+    },
+    "Entwurf anlegen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create draft"
+          }
+        }
+      }
+    },
+    "Veröffentlichen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publish"
+          }
+        }
+      }
+    },
+    "Angebot": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offer"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

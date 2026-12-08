@@ -5,6 +5,8 @@ import SwiftUI
 struct SellView: View {
     let items: [Item]
     @State private var onlyMarked = true
+    @State private var discogsItem: Item?
+    @State private var discogsPrice = 0.0
     @State private var search = ""
     @State private var selectedID: PersistentIdentifier?
     @State private var quotes: [String: [ValueEstimate]] = [:]
@@ -79,6 +81,7 @@ struct SellView: View {
                 Task { await compare(item) }
             }
         }
+        .sheet(item: $discogsItem) { DiscogsSellSheet(item: $0, suggestedPrice: discogsPrice) }
         .sheet(item: $listingItem) { ListingSheet(item: $0, suggestedPrice: bestPrice(for: $0)) }
         .sheet(isPresented: $showBuybackList) {
             BuybackListSheet(items: bundleCandidates.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending },
@@ -219,6 +222,9 @@ struct SellView: View {
                             }
                             if o.buyback {
                                 Button("Verkauft …") { pendingSale = PendingSale(item: item, offer: o) }
+                            }
+                            if o.name == DiscogsPrice.lowName, item.discogsID != nil, item.discogsListingID == nil {
+                                Button("Verkaufen") { discogsItem = item; discogsPrice = o.price }
                             }
                         }
                     }
