@@ -70,7 +70,15 @@ struct SellView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(maxHeight: .infinity, alignment: .top)
-        .onAppear { if let id = SellRouter.shared.focus { selectedID = id; SellRouter.shared.focus = nil } }
+        .onAppear {
+            guard let id = SellRouter.shared.focus else { return }
+            SellRouter.shared.focus = nil
+            selectedID = id
+            // Ein einzelner Artikel aus „Verkaufen“: Preise gleich abrufen, wenn sie fehlen oder alt sind.
+            if let item = items.first(where: { $0.persistentModelID == id }), !OfferFetcher.stale([item]).isEmpty {
+                Task { await compare(item) }
+            }
+        }
         .sheet(item: $listingItem) { ListingSheet(item: $0, suggestedPrice: bestPrice(for: $0)) }
         .sheet(isPresented: $showBuybackList) {
             BuybackListSheet(items: bundleCandidates.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending },
