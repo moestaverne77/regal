@@ -41,7 +41,8 @@ enum BookModel {
         let back = plain(edge)
         let topBottom = kind == .book ? plain(pageEdges(board: edge, alongDepth: .vertical)) : plain(edge)
         // Bei Büchern ist rechts der Buchschnitt mit den einzelnen Seiten; der Rücken sitzt nur links.
-        let right = kind == .book ? plain(pageEdges(board: edge, alongDepth: .horizontal)) : spine
+        // LP: links die beschriftete Kante, rechts die offene Seite der Hülle mit einem angedeuteten Schlitz und der Platte darin.
+        let right = kind == .book ? plain(pageEdges(board: edge, alongDepth: .horizontal)) : (kind == .lp ? plain(sleeveOpening(color: edge)) : spine)
 
         let box = SCNBox(width: CGFloat(kind.coverAspect), height: 1, length: depth(kind, pages: pages), chamferRadius: 0)
         // Reihenfolge: vorn, rechts, hinten, links, oben, unten
@@ -49,6 +50,28 @@ enum BookModel {
         let node = SCNNode(geometry: box)
         node.name = "book"
         return node
+    }
+
+    /// Offene Seite einer Plattenhülle: Schlitz mit dem dunklen Rand der Platte, die nicht herausschaut.
+    static func sleeveOpening(color: NSColor) -> NSImage {
+        let w: CGFloat = 64, h: CGFloat = 1600
+        return NSImage(size: NSSize(width: w, height: h), flipped: false) { rect in
+            color.setFill()
+            rect.fill()
+            let slit = NSRect(x: w * 0.28, y: 0, width: w * 0.44, height: h)
+            NSColor(white: 0.03, alpha: 1).setFill()
+            slit.fill()
+            // Die Platte: schmaler, minimal hellerer Streifen tief im Schlitz mit einem Glanzstreifen.
+            NSColor(white: 0.12, alpha: 1).setFill()
+            NSRect(x: w * 0.40, y: 0, width: w * 0.20, height: h).fill()
+            NSColor(white: 0.32, alpha: 0.75).setFill()
+            NSRect(x: w * 0.48, y: 0, width: w * 0.035, height: h).fill()
+            // Schatten an den Schlitzrändern
+            NSColor.black.withAlphaComponent(0.35).setFill()
+            NSRect(x: w * 0.28, y: 0, width: w * 0.04, height: h).fill()
+            NSRect(x: w * 0.68, y: 0, width: w * 0.04, height: h).fill()
+            return true
+        }
     }
 
     enum Axis { case horizontal, vertical }
