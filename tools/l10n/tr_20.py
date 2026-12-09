@@ -274,3 +274,4 @@ EXTRA.update({"Alle Artikel auswählen": "Select all items", "Informationen ein-
 EXTRA.update({"%@: leere Felder füllen": "%@: fill empty fields", "%@: Vorschau mit Unterschieden …": "%@: preview differences …"})
 EXTRA.update({"Cover vollständig zeigen": "Show full covers"})
 EXTRA.update({"Sprache": "Language", "Keine Angabe": "Not specified"})
+EXTRA.update({"Sprachen": "Languages", "Sprache: %@": "Language: %@"})

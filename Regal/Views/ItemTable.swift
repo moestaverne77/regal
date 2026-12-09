@@ -26,13 +26,13 @@ struct ItemTable: View {
     /// Spalten, in denen gesucht werden kann.
     enum Column: String, CaseIterable, Identifiable {
         case title = "Titel", kind = "Typ", creator = "Autor / Interpret", genre = "Genre"
-        case year = "Jahr", value = "Wert", status = "Status"
+        case year = "Jahr", language = "Sprache", value = "Wert", status = "Status"
         case best = "Bester Ankauf", momox = "momox", rebuy = "rebuy", medimops = "medimops", booklooker = "Booklooker", zvab = "ZVAB"
         case discogs = "Discogs", discogsVG = "Discogs VG+"
         var id: String { rawValue }
         var label: String { String(localized: String.LocalizationValue(rawValue)) }
         /// Preisspalten der Ankaufs- und Marktdienste sind anfangs ausgeblendet.
-        var hiddenByDefault: Bool { isDealer }
+        var hiddenByDefault: Bool { isDealer || self == .language }
         var isDealer: Bool { [.best, .momox, .rebuy, .medimops, .booklooker, .zvab, .discogs, .discogsVG].contains(self) }
         /// Zahlenspalten werden mit Vergleichen gefiltert (>2, <9, 2-9 …).
         var minWidth: CGFloat? { self == .title || self == .creator || self == .genre || self == .status ? nil : (self == .kind || self == .year ? 40 : 60) }
@@ -54,6 +54,7 @@ struct ItemTable: View {
             case .kind: item.kind.singular
             case .creator: item.creator
             case .genre: item.genre
+            case .language: Languages.name(item.language)
             case .status: item.activeLoan?.contactName ?? ""
             case .year: item.year.map(String.init) ?? ""
             default: number(item)?.formatted(.currency(code: "EUR")) ?? ""
@@ -222,6 +223,7 @@ struct ItemTable: View {
         case .kind: KeyPathComparator(\Item.kindLabel)
         case .creator: KeyPathComparator(\Item.creator)
         case .genre: KeyPathComparator(\Item.genre)
+        case .language: KeyPathComparator(\Item.languageLabel)
         case .year: KeyPathComparator(\Item.sortYear)
         case .value: KeyPathComparator(\Item.sortValue)
         case .status: KeyPathComparator(\Item.statusLabel)
@@ -243,6 +245,7 @@ struct ItemTable: View {
         case .kind: Text(item.kind.singular)
         case .creator: Text(item.creator).foregroundStyle(.secondary)
         case .genre: Text(item.genre).foregroundStyle(.secondary)
+        case .language: Text(Languages.name(item.language)).foregroundStyle(.secondary)
         case .year: Text(item.year.map(String.init) ?? "–").foregroundStyle(.secondary)
         case .value: Text(item.valueMedian?.formatted(.currency(code: "EUR")) ?? "–").monospacedDigit()
         case .status:
@@ -292,6 +295,7 @@ struct ItemTable: View {
 /// Sortierschlüssel für die Tabellenspalten (Optionale und berechnete Werte).
 extension Item {
     var kindLabel: String { kind.singular }
+    var languageLabel: String { Languages.name(language) }
     var sortYear: Int { year ?? 0 }
     var sortValue: Double { valueMedian ?? -1 }
     private func offer(_ name: String) -> Double { priceOffers.first { $0.name == name }?.price ?? -1 }

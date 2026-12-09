@@ -22,6 +22,7 @@ struct AddItemSheet: View {
     @State private var mTitle = ""
     @State private var mCreator = ""
     @State private var mPublisher = ""
+    @State private var mLanguage = ""
     @State private var mYear = ""
     @State private var mBarcode = ""
     @State private var mKind: MediaKind = .book
@@ -269,6 +270,11 @@ struct AddItemSheet: View {
             TextField("Titel", text: $mTitle).focused($focus, equals: .title)
             TextField(mKind == .book ? String(localized: "Autor") : String(localized: "Künstler / Hersteller"), text: $mCreator)
             TextField("Verlag / Label", text: $mPublisher)
+            Picker("Sprache", selection: $mLanguage) {
+                Text("Keine Angabe").tag("")
+                Section { ForEach(Languages.frequent) { Text($0.name).tag($0.code) } }
+                Section { ForEach(Languages.all) { Text($0.name).tag($0.code) } }
+            }
             TextField("Jahr", text: $mYear)
             TextField("EAN / ISBN (optional)", text: $mBarcode)
             Text("Ein Cover wird automatisch gesucht, sobald du Titel oder Code angegeben hast. Eigene Bilder kannst du später auf das Cover im Infobereich ziehen.")
@@ -282,6 +288,7 @@ struct AddItemSheet: View {
         var d = ItemDraft(title: mTitle.trimmingCharacters(in: .whitespaces), kind: mKind)
         d.creator = mCreator.trimmingCharacters(in: .whitespaces)
         d.publisher = mPublisher.trimmingCharacters(in: .whitespaces)
+        d.language = mLanguage
         d.year = Int(mYear.trimmingCharacters(in: .whitespaces))
         d.barcode = mBarcode.filter(\.isNumber)
         d.source = String(localized: "Manuell")

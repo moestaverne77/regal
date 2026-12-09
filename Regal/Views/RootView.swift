@@ -5,7 +5,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum ShelfFilter: Hashable {
-    case all, kind(MediaKind), lent, borrowed, wishlist, forSale, sold, valuable, noValue, tag(String), series(String), readStatus(ReadStatus), smart(String), stats, recommendations, sell, trash, ebayOnline, discogsOnline
+    case all, kind(MediaKind), lent, borrowed, wishlist, forSale, sold, valuable, noValue, tag(String), language(String), series(String), readStatus(ReadStatus), smart(String), stats, recommendations, sell, trash, ebayOnline, discogsOnline
 }
 
 struct RootView: View {
@@ -551,6 +551,7 @@ struct RootView: View {
         case .valuable: base = owned.filter { ($0.valueMedian ?? 0) >= valuableThreshold }
         case .noValue: base = owned.filter { $0.valueMedian == nil }
         case .tag(let t): base = owned.filter { $0.tags.contains(t) }
+        case .language(let code): base = owned.filter { $0.language == code }
         case .series(let name): base = items.filter { SeriesInfo.same($0.series, name) && !$0.isSold && !$0.isBorrowed }
         case .readStatus(let st): base = owned.filter { $0.status == st }
         case .stats, .recommendations, .sell, .ebayOnline, .discogsOnline: base = []
@@ -587,6 +588,7 @@ struct RootView: View {
         case .valuable: String(localized: "Wertvoll")
         case .noValue: String(localized: "Ohne Preis")
         case .tag(let t): t
+        case .language(let code): String(localized: "Sprache: \(Languages.name(code))")
         case .series(let name): String(localized: "Reihe: \(name)")
         case .readStatus(let st): Self.statusTitle(st)
         case .stats: String(localized: "Statistik")

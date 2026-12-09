@@ -45,6 +45,11 @@ struct SidebarView: View {
 
     private var owned: [Item] { items.filter(\.isOwned) }
     private var seriesNames: [String] { SeriesInfo.names(in: items) }
+    /// Sprachen, die in der Sammlung vorkommen, mit Anzahl (häufigste zuerst).
+    private var languageCodes: [String] {
+        let counts = Dictionary(grouping: owned.filter { !$0.language.isEmpty }, by: \.language).mapValues(\.count)
+        return counts.keys.sorted { counts[$0]! != counts[$1]! ? counts[$0]! > counts[$1]! : Languages.name($0) < Languages.name($1) }
+    }
     private var tags: [String] { Array(Set(owned.flatMap(\.tags))).sorted { $0.localizedStandardCompare($1) == .orderedAscending } }
 
     var body: some View {
@@ -95,6 +100,15 @@ struct SidebarView: View {
                         Label(name, systemImage: "books.vertical.circle")
                             .badge(items.filter { SeriesInfo.same($0.series, name) && !$0.isSold && !$0.isBorrowed && !$0.isWishlist }.count)
                             .tag(ShelfFilter.series(name))
+                    }
+                }
+            }
+            if !languageCodes.isEmpty {
+                Section("Sprachen") {
+                    ForEach(languageCodes, id: \.self) { code in
+                        Label(Languages.name(code), systemImage: "character.bubble")
+                            .badge(owned.filter { $0.language == code }.count)
+                            .tag(ShelfFilter.language(code))
                     }
                 }
             }
