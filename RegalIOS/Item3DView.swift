@@ -42,7 +42,7 @@ struct Item3DView: UIViewRepresentable {
 
     final class Coordinator: NSObject {
         static let rest = SCNVector3(0.12, -0.45, 0)
-        static let homeZ: Float = 2.7
+        static let homeZ: Float = 5.4
         var node: SCNNode?
         var camera: SCNNode?
         private var pinchStart: Float = Coordinator.homeZ
@@ -60,7 +60,7 @@ struct Item3DView: UIViewRepresentable {
         @objc func pinch(_ g: UIPinchGestureRecognizer) {
             guard let camera else { return }
             if g.state == .began { pinchStart = camera.position.z; resume?.cancel(); node?.removeAllActions() }
-            camera.position.z = min(4.5, max(0.9, pinchStart / Float(g.scale)))
+            camera.position.z = min(7, max(2.6, pinchStart / Float(g.scale)))
             if g.state == .ended || g.state == .cancelled {
                 let work = DispatchWorkItem { [weak self] in self?.settle() }
                 resume = work
@@ -114,7 +114,7 @@ struct Item3DView: UIViewRepresentable {
 
         let camera = SCNNode()
         camera.camera = SCNCamera()
-        camera.camera?.fieldOfView = 32
+        camera.camera?.fieldOfView = 20       // schwacher Perspektiveneffekt: nichts verzerrt oder wird abgeschnitten
         camera.position = SCNVector3(0, 0, Coordinator.homeZ)
         scene.rootNode.addChildNode(camera)
 
@@ -146,6 +146,7 @@ struct Item3DView: UIViewRepresentable {
             queue.async {
                 let (scene, node) = makeScene(kind: kind, cover: cover, title: title, creator: creator, pages: pages, tracks: "", summary: "")
                 node.eulerAngles = SCNVector3(0.08, -0.5, 0)
+                scene.rootNode.childNodes.first { $0.camera != nil }?.position = SCNVector3(0, 0, 4.2)
                 scene.background.contents = UIColor.clear
                 guard let device = MTLCreateSystemDefaultDevice() else { cont.resume(returning: nil); return }
                 let renderer = SCNRenderer(device: device, options: nil)
