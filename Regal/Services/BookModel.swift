@@ -21,7 +21,7 @@ enum BookModel {
     }
 
     /// Knoten „book“: Cover vorn, Rücken und Kanten in der Cover-Farbe, Buchseiten oben und unten.
-    static func node(kind: MediaKind, cover: Data?, title: String = "", creator: String = "", pages: Int? = nil) -> SCNNode {
+    static func node(kind: MediaKind, cover: Data?, title: String = "", creator: String = "", pages: Int? = nil, tracks: String = "") -> SCNNode {
         let average = cover.map(averageColor) ?? NSColor(white: 0.35, alpha: 1)
         let edge = average.blended(withFraction: 0.45, of: .black) ?? average
 
@@ -38,7 +38,7 @@ enum BookModel {
             return m
         }
         let spine = plain(spineImage(color: edge, title: title, creator: creator, depth: depth(kind, pages: pages)))
-        let back = plain(edge)
+        let back = plain(backImage(kind: kind, edge: edge, title: title, creator: creator, tracks: tracks) ?? edge)
         let topBottom = kind == .book ? plain(pageEdges(board: edge, alongDepth: .vertical)) : plain(edge)
         // Bei Büchern ist rechts der Buchschnitt mit den einzelnen Seiten; der Rücken sitzt nur links.
         // LP: links die beschriftete Kante, rechts die offene Seite der Hülle mit einem angedeuteten Schlitz und der Platte darin.
@@ -70,6 +70,50 @@ enum BookModel {
             NSColor.black.withAlphaComponent(0.35).setFill()
             NSRect(x: w * 0.28, y: 0, width: w * 0.04, height: h).fill()
             NSRect(x: w * 0.68, y: 0, width: w * 0.04, height: h).fill()
+            return true
+        }
+    }
+
+    /// Rückseite einer LP oder CD mit der Titelliste; ohne Titelliste bleibt sie einfarbig.
+    static func backImage(kind: MediaKind, edge: NSColor, title: String, creator: String, tracks: String) -> NSImage? {
+        guard kind == .lp || kind == .cd else { return nil }
+        let list = TrackList.decode(tracks)
+        guard !list.isEmpty else { return nil }
+        let n: CGFloat = 1024
+        let base = edge.blended(withFraction: 0.1, of: .black) ?? edge
+        let bright = (base.usingColorSpace(.deviceRGB)?.brightnessComponent ?? 0.5) > 0.6
+        let ink = bright ? NSColor.black.withAlphaComponent(0.85) : NSColor.white.withAlphaComponent(0.92)
+        let soft = ink.withAlphaComponent(0.6)
+        return NSImage(size: NSSize(width: n, height: n), flipped: true) { rect in
+            base.setFill(); rect.fill()
+            let m: CGFloat = 70
+            let head = NSMutableParagraphStyle(); head.lineBreakMode = .byTruncatingTail
+            (title as NSString).draw(in: NSRect(x: m, y: m, width: n - 2 * m, height: 56),
+                                     withAttributes: [.font: NSFont.systemFont(ofSize: 46, weight: .bold), .foregroundColor: ink, .paragraphStyle: head])
+            (creator as NSString).draw(in: NSRect(x: m, y: m + 58, width: n - 2 * m, height: 40),
+                                       withAttributes: [.font: NSFont.systemFont(ofSize: 32, weight: .regular), .foregroundColor: soft, .paragraphStyle: head])
+            soft.setFill()
+            NSRect(x: m, y: m + 112, width: n - 2 * m, height: 2).fill()
+
+            let columns = list.count > 14 ? 2 : 1
+            let rows = Int((Double(list.count) / Double(columns)).rounded(.up))
+            let top = m + 140, avail = n - top - m
+            let lineH = min(50, avail / CGFloat(rows))
+            let font = NSFont.systemFont(ofSize: lineH * 0.6, weight: .regular)
+            let mono = NSFont.monospacedDigitSystemFont(ofSize: lineH * 0.55, weight: .regular)
+            let colW = (n - 2 * m - CGFloat(columns - 1) * 40) / CGFloat(columns)
+            let tail = NSMutableParagraphStyle(); tail.lineBreakMode = .byTruncatingTail
+            let right = NSMutableParagraphStyle(); right.alignment = .right
+            for (i, t) in list.enumerated() {
+                let col = i / rows, row = i % rows
+                let x = m + CGFloat(col) * (colW + 40), y = top + CGFloat(row) * lineH
+                (t.position as NSString).draw(in: NSRect(x: x, y: y, width: 56, height: lineH),
+                                              withAttributes: [.font: mono, .foregroundColor: soft])
+                (t.title as NSString).draw(in: NSRect(x: x + 60, y: y, width: colW - 60 - 80, height: lineH),
+                                           withAttributes: [.font: font, .foregroundColor: ink, .paragraphStyle: tail])
+                (t.duration as NSString).draw(in: NSRect(x: x + colW - 76, y: y, width: 76, height: lineH),
+                                              withAttributes: [.font: mono, .foregroundColor: soft, .paragraphStyle: right])
+            }
             return true
         }
     }
@@ -184,10 +228,10 @@ enum BookModel {
 
 /// Bühne für die große Ansicht: Das Buch wird aus dem Regal gezogen und dreht sich mit dem Cover nach vorn.
 enum BookStage {
-    static func scene(kind: MediaKind, cover: Data?, title: String, creator: String, pages: Int? = nil) -> (SCNScene, SCNNode) {
+    static func scene(kind: MediaKind, cover: Data?, title: String, creator: String, pages: Int? = nil, tracks: String = "") -> (SCNScene, SCNNode) {
         let scene = SCNScene()
         scene.background.contents = NSColor.clear
-        let book = BookModel.node(kind: kind, cover: cover, title: title, creator: creator, pages: pages)
+        let book = BookModel.node(kind: kind, cover: cover, title: title, creator: creator, pages: pages, tracks: tracks)
         scene.rootNode.addChildNode(book)
 
         let camera = SCNCamera()
@@ -310,6 +354,7 @@ struct BookSceneView: NSViewRepresentable {
     var title = ""
     var creator = ""
     var pages: Int?
+    var tracks = ""
     var frames: () -> [String: CGRect]
     var spineFacing: Bool
     var closing: Bool
@@ -322,6 +367,7 @@ struct BookSceneView: NSViewRepresentable {
         var currentID = ""
         var closingStarted = false
         var scene: SCNScene?
+        var tracks = ""
     }
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -348,10 +394,10 @@ struct BookSceneView: NSViewRepresentable {
         view.allowsCameraControl = false                    // gedreht wird das Buch selbst (StageView), damit es beim Zurückstellen sanft zurückdreht
         view.target = { [weak c = context.coordinator] in c?.book }
         view.onBackgroundClick = onBackgroundClick
-        let (scene, book) = BookStage.scene(kind: kind, cover: cover, title: title, creator: creator, pages: pages)
+        let (scene, book) = BookStage.scene(kind: kind, cover: cover, title: title, creator: creator, pages: pages, tracks: tracks)
         view.scene = scene
         let c = context.coordinator
-        c.book = book; c.scene = scene; c.currentID = itemID
+        c.book = book; c.scene = scene; c.currentID = itemID; c.tracks = tracks
         if animated {
             // Erst nach dem ersten Layout, sonst ist die Größe der Ansicht noch 0.
             book.isHidden = true
@@ -385,7 +431,7 @@ struct BookSceneView: NSViewRepresentable {
         // Durchblättern: das alte Buch geht zurück ins Regal, das neue kommt gleichzeitig heraus.
         if itemID != c.currentID {
             let oldOrigin = origin(for: c.currentID, in: view)
-            let next = BookModel.node(kind: kind, cover: cover, title: title, creator: creator, pages: pages)
+            let next = BookModel.node(kind: kind, cover: cover, title: title, creator: creator, pages: pages, tracks: tracks)
             scene.rootNode.addChildNode(next)
             if animated {
                 // Das alte Buch geht zügig zurück, das neue folgt mit kurzem Versatz – so überlappen sie kaum.
@@ -399,6 +445,15 @@ struct BookSceneView: NSViewRepresentable {
             }
             c.book = next
             c.currentID = itemID
+            c.tracks = tracks
+        } else if tracks != c.tracks {
+            // Die Titelliste ist inzwischen angekommen: Rückseite des Buchs neu zeichnen.
+            c.tracks = tracks
+            let edge = (cover.map(BookModel.averageColor) ?? NSColor(white: 0.35, alpha: 1)).blended(withFraction: 0.45, of: .black) ?? .darkGray
+            if let image = BookModel.backImage(kind: kind, edge: edge, title: title, creator: creator, tracks: tracks),
+               let materials = book.geometry?.materials, materials.count > 2 {
+                materials[2].diffuse.contents = image
+            }
         }
     }
 }

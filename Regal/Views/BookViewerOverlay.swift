@@ -28,13 +28,20 @@ struct BookViewerOverlay: View {
         ZStack(alignment: .bottom) {
             Color.black.opacity(0.42)                                  // Abdunkelung, damit das Buch im Mittelpunkt steht
             BookSceneView(itemID: item.uid, kind: item.kind, cover: item.coverData, title: item.title,
-                          creator: item.creator, pages: item.pageCount, frames: frames,
+                          creator: item.creator, pages: item.pageCount, tracks: item.tracklist, frames: frames,
                           spineFacing: spineFacing, closing: closing, animated: !reduceMotion,
                           onClosed: onClose, onBackgroundClick: { closing = true })
                 .accessibilityLabel("\(item.title), große Ansicht")
             caption(item).padding(.bottom, 24)
         }
         .transition(.opacity)
+        .task(id: item.uid) {
+            // LP oder CD ohne Titelliste: einmal still suchen, die Liste erscheint dann auf der Rückseite.
+            guard item.kind == .lp || item.kind == .cd, item.tracklist.isEmpty, TrackList.markTried(item.uid) else { return }
+            if let t = await TrackList.fetch(discogsID: item.discogsID, barcode: item.barcode, title: item.title, creator: item.creator) {
+                item.tracklist = t
+            }
+        }
         .arrowKeysStep(canStep: { $0 < 0 ? position > 0 : position < total - 1 }, onStep: onStep, onSpace: { closing = true })
     }
 

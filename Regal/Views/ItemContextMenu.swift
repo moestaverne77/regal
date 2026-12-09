@@ -32,7 +32,15 @@ struct ItemContextMenu: View {
                 if !listen.isEmpty {
                     Divider()
                     ForEach(listen) { link in
-                        Button(link.name, systemImage: link.symbol) { WebPreview.shared.open(link.url, title: link.name, item: item) }
+                        Button(link.name, systemImage: link.symbol) {
+                            // Spotify zeigt im Web-Fenster keine Suche an: ist die App da, öffnet die Suche dort.
+                            if link.name == "Spotify", let app = URL(string: "spotify:search:" + (link.url.lastPathComponent)),
+                               NSWorkspace.shared.urlForApplication(toOpen: app) != nil {
+                                NSWorkspace.shared.open(app)
+                            } else {
+                                WebPreview.shared.open(link.url, title: link.name, item: item)
+                            }
+                        }
                     }
                 }
             }

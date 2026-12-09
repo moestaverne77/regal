@@ -104,6 +104,7 @@ final class Item {
     var genre: String = ""
     var publisher: String = ""
     var language: String = ""      // ISO-639-1-Code, z. B. „de“
+    var tracklist: String = ""     // LP/CD: eine Zeile je Titel (Position⇥Titel⇥Dauer)
     var barcode: String = ""
     var discogsID: Int?
     var year: Int?

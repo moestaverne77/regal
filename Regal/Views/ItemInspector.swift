@@ -38,6 +38,8 @@ struct ItemInspector: View {
     @State private var valueError: String?
     @State private var dropError: String?
     @State private var showCrop = false
+    @State private var loadingTracks = false
+    @State private var tracksMessage: String?
 
     var body: some View {
         form
@@ -183,6 +185,23 @@ struct ItemInspector: View {
                 if item.kind == .book { TextField("Seiten", value: $item.pageCount, format: .number) }
                 TextField("EAN / ISBN", text: $item.barcode)
                     .onSubmit { item.barcode = Item.normalizedBarcode(item.barcode) }
+                if item.kind == .lp || item.kind == .cd {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text("Titelliste")
+                            Spacer()
+                            if loadingTracks { ProgressView().controlSize(.small) }
+                            Button("Laden", systemImage: "arrow.down.circle") { loadTracks() }
+                                .disabled(loadingTracks)
+                        }
+                        TextEditor(text: $item.tracklist)
+                            .font(.callout.monospaced())
+                            .frame(minHeight: 80, maxHeight: 160)
+                            .scrollContentBackground(.hidden)
+                        if let tracksMessage { Text(tracksMessage).font(.caption).foregroundStyle(.secondary) }
+                        else { Text("Eine Zeile je Titel. Die Liste erscheint in der großen Ansicht auf der Rückseite.").font(.caption).foregroundStyle(.secondary) }
+                    }
+                }
                 if item.kind == .boardgame {
                     Text("Daten von [BoardGameGeek](https://boardgamegeek.com)")
                         .font(.caption).foregroundStyle(.secondary)
@@ -334,5 +353,14 @@ struct ItemInspector: View {
             }
         }
         .formStyle(.grouped)
+    }
+
+    private func loadTracks() {
+        loadingTracks = true; tracksMessage = nil
+        Task {
+            let t = await TrackList.fetch(discogsID: item.discogsID, barcode: item.barcode, title: item.title, creator: item.creator)
+            loadingTracks = false
+            if let t { item.tracklist = t } else { tracksMessage = String(localized: "Keine Titelliste gefunden.") }
+        }
     }
 }
