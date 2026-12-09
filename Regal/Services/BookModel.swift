@@ -355,6 +355,18 @@ enum BookStage {
 /// Ein Klick schließt die Ansicht (auf dem Buch und daneben); Ziehen dreht weiterhin das Buch.
 final class StageView: SCNView {
     var onBackgroundClick: () -> Void = {}
+    override var acceptsFirstResponder: Bool { true }
+
+    /// Beim Öffnen übernimmt die Ansicht den Tastaturfokus. Sonst bleibt er womöglich in einem Textfeld des
+    /// Informationsbereichs, und die Pfeiltasten bewegen dort den Cursor, statt zwischen den Büchern zu blättern.
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let window = self.window else { return }
+            window.makeFirstResponder(self)
+        }
+    }
+
     /// Das Buch, das sich mit der Maus drehen lässt.
     var target: () -> SCNNode? = { nil }
     private var downPoint: NSPoint?
