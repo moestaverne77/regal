@@ -42,7 +42,7 @@ struct Item3DView: UIViewRepresentable {
 
     final class Coordinator: NSObject {
         static let rest = SCNVector3(0.12, -0.45, 0)
-        static let homeZ: Float = 5.4
+        static let homeZ: Float = 6.6
         var node: SCNNode?
         var camera: SCNNode?
         private var pinchStart: Float = Coordinator.homeZ
@@ -187,13 +187,17 @@ struct Item3DView: UIViewRepresentable {
         let front = material(image ?? UIColor(white: 0.28, alpha: 1), lit: .blinn)
         front.specular.contents = UIColor(white: 0.25, alpha: 1)
         front.shininess = 0.4
+        let d = depth(kind, pages: pages)
         let side = material(edge)
-        let spine = material(spineImage(edge: edge, title: title, creator: creator))
+        let spine = material(spineImage(edge: edge, title: title, creator: creator, depth: d))
+        // Rechts: Buchschnitt mit einzelnen Seiten (Buch), Hüllenöffnung mit angedeuteter Platte (LP), sonst einfarbig.
+        let right = kind == .book ? material(pageEdges(board: edge, horizontal: true)) : (kind == .lp ? material(sleeveOpening(color: edge)) : side)
+        let topBottom = kind == .book ? material(pageEdges(board: edge, horizontal: false)) : side
         let back = material(backImage(edge: edge, title: title, creator: creator, tracks: kind == .lp || kind == .cd ? tracks : "", summary: kind == .book ? summary : ""))
 
-        let box = SCNBox(width: CGFloat(kind.coverAspect), height: 1, length: depth(kind, pages: pages), chamferRadius: 0)
+        let box = SCNBox(width: CGFloat(kind.coverAspect), height: 1, length: d, chamferRadius: 0)
         // vorn, rechts, hinten, links, oben, unten
-        box.materials = [front, side, back, spine, side, side]
+        box.materials = [front, right, back, spine, topBottom, topBottom]
         let n = SCNNode(geometry: box)
         n.name = "item"
         return n
@@ -212,20 +216,90 @@ struct Item3DView: UIViewRepresentable {
         return UIColor(red: CGFloat(px[0]) / 255, green: CGFloat(px[1]) / 255, blue: CGFloat(px[2]) / 255, alpha: 1)
     }
 
-    private static func spineImage(edge: UIColor, title: String, creator: String) -> UIImage {
-        // Die Kante ist hoch und schmal; der Text läuft von oben nach unten.
-        let size = CGSize(width: 128, height: 512)
-        return UIGraphicsImageRenderer(size: size).image { ctx in
+    /// Kante mit Titel; Seitenverhältnis wie die Kante selbst, damit die Schrift nicht verzerrt wird.
+    private static func spineImage(edge: UIColor, title: String, creator: String, depth: CGFloat) -> UIImage {
+        let k: CGFloat = depth < 0.075 ? 2.5 : 1
+        let height: CGFloat = 640 * k
+        let width = depth < 0.075 ? depth * height : max(48, depth * 640)
+        var brightness: CGFloat = 0.5
+        edge.getHue(nil, saturation: nil, brightness: &brightness, alpha: nil)
+        let ink = brightness > 0.6 ? UIColor.black.withAlphaComponent(0.8) : UIColor.white.withAlphaComponent(0.95)
+        let size = CGSize(width: width, height: height)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
             edge.setFill()
             ctx.fill(CGRect(origin: .zero, size: size))
-            let cg = ctx.cgContext
-            cg.translateBy(x: size.width, y: 0)
-            cg.rotate(by: .pi / 2)
+            UIColor.white.withAlphaComponent(0.16).setFill()
+            ctx.fill(CGRect(x: 0, y: height * 0.07, width: width, height: height * 0.016))
+            ctx.fill(CGRect(x: 0, y: height * 0.914, width: width, height: height * 0.016))
+            guard depth >= 0.03, !title.isEmpty else { return }
+            let fs = min(width * 0.52, 56 * k)
+            let text = NSMutableAttributedString(string: title, attributes: [
+                .font: UIFont.systemFont(ofSize: fs, weight: .semibold), .foregroundColor: ink])
+            if !creator.isEmpty {
+                text.append(NSAttributedString(string: "    \(creator)", attributes: [
+                    .font: UIFont.systemFont(ofSize: fs * 0.78, weight: .regular), .foregroundColor: ink.withAlphaComponent(0.72)]))
+            }
             let style = NSMutableParagraphStyle()
             style.lineBreakMode = .byTruncatingTail
-            let text = creator.isEmpty ? title : "\(title) – \(creator)"
-            (text as NSString).draw(in: CGRect(x: 24, y: 38, width: size.height - 48, height: 60),
-                                    withAttributes: [.font: UIFont.boldSystemFont(ofSize: 44), .foregroundColor: UIColor.white.withAlphaComponent(0.92), .paragraphStyle: style])
+            text.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: text.length))
+            let cg = ctx.cgContext
+            cg.translateBy(x: width / 2, y: height / 2)
+            cg.rotate(by: .pi / 2)                                       // Text läuft von oben nach unten
+            let length = height - 130 * k
+            text.draw(in: CGRect(x: -length / 2, y: -fs * 0.65, width: length, height: fs * 1.3))
+        }
+    }
+
+    /// Buchschnitt: Papier mit feinen Linien für die einzelnen Seiten, an den Enden die Buchdeckel.
+    private static func pageEdges(board: UIColor, horizontal: Bool) -> UIImage {
+        let n: CGFloat = 512
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: n, height: n), format: format).image { ctx in
+            UIColor(red: 0.95, green: 0.92, blue: 0.84, alpha: 1).setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: n, height: n))
+            var seed: UInt64 = 0x9E3779B97F4A7C15
+            func rnd() -> CGFloat {
+                seed = seed &* 6364136223846793005 &+ 1442695040888963407
+                return CGFloat((seed >> 33) & 0xFFFF) / 65535
+            }
+            let bw = n * 0.055
+            var pos = bw
+            while pos < n - bw {
+                UIColor(red: 0.55, green: 0.50, blue: 0.40, alpha: 0.16 + rnd() * 0.22).setFill()
+                ctx.fill(horizontal ? CGRect(x: pos, y: 0, width: 1, height: n) : CGRect(x: 0, y: pos, width: n, height: 1))
+                pos += 3 + rnd() * 2.5
+            }
+            board.setFill()
+            if horizontal {
+                ctx.fill(CGRect(x: 0, y: 0, width: bw, height: n))
+                ctx.fill(CGRect(x: n - bw, y: 0, width: bw, height: n))
+            } else {
+                ctx.fill(CGRect(x: 0, y: 0, width: n, height: bw))
+                ctx.fill(CGRect(x: 0, y: n - bw, width: n, height: bw))
+            }
+        }
+    }
+
+    /// Offene Seite einer Plattenhülle: Schlitz mit dem dunklen Rand der Platte, die nicht herausschaut.
+    private static func sleeveOpening(color: UIColor) -> UIImage {
+        let w: CGFloat = 64, h: CGFloat = 1600
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: w, height: h), format: format).image { ctx in
+            color.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+            UIColor(white: 0.03, alpha: 1).setFill()
+            ctx.fill(CGRect(x: w * 0.28, y: 0, width: w * 0.44, height: h))
+            UIColor(white: 0.12, alpha: 1).setFill()
+            ctx.fill(CGRect(x: w * 0.40, y: 0, width: w * 0.20, height: h))
+            UIColor(white: 0.32, alpha: 0.75).setFill()
+            ctx.fill(CGRect(x: w * 0.48, y: 0, width: w * 0.035, height: h))
+            UIColor.black.withAlphaComponent(0.35).setFill()
+            ctx.fill(CGRect(x: w * 0.28, y: 0, width: w * 0.04, height: h))
+            ctx.fill(CGRect(x: w * 0.68, y: 0, width: w * 0.04, height: h))
         }
     }
 
