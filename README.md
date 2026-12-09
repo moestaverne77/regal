@@ -58,10 +58,11 @@ Regal läuft ohne Anmeldung. Für Spiele, Brettspiele, Preise und mehr Cover gib
 
 | Zweck | Quelle | Schlüssel nötig |
 |---|---|---|
-| Bücher (ISBN/Titel) | Google Books, Open Library | nein |
-| CD/LP (EAN/Titel) | Discogs (bevorzugt), MusicBrainz + Cover Art Archive (Fallback) | Discogs-Token, optional |
+| Bücher (ISBN/Titel) | Deutsche Nationalbibliothek, Google Books, Open Library | nein |
+| CD/LP (EAN/Titel, Titelliste) | Discogs (bevorzugt), MusicBrainz + Cover Art Archive (Fallback) | Discogs-Token, optional |
 | DVD/Blu-ray/Sonstiges | UPCitemdb (Testschnittstelle, limitiert) | nein |
-| Marktwert | eBay Browse API (aktive Angebote) | ja, in den Einstellungen |
+| Marktwert | eBay Browse API (aktive Angebote), Discogs, Kleinanzeigen | eBay: ja, in den Einstellungen |
+| Ankaufspreise | momox, rebuy, medimops, Booklooker, ZVAB | nein |
 
 ## Funktionen
 
@@ -69,6 +70,13 @@ Kamera-Scan (mit Schnell-Scan), Suche, Duplikat-Warnung, Wunschliste, Verleih mi
 und Nachricht an den Kontakt, Zustand/Kaufpreis/Standort/Tags, Lese- und Hörstatus mit Bewertung,
 intelligente Sammlungen, Preis-Verlauf und Statistik, Verkaufstext, JSON-Backup, CSV-Export und -Import
 (auch Goodreads und Discogs), Spotlight, Siri/Kurzbefehle („Was habe ich in Regal verliehen“).
+
+- **3D-Regal und -Ansicht:** Buchdicke nach Seitenzahl mit feinen Seitenlinien, Schallplatten mit Kante und Schlitz, drehbar mit der Maus; auf der Rückseite stehen bei LPs/CDs die **Titelliste** und bei Büchern eine **Inhaltsangabe**. Cover wahlweise vollständig statt zugeschnitten (*Darstellung*).
+- **Bedienung:** Klick markiert, zweiter Klick oder Leertaste öffnet, Pfeiltasten bewegen die Markierung; Kategorie, Filter und Informationsleiste werden gemerkt.
+- **Sprache** je Artikel (ISO-Liste) mit Filter und Spalte; **Massenänderung** für Sprache, Autor und Verlag.
+- **Datenbestand aktualisieren** (*Mehr …*): die ganze Sammlung gegen eine Quelle abgleichen, wahlweise nur leere Felder füllen oder mit Vorschau der Unterschiede.
+- **Verkaufen:** eBay-Inserate und -Pakete, Preisvergleich bei Ankäufern, Kleinanzeigen mit Trefferliste und „Einstellen“-Vorbereitung, Discogs-Preise; täglicher Preis-Rundruf im Hintergrund mit Detailansicht der Ergebnisse.
+- **Anhören:** Suche bei Spotify, Apple Music und Amazon Music (LPs/CDs), Audible (Bücher).
 
 ## iCloud-Sync (optional)
 

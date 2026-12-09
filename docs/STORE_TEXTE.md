@@ -15,7 +15,8 @@ Regal ist dein virtuelles Regal für alles, was du sammelst: Bücher, LPs, CDs, 
 
 • Erfassen per Strichcode (Kamera oder iPhone als Scanner), Titelsuche oder von Hand
 • Cover und Daten aus vielen Quellen, ohne Anmeldung nutzbar
-• Schönes Regal mit Buchrücken, Cover-Ansicht, Liste und 3D-Betrachter
+• Schönes Regal mit Buchrücken, Cover-Ansicht, Liste und drehbarem 3D-Betrachter mit Titelliste und Inhaltsangabe auf der Rückseite
+• Sprache je Artikel, Massenänderungen, Datenbestand aus Quellen aktualisieren
 • Wunschliste mit Zielpreis, Marktwert-Schätzung und eigenem Wert
 • Verleih mit Erinnerung, Verkaufshilfe, Etiketten und PDF-Export
 • Reihen, Genres, Filter, Sortierung, manuelle Anordnung
@@ -35,7 +36,8 @@ Regal is a virtual shelf for everything you collect: books, LPs, CDs, DVDs, Blu-
 
 • Add items by barcode (camera or iPhone as scanner), title search or by hand
 • Covers and metadata from many sources, no sign-up needed
-• Beautiful shelf with spines, cover view, list and 3D viewer
+• Beautiful shelf with spines, cover view, list and a rotatable 3D viewer with track list and summary on the back
+• Language per item, bulk edits, refresh your collection from data sources
 • Wishlist with target price, market value estimate and your own value
 • Lending with reminders, selling helper, labels and PDF export
 • Series, genres, filters, sorting, manual arrangement
