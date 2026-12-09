@@ -41,8 +41,8 @@ enum BookModel {
         let back = plain(backImage(kind: kind, edge: edge, title: title, creator: creator, tracks: tracks) ?? edge)
         let topBottom = kind == .book ? plain(pageEdges(board: edge, alongDepth: .vertical)) : plain(edge)
         // Bei Büchern ist rechts der Buchschnitt mit den einzelnen Seiten; der Rücken sitzt nur links.
-        // LP: links die beschriftete Kante, rechts die offene Seite der Hülle mit einem angedeuteten Schlitz und der Platte darin.
-        let right = kind == .book ? plain(pageEdges(board: edge, alongDepth: .horizontal)) : (kind == .lp ? plain(sleeveOpening(color: edge)) : spine)
+        // Beschriftet ist nur die linke Kante. Rechts: Buchschnitt (Buch), Hüllenöffnung mit angedeuteter Platte (LP), sonst einfarbig.
+        let right = kind == .book ? plain(pageEdges(board: edge, alongDepth: .horizontal)) : (kind == .lp ? plain(sleeveOpening(color: edge)) : plain(edge))
 
         let box = SCNBox(width: CGFloat(kind.coverAspect), height: 1, length: depth(kind, pages: pages), chamferRadius: 0)
         // Reihenfolge: vorn, rechts, hinten, links, oben, unten
