@@ -21,7 +21,7 @@ enum BookModel {
     }
 
     /// Knoten „book“: Cover vorn, Rücken und Kanten in der Cover-Farbe, Buchseiten oben und unten.
-    static func node(kind: MediaKind, cover: Data?, title: String = "", creator: String = "", pages: Int? = nil, tracks: String = "") -> SCNNode {
+    static func node(kind: MediaKind, cover: Data?, title: String = "", creator: String = "", pages: Int? = nil, tracks: String = "", summary: String = "") -> SCNNode {
         let average = cover.map(averageColor) ?? NSColor(white: 0.35, alpha: 1)
         let edge = average.blended(withFraction: 0.45, of: .black) ?? average
 
@@ -38,7 +38,7 @@ enum BookModel {
             return m
         }
         let spine = plain(spineImage(color: edge, title: title, creator: creator, depth: depth(kind, pages: pages)))
-        let back = plain(backImage(kind: kind, edge: edge, title: title, creator: creator, tracks: tracks) ?? edge)
+        let back = plain(backImage(kind: kind, edge: edge, title: title, creator: creator, tracks: tracks, summary: summary) ?? edge)
         let topBottom = kind == .book ? plain(pageEdges(board: edge, alongDepth: .vertical)) : plain(edge)
         // Bei Büchern ist rechts der Buchschnitt mit den einzelnen Seiten; der Rücken sitzt nur links.
         // Beschriftet ist nur die linke Kante. Rechts: Buchschnitt (Buch), Hüllenöffnung mit angedeuteter Platte (LP), sonst einfarbig.
@@ -75,7 +75,54 @@ enum BookModel {
     }
 
     /// Rückseite einer LP oder CD mit der Titelliste; ohne Titelliste bleibt sie einfarbig.
-    static func backImage(kind: MediaKind, edge: NSColor, title: String, creator: String, tracks: String) -> NSImage? {
+    /// Rückseite eines Buchs mit der Inhaltsangabe wie auf dem Buchrücken-Klappentext.
+    static func bookBack(edge: NSColor, title: String, creator: String, summary: String) -> NSImage? {
+        var text = summary.replacingOccurrences(of: "<[^>]+>", with: " ", options: .regularExpression)
+        for (a, b) in [("&amp;", "&"), ("&quot;", "\""), ("&#39;", "'"), ("&nbsp;", " "), ("&lt;", "<"), ("&gt;", ">")] {
+            text = text.replacingOccurrences(of: a, with: b)
+        }
+        text = text.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+        let w: CGFloat = 820, h: CGFloat = 1240
+        let base = edge.blended(withFraction: 0.1, of: .black) ?? edge
+        let bright = (base.usingColorSpace(.deviceRGB)?.brightnessComponent ?? 0.5) > 0.6
+        let ink = bright ? NSColor.black.withAlphaComponent(0.88) : NSColor.white.withAlphaComponent(0.94)
+        let soft = ink.withAlphaComponent(0.65)
+        let m: CGFloat = 76
+        let top: CGFloat = 330
+        let box = NSSize(width: w - 2 * m, height: h - top - m)
+        let para = NSMutableParagraphStyle(); para.alignment = .natural; para.lineSpacing = 4
+        // Schrift so groß wie möglich, solange der Text in die Fläche passt; sehr lange Texte werden gekürzt.
+        var size: CGFloat = 38
+        var shown = text
+        func attributed(_ s: String, _ pt: CGFloat) -> NSAttributedString {
+            NSAttributedString(string: s, attributes: [.font: NSFont.systemFont(ofSize: pt), .foregroundColor: ink, .paragraphStyle: para])
+        }
+        func fits(_ s: String, _ pt: CGFloat) -> Bool {
+            attributed(s, pt).boundingRect(with: box, options: [.usesLineFragmentOrigin]).height <= box.height
+        }
+        while size > 20, !fits(shown, size) { size -= 2 }
+        if !fits(shown, size) {
+            var cut = shown.count
+            while cut > 40, !fits(String(shown.prefix(cut)) + "…", size) { cut -= 40 }
+            shown = String(shown.prefix(cut)).trimmingCharacters(in: .whitespaces) + "…"
+        }
+        return NSImage(size: NSSize(width: w, height: h), flipped: true) { rect in
+            base.setFill(); rect.fill()
+            let head = NSMutableParagraphStyle(); head.lineBreakMode = .byWordWrapping
+            (title as NSString).draw(in: NSRect(x: m, y: m, width: w - 2 * m, height: 130),
+                                     withAttributes: [.font: NSFont.systemFont(ofSize: 50, weight: .bold), .foregroundColor: ink, .paragraphStyle: head])
+            (creator as NSString).draw(in: NSRect(x: m, y: m + 136, width: w - 2 * m, height: 44),
+                                       withAttributes: [.font: NSFont.systemFont(ofSize: 34), .foregroundColor: soft])
+            soft.setFill()
+            NSRect(x: m, y: top - 40, width: w - 2 * m, height: 2).fill()
+            attributed(shown, size).draw(with: NSRect(x: m, y: top, width: box.width, height: box.height), options: [.usesLineFragmentOrigin])
+            return true
+        }
+    }
+
+    static func backImage(kind: MediaKind, edge: NSColor, title: String, creator: String, tracks: String, summary: String = "") -> NSImage? {
+        if kind == .book { return bookBack(edge: edge, title: title, creator: creator, summary: summary) }
         guard kind == .lp || kind == .cd else { return nil }
         let list = TrackList.decode(tracks)
         guard !list.isEmpty else { return nil }
@@ -228,10 +275,10 @@ enum BookModel {
 
 /// Bühne für die große Ansicht: Das Buch wird aus dem Regal gezogen und dreht sich mit dem Cover nach vorn.
 enum BookStage {
-    static func scene(kind: MediaKind, cover: Data?, title: String, creator: String, pages: Int? = nil, tracks: String = "") -> (SCNScene, SCNNode) {
+    static func scene(kind: MediaKind, cover: Data?, title: String, creator: String, pages: Int? = nil, tracks: String = "", summary: String = "") -> (SCNScene, SCNNode) {
         let scene = SCNScene()
         scene.background.contents = NSColor.clear
-        let book = BookModel.node(kind: kind, cover: cover, title: title, creator: creator, pages: pages, tracks: tracks)
+        let book = BookModel.node(kind: kind, cover: cover, title: title, creator: creator, pages: pages, tracks: tracks, summary: summary)
         scene.rootNode.addChildNode(book)
 
         let camera = SCNCamera()
@@ -355,6 +402,7 @@ struct BookSceneView: NSViewRepresentable {
     var creator = ""
     var pages: Int?
     var tracks = ""
+    var summary = ""
     var frames: () -> [String: CGRect]
     var spineFacing: Bool
     var closing: Bool
@@ -368,6 +416,7 @@ struct BookSceneView: NSViewRepresentable {
         var closingStarted = false
         var scene: SCNScene?
         var tracks = ""
+        var summary = ""
     }
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -394,10 +443,10 @@ struct BookSceneView: NSViewRepresentable {
         view.allowsCameraControl = false                    // gedreht wird das Buch selbst (StageView), damit es beim Zurückstellen sanft zurückdreht
         view.target = { [weak c = context.coordinator] in c?.book }
         view.onBackgroundClick = onBackgroundClick
-        let (scene, book) = BookStage.scene(kind: kind, cover: cover, title: title, creator: creator, pages: pages, tracks: tracks)
+        let (scene, book) = BookStage.scene(kind: kind, cover: cover, title: title, creator: creator, pages: pages, tracks: tracks, summary: summary)
         view.scene = scene
         let c = context.coordinator
-        c.book = book; c.scene = scene; c.currentID = itemID; c.tracks = tracks
+        c.book = book; c.scene = scene; c.currentID = itemID; c.tracks = tracks; c.summary = summary
         if animated {
             // Erst nach dem ersten Layout, sonst ist die Größe der Ansicht noch 0.
             book.isHidden = true
@@ -431,7 +480,7 @@ struct BookSceneView: NSViewRepresentable {
         // Durchblättern: das alte Buch geht zurück ins Regal, das neue kommt gleichzeitig heraus.
         if itemID != c.currentID {
             let oldOrigin = origin(for: c.currentID, in: view)
-            let next = BookModel.node(kind: kind, cover: cover, title: title, creator: creator, pages: pages, tracks: tracks)
+            let next = BookModel.node(kind: kind, cover: cover, title: title, creator: creator, pages: pages, tracks: tracks, summary: summary)
             scene.rootNode.addChildNode(next)
             if animated {
                 // Das alte Buch geht zügig zurück, das neue folgt mit kurzem Versatz – so überlappen sie kaum.
@@ -445,12 +494,12 @@ struct BookSceneView: NSViewRepresentable {
             }
             c.book = next
             c.currentID = itemID
-            c.tracks = tracks
-        } else if tracks != c.tracks {
-            // Die Titelliste ist inzwischen angekommen: Rückseite des Buchs neu zeichnen.
-            c.tracks = tracks
+            c.tracks = tracks; c.summary = summary
+        } else if tracks != c.tracks || summary != c.summary {
+            // Titelliste oder Inhaltsangabe ist inzwischen angekommen: Rückseite des Buchs neu zeichnen.
+            c.tracks = tracks; c.summary = summary
             let edge = (cover.map(BookModel.averageColor) ?? NSColor(white: 0.35, alpha: 1)).blended(withFraction: 0.45, of: .black) ?? .darkGray
-            if let image = BookModel.backImage(kind: kind, edge: edge, title: title, creator: creator, tracks: tracks),
+            if let image = BookModel.backImage(kind: kind, edge: edge, title: title, creator: creator, tracks: tracks, summary: summary),
                let materials = book.geometry?.materials, materials.count > 2 {
                 materials[2].diffuse.contents = image
             }

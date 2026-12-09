@@ -28,7 +28,7 @@ struct BookViewerOverlay: View {
         ZStack(alignment: .bottom) {
             Color.black.opacity(0.42)                                  // Abdunkelung, damit das Buch im Mittelpunkt steht
             BookSceneView(itemID: item.uid, kind: item.kind, cover: item.coverData, title: item.title,
-                          creator: item.creator, pages: item.pageCount, tracks: item.tracklist, frames: frames,
+                          creator: item.creator, pages: item.pageCount, tracks: item.tracklist, summary: item.summary, frames: frames,
                           spineFacing: spineFacing, closing: closing, animated: !reduceMotion,
                           onClosed: onClose, onBackgroundClick: { closing = true })
                 .accessibilityLabel("\(item.title), große Ansicht")
@@ -36,6 +36,13 @@ struct BookViewerOverlay: View {
         }
         .transition(.opacity)
         .task(id: item.uid) {
+            // Buch ohne Beschreibung: einmal still in den Katalogen suchen; sie erscheint dann auf der Rückseite.
+            if item.kind == .book, item.summary.isEmpty, !item.barcode.isEmpty, TrackList.markTried("summary-" + item.uid) {
+                if let d = await LookupService().draft(code: item.barcode, kind: .book, provider: .automatic), !d.summary.isEmpty,
+                   item.summary.isEmpty {
+                    item.summary = d.summary
+                }
+            }
             // LP oder CD ohne Titelliste: einmal still suchen, die Liste erscheint dann auf der Rückseite.
             guard item.kind == .lp || item.kind == .cd, item.tracklist.isEmpty, TrackList.markTried(item.uid) else { return }
             if let t = await TrackList.fetch(discogsID: item.discogsID, barcode: item.barcode, title: item.title, creator: item.creator) {
