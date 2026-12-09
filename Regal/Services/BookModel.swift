@@ -264,7 +264,25 @@ enum BookStage {
 /// Ein Klick schließt die Ansicht (auf dem Buch und daneben); Ziehen dreht weiterhin das Buch.
 final class StageView: SCNView {
     var onBackgroundClick: () -> Void = {}
+    /// Das Buch, das sich mit der Maus drehen lässt.
+    var target: () -> SCNNode? = { nil }
     private var downPoint: NSPoint?
+
+    /// Ziehen dreht das Buch um die senkrechte und die waagerechte Achse. Weil die Drehung am Buch selbst liegt,
+    /// dreht „Zurückstellen“ sie in einer Bewegung mit dem Verkleinern zurück.
+    override func mouseDragged(with event: NSEvent) {
+        guard let node = target(), !node.hasActions else { return }
+        let yaw = Float(event.deltaX) * 0.012, pitch = Float(event.deltaY) * 0.012
+        let q = simd_quatf(angle: yaw, axis: SIMD3(0, 1, 0)) * simd_quatf(angle: pitch, axis: SIMD3(1, 0, 0))
+        node.simdOrientation = q * node.simdOrientation
+    }
+
+    /// Kneifen zoomt das Buch (die Größe liegt ebenfalls am Buch und läuft beim Zurückstellen mit zurück).
+    override func magnify(with event: NSEvent) {
+        guard let node = target(), !node.hasActions else { return }
+        let s = max(0.3, min(2.5, Float(node.scale.x) * (1 + Float(event.magnification))))
+        node.scale = SCNVector3(CGFloat(s), CGFloat(s), CGFloat(s))
+    }
 
     /// Zwei-Finger-Wischen auf dem Trackpad würde sonst die Kamera verschieben; das Buch soll stehen bleiben.
     /// Drehen geht weiter per Ziehen, Zoomen per Kneifen.
@@ -304,22 +322,6 @@ struct BookSceneView: NSViewRepresentable {
         var currentID = ""
         var closingStarted = false
         var scene: SCNScene?
-        var camera: SCNNode?
-        var cameraTransform = SCNMatrix4Identity
-    }
-
-    /// Mit der Maus dreht man die Kamera um das Buch. Vor dem Zurückstellen (und beim Blättern) fährt sie in die
-    /// Ausgangslage, damit das Buch aus jeder Drehung genau an seinen Regalplatz zurückkehrt.
-    private func resetCamera(_ view: SCNView, _ c: Coordinator, duration: TimeInterval) {
-        guard let cam = c.camera else { return }
-        view.defaultCameraController.stopInertia()
-        SCNTransaction.begin()
-        SCNTransaction.animationDuration = duration
-        SCNTransaction.animationTimingFunction = CAMediaTimingFunction(name: .easeInEaseOut)   // wie die Bewegung des Buchs
-        cam.transform = c.cameraTransform
-        cam.camera?.fieldOfView = BookStage.fov
-        SCNTransaction.commit()
-        view.pointOfView = cam
     }
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -343,14 +345,13 @@ struct BookSceneView: NSViewRepresentable {
         view.rendersContinuously = true
         view.preferredFramesPerSecond = 60
         view.isJitteringEnabled = false
-        view.allowsCameraControl = true                     // mit der Maus drehen, um Rücken und Rückseite zu sehen
+        view.allowsCameraControl = false                    // gedreht wird das Buch selbst (StageView), damit es beim Zurückstellen sanft zurückdreht
+        view.target = { [weak c = context.coordinator] in c?.book }
         view.onBackgroundClick = onBackgroundClick
         let (scene, book) = BookStage.scene(kind: kind, cover: cover, title: title, creator: creator, pages: pages)
         view.scene = scene
         let c = context.coordinator
         c.book = book; c.scene = scene; c.currentID = itemID
-        c.camera = scene.rootNode.childNodes.first { $0.camera != nil }
-        c.cameraTransform = c.camera?.transform ?? SCNMatrix4Identity
         if animated {
             // Erst nach dem ersten Layout, sonst ist die Größe der Ansicht noch 0.
             book.isHidden = true
@@ -377,14 +378,12 @@ struct BookSceneView: NSViewRepresentable {
         if closing {
             guard !c.closingStarted else { return }
             c.closingStarted = true
-            resetCamera(view, c, duration: animated ? 0.65 : 0)   // gleichzeitig mit dem Verkleinern
             if animated { BookStage.putBack(book, to: origin(for: c.currentID, in: view), completion: onClosed) } else { onClosed() }
             return
         }
 
         // Durchblättern: das alte Buch geht zurück ins Regal, das neue kommt gleichzeitig heraus.
         if itemID != c.currentID {
-            resetCamera(view, c, duration: animated ? 0.5 : 0)
             let oldOrigin = origin(for: c.currentID, in: view)
             let next = BookModel.node(kind: kind, cover: cover, title: title, creator: creator, pages: pages)
             scene.rootNode.addChildNode(next)
