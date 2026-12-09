@@ -338,7 +338,11 @@ struct BookSceneView: NSViewRepresentable {
     func makeNSView(context: Context) -> SCNView {
         let view = StageView()
         view.backgroundColor = .clear
-        view.antialiasingMode = .multisampling4X
+        // Weniger Rechenlast (die Fläche füllt das ganze Fenster) und gleichmäßiger Takt, damit Aktionen nicht ruckeln.
+        view.antialiasingMode = .multisampling2X
+        view.rendersContinuously = true
+        view.preferredFramesPerSecond = 60
+        view.isJitteringEnabled = false
         view.allowsCameraControl = true                     // mit der Maus drehen, um Rücken und Rückseite zu sehen
         view.onBackgroundClick = onBackgroundClick
         let (scene, book) = BookStage.scene(kind: kind, cover: cover, title: title, creator: creator, pages: pages)
