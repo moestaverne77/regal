@@ -64,7 +64,7 @@ struct RootView: View {
     @State private var showImporter = false
     @State private var infoMessage: String?
     @State private var workStatus: String?
-    @State private var catalogOverwrite: CatalogProvider?
+    @State private var catalogPreview: CatalogProvider?
     private let work = WorkTracker.shared
     @State private var reorderCoordinator = ReorderCoordinator()
 
@@ -184,11 +184,11 @@ struct RootView: View {
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json, .commaSeparatedText]) { result in
             importFile(result)
         }
-        .confirmationDialog("Angaben überschreiben?", isPresented: Binding(get: { catalogOverwrite != nil }, set: { if !$0 { catalogOverwrite = nil } }), presenting: catalogOverwrite) { p in
-            Button("Überschreiben", role: .destructive) { Task { await updateCatalog(p, overwrite: true) } }
-            Button("Abbrechen", role: .cancel) {}
-        } message: { p in
-            Text("Autor, Verlag, Jahr, Seiten, Genre und Beschreibung werden durch die Angaben von \(p.name) ersetzt, wenn sie abweichen. Titel, Cover und deine eigenen Angaben bleiben. Vorher legt Regal einen Sicherungspunkt an.")
+        .sheet(item: $catalogPreview) { p in
+            CatalogPreviewSheet(provider: p, items: items, allItems: allItems) { n in
+                infoMessage = String(localized: "\(n) Angaben aus \(p.name) übernommen.")
+                SpotlightIndexer.index(items)
+            }
         }
         .alert("Hinweis", isPresented: Binding(get: { infoMessage != nil }, set: { if !$0 { infoMessage = nil } })) {
             Button("OK") {}
@@ -422,7 +422,7 @@ struct RootView: View {
                     ForEach(CatalogProvider.allCases) { p in
                         Menu(p.name) {
                             Button("Leere Felder füllen") { Task { await updateCatalog(p, overwrite: false) } }
-                            Button("Angaben des Anbieters übernehmen …") { catalogOverwrite = p }
+                            Button("Vorschau mit Unterschieden …") { catalogPreview = p }
                         }
                     }
                 }
