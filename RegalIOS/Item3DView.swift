@@ -149,7 +149,7 @@ struct Item3DView: UIViewRepresentable {
         let image = cover.flatMap { UIImage(data: $0) }
         let edge = (image.flatMap(average) ?? UIColor(white: 0.35, alpha: 1)).darker()
 
-        func material(_ contents: Any, lit: SCNLightingModel = .lambert) -> SCNMaterial {
+        func material(_ contents: Any, lit: SCNMaterial.LightingModel = .lambert) -> SCNMaterial {
             let m = SCNMaterial()
             m.lightingModel = lit
             m.diffuse.contents = contents
