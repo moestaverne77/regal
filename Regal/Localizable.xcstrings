@@ -8677,16 +8677,6 @@
         }
       }
     },
-    "Regal fragt eBay und Discogs mit Pausen ab, damit die Dienste nicht sperren. Bei größeren Mengen dauert der Start länger. Alle auf einmal: Mehr › Alle Preise aktualisieren. Eigene Werte werden übersprungen.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Regal queries eBay and Discogs with pauses so the services do not block it. Larger batches make launch take longer. To update everything at once, use More › Update all prices. Your own values are skipped."
-          }
-        }
-      }
-    },
     "Regal funktioniert **sofort ohne jede Anmeldung**: Strichcode-Scan, Bücher (Google Books, Open Library), Musik (MusicBrainz, Deezer, iTunes), Wikipedia-Cover und eine Teststufe für allgemeine Produkte (UPCitemdb) sind eingebaut. Alles Weitere schaltest du mit kostenlosen Zugängen frei – jeweils einzeln, jederzeit und in beliebiger Reihenfolge.\n\n• **Discogs** (empfohlen): Platten und CDs finden, Cover, Marktplatzpreis, ca. 5 Min.\n• **IGDB (Twitch)** (empfohlen): Videospiele per Titel, Game Boy bis PlayStation, Box-Cover, ca. 10 Min.\n• **RAWG** (optional): Zweite Quelle für Videospiele, ca. 5 Min.\n• **BoardGameGeek** (für Brettspiele): Brett- und Gesellschaftsspiele per Titel, ca. 10 Min.\n• **eBay** (für Preise): Marktwert und Preisvergleich, ca. 20 Min.\n• **Google-Bildersuche** (optional, Verfügbarkeit unsicher): Zusätzliche Cover, ca. 20 Min.\n\n**Empfohlene Reihenfolge:** Discogs → IGDB → (BoardGameGeek, wenn du Brettspiele hast) → eBay → Rest nach Bedarf.\n\n**Wo trägst du alles ein?** Regal › Einstellungen. Neben jedem Feld stehen Links zur Anmeldung. Deine Zugangsdaten liegen im Schlüsselbund deines Macs und werden nur an den jeweiligen Dienst gesendet.\n\n**Schlüsselbund-Abfrage:** Beim ersten Zugriff fragt macOS nach deinem Passwort. Klicke **Immer erlauben**.\n\n**Wichtig:** Behandle Schlüssel und Secrets wie Passwörter. Gib sie nicht weiter, poste sie nicht in Foren oder Fehlermeldungen. Die Webseiten der Dienste ändern sich gelegentlich; die Schritte unten beschreiben den Stand, den ich kenne – Beschriftungen können abweichen.": {
       "localizations": {
         "en": {
@@ -20391,6 +20381,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "⌘N – Add\n⇧⌘N – Series scan\n⌘F – Search\n⌘, – Settings\n← → – page through in the large view\nSpace – show the selected book large or put it back\nEsc – put the book back\n⌘-click / ⇧-click – multiple selection\n⌘? – this help\n⌥⌘A – Select all items\n⌃⌘I – Show/hide info panel"
+          }
+        }
+      }
+    },
+    "Regal fragt eBay und Discogs mit Pausen ab, damit die Dienste nicht sperren. Der automatische Abruf startet erst etwa 90 Sekunden nach dem Start, läuft höchstens einmal am Tag und im Hintergrund, damit die App bedienbar bleibt. Alle auf einmal: Mehr › Alle Preise aktualisieren. Eigene Werte werden übersprungen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal queries eBay and Discogs with pauses so the services do not block it. The automatic update starts about 90 seconds after launch, runs at most once a day and in the background, so the app stays responsive. To update everything at once, use More › Update all prices. Your own values are skipped."
           }
         }
       }

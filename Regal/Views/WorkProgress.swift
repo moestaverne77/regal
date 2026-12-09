@@ -43,7 +43,8 @@ final class WorkTracker {
     }
 
     /// Fragt Preise ab. Bei mehreren Artikeln mit Pause zwischen den Anfragen (API-Limits).
-    func refreshValues(_ items: [Item]) async {
+    /// `pauseMs`: Pause zwischen zwei Artikeln. Der automatische Abruf nimmt sich mehr Zeit, damit die App bedienbar bleibt.
+    func refreshValues(_ items: [Item], pauseMs: Int = 1100) async {
         guard progress == nil, !items.isEmpty else { return }
         progress = WorkProgress(title: String(localized: "Preise"), total: items.count)
         for item in items {
@@ -61,7 +62,7 @@ final class WorkTracker {
                 progress?.unchanged += 1
             }
             progress?.done += 1
-            if items.count > 1 { try? await Task.sleep(for: .milliseconds(1100)) }
+            if items.count > 1 { try? await Task.sleep(for: .milliseconds(pauseMs)) }
         }
         progress = nil
     }

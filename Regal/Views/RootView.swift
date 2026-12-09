@@ -255,7 +255,17 @@ struct RootView: View {
                 _ = CoverImage.shrinkAll(items)
                 UserDefaults.standard.set(true, forKey: "coversShrunkV1")
             }
-            if autoRefresh { await refreshValues(onlyStale: true) }
+            // Preis-Rundruf: erst eine Weile nach dem Start (die App soll sofort bedienbar sein), höchstens einmal am Tag,
+            // mit niedriger Priorität und langsamem Tempo.
+            if autoRefresh {
+                Task(priority: .background) {
+                    try? await Task.sleep(for: .seconds(90))
+                    let last = UserDefaults.standard.object(forKey: "lastAutoRefresh") as? Date
+                    guard !(last.map(Calendar.current.isDateInToday) ?? false), work.progress == nil else { return }
+                    UserDefaults.standard.set(Date.now, forKey: "lastAutoRefresh")
+                    await refreshValues(onlyStale: true)
+                }
+            }
         }
     }
 
@@ -716,6 +726,6 @@ struct RootView: View {
         let batch = max(1, defaults.object(forKey: "autoRefreshBatch") as? Int ?? 15)
         let cutoff = Date.now.addingTimeInterval(-Double(days) * 86_400)
         let todo = items.filter { $0.isOwned && !$0.hasManualValue && (!onlyStale || ($0.valueUpdatedAt ?? .distantPast) < cutoff) }
-        await work.refreshValues(Array(todo.prefix(onlyStale ? batch : 200)))
+        await work.refreshValues(Array(todo.prefix(onlyStale ? batch : 200)), pauseMs: onlyStale ? 3000 : 1100)
     }
 }

@@ -212,7 +212,7 @@ struct SettingsView: View {
         } header: {
             Text("Preise")
         } footer: {
-            Text("Regal fragt eBay und Discogs mit Pausen ab, damit die Dienste nicht sperren. Bei größeren Mengen dauert der Start länger. Alle auf einmal: Mehr › Alle Preise aktualisieren. Eigene Werte werden übersprungen.")
+            Text("Regal fragt eBay und Discogs mit Pausen ab, damit die Dienste nicht sperren. Der automatische Abruf startet erst etwa 90 Sekunden nach dem Start, läuft höchstens einmal am Tag und im Hintergrund, damit die App bedienbar bleibt. Alle auf einmal: Mehr › Alle Preise aktualisieren. Eigene Werte werden übersprungen.")
         }
         Section {
             Toggle("Täglich automatisch sichern", isOn: $autoBackup).id("backup")
