@@ -28,6 +28,13 @@ struct ItemContextMenu: View {
                 ForEach(SellLinks.all(for: item)) { link in
                     Button(link.name, systemImage: link.symbol) { WebPreview.shared.open(link.url, title: link.name, item: item) }
                 }
+                let listen = SellLinks.listen(for: item)
+                if !listen.isEmpty {
+                    Divider()
+                    ForEach(listen) { link in
+                        Button(link.name, systemImage: link.symbol) { WebPreview.shared.open(link.url, title: link.name, item: item) }
+                    }
+                }
             }
         } else {
             Button("Fehlende Cover automatisch suchen", systemImage: "photo.badge.magnifyingglass") {

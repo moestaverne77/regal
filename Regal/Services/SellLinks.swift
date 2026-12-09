@@ -19,6 +19,27 @@ enum SellLinks {
         return t.isEmpty ? item.barcode.trimmingCharacters(in: .whitespaces) : t
     }
 
+    /// Zum Anhören: Streaming für LPs und CDs, Hörbuch für Bücher. Nur im Menü „Online suchen“, nicht in der Verkaufssuche.
+    static func listen(for item: Item) -> [Link] {
+        let text = [item.title, item.creator].filter { !$0.isEmpty }.joined(separator: " ")
+            .replacingOccurrences(of: "/", with: " ").trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty else { return [] }
+        let q = text.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? text
+        func link(_ name: String, _ note: String, _ symbol: String, _ s: String) -> Link? {
+            URL(string: s).map { Link(name: name, note: note, symbol: symbol, url: $0) }
+        }
+        switch item.kind {
+        case .lp, .cd:
+            return [link("Spotify", String(localized: "Anhören bei Spotify"), "music.note", "https://open.spotify.com/search/\(q)"),
+                    link("Apple Music", String(localized: "Anhören bei Apple Music"), "music.note", "https://music.apple.com/de/search?term=\(q)"),
+                    link("Amazon Music", String(localized: "Anhören bei Amazon Music"), "music.note", "https://music.amazon.de/search/\(q)")].compactMap { $0 }
+        case .book:
+            return [link("Audible", String(localized: "Hörbuch bei Audible"), "headphones", "https://www.audible.de/search?keywords=\(q)")].compactMap { $0 }
+        default:
+            return []
+        }
+    }
+
     static func all(for item: Item) -> [Link] {
         let text = "\(item.title) \(item.creator)".trimmingCharacters(in: .whitespaces)
         let code = item.barcode.trimmingCharacters(in: .whitespaces)
