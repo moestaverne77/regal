@@ -34,6 +34,33 @@ private extension View {
     }
 }
 
+/// Welche Einträge der Seitenleiste ausgeblendet sind (z. B. wenn nur LPs archiviert werden).
+enum SidebarConfig {
+    static let key = "sidebarHidden"
+
+    static func set(_ raw: String) -> Set<String> { Set(raw.split(separator: ",").map(String.init)) }
+    static func raw(_ ids: Set<String>) -> String { ids.sorted().joined(separator: ",") }
+
+    /// Kennung des Seitenleisten-Eintrags, zu dem ein Filter gehört.
+    static func id(for filter: ShelfFilter) -> String? {
+        switch filter {
+        case .all: nil
+        case .kind(let k): "kind:\(k.rawValue)"
+        case .readStatus: "reading"
+        case .series: "series"
+        case .language: "languages"
+        case .smart: "smart"
+        case .tag: "tags"
+        default: filter.stored
+        }
+    }
+}
+
+private struct SidebarCounts: Equatable {
+    var kinds: [String: Int]
+    var lent, borrowed, wishlist, forSale, sold, trash, ebay, discogs: Int
+}
+
 struct SidebarView: View {
     let items: [Item]
     var trashedCount = 0
@@ -42,6 +69,44 @@ struct SidebarView: View {
     @Environment(\.modelContext) private var context
     @State private var editing: SmartShelf?
     @State private var editingIsNew = false
+    @AppStorage(SidebarConfig.key) private var hiddenRaw = ""
+    @State private var showCustomize = false
+    @State private var lastCounts: SidebarCounts?
+
+    private let statusIDs = ["lent", "borrowed", "wishlist", "forSale", "sold", "sell", "ebayOnline", "discogsOnline", "trash"]
+    private var hidden: Set<String> { SidebarConfig.set(hiddenRaw) }
+    private func shown(_ id: String) -> Bool { !hidden.contains(id) }
+
+    private var counts: SidebarCounts {
+        SidebarCounts(
+            kinds: Dictionary(grouping: items.filter { $0.isOwned }, by: { $0.kind.rawValue }).mapValues(\.count),
+            lent: items.filter { $0.isOwned && $0.activeLoan != nil }.count,
+            borrowed: items.filter(\.isBorrowed).count,
+            wishlist: items.filter(\.isWishlist).count,
+            forSale: items.filter { $0.isOwned && $0.forSale }.count,
+            sold: items.filter(\.isSold).count,
+            trash: trashedCount,
+            ebay: Set(items.compactMap(\.ebayListingID)).count,
+            discogs: items.filter { $0.discogsListingID != nil }.count)
+    }
+
+    /// Wird etwas Ausgeblendetes benutzt (Artikel zum Verkauf, auf die Wunschliste, in eine andere Kategorie …), erscheint es wieder.
+    private func revealUsed(old: SidebarCounts?, new: SidebarCounts) {
+        defer { lastCounts = new }
+        guard let old else { return }
+        var reveal: [String] = []
+        for (kind, n) in new.kinds where n > (old.kinds[kind] ?? 0) { reveal.append("kind:\(kind)") }
+        if new.lent > old.lent { reveal.append("lent") }
+        if new.borrowed > old.borrowed { reveal.append("borrowed") }
+        if new.wishlist > old.wishlist { reveal.append("wishlist") }
+        if new.forSale > old.forSale { reveal += ["forSale", "sell"] }
+        if new.sold > old.sold { reveal.append("sold") }
+        if new.trash > old.trash { reveal.append("trash") }
+        if new.ebay > old.ebay { reveal.append("ebayOnline") }
+        if new.discogs > old.discogs { reveal.append("discogsOnline") }
+        let now = hidden.subtracting(reveal)
+        if now != hidden { hiddenRaw = SidebarConfig.raw(now) }
+    }
 
     private var owned: [Item] { items.filter(\.isOwned) }
     private var seriesNames: [String] { SeriesInfo.names(in: items) }
@@ -57,44 +122,62 @@ struct SidebarView: View {
             Section("Regal") {
                 Label("Alle Artikel", systemImage: "books.vertical").badge(owned.count).tag(ShelfFilter.all)
                     .itemDrop(items) { $0.isWishlist = false; $0.isBorrowed = false }
-                ForEach(MediaKind.allCases) { kind in
+                ForEach(MediaKind.allCases.filter { shown("kind:\($0.rawValue)") }) { kind in
                     Label(kind.title, systemImage: kind.symbol)
                         .badge(owned.filter { $0.kind == kind }.count)
                         .tag(ShelfFilter.kind(kind))
                         .itemDrop(items) { $0.kind = kind }
                 }
             }
-            Section("Status") {
-                Label("Verliehen", systemImage: "person.crop.circle.badge.clock")
-                    .badge(owned.filter { $0.activeLoan != nil }.count).tag(ShelfFilter.lent)
-                Label("Ausgeliehen", systemImage: "arrow.down.circle")
-                    .badge(items.filter(\.isBorrowed).count).tag(ShelfFilter.borrowed)
-                Label("Wunschliste", systemImage: "heart")
-                    .badge(items.filter(\.isWishlist).count).tag(ShelfFilter.wishlist)
-                    .itemDrop(items) { $0.isWishlist = true }
-                Label("Zu verkaufen", systemImage: "tag")
-                    .badge(owned.filter(\.forSale).count).tag(ShelfFilter.forSale)
-                    .itemDrop(items) { $0.forSale = true; $0.isWishlist = false }
-                Label("Verkauft", systemImage: "checkmark.seal")
-                    .badge(items.filter(\.isSold).count).tag(ShelfFilter.sold)
-                Label("Verkaufssuche", systemImage: "eurosign.arrow.circlepath").tag(ShelfFilter.sell)
-                    .itemDrop(items) { $0.forSale = true; $0.isWishlist = false }
-                Label("Bei eBay online", systemImage: "cart")
-                    .badge(Set(items.compactMap(\.ebayListingID)).count).tag(ShelfFilter.ebayOnline)
-                Label("Bei Discogs online", systemImage: "opticaldisc")
-                    .badge(items.filter { $0.discogsListingID != nil }.count).tag(ShelfFilter.discogsOnline)
-                Label("Papierkorb", systemImage: "trash")
-                    .badge(trashedCount).tag(ShelfFilter.trash)
-            }
-            Section("Lesen und Nutzung") {
+            if statusIDs.contains(where: shown) { Section("Status") {
+                if shown("lent") {
+                    Label("Verliehen", systemImage: "person.crop.circle.badge.clock")
+                        .badge(owned.filter { $0.activeLoan != nil }.count).tag(ShelfFilter.lent)
+                }
+                if shown("borrowed") {
+                    Label("Ausgeliehen", systemImage: "arrow.down.circle")
+                        .badge(items.filter(\.isBorrowed).count).tag(ShelfFilter.borrowed)
+                }
+                if shown("wishlist") {
+                    Label("Wunschliste", systemImage: "heart")
+                        .badge(items.filter(\.isWishlist).count).tag(ShelfFilter.wishlist)
+                        .itemDrop(items) { $0.isWishlist = true }
+                }
+                if shown("forSale") {
+                    Label("Zu verkaufen", systemImage: "tag")
+                        .badge(owned.filter(\.forSale).count).tag(ShelfFilter.forSale)
+                        .itemDrop(items) { $0.forSale = true; $0.isWishlist = false }
+                }
+                if shown("sold") {
+                    Label("Verkauft", systemImage: "checkmark.seal")
+                        .badge(items.filter(\.isSold).count).tag(ShelfFilter.sold)
+                }
+                if shown("sell") {
+                    Label("Verkaufssuche", systemImage: "eurosign.arrow.circlepath").tag(ShelfFilter.sell)
+                        .itemDrop(items) { $0.forSale = true; $0.isWishlist = false }
+                }
+                if shown("ebayOnline") {
+                    Label("Bei eBay online", systemImage: "cart")
+                        .badge(Set(items.compactMap(\.ebayListingID)).count).tag(ShelfFilter.ebayOnline)
+                }
+                if shown("discogsOnline") {
+                    Label("Bei Discogs online", systemImage: "opticaldisc")
+                        .badge(items.filter { $0.discogsListingID != nil }.count).tag(ShelfFilter.discogsOnline)
+                }
+                if shown("trash") {
+                    Label("Papierkorb", systemImage: "trash")
+                        .badge(trashedCount).tag(ShelfFilter.trash)
+                }
+            } }
+            if shown("reading") { Section("Lesen und Nutzung") {
                 Label("Noch offen", systemImage: "bookmark")
                     .badge(owned.filter { $0.status == .backlog }.count).tag(ShelfFilter.readStatus(.backlog))
                 Label("Gerade in Benutzung", systemImage: "book")
                     .badge(owned.filter { $0.status == .inProgress }.count).tag(ShelfFilter.readStatus(.inProgress))
                 Label("Erledigt", systemImage: "checkmark.circle")
                     .badge(owned.filter { $0.status == .done }.count).tag(ShelfFilter.readStatus(.done))
-            }
-            if !seriesNames.isEmpty {
+            } }
+            if !seriesNames.isEmpty && shown("series") {
                 Section("Reihen") {
                     ForEach(seriesNames, id: \.self) { name in
                         Label(name, systemImage: "books.vertical.circle")
@@ -103,7 +186,7 @@ struct SidebarView: View {
                     }
                 }
             }
-            if !languageCodes.isEmpty {
+            if !languageCodes.isEmpty && shown("languages") {
                 Section("Sprachen") {
                     ForEach(languageCodes, id: \.self) { code in
                         Label(Languages.name(code), systemImage: "character.bubble")
@@ -112,14 +195,20 @@ struct SidebarView: View {
                     }
                 }
             }
-            Section("Intelligent") {
-                Label("Wertvoll (ab \(Int(valuableThreshold)) €)", systemImage: "eurosign.circle")
-                    .badge(owned.filter { ($0.valueMedian ?? 0) >= valuableThreshold }.count).tag(ShelfFilter.valuable)
-                Label("Ohne Preis", systemImage: "questionmark.circle")
-                    .badge(owned.filter { $0.valueMedian == nil }.count).tag(ShelfFilter.noValue)
+            if shown("valuable") || shown("noValue") {
+                Section("Intelligent") {
+                    if shown("valuable") {
+                        Label("Wertvoll (ab \(Int(valuableThreshold)) €)", systemImage: "eurosign.circle")
+                            .badge(owned.filter { ($0.valueMedian ?? 0) >= valuableThreshold }.count).tag(ShelfFilter.valuable)
+                    }
+                    if shown("noValue") {
+                        Label("Ohne Preis", systemImage: "questionmark.circle")
+                            .badge(owned.filter { $0.valueMedian == nil }.count).tag(ShelfFilter.noValue)
+                    }
+                }
             }
             Section("Eigene Regale") {
-                ForEach(smartShelves) { shelf in
+                ForEach(shown("smart") ? smartShelves : []) { shelf in
                     Label(shelf.name, systemImage: shelf.symbol)
                         .badge(owned.filter(shelf.matches).count)
                         .tag(ShelfFilter.smart(shelf.uid))
@@ -134,7 +223,7 @@ struct SidebarView: View {
                 }
                 .buttonStyle(.plain).foregroundStyle(.secondary)
             }
-            if !tags.isEmpty {
+            if !tags.isEmpty && shown("tags") {
                 Section("Tags") {
                     ForEach(tags, id: \.self) { tag in
                         Label(tag, systemImage: "number").tag(ShelfFilter.tag(tag))
@@ -147,11 +236,20 @@ struct SidebarView: View {
                 }
             }
             Section("Auswertung") {
-                Label("Statistik", systemImage: "chart.bar.xaxis").tag(ShelfFilter.stats)
-                Label("Empfehlungen", systemImage: "sparkles").tag(ShelfFilter.recommendations)
+                if shown("stats") { Label("Statistik", systemImage: "chart.bar.xaxis").tag(ShelfFilter.stats) }
+                if shown("recommendations") { Label("Empfehlungen", systemImage: "sparkles").tag(ShelfFilter.recommendations) }
+                Button("Seitenleiste anpassen …", systemImage: "slider.horizontal.3") { showCustomize = true }
+                    .buttonStyle(.plain).foregroundStyle(.secondary)
             }
         }
         .listStyle(.sidebar)
+        .contextMenu { Button("Seitenleiste anpassen …") { showCustomize = true } }
+        .onAppear { lastCounts = counts }
+        .onChange(of: counts) { old, new in revealUsed(old: lastCounts ?? old, new: new) }
+        .onChange(of: hiddenRaw) {
+            if let f = filter, let id = SidebarConfig.id(for: f), hidden.contains(id) { filter = .all }
+        }
+        .sheet(isPresented: $showCustomize) { SidebarCustomizeSheet() }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let donate = Support.donateURL {
                 VStack(spacing: 0) {
@@ -187,5 +285,65 @@ struct SidebarView: View {
         }
         .navigationTitle("Regal")
         .sheet(item: $editing) { SmartShelfEditor(shelf: $0, isNew: editingIsNew) }
+    }
+}
+
+/// Einträge der Seitenleiste ein- und ausblenden.
+struct SidebarCustomizeSheet: View {
+    @AppStorage(SidebarConfig.key) private var hiddenRaw = ""
+    @Environment(\.dismiss) private var dismiss
+
+    private func binding(_ id: String) -> Binding<Bool> {
+        Binding(get: { !SidebarConfig.set(hiddenRaw).contains(id) },
+                set: { on in
+                    var ids = SidebarConfig.set(hiddenRaw)
+                    if on { ids.remove(id) } else { ids.insert(id) }
+                    hiddenRaw = SidebarConfig.raw(ids)
+                })
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Form {
+                Section {
+                    Text("Blende aus, was du nicht brauchst, z. B. alles außer Schallplatten. Wird etwas Ausgeblendetes benutzt (etwa ein Artikel zum Verkauf), erscheint es automatisch wieder.")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+                Section("Regal") {
+                    ForEach(MediaKind.allCases) { Toggle($0.title, isOn: binding("kind:\($0.rawValue)")) }
+                }
+                Section("Status") {
+                    Toggle("Verliehen", isOn: binding("lent"))
+                    Toggle("Ausgeliehen", isOn: binding("borrowed"))
+                    Toggle("Wunschliste", isOn: binding("wishlist"))
+                    Toggle("Zu verkaufen", isOn: binding("forSale"))
+                    Toggle("Verkauft", isOn: binding("sold"))
+                    Toggle("Verkaufssuche", isOn: binding("sell"))
+                    Toggle("Bei eBay online", isOn: binding("ebayOnline"))
+                    Toggle("Bei Discogs online", isOn: binding("discogsOnline"))
+                    Toggle("Papierkorb", isOn: binding("trash"))
+                }
+                Section("Weitere") {
+                    Toggle("Lesen und Nutzung", isOn: binding("reading"))
+                    Toggle("Reihen", isOn: binding("series"))
+                    Toggle("Sprachen", isOn: binding("languages"))
+                    Toggle("Wertvoll", isOn: binding("valuable"))
+                    Toggle("Ohne Preis", isOn: binding("noValue"))
+                    Toggle("Eigene Regale", isOn: binding("smart"))
+                    Toggle("Tags", isOn: binding("tags"))
+                    Toggle("Statistik", isOn: binding("stats"))
+                    Toggle("Empfehlungen", isOn: binding("recommendations"))
+                }
+            }
+            .formStyle(.grouped)
+            Divider()
+            HStack {
+                Button("Alles einblenden") { hiddenRaw = "" }
+                Spacer()
+                Button("Fertig") { dismiss() }.keyboardShortcut(.defaultAction)
+            }
+            .padding(12)
+        }
+        .frame(width: 420, height: 560)
     }
 }

@@ -20706,6 +20706,50 @@
           }
         }
       }
+    },
+    "Seitenleiste anpassen …": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customize Sidebar …"
+          }
+        }
+      }
+    },
+    "Blende aus, was du nicht brauchst, z. B. alles außer Schallplatten. Wird etwas Ausgeblendetes benutzt (etwa ein Artikel zum Verkauf), erscheint es automatisch wieder.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide what you don't need, e.g. everything except records. If something hidden is used (for example an item put up for sale), it reappears automatically."
+          }
+        }
+      }
+    },
+    "Weitere": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More"
+          }
+        }
+      }
+    },
+    "Alles einblenden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show All"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
