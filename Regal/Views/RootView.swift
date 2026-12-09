@@ -64,6 +64,7 @@ struct RootView: View {
     @State private var showImporter = false
     @State private var infoMessage: String?
     @State private var workStatus: String?
+    @State private var catalogOverwrite: CatalogProvider?
     private let work = WorkTracker.shared
     @State private var reorderCoordinator = ReorderCoordinator()
 
@@ -182,6 +183,12 @@ struct RootView: View {
         }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json, .commaSeparatedText]) { result in
             importFile(result)
+        }
+        .confirmationDialog("Angaben überschreiben?", isPresented: Binding(get: { catalogOverwrite != nil }, set: { if !$0 { catalogOverwrite = nil } }), presenting: catalogOverwrite) { p in
+            Button("Überschreiben", role: .destructive) { Task { await updateCatalog(p, overwrite: true) } }
+            Button("Abbrechen", role: .cancel) {}
+        } message: { p in
+            Text("Autor, Verlag, Jahr, Seiten, Genre und Beschreibung werden durch die Angaben von \(p.name) ersetzt, wenn sie abweichen. Titel, Cover und deine eigenen Angaben bleiben. Vorher legt Regal einen Sicherungspunkt an.")
         }
         .alert("Hinweis", isPresented: Binding(get: { infoMessage != nil }, set: { if !$0 { infoMessage = nil } })) {
             Button("OK") {}
@@ -411,6 +418,14 @@ struct RootView: View {
                 Button("Regal für iPhone und iPad …", systemImage: "ipad.and.iphone") { showIOSPromo = true }
                 Divider()
                 Button("Fehlende Cover und Daten suchen") { Task { await enrich() } }
+                Menu("Datenbestand aktualisieren", systemImage: "arrow.triangle.2.circlepath") {
+                    ForEach(CatalogProvider.allCases) { p in
+                        Menu(p.name) {
+                            Button("Leere Felder füllen") { Task { await updateCatalog(p, overwrite: false) } }
+                            Button("Angaben des Anbieters übernehmen …") { catalogOverwrite = p }
+                        }
+                    }
+                }
                 Button("Alle Preise aktualisieren") { Task { await refreshValues(onlyStale: false) } }
                 Button("Wunschlisten-Preise prüfen") {
                     Task {
@@ -666,6 +681,13 @@ struct RootView: View {
         infoMessage = saved > 0
             ? String(localized: "Cover verkleinert: \(String(format: "%.1f", Double(saved) / 1_048_576)) MB gespart.")
             : String(localized: "Die Cover sind bereits klein genug.")
+    }
+
+    private func updateCatalog(_ provider: CatalogProvider, overwrite: Bool) async {
+        if overwrite { SafetySnapshot.take(allItems, reason: "Abgleich") }
+        guard let result = await work.updateCatalog(items, provider: provider, overwrite: overwrite) else { return }
+        infoMessage = result
+        SpotlightIndexer.index(items)
     }
 
     private func enrich() async {

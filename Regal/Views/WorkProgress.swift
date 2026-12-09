@@ -66,6 +66,51 @@ final class WorkTracker {
         progress = nil
     }
 
+    /// Gleicht den Bestand gegen einen Anbieter ab. Füllt leere Felder; mit `overwrite` ersetzt es auch abweichende Angaben
+    /// (Autor, Verlag, Jahr, Seiten, Genre, Beschreibung). Titel, Cover und eigene Angaben (Notizen, Zustand …) bleiben.
+    /// Liefert eine Zusammenfassung, oder nil, wenn gerade etwas anderes läuft.
+    func updateCatalog(_ items: [Item], provider: CatalogProvider, overwrite: Bool) async -> String? {
+        guard progress == nil else { return nil }
+        let todo = items.filter { !$0.barcode.isEmpty && provider.kinds.contains($0.kind) }
+        let skipped = items.count - todo.count
+        guard !todo.isEmpty else {
+            return String(localized: "Keine passenden Artikel mit Strichcode für \(provider.name).")
+        }
+        progress = WorkProgress(title: String(localized: "Bestand abgleichen"), total: todo.count)
+        progress?.source = provider.name
+        let lookup = LookupService()
+        var cancelled = false
+        for item in todo {
+            if progress?.cancelled == true { cancelled = true; break }
+            progress?.current = label(item)
+            guard let d = await lookup.draft(code: item.barcode, kind: item.kind, provider: provider) else {
+                progress?.failed += 1; progress?.done += 1
+                try? await Task.sleep(for: .milliseconds(700)); continue
+            }
+            var filled = false, replaced = false
+            func apply(_ isEmpty: Bool, _ differs: Bool, _ set: () -> Void) {
+                if isEmpty { set(); filled = true } else if overwrite, differs { set(); replaced = true }
+            }
+            if !d.creator.isEmpty { apply(item.creator.isEmpty, item.creator != d.creator) { item.creator = d.creator } }
+            if !d.publisher.isEmpty { apply(item.publisher.isEmpty, item.publisher != d.publisher) { item.publisher = d.publisher } }
+            if !d.genre.isEmpty { apply(item.genre.isEmpty, item.genre != d.genre) { item.genre = d.genre } }
+            if !d.summary.isEmpty { apply(item.summary.isEmpty, item.summary != d.summary) { item.summary = d.summary } }
+            if let y = d.year { apply(item.year == nil, item.year != y) { item.year = y } }
+            if let p = d.pageCount { apply(item.pageCount == nil, item.pageCount != p) { item.pageCount = p } }
+            if item.discogsID == nil, let id = d.discogsID { item.discogsID = id; filled = true }
+            if replaced { progress?.updated += 1 } else if filled { progress?.added += 1 } else { progress?.unchanged += 1 }
+            progress?.done += 1
+            try? await Task.sleep(for: .milliseconds(700))   // Limits der Anbieter respektieren
+        }
+        let p = progress
+        progress = nil
+        guard let p else { return nil }
+        var s = String(localized: "\(provider.name): \(p.added) ergänzt, \(p.updated) geändert, \(p.unchanged) unverändert, \(p.failed) nicht gefunden.")
+        if skipped > 0 { s += " " + String(localized: "\(skipped) Artikel ohne passenden Typ oder Strichcode übersprungen.") }
+        if cancelled { s += " " + String(localized: "Abgebrochen.") }
+        return s
+    }
+
     /// Prüft die Preise der Fundstellen auf der Wunschliste; liefert die Zahl der erreichten Zielpreise.
     func checkWishPrices(_ items: [Item]) async -> Int {
         guard progress == nil else { return 0 }

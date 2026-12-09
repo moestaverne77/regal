@@ -104,6 +104,7 @@ targets:
           - Publishing.swift
           - ExportTemplate.swift
           - TitleCues.swift
+          - DNBCatalog.swift
       - path: Regal/Views
         includes:
           - StatsView.swift

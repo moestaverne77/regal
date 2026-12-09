@@ -20,6 +20,44 @@ struct ItemDraft: Identifiable, Hashable {
     var source = ""
 }
 
+/// Anbieter, gegen die der Bestand abgeglichen werden kann.
+enum CatalogProvider: String, CaseIterable, Identifiable {
+    case automatic, dnb, googleBooks, openLibrary, discogs, musicBrainz, upcItemDB
+    var id: String { rawValue }
+
+    var name: String {
+        switch self {
+        case .automatic: String(localized: "Automatisch (alle Quellen)")
+        case .dnb: "Deutsche Nationalbibliothek"
+        case .googleBooks: "Google Books"
+        case .openLibrary: "Open Library"
+        case .discogs: "Discogs"
+        case .musicBrainz: "MusicBrainz"
+        case .upcItemDB: "UPCitemdb"
+        }
+    }
+    var note: String {
+        switch self {
+        case .automatic: String(localized: "Fragt die Quellen nacheinander ab")
+        case .dnb: String(localized: "Bücher: Verlag, Jahr, Seiten")
+        case .googleBooks: String(localized: "Bücher")
+        case .openLibrary: String(localized: "Bücher")
+        case .discogs: String(localized: "LPs und CDs")
+        case .musicBrainz: String(localized: "LPs und CDs")
+        case .upcItemDB: String(localized: "Filme, Spiele, Sonstiges")
+        }
+    }
+    /// Für diese Typen liefert der Anbieter etwas.
+    var kinds: Set<MediaKind> {
+        switch self {
+        case .automatic: Set(MediaKind.allCases)
+        case .dnb, .googleBooks, .openLibrary: [.book]
+        case .discogs, .musicBrainz: [.lp, .cd]
+        case .upcItemDB: [.dvd, .bluray, .game, .other, .cd, .lp]
+        }
+    }
+}
+
 /// Sucht Artikel per ISBN/EAN oder Titel in offenen bzw. frei zugänglichen Katalogen.
 /// Amazon wird bewusst nicht gescrapt (Nutzungsbedingungen, instabil, keine freie API).
 struct LookupService {
@@ -45,6 +83,15 @@ struct LookupService {
             if isBook, kind == nil || kind == .book {
                 found = await googleBooks("isbn:\(code)")
                 if found.isEmpty { found = await openLibrary(isbn: code) }
+                // Deutsche Nationalbibliothek: Fallback, und Ergänzung fehlender Angaben (Verlag, Jahr, Seiten, Autor).
+                let dnb = await DNBCatalog.draft(code: code)
+                if found.isEmpty, let dnb { found = [dnb] }
+                else if let dnb, found[0].publisher.isEmpty || found[0].year == nil || found[0].pageCount == nil || found[0].creator.isEmpty {
+                    if found[0].publisher.isEmpty { found[0].publisher = dnb.publisher }
+                    if found[0].year == nil { found[0].year = dnb.year }
+                    if found[0].pageCount == nil { found[0].pageCount = dnb.pageCount }
+                    if found[0].creator.isEmpty { found[0].creator = dnb.creator }
+                }
             }
             if found.isEmpty, kind == nil || kind == .cd || kind == .lp {
                 found = await discogs(["barcode": code])
@@ -80,6 +127,19 @@ struct LookupService {
             found = found.map { var d = $0; if d.kind != .book { d.kind = kind }; return d }
         }
         return found
+    }
+
+    /// Datensatz zu einer Nummer bei genau einem Anbieter (für den Bestandsabgleich).
+    func draft(code: String, kind: MediaKind, provider: CatalogProvider) async -> ItemDraft? {
+        switch provider {
+        case .automatic: return await search(code, kind: kind).first
+        case .dnb: return await DNBCatalog.draft(code: code)
+        case .googleBooks: return await googleBooks("isbn:\(code)").first
+        case .openLibrary: return await openLibrary(isbn: code).first
+        case .discogs: return await discogs(["barcode": code]).first
+        case .musicBrainz: return await musicBrainz("barcode:\(code)").first
+        case .upcItemDB: return await upcItemDB(lookup: code).first
+        }
     }
 
     // Für Empfehlungen
