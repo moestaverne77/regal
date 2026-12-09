@@ -17,6 +17,37 @@ extension FocusedValues {
     }
 }
 
+struct SelectAllItemsKey: FocusedValueKey { typealias Value = () -> Void }
+struct ToggleInfoKey: FocusedValueKey { typealias Value = () -> Void }
+extension FocusedValues {
+    var selectAllItems: (() -> Void)? {
+        get { self[SelectAllItemsKey.self] }
+        set { self[SelectAllItemsKey.self] = newValue }
+    }
+    var toggleInfo: (() -> Void)? {
+        get { self[ToggleInfoKey.self] }
+        set { self[ToggleInfoKey.self] = newValue }
+    }
+}
+
+/// Fensterweite Befehle, die unabhängig davon gelten, wo gerade der Fokus liegt.
+struct ItemViewCommands: Commands {
+    @FocusedValue(\.selectAllItems) private var selectAll
+    @FocusedValue(\.toggleInfo) private var toggleInfo
+    var body: some Commands {
+        CommandGroup(after: .textEditing) {
+            Button("Alle Artikel auswählen") { selectAll?() }
+                .keyboardShortcut("a", modifiers: [.command, .option])
+                .disabled(selectAll == nil)
+        }
+        CommandGroup(after: .sidebar) {
+            Button("Informationen ein-/ausblenden") { toggleInfo?() }
+                .keyboardShortcut("i", modifiers: [.command, .control])
+                .disabled(toggleInfo == nil)
+        }
+    }
+}
+
 struct AddItemCommands: Commands {
     @FocusedValue(\.addItem) private var addItem
     @FocusedValue(\.batchScan) private var batchScan
@@ -100,7 +131,7 @@ struct RegalApp: App {
         .commands {
             AddItemCommands()
             SidebarCommands()
-            InspectorCommands()
+            ItemViewCommands()
             ToolbarCommands()
             AppMenuCommands()
             HelpCommands()

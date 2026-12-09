@@ -20248,6 +20248,16 @@
           }
         }
       }
+    },
+    "Alle Artikel auswählen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select all items"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

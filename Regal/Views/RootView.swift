@@ -155,6 +155,8 @@ struct RootView: View {
         .sheet(item: $coverTarget) { CoverPickerSheet(item: $0) }
         .sheet(item: $photoCoverTarget) { PhotoCaptureSheet(coverFor: $0) }
         .sheet(item: Bindable(WebPreview.shared).request) { WebPreviewSheet(request: $0) }
+        .focusedSceneValue(\.selectAllItems, { selection = Set(visibleItems.map(\.id)) })
+        .focusedSceneValue(\.toggleInfo, { showInspector.toggle() })
         .onChange(of: ScreenshotRouter.shared.step) { _, step in applyScreenshotStep(step) }
         .onChange(of: SellRouter.shared.showSell) { _, go in
             if go { filter = .sell; SellRouter.shared.showSell = false }
