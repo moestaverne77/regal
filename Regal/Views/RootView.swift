@@ -8,6 +8,66 @@ enum ShelfFilter: Hashable {
     case all, kind(MediaKind), lent, borrowed, wishlist, forSale, sold, valuable, noValue, tag(String), language(String), series(String), readStatus(ReadStatus), smart(String), stats, recommendations, sell, trash, ebayOnline, discogsOnline
 }
 
+extension ShelfFilter {
+    /// Textform zum Merken der letzten Kategorie über einen Neustart hinweg.
+    var stored: String {
+        switch self {
+        case .all: "all"
+        case .kind(let k): "kind:\(k.rawValue)"
+        case .lent: "lent"
+        case .borrowed: "borrowed"
+        case .wishlist: "wishlist"
+        case .forSale: "forSale"
+        case .sold: "sold"
+        case .valuable: "valuable"
+        case .noValue: "noValue"
+        case .tag(let t): "tag:\(t)"
+        case .language(let c): "language:\(c)"
+        case .series(let s): "series:\(s)"
+        case .readStatus(let r): "readStatus:\(r.rawValue)"
+        case .smart(let u): "smart:\(u)"
+        case .stats: "stats"
+        case .recommendations: "recommendations"
+        case .sell: "sell"
+        case .trash: "trash"
+        case .ebayOnline: "ebayOnline"
+        case .discogsOnline: "discogsOnline"
+        }
+    }
+
+    init?(stored: String) {
+        let parts = stored.split(separator: ":", maxSplits: 1).map(String.init)
+        let arg = parts.count > 1 ? parts[1] : ""
+        switch parts.first ?? "" {
+        case "all": self = .all
+        case "kind": guard let k = MediaKind(rawValue: arg) else { return nil }; self = .kind(k)
+        case "lent": self = .lent
+        case "borrowed": self = .borrowed
+        case "wishlist": self = .wishlist
+        case "forSale": self = .forSale
+        case "sold": self = .sold
+        case "valuable": self = .valuable
+        case "noValue": self = .noValue
+        case "tag": self = .tag(arg)
+        case "language": self = .language(arg)
+        case "series": self = .series(arg)
+        case "readStatus": guard let r = ReadStatus(rawValue: arg) else { return nil }; self = .readStatus(r)
+        case "smart": self = .smart(arg)
+        case "stats": self = .stats
+        case "recommendations": self = .recommendations
+        case "sell": self = .sell
+        case "trash": self = .trash
+        case "ebayOnline": self = .ebayOnline
+        case "discogsOnline": self = .discogsOnline
+        default: return nil
+        }
+    }
+
+    static func restore() -> ShelfFilter {
+        UserDefaults.standard.string(forKey: "lastFilter").flatMap(ShelfFilter.init(stored:)) ?? .all
+    }
+}
+
 struct RootView: View {
     @Environment(\.modelContext) private var context
     @AppStorage("iCloudSync") private var iCloudSync = false
@@ -32,13 +92,13 @@ struct RootView: View {
     @StateObject private var updater = UpdateChecker.shared
     @StateObject private var donation = DonationPrompt.shared
 
-    @State private var filter: ShelfFilter? = .all
+    @State private var filter: ShelfFilter? = ShelfFilter.restore()
     @State private var selection: Set<PersistentIdentifier> = []
     @State private var query = ""
     @AppStorage("sortKey") private var sortKey: SortKey = .addedAt
     @AppStorage("shelfLayout") private var layout: ShelfLayout = .shelf
     @AppStorage("autoRefreshValues") private var autoRefresh = true
-    @State private var showInspector = false
+    @State private var showInspector = UserDefaults.standard.bool(forKey: "lastShowInspector")
     @State private var showAdd = false
     @State private var loanTarget: Item?
     @State private var coverTarget: Item?
@@ -166,6 +226,8 @@ struct RootView: View {
             menuActions.addItem = { showAdd = true }
             menuActions.batchScan = { showBatch = true }
         }
+        .onChange(of: filter) { _, new in UserDefaults.standard.set((new ?? .all).stored, forKey: "lastFilter") }
+        .onChange(of: showInspector) { _, on in UserDefaults.standard.set(on, forKey: "lastShowInspector") }
         .onChange(of: ScreenshotRouter.shared.step) { _, step in applyScreenshotStep(step) }
         .onChange(of: SellRouter.shared.showSell) { _, go in
             if go { filter = .sell; SellRouter.shared.showSell = false }
