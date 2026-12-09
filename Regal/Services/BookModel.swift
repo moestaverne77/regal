@@ -310,11 +310,12 @@ struct BookSceneView: NSViewRepresentable {
 
     /// Mit der Maus dreht man die Kamera um das Buch. Vor dem Zurückstellen (und beim Blättern) fährt sie in die
     /// Ausgangslage, damit das Buch aus jeder Drehung genau an seinen Regalplatz zurückkehrt.
-    private func resetCamera(_ view: SCNView, _ c: Coordinator) {
+    private func resetCamera(_ view: SCNView, _ c: Coordinator, duration: TimeInterval) {
         guard let cam = c.camera else { return }
         view.defaultCameraController.stopInertia()
         SCNTransaction.begin()
-        SCNTransaction.animationDuration = 0.35
+        SCNTransaction.animationDuration = duration
+        SCNTransaction.animationTimingFunction = CAMediaTimingFunction(name: .easeInEaseOut)   // wie die Bewegung des Buchs
         cam.transform = c.cameraTransform
         cam.camera?.fieldOfView = BookStage.fov
         SCNTransaction.commit()
@@ -372,14 +373,14 @@ struct BookSceneView: NSViewRepresentable {
         if closing {
             guard !c.closingStarted else { return }
             c.closingStarted = true
-            resetCamera(view, c)
+            resetCamera(view, c, duration: animated ? 0.65 : 0)   // gleichzeitig mit dem Verkleinern
             if animated { BookStage.putBack(book, to: origin(for: c.currentID, in: view), completion: onClosed) } else { onClosed() }
             return
         }
 
         // Durchblättern: das alte Buch geht zurück ins Regal, das neue kommt gleichzeitig heraus.
         if itemID != c.currentID {
-            resetCamera(view, c)
+            resetCamera(view, c, duration: animated ? 0.5 : 0)
             let oldOrigin = origin(for: c.currentID, in: view)
             let next = BookModel.node(kind: kind, cover: cover, title: title, creator: creator, pages: pages)
             scene.rootNode.addChildNode(next)
