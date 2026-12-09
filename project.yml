@@ -105,6 +105,8 @@ targets:
           - ExportTemplate.swift
           - TitleCues.swift
           - DNBCatalog.swift
+          - Languages.swift
+          - Languages.swift
       - path: Regal/Views
         includes:
           - StatsView.swift

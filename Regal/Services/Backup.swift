@@ -28,6 +28,7 @@ private struct BackupItem: Codable {
     var manualOrder: Double?
     var soldAt: Date?, soldPrice: Double?, soldTo: String?, trashedAt: Date?
     var sourceURL: String?, wishPrice: Double?
+    var language: String?
     var series: String?, seriesNumber: Double?, startedAt: Date?, finishedAt: Date?, review: String?
     var isBorrowed: Bool?, borrowedFrom: String?, borrowedAt: Date?, borrowedDue: Date?
     var ebayListingID: String?, ebayStatus: String?, ebayViews: Int?, ebayWatchers: Int?, ebayPrice: Double?, ebayCheckedAt: Date?, priceOffers: String?, priceOffersAt: Date?
@@ -45,7 +46,7 @@ enum Backup {
                        valueUpdatedAt: i.valueUpdatedAt, cover: covers ? i.coverData : nil,
                        manualOrder: i.manualOrder,
                        soldAt: i.soldAt, soldPrice: i.soldPrice, soldTo: i.soldTo, trashedAt: i.trashedAt,
-                       sourceURL: i.sourceURL, wishPrice: i.wishPrice,
+                       sourceURL: i.sourceURL, wishPrice: i.wishPrice, language: i.language,
                        series: i.series, seriesNumber: i.seriesNumber, startedAt: i.startedAt, finishedAt: i.finishedAt, review: i.review,
                        isBorrowed: i.isBorrowed, borrowedFrom: i.borrowedFrom, borrowedAt: i.borrowedAt, borrowedDue: i.borrowedDue,
                        ebayListingID: i.ebayListingID, ebayStatus: i.ebayStatus, ebayViews: i.ebayViews, ebayWatchers: i.ebayWatchers,
@@ -83,7 +84,7 @@ enum Backup {
         var added = 0
         for b in file.items where !known.contains(b.uid) {
             let item = Item(title: b.title, kind: MediaKind(rawValue: b.kind) ?? .other)
-            item.uid = b.uid; item.creator = b.creator; item.genre = b.genre; item.publisher = b.publisher
+            item.uid = b.uid; item.language = b.language ?? ""; item.creator = b.creator; item.genre = b.genre; item.publisher = b.publisher
             item.barcode = b.barcode; item.discogsID = b.discogsID; item.year = b.year; item.pageCount = b.pageCount
             item.summary = b.summary; item.notes = b.notes; item.addedAt = b.addedAt; item.conditionRaw = b.condition
             item.purchasePrice = b.purchasePrice; item.purchaseDate = b.purchaseDate; item.location = b.location

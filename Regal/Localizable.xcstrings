@@ -8491,16 +8491,6 @@
         }
       }
     },
-    "Pro Artikel (zwischen {{#items}} und {{/items}}): {{title}}, {{creator}}, {{kind}}, {{year}}, {{genre}}, {{publisher}}, {{barcode}}, {{condition}}, {{location}}, {{tags}}, {{series}}, {{seriesNumber}}, {{seriesLabel}}, {{rating}} (Sterne), {{status}}, {{started}}, {{finished}}, {{review}}, {{notes}}, {{summary}}, {{pages}}, {{value}}, {{purchasePrice}}, {{purchaseDate}}, {{loan}}, {{cover}} (Bild für <img src>), {{index}}, {{search}}, {{groupHeader}}.\nÜberall: {{name}}, {{count}}, {{date}}, {{totalValue}}, {{totalPurchase}}.\nBedingt: {{#year}}…{{/year}} erscheint nur, wenn ein Jahr da ist. {{^year}}…{{/year}} nur, wenn keins da ist.\nMit drei Klammern {{{notes}}} bleibt HTML im Text unverändert.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Per item (between {{#items}} and {{/items}}): {{title}}, {{creator}}, {{kind}}, {{year}}, {{genre}}, {{publisher}}, {{barcode}}, {{condition}}, {{location}}, {{tags}}, {{series}}, {{seriesNumber}}, {{seriesLabel}}, {{rating}} (stars), {{status}}, {{started}}, {{finished}}, {{review}}, {{notes}}, {{summary}}, {{pages}}, {{value}}, {{purchasePrice}}, {{purchaseDate}}, {{loan}}, {{cover}} (image for <img src>), {{index}}, {{search}}, {{groupHeader}}.\nEverywhere: {{name}}, {{count}}, {{date}}, {{totalValue}}, {{totalPurchase}}. Labels: {{t_items}}, {{t_asof}}, {{t_search}}, {{t_title}}, {{t_creator}}, {{t_series}}, {{t_year}}, {{t_rating}}, {{t_value}}, {{t_estimated}}, {{lang}}.\nConditional: {{#year}}…{{/year}} appears only if a year is present. {{^year}}…{{/year}} only if there is none.\nWith three braces {{{notes}}} HTML in the text stays unchanged."
-          }
-        }
-      }
-    },
     "Pro Start höchstens": {
       "localizations": {
         "en": {
@@ -20305,6 +20295,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Show full covers"
+          }
+        }
+      }
+    },
+    "Pro Artikel (zwischen {{#items}} und {{/items}}): {{title}}, {{creator}}, {{kind}}, {{year}}, {{genre}}, {{publisher}}, {{language}}, {{barcode}}, {{condition}}, {{location}}, {{tags}}, {{series}}, {{seriesNumber}}, {{seriesLabel}}, {{rating}} (Sterne), {{status}}, {{started}}, {{finished}}, {{review}}, {{notes}}, {{summary}}, {{pages}}, {{value}}, {{purchasePrice}}, {{purchaseDate}}, {{loan}}, {{cover}} (Bild für <img src>), {{index}}, {{search}}, {{groupHeader}}.\nÜberall: {{name}}, {{count}}, {{date}}, {{totalValue}}, {{totalPurchase}}.\nBedingt: {{#year}}…{{/year}} erscheint nur, wenn ein Jahr da ist. {{^year}}…{{/year}} nur, wenn keins da ist.\nMit drei Klammern {{{notes}}} bleibt HTML im Text unverändert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per item (between {{#items}} and {{/items}}): {{title}}, {{creator}}, {{kind}}, {{year}}, {{genre}}, {{publisher}}, {{language}}, {{barcode}}, {{condition}}, {{location}}, {{tags}}, {{series}}, {{seriesNumber}}, {{seriesLabel}}, {{rating}} (stars), {{status}}, {{started}}, {{finished}}, {{review}}, {{notes}}, {{summary}}, {{pages}}, {{value}}, {{purchasePrice}}, {{purchaseDate}}, {{loan}}, {{cover}} (image for <img src>), {{index}}, {{search}}, {{groupHeader}}.\nEverywhere: {{name}}, {{count}}, {{date}}, {{totalValue}}, {{totalPurchase}}. Labels: {{t_items}}, {{t_asof}}, {{t_search}}, {{t_title}}, {{t_creator}}, {{t_series}}, {{t_year}}, {{t_rating}}, {{t_value}}, {{t_estimated}}, {{lang}}.\nConditional: {{#year}}…{{/year}} appears only if a year is present. {{^year}}…{{/year}} only if there is none.\nWith three braces {{{notes}}} HTML in the text stays unchanged."
+          }
+        }
+      }
+    },
+    "Keine Angabe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not specified"
           }
         }
       }

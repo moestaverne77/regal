@@ -10,6 +10,7 @@ struct ItemDraft: Identifiable, Hashable {
     var creator = ""
     var genre = ""
     var publisher = ""
+    var language = ""
     var year: Int?
     var pageCount: Int?
     var summary = ""
@@ -92,6 +93,7 @@ struct LookupService {
                     if found[0].pageCount == nil { found[0].pageCount = dnb.pageCount }
                     if found[0].creator.isEmpty { found[0].creator = dnb.creator }
                 }
+                if let dnb, found[0].language.isEmpty { found[0].language = dnb.language }
             }
             if found.isEmpty, kind == nil || kind == .cd || kind == .lp {
                 found = await discogs(["barcode": code])
@@ -170,7 +172,7 @@ struct LookupService {
         let title: String?; let subtitle: String?; let authors: [String]?
         let publisher: String?; let publishedDate: String?; let description: String?
         let pageCount: Int?; let categories: [String]?; let imageLinks: GBImages?
-        let industryIdentifiers: [GBId]?
+        let industryIdentifiers: [GBId]?; let language: String?
     }
     private struct GBImages: Decodable { let thumbnail: String?; let smallThumbnail: String? }
     private struct GBId: Decodable { let type: String; let identifier: String }
@@ -185,6 +187,7 @@ struct LookupService {
             var d = ItemDraft(title: [title, i.subtitle].compactMap { $0 }.joined(separator: " – "), kind: .book)
             d.creator = (i.authors ?? []).joined(separator: ", ")
             d.publisher = i.publisher ?? ""
+            d.language = Languages.normalize(i.language ?? "")
             d.year = i.publishedDate.flatMap { Int($0.prefix(4)) }
             d.summary = i.description ?? ""
             d.pageCount = i.pageCount
@@ -208,6 +211,8 @@ struct LookupService {
         let title: String?; let authors: [Named]?; let publishers: [Named]?
         let publish_date: String?; let number_of_pages: Int?
         let subjects: [Named]?; let cover: Cover?
+        struct Lang: Decodable { let key: String }
+        let languages: [Lang]?
     }
 
     private func openLibrary(isbn: String) async -> [ItemDraft] {
@@ -218,6 +223,7 @@ struct LookupService {
         var d = ItemDraft(title: title, kind: .book)
         d.creator = (b.authors ?? []).map(\.name).joined(separator: ", ")
         d.publisher = b.publishers?.first?.name ?? ""
+        d.language = Languages.normalize(b.languages?.first?.key.split(separator: "/").last.map(String.init) ?? "")
         d.year = b.publish_date.flatMap { s in s.split(separator: " ").compactMap { Int($0) }.first(where: { $0 > 1400 }) }
         d.pageCount = b.number_of_pages
         d.genre = b.subjects?.first?.name ?? ""

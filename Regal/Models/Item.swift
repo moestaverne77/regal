@@ -103,6 +103,7 @@ final class Item {
     var creator: String = ""        // Autor / Interpret / Regie
     var genre: String = ""
     var publisher: String = ""
+    var language: String = ""      // ISO-639-1-Code, z. B. „de“
     var barcode: String = ""
     var discogsID: Int?
     var year: Int?
@@ -294,6 +295,7 @@ final class Item {
         item.creator = draft.creator
         item.genre = draft.genre
         item.publisher = draft.publisher
+        item.language = draft.language
         item.barcode = normalizedBarcode(draft.barcode)
         item.discogsID = draft.discogsID
         item.year = draft.year

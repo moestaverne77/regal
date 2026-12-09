@@ -115,6 +115,12 @@ struct ItemDetailView: View {
             }
             TextField("Genre", text: $item.genre)
             TextField("Verlag / Label", text: $item.publisher)
+            Picker("Sprache", selection: $item.language) {
+                Text("Keine Angabe").tag("")
+                if !item.language.isEmpty, !Languages.all.contains(where: { $0.code == item.language }) { Text(item.language).tag(item.language) }
+                Section { ForEach(Languages.frequent) { Text($0.name).tag($0.code) } }
+                Section { ForEach(Languages.all) { Text($0.name).tag($0.code) } }
+            }
             TextField("Jahr", value: $item.year, format: .number.grouping(.never)).keyboardType(.numberPad)
             TextField("EAN / ISBN", text: $item.barcode).keyboardType(.numbersAndPunctuation)
                 .onSubmit { item.barcode = Item.normalizedBarcode(item.barcode) }

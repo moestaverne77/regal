@@ -93,6 +93,7 @@ final class WorkTracker {
             }
             if !d.creator.isEmpty { apply(item.creator.isEmpty, item.creator != d.creator) { item.creator = d.creator } }
             if !d.publisher.isEmpty { apply(item.publisher.isEmpty, item.publisher != d.publisher) { item.publisher = d.publisher } }
+            if !d.language.isEmpty { apply(item.language.isEmpty, item.language != d.language) { item.language = d.language } }
             if !d.genre.isEmpty { apply(item.genre.isEmpty, item.genre != d.genre) { item.genre = d.genre } }
             if !d.summary.isEmpty { apply(item.summary.isEmpty, item.summary != d.summary) { item.summary = d.summary } }
             if let y = d.year { apply(item.year == nil, item.year != y) { item.year = y } }

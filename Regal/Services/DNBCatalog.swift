@@ -85,6 +85,7 @@ enum DNBCatalog {
            let r = c.range(of: #"\d{4}"#, options: .regularExpression) { d.year = Int(c[r]) }
         if let a = subs("300", "a").first, let r = a.range(of: #"\d+"#, options: .regularExpression) { d.pageCount = Int(a[r]) }
         d.summary = subs("520", "a").first.map(clean) ?? ""
+        d.language = Languages.normalize(subs("041", "a").first ?? "")
         let isbn = subs("020", "a").first { $0.filter(\.isNumber).count == 13 }?.filter(\.isNumber)
         d.barcode = isbn ?? code
         d.source = name

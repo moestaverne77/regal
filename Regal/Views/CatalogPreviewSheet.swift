@@ -6,12 +6,13 @@ import SwiftUI
 @MainActor @Observable
 final class CatalogPreviewModel {
     enum Field: CaseIterable {
-        case creator, publisher, genre, summary, year, pageCount
+        case creator, publisher, language, genre, summary, year, pageCount
 
         var label: String {
             switch self {
             case .creator: String(localized: "Autor / Interpret")
             case .publisher: String(localized: "Verlag / Label")
+            case .language: String(localized: "Sprache")
             case .genre: String(localized: "Genre")
             case .summary: String(localized: "Beschreibung")
             case .year: String(localized: "Jahr")
@@ -22,6 +23,7 @@ final class CatalogPreviewModel {
             switch self {
             case .creator: i.creator
             case .publisher: i.publisher
+            case .language: Languages.name(i.language)
             case .genre: i.genre
             case .summary: i.summary
             case .year: i.year.map(String.init) ?? ""
@@ -32,6 +34,7 @@ final class CatalogPreviewModel {
             switch self {
             case .creator: d.creator
             case .publisher: d.publisher
+            case .language: Languages.name(d.language)
             case .genre: d.genre
             case .summary: d.summary
             case .year: d.year.map(String.init) ?? ""
@@ -42,6 +45,7 @@ final class CatalogPreviewModel {
             switch self {
             case .creator: i.creator = v
             case .publisher: i.publisher = v
+            case .language: i.language = Languages.normalize(v)
             case .genre: i.genre = v
             case .summary: i.summary = v
             case .year: i.year = Int(v)

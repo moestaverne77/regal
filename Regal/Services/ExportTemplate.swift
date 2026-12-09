@@ -85,7 +85,7 @@ struct ExportTemplate: Identifiable, Hashable {
 
     /// Platzhalter für die Hilfe im Editor.
     static let placeholderHelp = String(localized: """
-    Pro Artikel (zwischen {{#items}} und {{/items}}): {{title}}, {{creator}}, {{kind}}, {{year}}, {{genre}}, {{publisher}}, \
+    Pro Artikel (zwischen {{#items}} und {{/items}}): {{title}}, {{creator}}, {{kind}}, {{year}}, {{genre}}, {{publisher}}, {{language}}, \
     {{barcode}}, {{condition}}, {{location}}, {{tags}}, {{series}}, {{seriesNumber}}, {{seriesLabel}}, {{rating}} (Sterne), \
     {{status}}, {{started}}, {{finished}}, {{review}}, {{notes}}, {{summary}}, {{pages}}, {{value}}, {{purchasePrice}}, \
     {{purchaseDate}}, {{loan}}, {{cover}} (Bild für <img src>), {{index}}, {{search}}, {{groupHeader}}.
@@ -140,7 +140,7 @@ enum TemplateRenderer {
         let day: (Date?) -> String = { $0?.formatted(date: .long, time: .omitted) ?? "" }
         return [
             "title": i.title, "creator": i.creator, "kind": i.kind.singular, "year": i.year.map(String.init) ?? "",
-            "genre": i.genre, "publisher": i.publisher, "barcode": i.barcode,
+            "genre": i.genre, "publisher": i.publisher, "language": Languages.name(i.language), "barcode": i.barcode,
             "condition": i.condition == .unknown ? "" : i.condition.label, "location": i.location,
             "tags": i.tags.joined(separator: ", "), "series": i.series,
             "seriesNumber": i.seriesNumber.map(NameSort.numberText) ?? "", "seriesLabel": i.seriesLabel,
