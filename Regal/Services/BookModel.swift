@@ -37,15 +37,54 @@ enum BookModel {
         }
         let spine = plain(spineImage(color: edge, title: title, creator: creator, depth: depth(kind)))
         let back = plain(edge)
-        let paper = plain(NSColor(red: 0.93, green: 0.90, blue: 0.82, alpha: 1))
-        let topBottom = kind == .book ? paper : plain(edge)
+        let topBottom = kind == .book ? plain(pageEdges(board: edge, alongDepth: .vertical)) : plain(edge)
+        // Bei Büchern ist rechts der Buchschnitt mit den einzelnen Seiten; der Rücken sitzt nur links.
+        let right = kind == .book ? plain(pageEdges(board: edge, alongDepth: .horizontal)) : spine
 
         let box = SCNBox(width: CGFloat(kind.coverAspect), height: 1, length: depth(kind), chamferRadius: 0)
         // Reihenfolge: vorn, rechts, hinten, links, oben, unten
-        box.materials = [front, spine, back, spine, topBottom, topBottom]
+        box.materials = [front, right, back, spine, topBottom, topBottom]
         let node = SCNNode(geometry: box)
         node.name = "book"
         return node
+    }
+
+    enum Axis { case horizontal, vertical }
+
+    /// Buchschnitt: Papier mit feinen Linien für die einzelnen Seiten, an den Enden die Buchdeckel.
+    /// `.horizontal`: die Tiefe läuft quer (rechte Seite); `.vertical`: die Tiefe läuft von oben nach unten (oben/unten).
+    static func pageEdges(board: NSColor, alongDepth axis: Axis) -> NSImage {
+        let n: CGFloat = 512
+        return NSImage(size: NSSize(width: n, height: n), flipped: false) { rect in
+            NSColor(red: 0.95, green: 0.92, blue: 0.84, alpha: 1).setFill()
+            rect.fill()
+            var seed: UInt64 = 0x9E3779B97F4A7C15
+            func rnd() -> CGFloat {
+                seed = seed &* 6364136223846793005 &+ 1442695040888963407
+                return CGFloat((seed >> 33) & 0xFFFF) / 65535
+            }
+            let boardWidth: CGFloat = n * 0.055
+            var pos = boardWidth
+            while pos < n - boardWidth {
+                let line = NSColor(red: 0.55, green: 0.50, blue: 0.40, alpha: 0.16 + rnd() * 0.22)
+                line.setFill()
+                switch axis {
+                case .horizontal: NSRect(x: pos, y: 0, width: 1, height: n).fill()
+                case .vertical: NSRect(x: 0, y: pos, width: n, height: 1).fill()
+                }
+                pos += 3 + rnd() * 2.5
+            }
+            board.setFill()
+            switch axis {
+            case .horizontal:
+                NSRect(x: 0, y: 0, width: boardWidth, height: n).fill()
+                NSRect(x: n - boardWidth, y: 0, width: boardWidth, height: n).fill()
+            case .vertical:
+                NSRect(x: 0, y: 0, width: n, height: boardWidth).fill()
+                NSRect(x: 0, y: n - boardWidth, width: n, height: boardWidth).fill()
+            }
+            return true
+        }
     }
 
     static func addLights(to scene: SCNScene) {
