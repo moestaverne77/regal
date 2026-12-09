@@ -45,7 +45,11 @@ struct ItemViewCommands: Commands {
             Button("Informationen ein-/ausblenden") { toggleInfo?() }
                 .keyboardShortcut("i", modifiers: [.command, .control])
                 .disabled(toggleInfo == nil)
+        }
+        // Vor die Symbolleisten-Einträge, damit der vom System ans Ende gesetzte „Vollbildmodus“ nicht flackert.
+        CommandGroup(before: .toolbar) {
             Toggle("Cover vollständig zeigen", isOn: $coverShowFull)
+            Divider()
         }
     }
 }
