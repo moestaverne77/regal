@@ -278,3 +278,7 @@ EXTRA.update({"Sprachen": "Languages", "Sprache: %@": "Language: %@"})
 EXTRA.update({"Autor / Interpret setzen": "Set author / artist", "Verlag / Label setzen": "Set publisher / label"})
 EXTRA.update({"Anhören bei Spotify": "Listen on Spotify", "Anhören bei Apple Music": "Listen on Apple Music", "Anhören bei Amazon Music": "Listen on Amazon Music", "Hörbuch bei Audible": "Audiobook on Audible"})
 EXTRA.update({"Titelliste": "Track list", "Laden": "Load", "Keine Titelliste gefunden.": "No track list found.", "Eine Zeile je Titel. Die Liste erscheint in der großen Ansicht auf der Rückseite.": "One line per track. The list appears on the back in the large view."})
+EXTRA.update({"Neu": "New", "Aktualisiert": "Updated", "Unverändert": "Unchanged", "Ohne Ergebnis": "No result",
+ "Zeigt, welche Artikel das betrifft": "Shows which items this affects", "Anzeige": "Show", "Nichts in dieser Gruppe": "Nothing in this group",
+ "Alles schon vorhanden": "Everything already present", "Bei {} nicht gefunden (Code {})": "Not found at {} (code {})",
+ "Ergebnisse des letzten Durchlaufs …": "Results of the last run …", "Alle ({})": "All ({})"})

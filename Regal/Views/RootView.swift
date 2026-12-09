@@ -68,6 +68,11 @@ extension ShelfFilter {
     }
 }
 
+struct WorkDetailRequest: Identifiable {
+    let id = UUID()
+    var outcome: WorkProgress.Outcome?
+}
+
 struct RootView: View {
     @Environment(\.modelContext) private var context
     @AppStorage("iCloudSync") private var iCloudSync = false
@@ -106,6 +111,7 @@ struct RootView: View {
     @State private var viewer: BookViewerRequest?
     @State private var frameStore = FrameStore()
     @State private var menuActions = MenuActions()
+    @State private var workDetail: WorkDetailRequest?
     @State private var deleteTargets: [Item] = []
     @State private var showBatch = false
     @State private var showPhoto = false
@@ -141,7 +147,7 @@ struct RootView: View {
                 .safeAreaInset(edge: .top, spacing: 0) {
                     VStack(spacing: 0) {
                         viewBar
-                        if let progress = work.progress { WorkProgressBar(progress: progress) { work.cancel() } }
+                        if let progress = work.progress { WorkProgressBar(progress: progress, onCancel: { work.cancel() }, onDetail: { workDetail = WorkDetailRequest(outcome: $0) }) }
                         if filter == .all && query.isEmpty { IOSPromoCard() }
                     }
                     .background(.bar)
@@ -215,6 +221,9 @@ struct RootView: View {
         .sheet(item: $loanTarget) { LoanSheet(item: $0) }
         .sheet(isPresented: $showIOSPromo) { IOSPromoSheet() }
         .sheet(item: $coverTarget) { CoverPickerSheet(item: $0) }
+        .sheet(item: $workDetail) { request in
+            if let report = work.progress ?? work.lastReport { WorkReportSheet(report: report, filter: request.outcome) }
+        }
         .sheet(item: $photoCoverTarget) { PhotoCaptureSheet(coverFor: $0) }
         .sheet(item: Bindable(WebPreview.shared).request) { WebPreviewSheet(request: $0) }
         .focusedSceneValue(\.menuActions, menuActions)
@@ -505,6 +514,9 @@ struct RootView: View {
                         Button("\(p.name): Vorschau mit Unterschieden …") { catalogPreview = p }
                         Divider()
                     }
+                }
+                if work.lastReport != nil || work.progress != nil {
+                    Button("Ergebnisse des letzten Durchlaufs …", systemImage: "list.bullet.rectangle") { workDetail = WorkDetailRequest(outcome: nil) }
                 }
                 Button("Alle Preise aktualisieren") { Task { await refreshValues(onlyStale: false) } }
                 Button("Wunschlisten-Preise prüfen") {

@@ -20484,6 +20484,206 @@
           }
         }
       }
+    },
+    "Neu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New"
+          }
+        }
+      }
+    },
+    "Aktualisiert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated"
+          }
+        }
+      }
+    },
+    "Unverändert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unchanged"
+          }
+        }
+      }
+    },
+    "Ohne Ergebnis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No result"
+          }
+        }
+      }
+    },
+    "Zeigt, welche Artikel das betrifft": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows which items this affects"
+          }
+        }
+      }
+    },
+    "Nichts in dieser Gruppe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing in this group"
+          }
+        }
+      }
+    },
+    "Alles schon vorhanden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything already present"
+          }
+        }
+      }
+    },
+    "Bei %@ nicht gefunden (Code %@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not found at %1$@ (code %2$@)"
+          }
+        }
+      }
+    },
+    "Bei %@ nicht gefunden (Code %lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not found at %1$@ (code %2$lld)"
+          }
+        }
+      }
+    },
+    "Bei %@ nicht gefunden (Code %lf)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not found at %1$@ (code %2$lf)"
+          }
+        }
+      }
+    },
+    "Bei %lld nicht gefunden (Code %@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not found at %1$lld (code %2$@)"
+          }
+        }
+      }
+    },
+    "Bei %lld nicht gefunden (Code %lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not found at %1$lld (code %2$lld)"
+          }
+        }
+      }
+    },
+    "Bei %lld nicht gefunden (Code %lf)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not found at %1$lld (code %2$lf)"
+          }
+        }
+      }
+    },
+    "Bei %lf nicht gefunden (Code %@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not found at %1$lf (code %2$@)"
+          }
+        }
+      }
+    },
+    "Bei %lf nicht gefunden (Code %lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not found at %1$lf (code %2$lld)"
+          }
+        }
+      }
+    },
+    "Bei %lf nicht gefunden (Code %lf)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not found at %1$lf (code %2$lf)"
+          }
+        }
+      }
+    },
+    "Ergebnisse des letzten Durchlaufs …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Results of the last run …"
+          }
+        }
+      }
+    },
+    "Alle (%@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All (%1$@)"
+          }
+        }
+      }
+    },
+    "Alle (%lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All (%1$lld)"
+          }
+        }
+      }
+    },
+    "Alle (%lf)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All (%1$lf)"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
