@@ -18,6 +18,7 @@ struct ItemDetailView: View {
     @State private var showCrop = false
     @State private var showSold = false
     @State private var showListing = false
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @AppStorage("detail3D") private var show3D = true
 
     var body: some View {
@@ -25,9 +26,10 @@ struct ItemDetailView: View {
             Section {
                 if show3D {
                     Item3DView(kind: item.kind, cover: item.coverData, title: item.title, creator: item.creator,
-                               pages: item.pageCount, tracks: item.tracklist, summary: item.summary)
+                               pages: item.pageCount, tracks: item.tracklist, summary: item.summary,
+                               distance: sizeClass == .regular ? 4.6 : 6.6)
                         .id("\(item.coverData?.count ?? 0)-\(item.kind.rawValue)-\(item.pageCount ?? 0)")
-                        .frame(height: 300)
+                        .frame(height: sizeClass == .regular ? 560 : 300)
                         .listRowBackground(Color.clear)
                     Text("Mit einem Finger drehen, mit zwei zoomen").font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
                         .listRowBackground(Color.clear)

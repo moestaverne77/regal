@@ -13,6 +13,8 @@ struct Item3DView: UIViewRepresentable {
     let pages: Int?
     let tracks: String
     let summary: String
+    /// Kameraabstand: kleiner = Artikel größer (iPad).
+    var distance: Float = Coordinator.homeZ
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -23,8 +25,10 @@ struct Item3DView: UIViewRepresentable {
         view.allowsCameraControl = false
         let (scene, node) = Self.makeScene(kind: kind, cover: cover, title: title, creator: creator, pages: pages, tracks: tracks, summary: summary)
         view.scene = scene
+        context.coordinator.home = distance
         context.coordinator.node = node
         context.coordinator.camera = scene.rootNode.childNodes.first { $0.camera != nil }
+        context.coordinator.camera?.position.z = distance
         node.eulerAngles = Coordinator.rest
         context.coordinator.startWiggle()
 
@@ -43,6 +47,7 @@ struct Item3DView: UIViewRepresentable {
     final class Coordinator: NSObject {
         static let rest = SCNVector3(0.12, -0.45, 0)
         static let homeZ: Float = 6.6
+        var home: Float = Coordinator.homeZ
         var node: SCNNode?
         var camera: SCNNode?
         private var pinchStart: Float = Coordinator.homeZ
@@ -72,7 +77,7 @@ struct Item3DView: UIViewRepresentable {
         @objc func resetZoom() {
             guard let camera else { return }
             resume?.cancel()
-            camera.runAction(.move(to: SCNVector3(0, 0, Self.homeZ), duration: 0.35))
+            camera.runAction(.move(to: SCNVector3(0, 0, home), duration: 0.35))
             settle()
         }
 
