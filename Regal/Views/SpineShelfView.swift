@@ -121,6 +121,8 @@ struct SpineShelfView: View {
     var reorder: ReorderCoordinator?
     @AppStorage(ShelfZoom.key) private var zoom = 1.0
     @State private var anchor: PersistentIdentifier?
+    @State private var localScroll: ScrollRequest?
+    @State private var shelfWidth: CGFloat = 900
 
     private var selectedItems: [Item] { items.filter { selection.contains($0.id) } }
     private let spacing: CGFloat = 2
@@ -154,11 +156,18 @@ struct SpineShelfView: View {
                     guard let r = all.firstIndex(where: { row in row.contains { $0.uid == req.uid } }) else { return }
                     withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo("row\(r)", anchor: .center) }
                 }
+                .onChange(of: localScroll) { _, req in
+                    guard let req else { return }
+                    let all = rows(width: geo.size.width - padding * 2)
+                    guard let r = all.firstIndex(where: { row in row.contains { $0.uid == req.uid } }) else { return }
+                    withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo("row\(r)", anchor: .center) }
+                }
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { selection = [] }
 
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { shelfWidth = $0 }
         }
         .focusable()
         .focusEffectDisabled()
@@ -168,9 +177,38 @@ struct SpineShelfView: View {
             onOpenBook(item, 0)
             return .handled
         }
+        .onKeyPress(.return) {
+            guard selection.count == 1, let item = selectedItems.first else { return .ignored }
+            onOpenBook(item, 0)
+            return .handled
+        }
+        .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in move(press) }
         .onDeleteCommand { if !selectedItems.isEmpty { onDelete(selectedItems) } }
         .pinchZoom()
         .onCommand(#selector(NSResponder.selectAll(_:))) { selection = Set(items.map(\.id)) }
+    }
+
+    // MARK: Pfeiltasten
+
+    /// Links/rechts: Nachbar im Regal. Oben/unten: gleiche Stelle in der Reihe darüber bzw. darunter.
+    private func move(_ press: KeyPress) -> KeyPress.Result {
+        guard !items.isEmpty else { return .ignored }
+        let all = rows(width: shelfWidth - padding * 2)
+        let currentID = anchor ?? selectedItems.last?.id
+        var r = 0, p = 0
+        if let id = currentID, let found = all.enumerated().first(where: { $0.element.contains { $0.id == id } }) {
+            r = found.offset; p = found.element.firstIndex { $0.id == id } ?? 0
+            switch press.key {
+            case .leftArrow: if p > 0 { p -= 1 } else if r > 0 { r -= 1; p = all[r].count - 1 }
+            case .rightArrow: if p < all[r].count - 1 { p += 1 } else if r < all.count - 1 { r += 1; p = 0 }
+            case .upArrow: if r > 0 { r -= 1; p = min(p, all[r].count - 1) }
+            default: if r < all.count - 1 { r += 1; p = min(p, all[r].count - 1) }
+            }
+        }
+        let item = all[r][p]
+        if press.modifiers.contains(.shift) { selection.insert(item.id) } else { selection = [item.id]; anchor = item.id }
+        localScroll = ScrollRequest(uid: item.uid)
+        return .handled
     }
 
     // MARK: Regal

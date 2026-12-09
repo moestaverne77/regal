@@ -15,6 +15,7 @@ struct ShelfGrid: View {
     /// Gesetzt nur in der Sortierung „Eigene Reihenfolge“: gezogene Artikel werden auf dem Ziel einsortiert.
     var reorder: ReorderCoordinator?
     @State private var anchor: PersistentIdentifier?
+    @State private var localScroll: ScrollRequest?
 
     @AppStorage(ShelfZoom.key) private var zoom = 1.0
     private var cellWidth: CGFloat { 150 * zoom }
@@ -35,6 +36,14 @@ struct ShelfGrid: View {
                 guard selection.count == 1, let item = selectedItems.first else { return .ignored }
                 onOpenBook(item, 0)
                 return .handled
+            }
+            .onKeyPress(.return) {
+                guard selection.count == 1, let item = selectedItems.first else { return .ignored }
+                onOpenBook(item, 0)
+                return .handled
+            }
+            .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow]) { press in
+                move(press, width: geo.size.width)
             }
             .onDeleteCommand { if !selectedItems.isEmpty { onDelete(selectedItems) } }
             .pinchZoom()
@@ -57,6 +66,10 @@ struct ShelfGrid: View {
             .onChange(of: scrollRequest) { _, r in
                 guard let r else { return }
                 withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(r.uid, anchor: .center) }
+            }
+            .onChange(of: localScroll) { _, r in
+                guard let r else { return }
+                withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo(r.uid, anchor: .center) }
             }
         }
     }
@@ -89,6 +102,10 @@ struct ShelfGrid: View {
             guard let r, let i = items.firstIndex(where: { $0.uid == r.uid }) else { return }
             withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo("row\(i / perRow)", anchor: .center) }
         }
+        .onChange(of: localScroll) { _, r in
+            guard let r, let i = items.firstIndex(where: { $0.uid == r.uid }) else { return }
+            withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo("row\(i / perRow)", anchor: .center) }
+        }
         }
     }
 
@@ -105,6 +122,35 @@ struct ShelfGrid: View {
         guard count > 1 else { return 0 }
         let t = (Double(index) - Double(count - 1) / 2) / (Double(count) / 2)
         return -t * 22
+    }
+
+    // MARK: Pfeiltasten
+
+    private func perRow(width: CGFloat) -> Int {
+        perspective ? max(1, Int((width - 48 + spacing) / (cellWidth + spacing)))
+                    : max(1, Int((width - 48 + 24) / (130 * zoom + 24)))
+    }
+
+    /// Pfeiltasten wählen den Nachbarn aus (⇧ erweitert die Auswahl).
+    private func move(_ press: KeyPress, width: CGFloat) -> KeyPress.Result {
+        guard !items.isEmpty else { return .ignored }
+        let current = anchor.flatMap { a in items.firstIndex { $0.id == a } }
+            ?? selectedItems.last.flatMap { s in items.firstIndex { $0.id == s.id } }
+        let columns = perRow(width: width)
+        var index = 0
+        if let c = current {
+            switch press.key {
+            case .leftArrow: index = c - 1
+            case .rightArrow: index = c + 1
+            case .upArrow: index = c - columns
+            default: index = c + columns
+            }
+            if index < 0 || index >= items.count { index = c }
+        }
+        let item = items[index]
+        if press.modifiers.contains(.shift) { selection.insert(item.id) } else { selection = [item.id]; anchor = item.id }
+        localScroll = ScrollRequest(uid: item.uid)
+        return .handled
     }
 
     // MARK: Zelle und Auswahl
