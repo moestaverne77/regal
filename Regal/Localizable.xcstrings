@@ -20258,6 +20258,26 @@
           }
         }
       }
+    },
+    "%@: leere Felder füllen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: fill empty fields"
+          }
+        }
+      }
+    },
+    "%@: Vorschau mit Unterschieden …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: preview differences …"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

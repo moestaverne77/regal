@@ -422,10 +422,9 @@ struct RootView: View {
                 Button("Fehlende Cover und Daten suchen") { Task { await enrich() } }
                 Menu("Datenbestand aktualisieren", systemImage: "arrow.triangle.2.circlepath") {
                     ForEach(CatalogProvider.allCases) { p in
-                        Menu(p.name) {
-                            Button("Leere Felder füllen") { Task { await updateCatalog(p, overwrite: false) } }
-                            Button("Vorschau mit Unterschieden …") { catalogPreview = p }
-                        }
+                        Button("\(p.name): leere Felder füllen") { Task { await updateCatalog(p, overwrite: false) } }
+                        Button("\(p.name): Vorschau mit Unterschieden …") { catalogPreview = p }
+                        Divider()
                     }
                 }
                 Button("Alle Preise aktualisieren") { Task { await refreshValues(onlyStale: false) } }
