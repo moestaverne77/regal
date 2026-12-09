@@ -1,3 +1,4 @@
+import Metal
 import SceneKit
 import SwiftUI
 import UIKit
@@ -20,32 +21,11 @@ struct Item3DView: UIViewRepresentable {
         view.backgroundColor = .clear
         view.antialiasingMode = .multisampling4X
         view.allowsCameraControl = false
-        let scene = SCNScene()
+        let (scene, node) = Self.makeScene(kind: kind, cover: cover, title: title, creator: creator, pages: pages, tracks: tracks, summary: summary)
         view.scene = scene
-
-        let node = Self.node(kind: kind, cover: cover, title: title, creator: creator, pages: pages, tracks: tracks, summary: summary)
-        scene.rootNode.addChildNode(node)
         context.coordinator.node = node
         node.eulerAngles = Coordinator.rest
         context.coordinator.startWiggle()
-
-        let camera = SCNNode()
-        camera.camera = SCNCamera()
-        camera.camera?.fieldOfView = 32
-        camera.position = SCNVector3(0, 0, 3.6)
-        scene.rootNode.addChildNode(camera)
-
-        let ambient = SCNNode()
-        ambient.light = SCNLight()
-        ambient.light?.type = .ambient
-        ambient.light?.intensity = 650
-        scene.rootNode.addChildNode(ambient)
-        let key = SCNNode()
-        key.light = SCNLight()
-        key.light?.type = .directional
-        key.light?.intensity = 900
-        key.eulerAngles = SCNVector3(-0.7, -0.6, 0)
-        scene.rootNode.addChildNode(key)
 
         let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.pan(_:)))
         view.addGestureRecognizer(pan)
@@ -95,6 +75,59 @@ struct Item3DView: UIViewRepresentable {
             back.timingMode = .easeInEaseOut
             node.runAction(back, forKey: "settle") { [weak self] in self?.startWiggle() }
         }
+    }
+
+    // MARK: Szene
+
+    static func makeScene(kind: MediaKind, cover: Data?, title: String, creator: String, pages: Int?, tracks: String, summary: String) -> (SCNScene, SCNNode) {
+        let scene = SCNScene()
+        let node = Self.node(kind: kind, cover: cover, title: title, creator: creator, pages: pages, tracks: tracks, summary: summary)
+        scene.rootNode.addChildNode(node)
+
+        let camera = SCNNode()
+        camera.camera = SCNCamera()
+        camera.camera?.fieldOfView = 32
+        camera.position = SCNVector3(0, 0, 3.6)
+        scene.rootNode.addChildNode(camera)
+
+        let ambient = SCNNode()
+        ambient.light = SCNLight()
+        ambient.light?.type = .ambient
+        ambient.light?.intensity = 650
+        scene.rootNode.addChildNode(ambient)
+        let key = SCNNode()
+        key.light = SCNLight()
+        key.light?.type = .directional
+        key.light?.intensity = 900
+        key.eulerAngles = SCNVector3(-0.7, -0.6, 0)
+        scene.rootNode.addChildNode(key)
+        return (scene, node)
+    }
+
+    // MARK: Standbild fürs Regal
+
+    private static let cache = NSCache<NSString, UIImage>()
+    private static let queue = DispatchQueue(label: "regal.item3d.snapshot", qos: .userInitiated)
+
+    /// Rendert den Artikel einmal schräg von links (Dicke und Rücken sichtbar) als Bild mit durchsichtigem Hintergrund.
+    static func snapshot(for item: Item) async -> UIImage? {
+        let key = "\(item.uid)-\(item.coverData?.count ?? 0)-\(item.kind.rawValue)-\(item.pageCount ?? 0)" as NSString
+        if let hit = cache.object(forKey: key) { return hit }
+        let (kind, cover, title, creator, pages) = (item.kind, item.coverData, item.title, item.creator, item.pageCount)
+        let image: UIImage? = await withCheckedContinuation { cont in
+            queue.async {
+                let (scene, node) = makeScene(kind: kind, cover: cover, title: title, creator: creator, pages: pages, tracks: "", summary: "")
+                node.eulerAngles = SCNVector3(0.08, -0.5, 0)
+                scene.background.contents = UIColor.clear
+                guard let device = MTLCreateSystemDefaultDevice() else { cont.resume(returning: nil); return }
+                let renderer = SCNRenderer(device: device, options: nil)
+                renderer.scene = scene
+                renderer.pointOfView = scene.rootNode.childNodes.first { $0.camera != nil }
+                cont.resume(returning: renderer.snapshot(atTime: 0, with: CGSize(width: 360, height: 420), antialiasingMode: .multisampling4X))
+            }
+        }
+        if let image { cache.setObject(image, forKey: key) }
+        return image
     }
 
     // MARK: Körper
@@ -191,5 +224,25 @@ private extension UIColor {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         getRed(&r, green: &g, blue: &b, alpha: &a)
         return UIColor(red: r * 0.55, green: g * 0.55, blue: b * 0.55, alpha: 1)
+    }
+}
+
+/// Regalzelle mit dem 3D-Standbild eines Artikels (bis das Bild fertig ist, das flache Cover).
+struct Item3DThumb: View {
+    let item: Item
+    @State private var image: UIImage?
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(uiImage: image).resizable().scaledToFit()
+                    .shadow(color: .black.opacity(0.25), radius: 5, x: 3, y: 5)
+            } else {
+                ItemCoverView(item: item).opacity(0.5)
+            }
+        }
+        .task(id: "\(item.uid)-\(item.coverData?.count ?? 0)-\(item.kind.rawValue)-\(item.pageCount ?? 0)") {
+            image = await Item3DView.snapshot(for: item)
+        }
     }
 }

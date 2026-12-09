@@ -58,7 +58,7 @@ struct LibraryView: View {
         Group {
             if visible.isEmpty && !showsWelcome { emptyState }
             else if layoutRaw == "spines" { IOSSpineShelf(items: visible) { remove($0) } }
-            else if layoutRaw == "grid" { gridView }
+            else if layoutRaw == "grid" || layoutRaw == "3d" { gridView }
             else { listView }
         }
         .navigationTitle(filter.title(shelves: shelves))
@@ -125,6 +125,7 @@ struct LibraryView: View {
                 }
                 Picker("Darstellung", selection: $layoutRaw) {
                     Label("Raster", systemImage: "square.grid.2x2").tag("grid")
+                    Label("3D-Regal", systemImage: "cube").tag("3d")
                     Label("Regal mit Buchrücken", systemImage: "books.vertical").tag("spines")
                     Label("Liste", systemImage: "list.bullet").tag("list")
                 }
@@ -179,8 +180,10 @@ struct LibraryView: View {
 
     private func gridCell(_ item: Item) -> some View {
         VStack(spacing: 4) {
-            ItemCoverView(item: item)
-                .frame(height: 150, alignment: .bottom)
+            Group {
+                if layoutRaw == "3d" { Item3DThumb(item: item) } else { ItemCoverView(item: item) }
+            }
+            .frame(height: layoutRaw == "3d" ? 170 : 150, alignment: .bottom)
             Text(item.title).font(.caption).lineLimit(2).multilineTextAlignment(.center)
             if !item.creator.isEmpty {
                 Text(item.creator).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
