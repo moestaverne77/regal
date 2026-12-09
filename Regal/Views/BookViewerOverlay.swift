@@ -35,7 +35,7 @@ struct BookViewerOverlay: View {
             caption(item).padding(.bottom, 24)
         }
         .transition(.opacity)
-        .arrowKeysStep(canStep: { $0 < 0 ? position > 0 : position < total - 1 }, onStep: onStep)
+        .arrowKeysStep(canStep: { $0 < 0 ? position > 0 : position < total - 1 }, onStep: onStep, onSpace: { closing = true })
     }
 
     @ViewBuilder private func caption(_ item: Item) -> some View {
@@ -71,6 +71,7 @@ struct BookViewerOverlay: View {
 private struct ArrowKeyStepper: ViewModifier {
     let canStep: (Int) -> Bool
     let onStep: (Int) -> Void
+    let onSpace: () -> Void
     @State private var monitor: Any?
 
     func body(content: Content) -> some View {
@@ -78,9 +79,10 @@ private struct ArrowKeyStepper: ViewModifier {
             .onAppear {
                 monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
                     guard event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty,
-                          event.keyCode == 123 || event.keyCode == 124 else { return event }
+                          event.keyCode == 123 || event.keyCode == 124 || event.keyCode == 49 else { return event }
                     // Eingabefeld aktiv? Dann ist der Feld-Editor (NSText) der First Responder.
                     if NSApp.keyWindow?.firstResponder is NSText { return event }
+                    if event.keyCode == 49 { onSpace(); return nil }       // Leertaste stellt das Buch zurück
                     let direction = event.keyCode == 123 ? -1 : 1
                     if canStep(direction) { onStep(direction) }
                     return nil
@@ -94,7 +96,7 @@ private struct ArrowKeyStepper: ViewModifier {
 }
 
 private extension View {
-    func arrowKeysStep(canStep: @escaping (Int) -> Bool, onStep: @escaping (Int) -> Void) -> some View {
-        modifier(ArrowKeyStepper(canStep: canStep, onStep: onStep))
+    func arrowKeysStep(canStep: @escaping (Int) -> Bool, onStep: @escaping (Int) -> Void, onSpace: @escaping () -> Void) -> some View {
+        modifier(ArrowKeyStepper(canStep: canStep, onStep: onStep, onSpace: onSpace))
     }
 }

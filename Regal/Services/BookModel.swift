@@ -235,7 +235,7 @@ enum BookStage {
     }
 }
 
-/// Klicks neben das Buch schließen die Ansicht; Ziehen dreht weiterhin das Buch.
+/// Ein Klick schließt die Ansicht (auf dem Buch und daneben); Ziehen dreht weiterhin das Buch.
 final class StageView: SCNView {
     var onBackgroundClick: () -> Void = {}
     private var downPoint: NSPoint?
@@ -255,8 +255,7 @@ final class StageView: SCNView {
         downPoint = nil
         let up = event.locationInWindow
         guard hypot(up.x - down.x, up.y - down.y) < 4 else { return }
-        let point = convert(up, from: nil)
-        if hitTest(point, options: nil).isEmpty { onBackgroundClick() }
+        onBackgroundClick()                                  // ein Klick (ohne Ziehen) stellt das Buch zurück, auch auf dem Buch
     }
 }
 

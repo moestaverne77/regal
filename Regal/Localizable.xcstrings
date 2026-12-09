@@ -20375,22 +20375,22 @@
         }
       }
     },
-    "Oben rechts schaltest du zwischen **Regal**, **3D-Regal**, **Buchrücken** und **Liste** um.\n\nEin Klick markiert ein Buch. Ein zweiter Klick oder die **Leertaste** zieht es aus dem Regal und zeigt es **groß in 3D**. Mit der Maus kannst du es drehen. Mit **← →** blätterst du durch, mit **Esc** oder „Zurückstellen“ stellst du es zurück.\n\n**Informationen** blendet die Detailleiste ein und aus. Hier bearbeitest du Titel, Zustand, Standort, Tags, Notizen und siehst den Wert.": {
+    "Oben rechts schaltest du zwischen **Regal**, **3D-Regal**, **Buchrücken** und **Liste** um.\n\nEin Klick markiert ein Buch. Ein zweiter Klick oder die **Leertaste** zieht es aus dem Regal und zeigt es **groß in 3D**. Mit der Maus kannst du es drehen. Mit **← →** blätterst du durch, mit **Esc**, **Leertaste**, einem Klick oder „Zurückstellen“ stellst du es zurück.\n\n**Informationen** blendet die Detailleiste ein und aus. Hier bearbeitest du Titel, Zustand, Standort, Tags, Notizen und siehst den Wert.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "At the top right you switch between **Shelf**, **3D shelf**, **Spines** and **List**.\n\nOne click selects a book. A second click or the **space bar** pulls it out of the shelf and shows it **large in 3D**. You can turn it with the mouse. Use **← →** to page through, and **Esc** or “Put back” to return it.\n\n**Information** shows and hides the detail panel. Here you edit title, condition, location, tags, notes and see the value."
+            "value": "At the top right you switch between **Shelf**, **3D shelf**, **Spines** and **List**.\n\nOne click selects a book. A second click or the **space bar** pulls it out of the shelf and shows it **large in 3D**. You can turn it with the mouse. Use **← →** to page through, and **Esc**, the **space bar**, a click or “Put back” to return it.\n\n**Information** shows and hides the detail panel. Here you edit title, condition, location, tags, notes and see the value."
           }
         }
       }
     },
-    "⌘N – Hinzufügen\n⇧⌘N – Serien-Scan\n⌘F – Suchen\n⌘, – Einstellungen\n← → – in der großen Ansicht blättern\nLeertaste – markiertes Buch groß zeigen\nEsc – Buch zurückstellen\n⌘-Klick / ⇧-Klick – Mehrfachauswahl\n⌘? – diese Hilfe\n⌥⌘A – alle Artikel auswählen\n⌃⌘I – Informationen ein-/ausblenden": {
+    "⌘N – Hinzufügen\n⇧⌘N – Serien-Scan\n⌘F – Suchen\n⌘, – Einstellungen\n← → – in der großen Ansicht blättern\nLeertaste – markiertes Buch groß zeigen bzw. zurückstellen\nEsc – Buch zurückstellen\n⌘-Klick / ⇧-Klick – Mehrfachauswahl\n⌘? – diese Hilfe\n⌥⌘A – alle Artikel auswählen\n⌃⌘I – Informationen ein-/ausblenden": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "⌘N – Add\n⇧⌘N – Series scan\n⌘F – Search\n⌘, – Settings\n← → – page through in the large view\nSpace – show the selected book large\nEsc – put the book back\n⌘-click / ⇧-click – multiple selection\n⌘? – this help\n⌥⌘A – Select all items\n⌃⌘I – Show/hide info panel"
+            "value": "⌘N – Add\n⇧⌘N – Series scan\n⌘F – Search\n⌘, – Settings\n← → – page through in the large view\nSpace – show the selected book large or put it back\nEsc – put the book back\n⌘-click / ⇧-click – multiple selection\n⌘? – this help\n⌥⌘A – Select all items\n⌃⌘I – Show/hide info panel"
           }
         }
       }
