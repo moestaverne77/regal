@@ -1152,6 +1152,24 @@
               }
             }
           }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Artikel ausgewählt"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Artikel ausgewählt"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1170,6 +1188,24 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "Remove %1$lld items …"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Artikel entfernen …"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Artikel entfernen …"
                 }
               }
             }
@@ -20309,16 +20345,6 @@
         }
       }
     },
-    "In der Seitenleiste filterst du nach Typ (Bücher, LPs …), **Verliehen**, **Ausgeliehen**, **Wunschliste**, **Zu verkaufen** und Tags.\n\n**Eigene Regale:** Seitenleiste › „Neues Regal …“. Du legst Regeln fest, z. B. *Genre enthält Krimi* und *Bewertung größer als 3*. Das Regal füllt sich automatisch.\n\n**Eigene Reihenfolge:** Wähle oben „Sortieren“ › **Eigene Reihenfolge**. Dann ziehst du Artikel im Regal, 3D-Regal oder bei den Buchrücken einfach auf den Platz, an den sie sollen (Mehrfachauswahl wandert zusammen mit). Die Reihenfolge bleibt gespeichert.\n\n**Drag & Drop:** Ziehe Artikel auf eine Kategorie oder einen Tag in der Seitenleiste, um sie zu verschieben.\n\n**Online suchen:** Rechtsklick auf einen Artikel › **Online suchen** › Plattform wählen (eBay, Kleinanzeigen, Amazon, medimops, rebuy, momox, bei Büchern Booklooker und ZVAB, bei LPs und CDs Discogs). Die Suche öffnet sich mit Strichcode bzw. Titel und Autor in einer **Vorschau** direkt in Regal (mit Zurück, Vor und Neu laden). Mit **Im Browser öffnen** übernimmt dein Standardbrowser die Seite und kommt nach vorn. Dasselbe gilt für die Links in der Verkaufssuche.\n\n**Mehrfachauswahl:** ⌘-Klick oder ⇧-Klick. Das Kontextmenü (Rechtsklick) wirkt auf alle gewählten Artikel.\n\n**Sprachen:** Sobald Artikel eine Sprache haben, erscheint in der Seitenleiste der Abschnitt **Sprachen** mit der Anzahl je Sprache. In der Liste kannst du über das Spaltenmenü zusätzlich die Spalte **Sprache** einblenden.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In the sidebar you filter by type (books, LPs …), **Lent out**, **Borrowed**, **Wishlist**, **For sale** and tags.\n\n**My shelves:** Sidebar › “New shelf …”. You set rules, e.g. *Genre contains crime* and *Rating greater than 3*. The shelf fills itself automatically.\n\n**Custom order:** Choose “Sort” › **Custom order** at the top. Then drag items on the shelf, 3D shelf or spines to wherever they should go (a multiple selection moves together). The order is saved.\n\n**Drag & drop:** Drag items onto a category or tag in the sidebar to move them.\n\n**Search online:** Right-click an item › **Search online** › choose a platform (eBay, Kleinanzeigen, Amazon, medimops, rebuy, momox, for books Booklooker and ZVAB, for LPs and CDs Discogs). The search opens with barcode or title and author in a **preview** right inside Regal (with Back, Forward and Reload). **Open in browser** hands the page to your default browser, which comes to the front. The same applies to the links in the selling search.\n\n**Multiple selection:** ⌘-click or ⇧-click. The context menu (right-click) applies to all selected items.\n\n**Languages:** Once items have a language, the sidebar shows a **Languages** section with the count per language. In the list you can also show the **Language** column from the column menu."
-          }
-        }
-      }
-    },
     "Sprachen": {
       "localizations": {
         "en": {
@@ -20335,6 +20361,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Language: %@"
+          }
+        }
+      }
+    },
+    "Autor / Interpret setzen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set author / artist"
+          }
+        }
+      }
+    },
+    "Verlag / Label setzen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set publisher / label"
+          }
+        }
+      }
+    },
+    "In der Seitenleiste filterst du nach Typ (Bücher, LPs …), **Verliehen**, **Ausgeliehen**, **Wunschliste**, **Zu verkaufen** und Tags.\n\n**Eigene Regale:** Seitenleiste › „Neues Regal …“. Du legst Regeln fest, z. B. *Genre enthält Krimi* und *Bewertung größer als 3*. Das Regal füllt sich automatisch.\n\n**Eigene Reihenfolge:** Wähle oben „Sortieren“ › **Eigene Reihenfolge**. Dann ziehst du Artikel im Regal, 3D-Regal oder bei den Buchrücken einfach auf den Platz, an den sie sollen (Mehrfachauswahl wandert zusammen mit). Die Reihenfolge bleibt gespeichert.\n\n**Drag & Drop:** Ziehe Artikel auf eine Kategorie oder einen Tag in der Seitenleiste, um sie zu verschieben.\n\n**Online suchen:** Rechtsklick auf einen Artikel › **Online suchen** › Plattform wählen (eBay, Kleinanzeigen, Amazon, medimops, rebuy, momox, bei Büchern Booklooker und ZVAB, bei LPs und CDs Discogs). Die Suche öffnet sich mit Strichcode bzw. Titel und Autor in einer **Vorschau** direkt in Regal (mit Zurück, Vor und Neu laden). Mit **Im Browser öffnen** übernimmt dein Standardbrowser die Seite und kommt nach vorn. Dasselbe gilt für die Links in der Verkaufssuche.\n\n**Mehrfachauswahl:** ⌘-Klick oder ⇧-Klick. Das Kontextmenü (Rechtsklick) wirkt auf alle gewählten Artikel.\n\n**Sprachen:** Sobald Artikel eine Sprache haben, erscheint in der Seitenleiste der Abschnitt **Sprachen** mit der Anzahl je Sprache. In der Liste kannst du über das Spaltenmenü zusätzlich die Spalte **Sprache** einblenden. Bei mehreren markierten Artikeln änderst du im Informationsbereich auf einmal **Typ, Zustand, Sprache, Autor, Verlag, Standort** und Tags. Vor dem Überschreiben von Sprache, Autor oder Verlag legt Regal einen Sicherungspunkt an.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the sidebar you filter by type (books, LPs …), **Lent out**, **Borrowed**, **Wishlist**, **For sale** and tags.\n\n**My shelves:** Sidebar › “New shelf …”. You set rules, e.g. *Genre contains crime* and *Rating greater than 3*. The shelf fills itself automatically.\n\n**Custom order:** Choose “Sort” › **Custom order** at the top. Then drag items on the shelf, 3D shelf or spines to wherever they should go (a multiple selection moves together). The order is saved.\n\n**Drag & drop:** Drag items onto a category or tag in the sidebar to move them.\n\n**Search online:** Right-click an item › **Search online** › choose a platform (eBay, Kleinanzeigen, Amazon, medimops, rebuy, momox, for books Booklooker and ZVAB, for LPs and CDs Discogs). The search opens with barcode or title and author in a **preview** right inside Regal (with Back, Forward and Reload). **Open in browser** hands the page to your default browser, which comes to the front. The same applies to the links in the selling search.\n\n**Multiple selection:** ⌘-click or ⇧-click. The context menu (right-click) applies to all selected items.\n\n**Languages:** Once items have a language, the sidebar shows a **Languages** section with the count per language. In the list you can also show the **Language** column from the column menu. With several items selected, the info panel changes **type, condition, language, author, publisher, location** and tags in one go. Before overwriting language, author or publisher Regal creates a restore point."
           }
         }
       }

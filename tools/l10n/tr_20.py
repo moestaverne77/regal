@@ -275,3 +275,4 @@ EXTRA.update({"%@: leere Felder füllen": "%@: fill empty fields", "%@: Vorschau
 EXTRA.update({"Cover vollständig zeigen": "Show full covers"})
 EXTRA.update({"Sprache": "Language", "Keine Angabe": "Not specified"})
 EXTRA.update({"Sprachen": "Languages", "Sprache: %@": "Language: %@"})
+EXTRA.update({"Autor / Interpret setzen": "Set author / artist", "Verlag / Label setzen": "Set publisher / label"})

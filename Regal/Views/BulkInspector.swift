@@ -10,6 +10,8 @@ struct BulkInspector: View {
     @State private var tag = ""
     @State private var location = ""
     @State private var series = ""
+    @State private var creator = ""
+    @State private var publisher = ""
     @State private var seriesMessage: String?
 
     private var allWishlist: Bool { items.allSatisfy(\.isWishlist) }
@@ -37,6 +39,26 @@ struct BulkInspector: View {
                     set: { new in if let new { items.forEach { $0.condition = new } } })) {
                     Text("Verschieden").tag(Condition?.none)
                     ForEach(Condition.allCases) { Text($0.label).tag(Condition?.some($0)) }
+                }
+                Picker("Sprache", selection: Binding<String?>(
+                    get: { Set(items.map(\.language)).count == 1 ? items.first?.language : nil },
+                    set: { new in
+                        guard let new else { return }
+                        SafetySnapshot.take(allItems, reason: "Sprache")
+                        items.forEach { $0.language = new }
+                    })) {
+                    Text("Verschieden").tag(String?.none)
+                    Text("Keine Angabe").tag(String?.some(""))
+                    Section { ForEach(Languages.frequent) { Text($0.name).tag(String?.some($0.code)) } }
+                    Section { ForEach(Languages.all) { Text($0.name).tag(String?.some($0.code)) } }
+                }
+                HStack {
+                    TextField("Autor / Interpret setzen", text: $creator).onSubmit(setCreator)
+                    Button("Setzen", action: setCreator).disabled(creator.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+                HStack {
+                    TextField("Verlag / Label setzen", text: $publisher).onSubmit(setPublisher)
+                    Button("Setzen", action: setPublisher).disabled(publisher.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
                 HStack {
                     TextField("Standort setzen", text: $location).onSubmit(setLocation)
@@ -130,6 +152,22 @@ struct BulkInspector: View {
         guard !t.isEmpty else { return }
         for item in items where !item.tags.contains(t) { item.tagsRaw = (item.tags + [t]).joined(separator: ", ") }
         tag = ""
+    }
+
+    private func setCreator() {
+        let name = creator.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return }
+        SafetySnapshot.take(allItems, reason: "Autor")
+        items.forEach { $0.creator = name }
+        creator = ""
+    }
+
+    private func setPublisher() {
+        let name = publisher.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return }
+        SafetySnapshot.take(allItems, reason: "Verlag")
+        items.forEach { $0.publisher = name }
+        publisher = ""
     }
 
     private func setSeries() {
