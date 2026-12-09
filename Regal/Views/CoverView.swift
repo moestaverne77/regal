@@ -16,6 +16,8 @@ private enum CoverCache {
 /// Ein Cover ist ein eigenständiges Objekt in der Sammlung – daher darf es eine Kontur haben.
 struct CoverView: View {
     let item: Item
+    /// Darstellung-Menü: Cover mit abweichendem Format ganz zeigen (an) oder die Kachel füllen und beschneiden (aus).
+    @AppStorage("coverShowFull") private var showFull = true
     var body: some View {
         Color.clear
             .aspectRatio(item.kind.coverAspect, contentMode: .fit)
@@ -23,7 +25,7 @@ struct CoverView: View {
                 if let image = CoverCache.image(for: item) {
                     let r = image.size.height > 0 ? image.size.width / image.size.height : item.kind.coverAspect
                     // Weicht das Format deutlich ab, das ganze Bild zeigen statt die Seiten abzuschneiden.
-                    if abs(r / item.kind.coverAspect - 1) > 0.08 {
+                    if showFull && abs(r / item.kind.coverAspect - 1) > 0.08 {
                         ZStack {
                             Rectangle().fill(.quaternary)
                             Image(platform: image).resizable().scaledToFit()

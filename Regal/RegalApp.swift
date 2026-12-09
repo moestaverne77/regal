@@ -34,6 +34,7 @@ extension FocusedValues {
 struct ItemViewCommands: Commands {
     @FocusedValue(\.selectAllItems) private var selectAll
     @FocusedValue(\.toggleInfo) private var toggleInfo
+    @AppStorage("coverShowFull") private var coverShowFull = true
     var body: some Commands {
         CommandGroup(after: .textEditing) {
             Button("Alle Artikel auswählen") { selectAll?() }
@@ -44,6 +45,7 @@ struct ItemViewCommands: Commands {
             Button("Informationen ein-/ausblenden") { toggleInfo?() }
                 .keyboardShortcut("i", modifiers: [.command, .control])
                 .disabled(toggleInfo == nil)
+            Toggle("Cover vollständig zeigen", isOn: $coverShowFull)
         }
     }
 }
