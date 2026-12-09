@@ -21,7 +21,16 @@ struct CoverView: View {
             .aspectRatio(item.kind.coverAspect, contentMode: .fit)
             .overlay {
                 if let image = CoverCache.image(for: item) {
-                    Image(platform: image).resizable().scaledToFill()
+                    let r = image.size.height > 0 ? image.size.width / image.size.height : item.kind.coverAspect
+                    // Weicht das Format deutlich ab, das ganze Bild zeigen statt die Seiten abzuschneiden.
+                    if abs(r / item.kind.coverAspect - 1) > 0.08 {
+                        ZStack {
+                            Rectangle().fill(.quaternary)
+                            Image(platform: image).resizable().scaledToFit()
+                        }
+                    } else {
+                        Image(platform: image).resizable().scaledToFill()
+                    }
                 } else {
                     ZStack {
                         Rectangle().fill(.quaternary)
