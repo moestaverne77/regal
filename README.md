@@ -72,6 +72,7 @@ intelligente Sammlungen, Preis-Verlauf und Statistik, Verkaufstext, JSON-Backup,
 (auch Goodreads und Discogs), Spotlight, Siri/Kurzbefehle („Was habe ich in Regal verliehen“).
 
 - **3D-Regal und -Ansicht:** Buchdicke nach Seitenzahl mit feinen Seitenlinien, Schallplatten mit Kante und Schlitz, drehbar mit der Maus; auf der Rückseite stehen bei LPs/CDs die **Titelliste** und bei Büchern eine **Inhaltsangabe**. Cover wahlweise vollständig statt zugeschnitten (*Darstellung*).
+- **Seitenleiste anpassen:** Kategorien und Bereiche ausblenden (z. B. nur LPs); benutzte Einträge erscheinen automatisch wieder. **iPhone/iPad:** 3D-Ansicht zum Drehen und Zoomen sowie „3D-Regal“.
 - **Bedienung:** Klick markiert, zweiter Klick oder Leertaste öffnet, Pfeiltasten bewegen die Markierung; Kategorie, Filter und Informationsleiste werden gemerkt.
 - **Sprache** je Artikel (ISO-Liste) mit Filter und Spalte; **Massenänderung** für Sprache, Autor und Verlag.
 - **Datenbestand aktualisieren** (*Mehr …*): die ganze Sammlung gegen eine Quelle abgleichen, wahlweise nur leere Felder füllen oder mit Vorschau der Unterschiede.
