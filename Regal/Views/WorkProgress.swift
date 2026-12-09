@@ -293,3 +293,34 @@ struct WorkReportSheet: View {
         .frame(width: 560, height: 520)
     }
 }
+
+// Diese kleinen Ansichten lesen den Fortschritt selbst. So wird nur sie bei jedem Schritt neu gezeichnet und nicht das ganze
+// Fenster – sonst schließt sich ein geöffnetes Kontextmenü, sobald der nächste Artikel abgefragt wird.
+
+struct WorkBarHost: View {
+    private let work = WorkTracker.shared
+    var onDetail: (WorkProgress.Outcome) -> Void
+    var body: some View {
+        if let progress = work.progress {
+            WorkProgressBar(progress: progress, onCancel: { work.cancel() }, onDetail: onDetail)
+        }
+    }
+}
+
+struct WorkReportHost: View {
+    private let work = WorkTracker.shared
+    let filter: WorkProgress.Outcome?
+    var body: some View {
+        if let report = work.progress ?? work.lastReport { WorkReportSheet(report: report, filter: filter) }
+    }
+}
+
+struct LastReportButton: View {
+    private let work = WorkTracker.shared
+    var action: () -> Void
+    var body: some View {
+        if work.lastReport != nil || work.progress != nil {
+            Button("Ergebnisse des letzten Durchlaufs …", systemImage: "list.bullet.rectangle", action: action)
+        }
+    }
+}

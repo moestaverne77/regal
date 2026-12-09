@@ -147,7 +147,7 @@ struct RootView: View {
                 .safeAreaInset(edge: .top, spacing: 0) {
                     VStack(spacing: 0) {
                         viewBar
-                        if let progress = work.progress { WorkProgressBar(progress: progress, onCancel: { work.cancel() }, onDetail: { workDetail = WorkDetailRequest(outcome: $0) }) }
+                        WorkBarHost(onDetail: { workDetail = WorkDetailRequest(outcome: $0) })
                         if filter == .all && query.isEmpty { IOSPromoCard() }
                     }
                     .background(.bar)
@@ -221,9 +221,7 @@ struct RootView: View {
         .sheet(item: $loanTarget) { LoanSheet(item: $0) }
         .sheet(isPresented: $showIOSPromo) { IOSPromoSheet() }
         .sheet(item: $coverTarget) { CoverPickerSheet(item: $0) }
-        .sheet(item: $workDetail) { request in
-            if let report = work.progress ?? work.lastReport { WorkReportSheet(report: report, filter: request.outcome) }
-        }
+        .sheet(item: $workDetail) { request in WorkReportHost(filter: request.outcome) }
         .sheet(item: $photoCoverTarget) { PhotoCaptureSheet(coverFor: $0) }
         .sheet(item: Bindable(WebPreview.shared).request) { WebPreviewSheet(request: $0) }
         .focusedSceneValue(\.menuActions, menuActions)
@@ -515,9 +513,7 @@ struct RootView: View {
                         Divider()
                     }
                 }
-                if work.lastReport != nil || work.progress != nil {
-                    Button("Ergebnisse des letzten Durchlaufs …", systemImage: "list.bullet.rectangle") { workDetail = WorkDetailRequest(outcome: nil) }
-                }
+                LastReportButton { workDetail = WorkDetailRequest(outcome: nil) }
                 Button("Alle Preise aktualisieren") { Task { await refreshValues(onlyStale: false) } }
                 Button("Wunschlisten-Preise prüfen") {
                     Task {
