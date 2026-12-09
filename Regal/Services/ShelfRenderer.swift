@@ -17,21 +17,21 @@ final class ShelfRenderer {
         renderer = MTLCreateSystemDefaultDevice().map { SCNRenderer(device: $0, options: nil) }
     }
 
-    func image(kind: MediaKind, cover: Data?, uid: String, title: String, creator: String, angle: Int) async -> NSImage? {
-        let key = "\(uid)-\(cover?.count ?? 0)-\(cover?.prefix(32).hashValue ?? 0)-\(kind.rawValue)-\(title.hashValue)-\(creator.hashValue)-\(angle)" as NSString
+    func image(kind: MediaKind, cover: Data?, uid: String, title: String, creator: String, pages: Int? = nil, angle: Int) async -> NSImage? {
+        let key = "\(uid)-\(cover?.count ?? 0)-\(cover?.prefix(32).hashValue ?? 0)-\(kind.rawValue)-\(title.hashValue)-\(creator.hashValue)-\(pages ?? 0)-\(angle)" as NSString
         if let hit = cache.object(forKey: key) { return hit }
         await Task.yield()                                   // Oberfläche bleibt bedienbar
         if let hit = cache.object(forKey: key) { return hit }
-        guard let image = render(kind: kind, cover: cover, title: title, creator: creator, angle: Double(angle)) else { return nil }
+        guard let image = render(kind: kind, cover: cover, title: title, creator: creator, pages: pages, angle: Double(angle)) else { return nil }
         cache.setObject(image, forKey: key)
         return image
     }
 
-    private func render(kind: MediaKind, cover: Data?, title: String, creator: String, angle: Double) -> NSImage? {
+    private func render(kind: MediaKind, cover: Data?, title: String, creator: String, pages: Int?, angle: Double) -> NSImage? {
         guard let renderer else { return nil }
         let scene = SCNScene()
         scene.background.contents = NSColor.clear
-        let node = BookModel.node(kind: kind, cover: cover, title: title, creator: creator)
+        let node = BookModel.node(kind: kind, cover: cover, title: title, creator: creator, pages: pages)
         node.eulerAngles = SCNVector3(0, CGFloat(angle * Double.pi / 180), 0)
         scene.rootNode.addChildNode(node)
 

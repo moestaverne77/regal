@@ -5,9 +5,11 @@ import SwiftUI
 /// Gemeinsamer 3D-Körper für Regalbilder (ShelfRenderer) und die Detailansicht (BookViewer).
 enum BookModel {
     /// Dicke relativ zur Höhe 1.0 (leicht übertrieben, damit man die Kante sieht).
-    static func depth(_ kind: MediaKind) -> CGFloat {
+    static func depth(_ kind: MediaKind, pages: Int? = nil) -> CGFloat {
         switch kind {
-        case .book: 0.20
+        case .book:
+            // Wie bei den Buchrücken: Die Dicke folgt der Seitenzahl (280 Seiten ≈ 0,25), leicht übertrieben.
+            if let pages, pages > 0 { min(0.40, max(0.08, CGFloat(pages) / 1100)) } else { 0.20 }
         case .lp: 0.04
         case .cd: 0.08
         case .dvd: 0.10
@@ -19,7 +21,7 @@ enum BookModel {
     }
 
     /// Knoten „book“: Cover vorn, Rücken und Kanten in der Cover-Farbe, Buchseiten oben und unten.
-    static func node(kind: MediaKind, cover: Data?, title: String = "", creator: String = "") -> SCNNode {
+    static func node(kind: MediaKind, cover: Data?, title: String = "", creator: String = "", pages: Int? = nil) -> SCNNode {
         let average = cover.map(averageColor) ?? NSColor(white: 0.35, alpha: 1)
         let edge = average.blended(withFraction: 0.45, of: .black) ?? average
 
@@ -35,13 +37,13 @@ enum BookModel {
             m.diffuse.contents = contents
             return m
         }
-        let spine = plain(spineImage(color: edge, title: title, creator: creator, depth: depth(kind)))
+        let spine = plain(spineImage(color: edge, title: title, creator: creator, depth: depth(kind, pages: pages)))
         let back = plain(edge)
         let topBottom = kind == .book ? plain(pageEdges(board: edge, alongDepth: .vertical)) : plain(edge)
         // Bei Büchern ist rechts der Buchschnitt mit den einzelnen Seiten; der Rücken sitzt nur links.
         let right = kind == .book ? plain(pageEdges(board: edge, alongDepth: .horizontal)) : spine
 
-        let box = SCNBox(width: CGFloat(kind.coverAspect), height: 1, length: depth(kind), chamferRadius: 0)
+        let box = SCNBox(width: CGFloat(kind.coverAspect), height: 1, length: depth(kind, pages: pages), chamferRadius: 0)
         // Reihenfolge: vorn, rechts, hinten, links, oben, unten
         box.materials = [front, right, back, spine, topBottom, topBottom]
         let node = SCNNode(geometry: box)
@@ -156,10 +158,10 @@ enum BookModel {
 
 /// Bühne für die große Ansicht: Das Buch wird aus dem Regal gezogen und dreht sich mit dem Cover nach vorn.
 enum BookStage {
-    static func scene(kind: MediaKind, cover: Data?, title: String, creator: String) -> (SCNScene, SCNNode) {
+    static func scene(kind: MediaKind, cover: Data?, title: String, creator: String, pages: Int? = nil) -> (SCNScene, SCNNode) {
         let scene = SCNScene()
         scene.background.contents = NSColor.clear
-        let book = BookModel.node(kind: kind, cover: cover, title: title, creator: creator)
+        let book = BookModel.node(kind: kind, cover: cover, title: title, creator: creator, pages: pages)
         scene.rootNode.addChildNode(book)
 
         let camera = SCNCamera()
@@ -264,6 +266,7 @@ struct BookSceneView: NSViewRepresentable {
     let cover: Data?
     var title = ""
     var creator = ""
+    var pages: Int?
     var frames: () -> [String: CGRect]
     var spineFacing: Bool
     var closing: Bool
@@ -297,7 +300,7 @@ struct BookSceneView: NSViewRepresentable {
         view.antialiasingMode = .multisampling4X
         view.allowsCameraControl = true                     // mit der Maus drehen, um Rücken und Rückseite zu sehen
         view.onBackgroundClick = onBackgroundClick
-        let (scene, book) = BookStage.scene(kind: kind, cover: cover, title: title, creator: creator)
+        let (scene, book) = BookStage.scene(kind: kind, cover: cover, title: title, creator: creator, pages: pages)
         view.scene = scene
         let c = context.coordinator
         c.book = book; c.scene = scene; c.currentID = itemID
@@ -334,7 +337,7 @@ struct BookSceneView: NSViewRepresentable {
         // Durchblättern: das alte Buch geht zurück ins Regal, das neue kommt gleichzeitig heraus.
         if itemID != c.currentID {
             let oldOrigin = origin(for: c.currentID, in: view)
-            let next = BookModel.node(kind: kind, cover: cover, title: title, creator: creator)
+            let next = BookModel.node(kind: kind, cover: cover, title: title, creator: creator, pages: pages)
             scene.rootNode.addChildNode(next)
             if animated {
                 // Das alte Buch geht zügig zurück, das neue folgt mit kurzem Versatz – so überlappen sie kaum.

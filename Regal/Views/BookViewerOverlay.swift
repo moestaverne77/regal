@@ -28,7 +28,7 @@ struct BookViewerOverlay: View {
         ZStack(alignment: .bottom) {
             Color.black.opacity(0.42)                                  // Abdunkelung, damit das Buch im Mittelpunkt steht
             BookSceneView(itemID: item.uid, kind: item.kind, cover: item.coverData, title: item.title,
-                          creator: item.creator, frames: frames,
+                          creator: item.creator, pages: item.pageCount, frames: frames,
                           spineFacing: spineFacing, closing: closing, animated: !reduceMotion,
                           onClosed: onClose, onBackgroundClick: { closing = true })
                 .accessibilityLabel("\(item.title), große Ansicht")
