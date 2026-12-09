@@ -20750,6 +20750,17 @@
           }
         }
       }
+    },
+    "Liste anpassen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Customize List"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
