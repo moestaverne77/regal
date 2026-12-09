@@ -31,6 +31,11 @@ struct ShelfGrid: View {
             .focusable()
             .focusEffectDisabled()
             .onKeyPress(.escape) { selection = []; return .handled }
+            .onKeyPress(.space) {
+                guard selection.count == 1, let item = selectedItems.first else { return .ignored }
+                onOpenBook(item, 0)
+                return .handled
+            }
             .onDeleteCommand { if !selectedItems.isEmpty { onDelete(selectedItems) } }
             .pinchZoom()
             .onCommand(#selector(NSResponder.selectAll(_:))) { selection = Set(items.map(\.id)) }
@@ -131,7 +136,7 @@ struct ShelfGrid: View {
             .accessibilityAddTraits(selection.contains(item.id) ? [.isButton, .isSelected] : .isButton)
     }
 
-    /// ⌘-Klick und ⇧-Klick wählen mehrere Artikel aus, ein normaler Klick öffnet die große Buchansicht.
+    /// ⌘-Klick und ⇧-Klick wählen mehrere Artikel aus. Ein Klick markiert, ein zweiter Klick (oder die Leertaste) öffnet die große Buchansicht.
     private func tapped(_ item: Item, atX x: CGFloat, width: CGFloat) {
         let flags = NSEvent.modifierFlags
         if flags.contains(.command) {
@@ -139,9 +144,11 @@ struct ShelfGrid: View {
         } else if flags.contains(.shift), let a = anchor,
                   let i = items.firstIndex(where: { $0.id == a }), let j = items.firstIndex(where: { $0.id == item.id }) {
             selection = Set(items[min(i, j)...max(i, j)].map(\.id))
-        } else {
-            selection = [item.id]; anchor = item.id
+        } else if selection == [item.id] {
+            // Zweiter Klick auf den markierten Artikel: große Ansicht.
             onOpenBook(item, max(-1, min(1, (x / max(width, 1) - 0.5) * 2)))
+        } else {
+            selection = [item.id]; anchor = item.id                // erster Klick markiert nur
         }
     }
 }

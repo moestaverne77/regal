@@ -163,6 +163,11 @@ struct SpineShelfView: View {
         .focusable()
         .focusEffectDisabled()
         .onKeyPress(.escape) { selection = []; return .handled }
+        .onKeyPress(.space) {
+            guard selection.count == 1, let item = selectedItems.first else { return .ignored }
+            onOpenBook(item, 0)
+            return .handled
+        }
         .onDeleteCommand { if !selectedItems.isEmpty { onDelete(selectedItems) } }
         .pinchZoom()
         .onCommand(#selector(NSResponder.selectAll(_:))) { selection = Set(items.map(\.id)) }
@@ -217,10 +222,11 @@ struct SpineShelfView: View {
         } else if flags.contains(.shift), let a = anchor,
                   let i = items.firstIndex(where: { $0.id == a }), let j = items.firstIndex(where: { $0.id == item.id }) {
             selection = Set(items[min(i, j)...max(i, j)].map(\.id))
-        } else {
-            selection = [item.id]; anchor = item.id
+        } else if selection == [item.id] {
             let normalized = max(-1, min(1, (x / max(containerWidth, 1) - 0.5) * 2))
             onOpenBook(item, normalized)
+        } else {
+            selection = [item.id]; anchor = item.id                // erster Klick markiert nur
         }
     }
 }
