@@ -45,6 +45,7 @@ struct RootView: View {
     @State private var photoCoverTarget: Item?
     @State private var viewer: BookViewerRequest?
     @State private var frameStore = FrameStore()
+    @State private var menuActions = MenuActions()
     @State private var deleteTargets: [Item] = []
     @State private var showBatch = false
     @State private var showPhoto = false
@@ -156,8 +157,15 @@ struct RootView: View {
         .sheet(item: $coverTarget) { CoverPickerSheet(item: $0) }
         .sheet(item: $photoCoverTarget) { PhotoCaptureSheet(coverFor: $0) }
         .sheet(item: Bindable(WebPreview.shared).request) { WebPreviewSheet(request: $0) }
-        .focusedSceneValue(\.selectAllItems, { selection = Set(visibleItems.map(\.id)) })
-        .focusedSceneValue(\.toggleInfo, { showInspector.toggle() })
+        .focusedSceneValue(\.menuActions, menuActions)
+        .onChange(of: visibleItems.map(\.id), initial: true) { _, ids in
+            menuActions.selectAll = { selection = Set(ids) }
+        }
+        .onAppear {
+            menuActions.toggleInfo = { showInspector.toggle() }
+            menuActions.addItem = { showAdd = true }
+            menuActions.batchScan = { showBatch = true }
+        }
         .onChange(of: ScreenshotRouter.shared.step) { _, step in applyScreenshotStep(step) }
         .onChange(of: SellRouter.shared.showSell) { _, go in
             if go { filter = .sell; SellRouter.shared.showSell = false }
@@ -219,8 +227,6 @@ struct RootView: View {
                 Button("OK") {}
             }
         } message: { Text($0.text) }
-        .focusedSceneValue(\.addItem, { showAdd = true })
-        .focusedSceneValue(\.batchScan, { showBatch = true })
         .onContinueUserActivity(CSSearchableItemActionType) { activity in
             if let uid = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String,
                let item = items.first(where: { $0.uid == uid }) {

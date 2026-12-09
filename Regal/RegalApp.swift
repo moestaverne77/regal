@@ -1,50 +1,36 @@
 import SwiftData
 import SwiftUI
 
-struct AddItemActionKey: FocusedValueKey { typealias Value = () -> Void }
-extension FocusedValues {
-    var addItem: (() -> Void)? {
-        get { self[AddItemActionKey.self] }
-        set { self[AddItemActionKey.self] = newValue }
-    }
+/// Ein einziges, stabiles Objekt für alle Menübefehle des Fensters. Zeigt das Fenster bei jeder Änderung neue Closures,
+/// baut macOS das Menü ständig neu auf (Einträge flackern); ein gleichbleibendes Objekt vermeidet das.
+final class MenuActions {
+    var addItem: () -> Void = {}
+    var batchScan: () -> Void = {}
+    var selectAll: () -> Void = {}
+    var toggleInfo: () -> Void = {}
 }
-
-struct BatchScanActionKey: FocusedValueKey { typealias Value = () -> Void }
+struct MenuActionsKey: FocusedValueKey { typealias Value = MenuActions }
 extension FocusedValues {
-    var batchScan: (() -> Void)? {
-        get { self[BatchScanActionKey.self] }
-        set { self[BatchScanActionKey.self] = newValue }
-    }
-}
-
-struct SelectAllItemsKey: FocusedValueKey { typealias Value = () -> Void }
-struct ToggleInfoKey: FocusedValueKey { typealias Value = () -> Void }
-extension FocusedValues {
-    var selectAllItems: (() -> Void)? {
-        get { self[SelectAllItemsKey.self] }
-        set { self[SelectAllItemsKey.self] = newValue }
-    }
-    var toggleInfo: (() -> Void)? {
-        get { self[ToggleInfoKey.self] }
-        set { self[ToggleInfoKey.self] = newValue }
+    var menuActions: MenuActions? {
+        get { self[MenuActionsKey.self] }
+        set { self[MenuActionsKey.self] = newValue }
     }
 }
 
 /// Fensterweite Befehle, die unabhängig davon gelten, wo gerade der Fokus liegt.
 struct ItemViewCommands: Commands {
-    @FocusedValue(\.selectAllItems) private var selectAll
-    @FocusedValue(\.toggleInfo) private var toggleInfo
+    @FocusedValue(\.menuActions) private var actions
     @AppStorage("coverShowFull") private var coverShowFull = true
     var body: some Commands {
         CommandGroup(after: .textEditing) {
-            Button("Alle Artikel auswählen") { selectAll?() }
+            Button("Alle Artikel auswählen") { actions?.selectAll() }
                 .keyboardShortcut("a", modifiers: [.command, .option])
-                .disabled(selectAll == nil)
+                .disabled(actions == nil)
         }
         CommandGroup(after: .sidebar) {
-            Button("Informationen ein-/ausblenden") { toggleInfo?() }
+            Button("Informationen ein-/ausblenden") { actions?.toggleInfo() }
                 .keyboardShortcut("i", modifiers: [.command, .control])
-                .disabled(toggleInfo == nil)
+                .disabled(actions == nil)
         }
         // Vor die Symbolleisten-Einträge, damit der vom System ans Ende gesetzte „Vollbildmodus“ nicht flackert.
         CommandGroup(before: .toolbar) {
@@ -55,16 +41,15 @@ struct ItemViewCommands: Commands {
 }
 
 struct AddItemCommands: Commands {
-    @FocusedValue(\.addItem) private var addItem
-    @FocusedValue(\.batchScan) private var batchScan
+    @FocusedValue(\.menuActions) private var actions
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            Button("Neuer Eintrag …") { addItem?() }
+            Button("Neuer Eintrag …") { actions?.addItem() }
                 .keyboardShortcut("n")
-                .disabled(addItem == nil)
-            Button("Serien-Scan …") { batchScan?() }
+                .disabled(actions == nil)
+            Button("Serien-Scan …") { actions?.batchScan() }
                 .keyboardShortcut("n", modifiers: [.command, .shift])
-                .disabled(batchScan == nil)
+                .disabled(actions == nil)
         }
     }
 }
