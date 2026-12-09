@@ -20685,17 +20685,6 @@
         }
       }
     },
-    "Mit dem Finger drehen": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Turn with your finger"
-          }
-        }
-      }
-    },
     "3D-Ansicht": {
       "extractionState": "manual",
       "localizations": {
@@ -20703,6 +20692,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "3D view"
+          }
+        }
+      }
+    },
+    "Mit einem Finger drehen, mit zwei zoomen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn with one finger, pinch to zoom"
           }
         }
       }

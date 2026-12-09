@@ -24,11 +24,17 @@ struct Item3DView: UIViewRepresentable {
         let (scene, node) = Self.makeScene(kind: kind, cover: cover, title: title, creator: creator, pages: pages, tracks: tracks, summary: summary)
         view.scene = scene
         context.coordinator.node = node
+        context.coordinator.camera = scene.rootNode.childNodes.first { $0.camera != nil }
         node.eulerAngles = Coordinator.rest
         context.coordinator.startWiggle()
 
         let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.pan(_:)))
+        pan.maximumNumberOfTouches = 1
         view.addGestureRecognizer(pan)
+        view.addGestureRecognizer(UIPinchGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.pinch(_:))))
+        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.resetZoom))
+        tap.numberOfTapsRequired = 2
+        view.addGestureRecognizer(tap)
         return view
     }
 
@@ -36,16 +42,38 @@ struct Item3DView: UIViewRepresentable {
 
     final class Coordinator: NSObject {
         static let rest = SCNVector3(0.12, -0.45, 0)
+        static let homeZ: Float = 2.7
         var node: SCNNode?
+        var camera: SCNNode?
+        private var pinchStart: Float = Coordinator.homeZ
         private var resume: DispatchWorkItem?
 
         func startWiggle() {
             guard let node else { return }
-            let a = SCNAction.rotateTo(x: 0.16, y: 0.30, z: 0, duration: 1.8, usesShortestUnitArc: true)
-            let b = SCNAction.rotateTo(x: 0.06, y: -0.55, z: 0, duration: 1.8, usesShortestUnitArc: true)
+            let a = SCNAction.rotateTo(x: 0.16, y: -0.15, z: 0, duration: 1.8, usesShortestUnitArc: true)
+            let b = SCNAction.rotateTo(x: 0.06, y: -0.75, z: 0, duration: 1.8, usesShortestUnitArc: true)
             a.timingMode = .easeInEaseOut
             b.timingMode = .easeInEaseOut
             node.runAction(.repeatForever(.sequence([a, b])), forKey: "wiggle")
+        }
+
+        @objc func pinch(_ g: UIPinchGestureRecognizer) {
+            guard let camera else { return }
+            if g.state == .began { pinchStart = camera.position.z; resume?.cancel(); node?.removeAllActions() }
+            camera.position.z = min(4.5, max(0.9, pinchStart / Float(g.scale)))
+            if g.state == .ended || g.state == .cancelled {
+                let work = DispatchWorkItem { [weak self] in self?.settle() }
+                resume = work
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.5, execute: work)
+            }
+        }
+
+        /// Doppeltippen: Zoom zurück und in die Ruhelage.
+        @objc func resetZoom() {
+            guard let camera else { return }
+            resume?.cancel()
+            camera.runAction(.move(to: SCNVector3(0, 0, Self.homeZ), duration: 0.35))
+            settle()
         }
 
         @objc func pan(_ g: UIPanGestureRecognizer) {
@@ -87,7 +115,7 @@ struct Item3DView: UIViewRepresentable {
         let camera = SCNNode()
         camera.camera = SCNCamera()
         camera.camera?.fieldOfView = 32
-        camera.position = SCNVector3(0, 0, 3.6)
+        camera.position = SCNVector3(0, 0, Coordinator.homeZ)
         scene.rootNode.addChildNode(camera)
 
         let ambient = SCNNode()
@@ -184,14 +212,18 @@ struct Item3DView: UIViewRepresentable {
     }
 
     private static func spineImage(edge: UIColor, title: String, creator: String) -> UIImage {
-        let size = CGSize(width: 512, height: 128)
+        // Die Kante ist hoch und schmal; der Text läuft von oben nach unten.
+        let size = CGSize(width: 128, height: 512)
         return UIGraphicsImageRenderer(size: size).image { ctx in
             edge.setFill()
             ctx.fill(CGRect(origin: .zero, size: size))
+            let cg = ctx.cgContext
+            cg.translateBy(x: size.width, y: 0)
+            cg.rotate(by: .pi / 2)
             let style = NSMutableParagraphStyle()
             style.lineBreakMode = .byTruncatingTail
             let text = creator.isEmpty ? title : "\(title) – \(creator)"
-            (text as NSString).draw(in: CGRect(x: 24, y: 40, width: size.width - 48, height: 60),
+            (text as NSString).draw(in: CGRect(x: 24, y: 38, width: size.height - 48, height: 60),
                                     withAttributes: [.font: UIFont.boldSystemFont(ofSize: 44), .foregroundColor: UIColor.white.withAlphaComponent(0.92), .paragraphStyle: style])
         }
     }

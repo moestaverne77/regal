@@ -29,7 +29,7 @@ struct ItemDetailView: View {
                         .id("\(item.coverData?.count ?? 0)-\(item.kind.rawValue)-\(item.pageCount ?? 0)")
                         .frame(height: 300)
                         .listRowBackground(Color.clear)
-                    Text("Mit dem Finger drehen").font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
+                    Text("Mit einem Finger drehen, mit zwei zoomen").font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
                         .listRowBackground(Color.clear)
                 } else {
                     HStack { Spacer(); ItemCoverView(item: item, maxPixel: 900).frame(maxHeight: 260); Spacer() }
