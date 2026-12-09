@@ -34,7 +34,7 @@ struct ItemContextMenu: View {
                     ForEach(listen) { link in
                         Button(link.name, systemImage: link.symbol) {
                             // Spotify zeigt im Web-Fenster keine Suche an: ist die App da, öffnet die Suche dort.
-                            if link.name == "Spotify", let app = URL(string: "spotify:search:" + (link.url.lastPathComponent)),
+                            if link.name == "Spotify", let app = URL(string: "spotify:search:" + (link.url.absoluteString.components(separatedBy: "/search/").last ?? "")),
                                NSWorkspace.shared.urlForApplication(toOpen: app) != nil {
                                 NSWorkspace.shared.open(app)
                             } else {
