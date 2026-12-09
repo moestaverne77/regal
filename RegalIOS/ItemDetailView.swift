@@ -18,12 +18,24 @@ struct ItemDetailView: View {
     @State private var showCrop = false
     @State private var showSold = false
     @State private var showListing = false
+    @AppStorage("detail3D") private var show3D = true
 
     var body: some View {
         Form {
             Section {
-                HStack { Spacer(); ItemCoverView(item: item, maxPixel: 900).frame(maxHeight: 260); Spacer() }
-                    .listRowBackground(Color.clear)
+                if show3D {
+                    Item3DView(kind: item.kind, cover: item.coverData, title: item.title, creator: item.creator,
+                               pages: item.pageCount, tracks: item.tracklist, summary: item.summary)
+                        .id("\(item.coverData?.count ?? 0)-\(item.kind.rawValue)-\(item.pageCount ?? 0)")
+                        .frame(height: 300)
+                        .listRowBackground(Color.clear)
+                    Text("Mit dem Finger drehen").font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
+                        .listRowBackground(Color.clear)
+                } else {
+                    HStack { Spacer(); ItemCoverView(item: item, maxPixel: 900).frame(maxHeight: 260); Spacer() }
+                        .listRowBackground(Color.clear)
+                }
+                Toggle("3D-Ansicht", isOn: $show3D)
             }
             coverSection
             detailsSection
