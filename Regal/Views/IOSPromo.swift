@@ -79,6 +79,7 @@ struct IOSPromoCard: View {
                     .help("Hinweis ausblenden (unter Mehr wieder aufrufbar)")
             }
             .padding(12)
+            .background(RoundedRectangle(cornerRadius: 14).fill(Color(nsColor: .windowBackgroundColor)))
             .background(RoundedRectangle(cornerRadius: 14).fill(Color.primary.opacity(0.05)))
             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.primary.opacity(0.08)))
             .padding(.horizontal, 14).padding(.vertical, 8)

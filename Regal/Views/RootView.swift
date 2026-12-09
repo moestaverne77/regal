@@ -83,6 +83,7 @@ struct RootView: View {
                         if let progress = work.progress { WorkProgressBar(progress: progress) { work.cancel() } }
                         if filter == .all && query.isEmpty { IOSPromoCard() }
                     }
+                    .background(.bar)
                 }
                 .onPreferenceChange(ItemFramesKey.self) { frameStore.frames = $0 }
                 .overlay {
