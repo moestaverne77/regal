@@ -8157,16 +8157,6 @@
         }
       }
     },
-    "Oben rechts schaltest du zwischen **Regal**, **3D-Regal**, **Buchrücken** und **Liste** um.\n\nEin Klick auf ein Buch zieht es aus dem Regal und zeigt es **groß in 3D**. Mit der Maus kannst du es drehen. Mit **← →** blätterst du durch, mit **Esc** oder „Zurückstellen“ stellst du es zurück.\n\n**Informationen** blendet die Detailleiste ein und aus. Hier bearbeitest du Titel, Zustand, Standort, Tags, Notizen und siehst den Wert.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "At the top right you switch between **Shelf**, **3D shelf**, **Spines** and **List**.\n\nClicking a book pulls it out of the shelf and shows it **large in 3D**. You can turn it with the mouse. Use **← →** to page through, and **Esc** or “Put back” to return it.\n\n**Information** shows and hides the detail panel. Here you edit title, condition, location, tags, notes and see the value."
-          }
-        }
-      }
-    },
     "Offen": {
       "localizations": {
         "en": {
@@ -20275,16 +20265,6 @@
         }
       }
     },
-    "⌘N – Hinzufügen\n⇧⌘N – Serien-Scan\n⌘F – Suchen\n⌘, – Einstellungen\n← → – in der großen Ansicht blättern\nEsc – Buch zurückstellen\n⌘-Klick / ⇧-Klick – Mehrfachauswahl\n⌘? – diese Hilfe\n⌥⌘A – alle Artikel auswählen\n⌃⌘I – Informationen ein-/ausblenden": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "⌘N – Add\n⇧⌘N – Series scan\n⌘F – Search\n⌘, – Settings\n← → – page through in the large view\nEsc – put the book back\n⌘-click / ⇧-click – multiple selection\n⌘? – this help\n⌥⌘A – Select all items\n⌃⌘I – Show/hide info panel"
-          }
-        }
-      }
-    },
     "**Was?** Regal fragt momox, rebuy, medimops, Booklooker und ZVAB nach dem Preis für den Strichcode. momox und rebuy liefern **Sofort-Ankaufspreise**, die anderen **Marktpreise** (Richtwerte, keine Zusage).\n\n**So geht's:** Im Detail eines Artikels unter „Verkaufssuche“ auf **Preise abrufen** klicken, oder in der Liste oben **Preise abrufen** (Auswahl, fehlende/alte oder alle). Der Abruf läuft unsichtbar im Hintergrund; für momox trägst du deine Zugangsdaten in den Einstellungen ein. Die Ergebnisse bleiben am Artikel gespeichert (mit Datum) und sind auch auf dem iPhone sichtbar.\n\n**Schallplatten und CDs:** Mit Discogs-Token (Einstellungen) holt Regal zusätzlich das niedrigste Discogs-Angebot und, falls verfügbar, den Preisvorschlag für „Very Good Plus“. Beide gibt es auch als Listenspalten.\n\n**Leere Felder ergänzen:** Beim Abruf trägt Regal fehlende Angaben wie Autor, Jahr, Seitenzahl, Verlag oder Genre nach. Das lässt sich im Menü abschalten. Vorhandene Angaben werden nie überschrieben.\n\n**Verkauft an einen Ankäufer:** Im Detail oben auf „Verkauft …“ neben dem Preis klicken. Die **Ankauf-Liste** (Verkaufssuche, markierte Artikel) zeigt die Preise nebeneinander, den besten grün, und kopiert die Strichcodes.": {
       "localizations": {
         "en": {
@@ -20391,6 +20371,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "In the sidebar you filter by type (books, LPs …), **Lent out**, **Borrowed**, **Wishlist**, **For sale** and tags.\n\n**My shelves:** Sidebar › “New shelf …”. You set rules, e.g. *Genre contains crime* and *Rating greater than 3*. The shelf fills itself automatically.\n\n**Custom order:** Choose “Sort” › **Custom order** at the top. Then drag items on the shelf, 3D shelf or spines to wherever they should go (a multiple selection moves together). The order is saved.\n\n**Drag & drop:** Drag items onto a category or tag in the sidebar to move them.\n\n**Search online:** Right-click an item › **Search online** › choose a platform (eBay, Kleinanzeigen, Amazon, medimops, rebuy, momox, for books Booklooker and ZVAB, for LPs and CDs Discogs). The search opens with barcode or title and author in a **preview** right inside Regal (with Back, Forward and Reload). **Open in browser** hands the page to your default browser, which comes to the front. The same applies to the links in the selling search.\n\n**Multiple selection:** ⌘-click or ⇧-click. The context menu (right-click) applies to all selected items.\n\n**Languages:** Once items have a language, the sidebar shows a **Languages** section with the count per language. In the list you can also show the **Language** column from the column menu. With several items selected, the info panel changes **type, condition, language, author, publisher, location** and tags in one go. Before overwriting language, author or publisher Regal creates a restore point."
+          }
+        }
+      }
+    },
+    "Oben rechts schaltest du zwischen **Regal**, **3D-Regal**, **Buchrücken** und **Liste** um.\n\nEin Klick markiert ein Buch. Ein zweiter Klick oder die **Leertaste** zieht es aus dem Regal und zeigt es **groß in 3D**. Mit der Maus kannst du es drehen. Mit **← →** blätterst du durch, mit **Esc** oder „Zurückstellen“ stellst du es zurück.\n\n**Informationen** blendet die Detailleiste ein und aus. Hier bearbeitest du Titel, Zustand, Standort, Tags, Notizen und siehst den Wert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At the top right you switch between **Shelf**, **3D shelf**, **Spines** and **List**.\n\nOne click selects a book. A second click or the **space bar** pulls it out of the shelf and shows it **large in 3D**. You can turn it with the mouse. Use **← →** to page through, and **Esc** or “Put back” to return it.\n\n**Information** shows and hides the detail panel. Here you edit title, condition, location, tags, notes and see the value."
+          }
+        }
+      }
+    },
+    "⌘N – Hinzufügen\n⇧⌘N – Serien-Scan\n⌘F – Suchen\n⌘, – Einstellungen\n← → – in der großen Ansicht blättern\nLeertaste – markiertes Buch groß zeigen\nEsc – Buch zurückstellen\n⌘-Klick / ⇧-Klick – Mehrfachauswahl\n⌘? – diese Hilfe\n⌥⌘A – alle Artikel auswählen\n⌃⌘I – Informationen ein-/ausblenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘N – Add\n⇧⌘N – Series scan\n⌘F – Search\n⌘, – Settings\n← → – page through in the large view\nSpace – show the selected book large\nEsc – put the book back\n⌘-click / ⇧-click – multiple selection\n⌘? – this help\n⌥⌘A – Select all items\n⌃⌘I – Show/hide info panel"
           }
         }
       }
