@@ -120,7 +120,10 @@ enum BookModel {
     /// Rücken: dunklere Cover-Farbe mit hellen Bändern und dem Titel (von oben nach unten gelesen, wie bei
     /// europäischen Büchern), dahinter der Autor in leichterer Schrift.
     static func spineImage(color: NSColor, title: String, creator: String, depth: CGFloat) -> NSImage {
-        let width = max(48, depth * 640), height: CGFloat = 640
+        // Sehr dünne Kanten (LP) bekommen ein höher aufgelöstes Bild im richtigen Seitenverhältnis, damit die Schrift nicht gestaucht wird.
+        let k: CGFloat = depth < 0.075 ? 2.5 : 1
+        let height: CGFloat = 640 * k
+        let width = depth < 0.075 ? depth * height : max(48, depth * 640)
         let bright = (color.usingColorSpace(.deviceRGB)?.brightnessComponent ?? 0.5) > 0.6
         let ink = bright ? NSColor.black.withAlphaComponent(0.8) : NSColor.white.withAlphaComponent(0.95)
         return NSImage(size: NSSize(width: width, height: height), flipped: false) { rect in
@@ -130,8 +133,8 @@ enum BookModel {
             NSRect(x: 0, y: rect.height * 0.07, width: rect.width, height: rect.height * 0.016).fill()
             NSRect(x: 0, y: rect.height * 0.914, width: rect.width, height: rect.height * 0.016).fill()
 
-            guard depth >= 0.06, !title.isEmpty else { return true }       // LPs sind zu dünn für Text
-            let size = min(width * 0.46, 56)
+            guard depth >= 0.03, !title.isEmpty else { return true }
+            let size = min(width * 0.52, 56 * k)
             let text = NSMutableAttributedString(string: title, attributes: [
                 .font: NSFont.systemFont(ofSize: size, weight: .semibold), .foregroundColor: ink])
             if !creator.isEmpty {
@@ -148,7 +151,7 @@ enum BookModel {
             t.translateX(by: rect.midX, yBy: rect.midY)
             t.rotate(byDegrees: -90)                                       // Text läuft von oben nach unten
             t.concat()
-            let length = rect.height - 130
+            let length = rect.height - 130 * k
             text.draw(in: NSRect(x: -length / 2, y: -size * 0.65, width: length, height: size * 1.3))
             NSGraphicsContext.restoreGraphicsState()
             return true
