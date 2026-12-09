@@ -304,6 +304,21 @@ struct BookSceneView: NSViewRepresentable {
         var currentID = ""
         var closingStarted = false
         var scene: SCNScene?
+        var camera: SCNNode?
+        var cameraTransform = SCNMatrix4Identity
+    }
+
+    /// Mit der Maus dreht man die Kamera um das Buch. Vor dem Zurückstellen (und beim Blättern) fährt sie in die
+    /// Ausgangslage, damit das Buch aus jeder Drehung genau an seinen Regalplatz zurückkehrt.
+    private func resetCamera(_ view: SCNView, _ c: Coordinator) {
+        guard let cam = c.camera else { return }
+        view.defaultCameraController.stopInertia()
+        SCNTransaction.begin()
+        SCNTransaction.animationDuration = 0.35
+        cam.transform = c.cameraTransform
+        cam.camera?.fieldOfView = BookStage.fov
+        SCNTransaction.commit()
+        view.pointOfView = cam
     }
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -329,6 +344,8 @@ struct BookSceneView: NSViewRepresentable {
         view.scene = scene
         let c = context.coordinator
         c.book = book; c.scene = scene; c.currentID = itemID
+        c.camera = scene.rootNode.childNodes.first { $0.camera != nil }
+        c.cameraTransform = c.camera?.transform ?? SCNMatrix4Identity
         if animated {
             // Erst nach dem ersten Layout, sonst ist die Größe der Ansicht noch 0.
             book.isHidden = true
@@ -355,12 +372,14 @@ struct BookSceneView: NSViewRepresentable {
         if closing {
             guard !c.closingStarted else { return }
             c.closingStarted = true
+            resetCamera(view, c)
             if animated { BookStage.putBack(book, to: origin(for: c.currentID, in: view), completion: onClosed) } else { onClosed() }
             return
         }
 
         // Durchblättern: das alte Buch geht zurück ins Regal, das neue kommt gleichzeitig heraus.
         if itemID != c.currentID {
+            resetCamera(view, c)
             let oldOrigin = origin(for: c.currentID, in: view)
             let next = BookModel.node(kind: kind, cover: cover, title: title, creator: creator, pages: pages)
             scene.rootNode.addChildNode(next)
