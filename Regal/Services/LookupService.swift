@@ -106,10 +106,10 @@ struct LookupService {
         } else {
             async let books: [ItemDraft] = (kind == nil || kind == .book || kind == .comic) ? googleBooks("intitle:\(q)") : []
             async let tmdbFilms: [ItemDraft] = (kind == nil || kind == .dvd || kind == .bluray) ? Catalogs.tmdb(q, kind: kind) : []
-            async let magic: [ItemDraft] = kind == .card ? Catalogs.magicCards(q) : []
-            async let pokemon: [ItemDraft] = kind == .card ? Catalogs.pokemonCards(q) : []
-            async let lego: [ItemDraft] = kind == .lego ? Catalogs.legoSets(q) : []
-            async let comics: [ItemDraft] = kind == .comic ? Catalogs.comics(q) : []
+            async let magic: [ItemDraft] = (kind == nil || kind == .card) ? Catalogs.magicCards(q) : []
+            async let pokemon: [ItemDraft] = (kind == nil || kind == .card) ? Catalogs.pokemonCards(q) : []
+            async let lego: [ItemDraft] = (kind == nil || kind == .lego) ? Catalogs.legoSets(q) : []
+            async let comics: [ItemDraft] = (kind == nil || kind == .comic) ? Catalogs.comics(q) : []
             async let music: [ItemDraft] = (kind == nil || kind == .cd || kind == .lp) ? musicSearch(q, kind: kind) : []
             async let films: [ItemDraft] = (kind == nil || [.dvd, .bluray, .game, .boardgame, .other].contains(kind!)) ? upcItemDB(search: q) : []
             async let igdb: [ItemDraft] = (kind == nil || kind == .game || kind == .other) ? WebCovers.igdbGames(q) : []
@@ -134,7 +134,9 @@ struct LookupService {
                 found = games + filmList
             } else {
                 let bookList = await books, musicList = await music
-                found = bookList + musicList + filmList + games + boardGames
+                // Ohne gewählten Typ kommen Karten, LEGO und Comics nur mit wenigen Treffern dazu.
+                let extra = Array((await magic).prefix(3)) + Array((await pokemon).prefix(3)) + Array((await lego).prefix(3)) + Array((await comics).prefix(3))
+                found = bookList + musicList + filmList + games + boardGames + extra
             }
         }
         if let kind, kind != .book {
