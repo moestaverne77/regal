@@ -20761,6 +20761,17 @@
           }
         }
       }
+    },
+    "Diese Version (Download von GitHub) arbeitet nur lokal: iCloud-Synchronisierung gibt es in der App-Store-Version von Regal und auf iPhone und iPad. Sicherungen und Export funktionieren auch hier.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This version (download from GitHub) works locally only: iCloud sync is available in the App Store version of Regal and on iPhone and iPad. Backups and export work here too."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -81,6 +81,8 @@ intelligente Sammlungen, Preis-Verlauf und Statistik, Verkaufstext, JSON-Backup,
 
 ## iCloud-Sync (optional)
 
+> Der GitHub-Download arbeitet nur lokal (Apples iCloud-Berechtigung braucht ein Provisioning-Profil, das nur die App-Store-Version hat). iCloud-Sync gibt es in der App-Store-Version und auf iPhone/iPad. Sicherungen und Export gehen in beiden.
+
 1. In Xcode: Target *Regal* › *Signing & Capabilities* › *+ Capability* › **iCloud** › *CloudKit* ankreuzen und einen Container anlegen.
 2. In der App: Einstellungen › „Über iCloud synchronisieren“ aktivieren, App neu starten.
 

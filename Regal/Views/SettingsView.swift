@@ -22,6 +22,8 @@ struct SettingsView: View {
     @AppStorage("autoRefreshBatch") private var refreshBatch = 15
     @AppStorage("autoRefreshDays") private var refreshDays = 7
     @AppStorage("iCloudSync") private var iCloudSync = false
+    /// Der Direkt-Download (Developer ID) hat keine iCloud-Berechtigung.
+    private var noICloud: Bool { SyncMonitor.entitlementStatus?.icloud == false }
     @FocusState private var focus: String?
     @AppStorage("autoBackup") private var autoBackup = true
     @AppStorage("autoUpdateCheck") private var autoUpdateCheck = true
@@ -264,13 +266,18 @@ struct SettingsView: View {
         }
         Section {
             Toggle("Über iCloud synchronisieren", isOn: $iCloudSync).id("icloud")
+                .disabled(noICloud)
             LabeledContent("Zugangsdaten", value: Keychain.isSynced
                 ? String(localized: "über iCloud-Schlüsselbund")
                 : String(localized: "nur auf diesem Gerät"))
         } header: {
             Text("Synchronisierung")
         } footer: {
-            Text("Wirkt nach einem Neustart. Braucht die iCloud-Capability in Xcode (siehe README) und ein Apple-Developer-Konto.")
+            if noICloud {
+                Text("Diese Version (Download von GitHub) arbeitet nur lokal: iCloud-Synchronisierung gibt es in der App-Store-Version von Regal und auf iPhone und iPad. Sicherungen und Export funktionieren auch hier.")
+            } else {
+                Text("Wirkt nach einem Neustart. Braucht die iCloud-Capability in Xcode (siehe README) und ein Apple-Developer-Konto.")
+            }
         }
     }
 
