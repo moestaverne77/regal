@@ -92,3 +92,33 @@ EN: • Selling: eBay listings and bundles, price comparison across momox, rebuy
 - Marketingversion 1.1.0; Buildnummer höher als der zuletzt hochgeladene Build
 - iOS 1.1.0 (28) wartet auf Antwort zu Guideline 2.1; Mac 1.0 (30) ist noch in Prüfung
 - Review-Notiz: Preisabruf nutzt öffentliche Webseiten ohne Konto; momox-Login ist optional
+
+---
+
+# Update iOS 1.2.8 – „Was ist neu“
+
+## Deutsch
+**Was ist neu (max. 4000):**
+• 3D-Ansicht in der Detailansicht: Der Artikel wippt sanft, lässt sich mit einem Finger drehen und mit zwei Fingern zoomen (Doppeltippen setzt zurück)
+• Neue Darstellung „3D-Regal“ mit gerenderten 3D-Bildern aller Artikel
+• Buchrücken mit Titel, Buchschnitt mit einzelnen Seiten, LP-Hülle mit Schlitz; auf der Rückseite die Titelliste (LP/CD) oder Inhaltsangabe (Bücher)
+• Die Liste der Ansichten lässt sich anpassen: Kategorien und Bereiche ausblenden, z. B. wenn du nur LPs sammelst. Benutzte Einträge erscheinen automatisch wieder; eigene Regale lassen sich einzeln ein- und ausblenden
+• Neues Feld „Sprache“ mit Filter und Massenänderung
+• Größere 3D-Ansicht auf dem iPad
+• Verbesserungen und Hilfe
+
+## English
+**What's New:**
+• 3D view on the detail screen: the item sways gently, turns with one finger and zooms with two (double-tap resets)
+• New “3D Shelf” layout with rendered 3D images of all items
+• Spines with titles, book blocks with individual pages, LP sleeves with a slot; the back shows the track list (LP/CD) or summary (books)
+• Customize the list of views: hide categories and sections, for example if you only collect records. Hidden entries reappear automatically when used; custom shelves can be shown or hidden individually
+• New “Language” field with filter and bulk editing
+• Larger 3D view on iPad
+• Improvements and help
+
+## Hinweise zur Einreichung (iOS)
+- Marketingversion 1.2.8, Buildnummer 37 (höher als der zuletzt hochgeladene iOS-Build, sonst erhöhen)
+- Vorher in Xcode bauen und auf iPhone und iPad prüfen: 3D-Detailansicht, 3D-Regal, „Liste anpassen“
+- Archiv: Schema Regal-iOS, Ziel „Any iOS Device (arm64)“ → Product › Archive → Distribute App → App Store Connect
+- Review-Notiz: keine neuen Berechtigungen, kein neuer Dienst
