@@ -60,7 +60,11 @@ Regal läuft ohne Anmeldung. Für Spiele, Brettspiele, Preise und mehr Cover gib
 |---|---|---|
 | Bücher (ISBN/Titel) | Deutsche Nationalbibliothek, Google Books, Open Library | nein |
 | CD/LP (EAN/Titel, Titelliste) | Discogs (bevorzugt), MusicBrainz + Cover Art Archive (Fallback) | Discogs-Token, optional |
-| DVD/Blu-ray/Sonstiges | UPCitemdb (Testschnittstelle, limitiert) | nein |
+| DVD/Blu-ray | TMDB (Titel, Regie, Inhalt, Poster), UPCitemdb (Strichcode) | TMDB: ja, kostenlos |
+| Sammelkarten | Scryfall (Magic), Pokémon TCG | nein |
+| LEGO | Rebrickable | ja, kostenlos |
+| Comics | Comic Vine, Google Books (Sammelbände) | Comic Vine: ja, kostenlos |
+| Sonstiges | UPCitemdb (Testschnittstelle, limitiert) | nein |
 | Marktwert | eBay Browse API (aktive Angebote), Discogs, Kleinanzeigen | eBay: ja, in den Einstellungen |
 | Ankaufspreise | momox, rebuy, medimops, Booklooker, ZVAB | nein |
 

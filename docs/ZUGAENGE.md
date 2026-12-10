@@ -12,6 +12,9 @@ Regal funktioniert **sofort ohne jede Anmeldung**: Strichcode-Scan, Bücher (Goo
 | IGDB (Twitch) | Videospiele per Titel, Game Boy bis PlayStation, Box-Cover | ca. 10 Min. | empfohlen |
 | RAWG | Zweite Quelle für Videospiele | ca. 5 Min. | optional |
 | BoardGameGeek | Brett- und Gesellschaftsspiele per Titel | ca. 10 Min. | für Brettspiele |
+| TMDB | Filme: Regie, Jahr, Inhalt, Poster | ca. 5 Min. | für DVDs und Blu-rays |
+| Rebrickable | LEGO-Sets per Name oder Nummer | ca. 5 Min. | für LEGO |
+| Comic Vine | Comic-Hefte | ca. 5 Min. | für Comics |
 | eBay | Marktwert und Preisvergleich | ca. 20 Min. | für Preise |
 | Google-Bildersuche | Zusätzliche Cover | ca. 20 Min. | optional, Verfügbarkeit unsicher |
 
@@ -92,6 +95,43 @@ Regal funktioniert **sofort ohne jede Anmeldung**: Strichcode-Scan, Bücher (Goo
 
 **Wenn etwas nicht klappt:**
 • **Kommerzielle Nutzung:** Der kostenlose Zugang gilt nur nicht-kommerziell. Siehe die Bedingungen von RAWG.
+
+## TMDB einrichten
+
+**Wofür?** DVDs und Blu-rays per Titel finden, mit Regie, Jahr, Inhalt und Poster. Auch nach dem Scannen eines Strichcodes ergänzt Regal diese Angaben.
+
+**Kosten:** kostenlos für nicht-kommerzielle Nutzung (mit Quellenangabe, die Regal anzeigt). **Dauer:** etwa 5 Minuten.
+
+**So geht's:**
+1) Lege auf [themoviedb.org](https://www.themoviedb.org) ein Konto an und bestätige die E-Mail.
+2) Öffne [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api) und beantrage einen API-Schlüssel (Typ „Developer“, nicht-kommerziell, kurze Beschreibung der App).
+3) Kopiere den **API-Schlüssel** (nicht den „API Read Access Token“).
+
+**In Regal eintragen:** Regal › Einstellungen › **TMDB (Filme)** › TMDB API-Schlüssel.
+
+**Prüfen:** Suche als Typ „DVD“ einen bekannten Film; Treffer mit „TMDB“ als Quelle zeigen, dass es klappt.
+
+## Rebrickable einrichten
+
+**Wofür?** LEGO-Sets per Name oder Setnummer (z. B. 75192) finden, mit Jahr, Teilezahl und Bild.
+
+**Kosten:** kostenlos. **Dauer:** etwa 5 Minuten.
+
+**So geht's:** Konto auf [rebrickable.com](https://rebrickable.com) anlegen, dann unter [rebrickable.com/api](https://rebrickable.com/api/) den persönlichen **API-Schlüssel** kopieren.
+
+**In Regal eintragen:** Regal › Einstellungen › **Rebrickable (LEGO)** › Rebrickable API-Schlüssel.
+
+## Comic Vine einrichten
+
+**Wofür?** Comic-Hefte per Titel finden, mit Ausgabe, Jahr und Cover.
+
+**Kosten:** kostenlos für nicht-kommerzielle Nutzung. **Dauer:** etwa 5 Minuten.
+
+**So geht's:** Konto auf [comicvine.gamespot.com](https://comicvine.gamespot.com) anlegen, dann unter [comicvine.gamespot.com/api](https://comicvine.gamespot.com/api/) den **API-Schlüssel** kopieren.
+
+**In Regal eintragen:** Regal › Einstellungen › **Comic Vine (Comics)** › Comic Vine API-Schlüssel.
+
+**Hinweis Sammelkarten:** Magic (Scryfall) und Pokémon (Pokémon TCG) brauchen keinen Schlüssel.
 
 ## BoardGameGeek einrichten
 
