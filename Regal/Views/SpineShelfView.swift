@@ -17,6 +17,9 @@ private enum SpineStyle {
         case .cd: 19
         case .dvd, .game: 21
         case .boardgame: 38
+        case .card: 12
+        case .lego: 38
+        case .comic: 14
         case .bluray: 20
         case .other: 38
         }
@@ -32,6 +35,9 @@ private enum SpineStyle {
         case .bluray: return 160
         case .game: return 168
         case .boardgame: return 175
+        case .card: return 140
+        case .lego: return 150
+        case .comic: return 168
         case .other: return 120 + variation
         }
     }

@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 enum MediaKind: String, Codable, CaseIterable, Identifiable {
-    case book, lp, cd, dvd, bluray, game, boardgame, other
+    case book, lp, cd, dvd, bluray, game, boardgame, card, lego, comic, other
     var id: String { rawValue }
 
     var title: String {
@@ -14,6 +14,9 @@ enum MediaKind: String, Codable, CaseIterable, Identifiable {
         case .bluray: String(localized: "Blu-rays")
         case .game: String(localized: "Spiele")
         case .boardgame: String(localized: "Brettspiele")
+        case .card: String(localized: "Sammelkarten")
+        case .lego: "LEGO"
+        case .comic: String(localized: "Comics")
         case .other: String(localized: "Sonstiges")
         }
     }
@@ -26,6 +29,9 @@ enum MediaKind: String, Codable, CaseIterable, Identifiable {
         case .bluray: String(localized: "Blu-ray")
         case .game: String(localized: "Spiel")
         case .boardgame: String(localized: "Brettspiel")
+        case .card: String(localized: "Sammelkarte")
+        case .lego: "LEGO"
+        case .comic: String(localized: "Comic")
         case .other: String(localized: "Sonstiges")
         }
     }
@@ -38,6 +44,9 @@ enum MediaKind: String, Codable, CaseIterable, Identifiable {
         case .bluray: "film.stack"
         case .game: "gamecontroller"
         case .boardgame: "dice"
+        case .card: "rectangle.stack"
+        case .lego: "puzzlepiece"
+        case .comic: "text.bubble"
         case .other: "shippingbox"
         }
     }
@@ -49,6 +58,9 @@ enum MediaKind: String, Codable, CaseIterable, Identifiable {
         case .dvd, .bluray: 0.72
         case .game: 0.8
         case .boardgame: 1
+        case .card: 0.72
+        case .lego: 1.25
+        case .comic: 0.66
         }
     }
     static func from(label: String) -> MediaKind? {
@@ -84,6 +96,9 @@ enum ReadStatus: String, CaseIterable, Identifiable {
         case .dvd, .bluray: verb = (String(localized: "Ungesehen"), String(localized: "Sehe ich gerade"), String(localized: "Gesehen"))
         case .game: verb = (String(localized: "Ungespielt"), String(localized: "Spiele ich gerade"), String(localized: "Durchgespielt"))
         case .boardgame: verb = (String(localized: "Ungespielt"), String(localized: "Spiele ich gerade"), String(localized: "Gespielt"))
+        case .card: verb = (String(localized: "Offen"), String(localized: "In Benutzung"), String(localized: "Erledigt"))
+        case .lego: verb = (String(localized: "Ungebaut"), String(localized: "Baue ich gerade"), String(localized: "Gebaut"))
+        case .comic: verb = (String(localized: "Ungelesen"), String(localized: "Lese ich gerade"), String(localized: "Gelesen"))
         case .other: verb = (String(localized: "Offen"), String(localized: "In Benutzung"), String(localized: "Erledigt"))
         }
         switch self {

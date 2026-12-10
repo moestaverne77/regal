@@ -175,6 +175,9 @@ struct Item3DView: UIViewRepresentable {
         case .bluray: 0.09
         case .game: 0.10
         case .boardgame: 0.22
+        case .card: 0.03
+        case .lego: 0.30
+        case .comic: 0.05
         case .other: 0.30
         }
     }

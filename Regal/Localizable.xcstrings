@@ -20838,6 +20838,237 @@
           }
         }
       }
+    },
+    "Sammelkarten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trading Cards"
+          }
+        }
+      }
+    },
+    "Sammelkarte": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trading Card"
+          }
+        }
+      }
+    },
+    "Comics": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comics"
+          }
+        }
+      }
+    },
+    "Comic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comic"
+          }
+        }
+      }
+    },
+    "Ungebaut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Built"
+          }
+        }
+      }
+    },
+    "Baue ich gerade": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Building"
+          }
+        }
+      }
+    },
+    "Gebaut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Built"
+          }
+        }
+      }
+    },
+    "Set %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set %@"
+          }
+        }
+      }
+    },
+    "%lld Teile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pieces"
+          }
+        }
+      }
+    },
+    "TMDB (Filme)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TMDB (Movies)"
+          }
+        }
+      }
+    },
+    "TMDB API-Schlüssel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TMDB API key"
+          }
+        }
+      }
+    },
+    "Kostenlosen Schlüssel bei TMDB holen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get a free TMDB key"
+          }
+        }
+      }
+    },
+    "Titel, Regie, Jahr, Inhalt und Poster für DVDs und Blu-rays, auch nach dem Scannen eines Strichcodes. Kostenloser Schlüssel (API-Schlüssel, nicht der „Lese-Zugriffstoken“) unter [themoviedb.org](https://www.themoviedb.org/settings/api). Dieses Produkt verwendet die TMDB-API, wird aber nicht von TMDB unterstützt oder zertifiziert.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title, director, year, plot and poster for DVDs and Blu-rays, also after scanning a barcode. Free key (the API key, not the “read access token”) at [themoviedb.org](https://www.themoviedb.org/settings/api). This product uses the TMDB API but is not endorsed or certified by TMDB."
+          }
+        }
+      }
+    },
+    "Rebrickable (LEGO)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rebrickable (LEGO)"
+          }
+        }
+      }
+    },
+    "Rebrickable API-Schlüssel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rebrickable API key"
+          }
+        }
+      }
+    },
+    "Kostenlosen Schlüssel bei Rebrickable holen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get a free Rebrickable key"
+          }
+        }
+      }
+    },
+    "Für die Suche nach LEGO-Sets per Name oder Setnummer (Typ „LEGO“). Kostenloser Schlüssel unter [rebrickable.com/api](https://rebrickable.com/api/). Daten von [Rebrickable](https://rebrickable.com).": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For searching LEGO sets by name or set number (type “LEGO”). Free key at [rebrickable.com/api](https://rebrickable.com/api/). Data from [Rebrickable](https://rebrickable.com)."
+          }
+        }
+      }
+    },
+    "Comic Vine (Comics)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comic Vine (Comics)"
+          }
+        }
+      }
+    },
+    "Comic Vine API-Schlüssel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comic Vine API key"
+          }
+        }
+      }
+    },
+    "Kostenlosen Schlüssel bei Comic Vine holen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get a free Comic Vine key"
+          }
+        }
+      }
+    },
+    "Für die Suche nach Comic-Heften (Typ „Comic“). Kostenloser Schlüssel für nicht-kommerzielle Nutzung unter [comicvine.gamespot.com/api](https://comicvine.gamespot.com/api/). Daten von [Comic Vine](https://comicvine.gamespot.com). Bei Magic und Pokémon (Typ „Sammelkarte“) ist kein Schlüssel nötig: Daten von [Scryfall](https://scryfall.com) und [Pokémon TCG API](https://pokemontcg.io).": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For searching comic issues (type “Comic”). Free key for non-commercial use at [comicvine.gamespot.com/api](https://comicvine.gamespot.com/api/). Data from [Comic Vine](https://comicvine.gamespot.com). Magic and Pokémon (type “Trading Card”) need no key: data from [Scryfall](https://scryfall.com) and [Pokémon TCG API](https://pokemontcg.io)."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

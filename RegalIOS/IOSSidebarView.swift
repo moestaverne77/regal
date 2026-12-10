@@ -8,6 +8,16 @@ enum IOSSidebarConfig {
     static func set(_ raw: String) -> Set<String> { Set(raw.split(separator: ",").map(String.init)) }
     static func raw(_ ids: Set<String>) -> String { ids.sorted().joined(separator: ",") }
 
+    /// Neue Typen (Sammelkarten, LEGO, Comics) erscheinen erst mit dem ersten Artikel dieses Typs. Einmalig pro Gerät.
+    static func hideNewKindsOnce() {
+        let flag = "sidebarNewKinds1"
+        guard !UserDefaults.standard.bool(forKey: flag) else { return }
+        UserDefaults.standard.set(true, forKey: flag)
+        var ids = set(UserDefaults.standard.string(forKey: key) ?? "")
+        ids.formUnion(["kind:card", "kind:lego", "kind:comic"])
+        UserDefaults.standard.set(raw(ids), forKey: key)
+    }
+
     static func id(for filter: IOSFilter) -> String? {
         switch filter {
         case .kind(let k): "kind:\(k.rawValue)"
@@ -101,7 +111,7 @@ struct IOSSidebarView: View {
                 Button("Liste anpassen", systemImage: "slider.horizontal.3") { showCustomize = true }
             }
         }
-        .onAppear { lastCounts = counts }
+        .onAppear { IOSSidebarConfig.hideNewKindsOnce(); lastCounts = counts }
         .onChange(of: counts) { old, new in revealUsed(old: lastCounts ?? old, new: new) }
         .onChange(of: hiddenRaw) {
             if let f = selection, let id = IOSSidebarConfig.id(for: f), hidden.contains(id) { selection = .all }

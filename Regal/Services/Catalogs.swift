@@ -1,0 +1,240 @@
+import Foundation
+
+/// Weitere Kataloge: TMDB (Filme), Scryfall und Pokémon TCG (Sammelkarten), Rebrickable (LEGO), Comic Vine (Comics).
+/// Alle liefern nur Vorschläge (ItemDraft); gespeichert wird erst, wenn der Nutzer einen Treffer übernimmt.
+enum Catalogs {
+    private static let lookup = LookupService()
+
+    /// Wie LookupService.fetch, aber mit eigenen Kopfzeilen (Scryfall, Rebrickable, Pokémon TCG).
+    private static func get<T: Decodable>(_ url: URL, headers: [String: String] = [:]) async -> T? {
+        var req = URLRequest(url: url)
+        for (k, v) in headers { req.setValue(v, forHTTPHeaderField: k) }
+        guard let (data, resp) = try? await LookupService.session.data(for: req),
+              (resp as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        return try? JSONDecoder().decode(T.self, from: data)
+    }
+
+    // MARK: TMDB (Filme; kostenloser Schlüssel, Rückverweis auf TMDB erforderlich)
+
+    private struct TMDBSearch: Decodable {
+        struct Movie: Decodable {
+            let id: Int
+            let title: String
+            let release_date: String?
+            let overview: String?
+            let poster_path: String?
+            let genre_ids: [Int]?
+            let original_language: String?
+        }
+        let results: [Movie]?
+    }
+    private struct TMDBCredits: Decodable {
+        struct Crew: Decodable { let job: String?; let name: String? }
+        let crew: [Crew]?
+    }
+
+    private static let tmdbGenres: [Int: String] = [
+        28: "Action", 12: "Abenteuer", 16: "Animation", 35: "Komödie", 80: "Krimi", 99: "Dokumentarfilm", 18: "Drama",
+        10751: "Familie", 14: "Fantasy", 36: "Historie", 27: "Horror", 10402: "Musik", 9648: "Mystery", 10749: "Liebesfilm",
+        878: "Science Fiction", 10770: "TV-Film", 53: "Thriller", 10752: "Kriegsfilm", 37: "Western"
+    ]
+
+    /// Filme per Titel. Regie wird für die ersten Treffer nachgeladen.
+    static func tmdb(_ raw: String, kind: MediaKind?) async -> [ItemDraft] {
+        guard let key = Keychain.get("tmdbKey"), !key.isEmpty else { return [] }
+        let q = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty,
+              let url = lookup.makeURL("https://api.themoviedb.org/3/search/movie",
+                                       ["api_key": key, "query": q, "language": "de-DE", "include_adult": "false"]),
+              let r: TMDBSearch = await lookup.fetch(url) else { return [] }
+        let movies = Array((r.results ?? []).prefix(8))
+        var directors: [Int: String] = [:]
+        await withTaskGroup(of: (Int, String?).self) { group in
+            for m in movies.prefix(5) {
+                group.addTask {
+                    guard let u = lookup.makeURL("https://api.themoviedb.org/3/movie/\(m.id)/credits", ["api_key": key]),
+                          let c: TMDBCredits = await lookup.fetch(u) else { return (m.id, nil) }
+                    return (m.id, c.crew?.first { $0.job == "Director" }?.name)
+                }
+            }
+            for await (id, name) in group { if let name { directors[id] = name } }
+        }
+        return movies.map { m in
+            var d = ItemDraft(title: m.title, kind: kind == .bluray ? .bluray : .dvd)
+            d.creator = directors[m.id] ?? ""
+            d.year = m.release_date.flatMap { Int($0.prefix(4)) }
+            d.summary = m.overview ?? ""
+            d.genre = (m.genre_ids ?? []).compactMap { tmdbGenres[$0] }.prefix(2).joined(separator: " / ")
+            d.language = Languages.normalize(m.original_language ?? "")
+            d.coverURL = m.poster_path.flatMap { URL(string: "https://image.tmdb.org/t/p/w780\($0)") }
+            d.source = "TMDB"
+            return d
+        }
+    }
+
+    /// Ergänzt einen Treffer aus der Strichcode-Suche (nur Titel bekannt) um Regie, Jahr, Inhalt und Poster.
+    static func enrichFilm(_ draft: ItemDraft) async -> ItemDraft {
+        guard draft.kind == .dvd || draft.kind == .bluray, Keychain.get("tmdbKey")?.isEmpty == false else { return draft }
+        var t = WebCovers.cleanTitle(draft.title)
+        t = t.replacingOccurrences(of: #"(?i)\b(dvd|blu-?ray|bd|steelbook|uncut|special edition|collector'?s edition|digibook)\b"#,
+                                   with: " ", options: .regularExpression)
+            .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespaces)
+        guard !t.isEmpty, let hit = await tmdb(t, kind: draft.kind).first else { return draft }
+        var d = draft
+        if d.creator.isEmpty { d.creator = hit.creator }
+        if d.year == nil { d.year = hit.year }
+        if d.summary.isEmpty { d.summary = hit.summary }
+        if d.genre.isEmpty { d.genre = hit.genre }
+        if d.language.isEmpty { d.language = hit.language }
+        if d.coverURL == nil { d.coverURL = hit.coverURL } else if let c = hit.coverURL { d.moreCovers = [c] + d.moreCovers }
+        d.source += " + TMDB"
+        return d
+    }
+
+    // MARK: Scryfall (Magic: The Gathering; ohne Schlüssel)
+
+    private struct ScryfallList: Decodable {
+        struct Card: Decodable {
+            struct Images: Decodable { let normal: String? }
+            struct Face: Decodable { let image_uris: Images? }
+            struct Prices: Decodable { let eur: String? }
+            let name: String
+            let set_name: String?
+            let collector_number: String?
+            let released_at: String?
+            let type_line: String?
+            let oracle_text: String?
+            let lang: String?
+            let image_uris: Images?
+            let card_faces: [Face]?
+            let prices: Prices?
+        }
+        let data: [Card]?
+    }
+
+    static func magicCards(_ raw: String) async -> [ItemDraft] {
+        let q = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty,
+              let url = lookup.makeURL("https://api.scryfall.com/cards/search",
+                                       ["q": q, "unique": "prints", "order": "released", "dir": "desc"]),
+              let r: ScryfallList = await get(url, headers: ["Accept": "application/json"]) else { return [] }
+        return (r.data ?? []).prefix(15).map { c in
+            var d = ItemDraft(title: c.name, kind: .card)
+            d.creator = [c.set_name, c.collector_number.map { "#\($0)" }].compactMap { $0 }.joined(separator: " ")
+            d.publisher = "Magic: The Gathering"
+            d.genre = c.type_line ?? ""
+            d.year = c.released_at.flatMap { Int($0.prefix(4)) }
+            d.summary = c.oracle_text ?? ""
+            d.language = Languages.normalize(c.lang ?? "")
+            d.coverURL = (c.image_uris?.normal ?? c.card_faces?.first?.image_uris?.normal).flatMap(URL.init(string:))
+            d.source = "Scryfall"
+            return d
+        }
+    }
+
+    // MARK: Pokémon TCG (ohne Schlüssel, mit Mengenbegrenzung)
+
+    private struct PokemonList: Decodable {
+        struct Card: Decodable {
+            struct SetInfo: Decodable { let name: String?; let releaseDate: String? }
+            struct Images: Decodable { let large: String?; let small: String? }
+            let name: String
+            let number: String?
+            let rarity: String?
+            let supertype: String?
+            let artist: String?
+            let set: SetInfo?
+            let images: Images?
+        }
+        let data: [Card]?
+    }
+
+    static func pokemonCards(_ raw: String) async -> [ItemDraft] {
+        let q = raw.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\"", with: "")
+        guard !q.isEmpty,
+              let url = lookup.makeURL("https://api.pokemontcg.io/v2/cards",
+                                       ["q": "name:\"\(q)*\"", "pageSize": "15", "orderBy": "-set.releaseDate"]),
+              let r: PokemonList = await get(url) else { return [] }
+        return (r.data ?? []).map { c in
+            var d = ItemDraft(title: c.name, kind: .card)
+            d.creator = [c.set?.name, c.number.map { "#\($0)" }].compactMap { $0 }.joined(separator: " ")
+            d.publisher = "Pokémon TCG"
+            d.genre = [c.supertype, c.rarity].compactMap { $0 }.joined(separator: " · ")
+            d.year = c.set?.releaseDate.flatMap { Int($0.prefix(4)) }
+            d.coverURL = (c.images?.large ?? c.images?.small).flatMap(URL.init(string:))
+            d.source = "Pokémon TCG"
+            return d
+        }
+    }
+
+    // MARK: Rebrickable (LEGO-Sets; kostenloser Schlüssel)
+
+    private struct RebrickableList: Decodable {
+        struct SetInfo: Decodable {
+            let set_num: String
+            let name: String
+            let year: Int?
+            let num_parts: Int?
+            let set_img_url: String?
+        }
+        let results: [SetInfo]?
+    }
+
+    /// LEGO-Sets per Name oder Setnummer (z. B. „75192“).
+    static func legoSets(_ raw: String) async -> [ItemDraft] {
+        guard let key = Keychain.get("rebrickableKey"), !key.isEmpty else { return [] }
+        let q = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty,
+              let url = lookup.makeURL("https://rebrickable.com/api/v3/lego/sets/", ["search": q, "page_size": "15"]),
+              let r: RebrickableList = await get(url, headers: ["Authorization": "key \(key)", "Accept": "application/json"]) else { return [] }
+        return (r.results ?? []).map { s in
+            var d = ItemDraft(title: s.name, kind: .lego)
+            d.creator = String(localized: "Set \(s.set_num)")
+            d.publisher = "LEGO"
+            d.year = s.year
+            if let n = s.num_parts { d.summary = String(localized: "\(n) Teile") }
+            d.coverURL = s.set_img_url.flatMap(URL.init(string:))
+            d.source = "Rebrickable"
+            return d
+        }
+    }
+
+    // MARK: Comic Vine (Hefte; kostenloser Schlüssel, nur nicht-kommerzielle Nutzung)
+
+    private struct ComicVineList: Decodable {
+        struct Issue: Decodable {
+            struct Volume: Decodable { let name: String? }
+            struct Image: Decodable { let original_url: String?; let medium_url: String? }
+            let name: String?
+            let issue_number: String?
+            let cover_date: String?
+            let deck: String?
+            let volume: Volume?
+            let image: Image?
+        }
+        let results: [Issue]?
+    }
+
+    static func comics(_ raw: String) async -> [ItemDraft] {
+        guard let key = Keychain.get("comicVineKey"), !key.isEmpty else { return [] }
+        let q = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty,
+              let url = lookup.makeURL("https://comicvine.gamespot.com/api/search/",
+                                       ["api_key": key, "format": "json", "resources": "issue", "query": q, "limit": "15",
+                                        "field_list": "name,issue_number,cover_date,deck,volume,image"]),
+              let r: ComicVineList = await lookup.fetch(url) else { return [] }
+        return (r.results ?? []).compactMap { i in
+            guard let series = i.volume?.name ?? i.name else { return nil }
+            var title = series
+            if let n = i.issue_number, !n.isEmpty { title += " #\(n)" }
+            if let n = i.name, !n.isEmpty, n != series { title += " – \(n)" }
+            var d = ItemDraft(title: title, kind: .comic)
+            d.year = i.cover_date.flatMap { Int($0.prefix(4)) }
+            d.summary = i.deck ?? ""
+            d.coverURL = (i.image?.original_url ?? i.image?.medium_url).flatMap(URL.init(string:))
+            d.source = "Comic Vine"
+            return d
+        }
+    }
+}

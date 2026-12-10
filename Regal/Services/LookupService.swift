@@ -81,7 +81,7 @@ struct LookupService {
         var found: [ItemDraft] = []
         if looksLikeCode {
             let isBook = code.count == 10 || code.hasPrefix("978") || code.hasPrefix("979")
-            if isBook, kind == nil || kind == .book {
+            if isBook, kind == nil || kind == .book || kind == .comic {
                 found = await googleBooks("isbn:\(code)")
                 if found.isEmpty { found = await openLibrary(isbn: code) }
                 // Deutsche Nationalbibliothek: Fallback, und Ergänzung fehlender Angaben (Verlag, Jahr, Seiten, Autor).
@@ -100,9 +100,16 @@ struct LookupService {
                 if found.isEmpty { found = await musicBrainz("barcode:\(code)") }
             }
             if found.isEmpty { found = await upcItemDB(lookup: code) }
+            // Filme: Regie, Jahr, Inhalt und Poster aus TMDB ergänzen (falls ein Schlüssel hinterlegt ist).
+            if let first = found.first, first.kind == .dvd || first.kind == .bluray { found[0] = await Catalogs.enrichFilm(first) }
             for i in found.indices where found[i].barcode.isEmpty { found[i].barcode = code }
         } else {
-            async let books: [ItemDraft] = (kind == nil || kind == .book) ? googleBooks("intitle:\(q)") : []
+            async let books: [ItemDraft] = (kind == nil || kind == .book || kind == .comic) ? googleBooks("intitle:\(q)") : []
+            async let tmdbFilms: [ItemDraft] = (kind == nil || kind == .dvd || kind == .bluray) ? Catalogs.tmdb(q, kind: kind) : []
+            async let magic: [ItemDraft] = kind == .card ? Catalogs.magicCards(q) : []
+            async let pokemon: [ItemDraft] = kind == .card ? Catalogs.pokemonCards(q) : []
+            async let lego: [ItemDraft] = kind == .lego ? Catalogs.legoSets(q) : []
+            async let comics: [ItemDraft] = kind == .comic ? Catalogs.comics(q) : []
             async let music: [ItemDraft] = (kind == nil || kind == .cd || kind == .lp) ? musicSearch(q, kind: kind) : []
             async let films: [ItemDraft] = (kind == nil || [.dvd, .bluray, .game, .boardgame, .other].contains(kind!)) ? upcItemDB(search: q) : []
             async let igdb: [ItemDraft] = (kind == nil || kind == .game || kind == .other) ? WebCovers.igdbGames(q) : []
@@ -114,8 +121,14 @@ struct LookupService {
             let known = Set(games.map { "\($0.title.lowercased())|\($0.year ?? 0)" })
             games += await rawg.filter { !known.contains("\($0.title.lowercased())|\($0.year ?? 0)") }
             // Bei gewähltem Typ „Spiel“ stehen die Spiele-Treffer vorn.
-            let filmList = await films
-            if kind == .boardgame {
+            let filmList = (await tmdbFilms) + (await films)
+            if kind == .card {
+                found = (await magic) + (await pokemon)
+            } else if kind == .lego {
+                found = await lego
+            } else if kind == .comic {
+                found = (await comics) + (await books)
+            } else if kind == .boardgame {
                 found = boardGames + filmList
             } else if kind == .game {
                 found = games + filmList
@@ -126,7 +139,7 @@ struct LookupService {
         }
         if let kind, kind != .book {
             // LP/CD sind bei MusicBrainz nicht immer sauber getrennt – der Nutzer-Filter gewinnt.
-            found = found.map { var d = $0; if d.kind != .book { d.kind = kind }; return d }
+            found = found.map { var d = $0; if d.kind != .book || kind == .comic { d.kind = kind }; return d }
         }
         return found
     }

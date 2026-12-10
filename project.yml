@@ -105,6 +105,7 @@ targets:
           - ExportTemplate.swift
           - TitleCues.swift
           - DNBCatalog.swift
+          - Catalogs.swift
           - Languages.swift
           - Languages.swift
       - path: Regal/Views

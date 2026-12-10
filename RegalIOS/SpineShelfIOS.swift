@@ -15,7 +15,9 @@ enum IOSSpineStyle {
         case .book: min(48, max(18, CGFloat(item.pageCount ?? 280) / 11))
         case .lp, .cd: 19
         case .dvd, .game: 21
-        case .boardgame, .other: 38
+        case .boardgame, .other, .lego: 38
+        case .card: 12
+        case .comic: 14
         case .bluray: 20
         }
     }
@@ -30,6 +32,9 @@ enum IOSSpineStyle {
         case .bluray: return 160
         case .game: return 168
         case .boardgame: return 175
+        case .card: return 140
+        case .lego: return 150
+        case .comic: return 168
         case .other: return 120 + variation
         }
     }

@@ -62,6 +62,9 @@ enum WebCovers {
         switch kind {
         case .game: "Spiel Cover"
         case .boardgame: "Brettspiel Schachtel"
+        case .card: "Sammelkarte"
+        case .lego: "LEGO Set Box"
+        case .comic: "Comic Cover"
         case .book: "Buchcover"
         case .lp, .cd: "Album Cover"
         case .dvd, .bluray: "Film Cover"
@@ -230,6 +233,9 @@ enum WebCovers {
         switch kind {
         case .game: hint = "video game"
         case .boardgame: hint = "board game"
+        case .card: hint = "trading card"
+        case .lego: hint = "LEGO set"
+        case .comic: hint = "comic"
         case .lp, .cd: hint = "album"
         case .dvd, .bluray: hint = "film"
         case .book: hint = "novel"

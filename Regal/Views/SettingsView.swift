@@ -15,6 +15,9 @@ struct SettingsView: View {
     @State private var momoxUser = ""
     @State private var momoxPassword = ""
     @State private var rawgKey = ""
+    @State private var tmdbKey = ""
+    @State private var rebrickableKey = ""
+    @State private var comicVineKey = ""
     @State private var twitchID = ""
     @State private var twitchSecret = ""
     @AppStorage("ebayMarketplace") private var marketplace = "EBAY_DE"
@@ -182,6 +185,32 @@ struct SettingsView: View {
         } footer: {
             Text("Zweite Quelle für Spiele, auch ältere Plattformen. Kostenloser Schlüssel für nicht-kommerzielle Nutzung unter [rawg.io/apidocs](https://rawg.io/apidocs). Daten von [RAWG](https://rawg.io).")
         }
+        Group {
+            Section {
+                SecureField("TMDB API-Schlüssel", text: $tmdbKey).id("tmdb").focused($focus, equals: "tmdb")
+                signupLink("Kostenlosen Schlüssel bei TMDB holen", "https://www.themoviedb.org/settings/api")
+            } header: {
+                Text("TMDB (Filme)")
+            } footer: {
+                Text("Titel, Regie, Jahr, Inhalt und Poster für DVDs und Blu-rays, auch nach dem Scannen eines Strichcodes. Kostenloser Schlüssel (API-Schlüssel, nicht der „Lese-Zugriffstoken“) unter [themoviedb.org](https://www.themoviedb.org/settings/api). Dieses Produkt verwendet die TMDB-API, wird aber nicht von TMDB unterstützt oder zertifiziert.")
+            }
+            Section {
+                SecureField("Rebrickable API-Schlüssel", text: $rebrickableKey).id("rebrickable").focused($focus, equals: "rebrickable")
+                signupLink("Kostenlosen Schlüssel bei Rebrickable holen", "https://rebrickable.com/api/")
+            } header: {
+                Text("Rebrickable (LEGO)")
+            } footer: {
+                Text("Für die Suche nach LEGO-Sets per Name oder Setnummer (Typ „LEGO“). Kostenloser Schlüssel unter [rebrickable.com/api](https://rebrickable.com/api/). Daten von [Rebrickable](https://rebrickable.com).")
+            }
+            Section {
+                SecureField("Comic Vine API-Schlüssel", text: $comicVineKey).id("comicvine").focused($focus, equals: "comicvine")
+                signupLink("Kostenlosen Schlüssel bei Comic Vine holen", "https://comicvine.gamespot.com/api/")
+            } header: {
+                Text("Comic Vine (Comics)")
+            } footer: {
+                Text("Für die Suche nach Comic-Heften (Typ „Comic“). Kostenloser Schlüssel für nicht-kommerzielle Nutzung unter [comicvine.gamespot.com/api](https://comicvine.gamespot.com/api/). Daten von [Comic Vine](https://comicvine.gamespot.com). Bei Magic und Pokémon (Typ „Sammelkarte“) ist kein Schlüssel nötig: Daten von [Scryfall](https://scryfall.com) und [Pokémon TCG API](https://pokemontcg.io).")
+            }
+        }
     }
 
     @ViewBuilder private var appSections: some View {
@@ -323,6 +352,9 @@ struct SettingsView: View {
             momoxUser = Keychain.get("momoxUser") ?? ""
             momoxPassword = Keychain.get("momoxPassword") ?? ""
             rawgKey = Keychain.get("rawgKey") ?? ""
+            tmdbKey = Keychain.get("tmdbKey") ?? ""
+            rebrickableKey = Keychain.get("rebrickableKey") ?? ""
+            comicVineKey = Keychain.get("comicVineKey") ?? ""
             twitchID = Keychain.get("twitchClientID") ?? ""
             twitchSecret = Keychain.get("twitchClientSecret") ?? ""
             clientID = Keychain.get("ebayClientID") ?? ""
@@ -346,6 +378,9 @@ struct SettingsView: View {
         .onChange(of: momoxUser) { _, v in Keychain.set(v, for: "momoxUser") }
         .onChange(of: momoxPassword) { _, v in Keychain.set(v, for: "momoxPassword") }
         .onChange(of: rawgKey) { _, v in Keychain.set(v, for: "rawgKey") }
+        .onChange(of: tmdbKey) { _, v in Keychain.set(v, for: "tmdbKey") }
+        .onChange(of: rebrickableKey) { _, v in Keychain.set(v, for: "rebrickableKey") }
+        .onChange(of: comicVineKey) { _, v in Keychain.set(v, for: "comicVineKey") }
         .onChange(of: twitchID) { _, v in Keychain.set(v, for: "twitchClientID") }
         .onChange(of: twitchSecret) { _, v in Keychain.set(v, for: "twitchClientSecret") }
         .onChange(of: clientID) { _, v in Keychain.set(v, for: "ebayClientID") }
