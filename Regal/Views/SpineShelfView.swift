@@ -81,8 +81,7 @@ private struct SpineView: View {
                 Rectangle().fill(.white.opacity(0.18)).frame(height: 2).padding(.bottom, 8)
             }
             if w >= 14 {
-                (Text(item.title).fontWeight(.semibold)
-                    + Text(item.creator.isEmpty ? "" : "   \(item.creator)").fontWeight(.regular).foregroundColor(ink.opacity(0.7)))
+                Text("\(Text(item.title).fontWeight(.semibold))\(Text(item.creator.isEmpty ? "" : "   \(item.creator)").fontWeight(.regular).foregroundColor(ink.opacity(0.7)))")
                     .font(.system(size: min(13, max(10, w * 0.52))))
                     .foregroundStyle(ink)
                     .lineLimit(1)
