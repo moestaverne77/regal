@@ -116,7 +116,7 @@ struct RegalApp: App {
     var body: some Scene {
         WindowGroup("Regal") {
             RootView()
-                .frame(minWidth: 980, minHeight: 520)
+                .frame(minWidth: 1140, minHeight: 520)
         }
         .modelContainer(Store.container)
         .commands {
