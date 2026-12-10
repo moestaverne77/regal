@@ -122,3 +122,14 @@ EN: • Selling: eBay listings and bundles, price comparison across momox, rebuy
 - Vorher in Xcode bauen und auf iPhone und iPad prüfen: 3D-Detailansicht, 3D-Regal, „Liste anpassen“
 - Archiv: Schema Regal-iOS, Ziel „Any iOS Device (arm64)“ → Product › Archive → Distribute App → App Store Connect
 - Review-Notiz: keine neuen Berechtigungen, kein neuer Dienst
+
+## Werbetext (optional, iOS 1.2.8)
+DE (max. 170): Bücher, Schallplatten, CDs, DVDs und Spiele als drehbare 3D-Objekte im eigenen Regal – per Strichcode erfassen, bewerten, verleihen, verkaufen.
+EN: Books, records, CDs, DVDs and games as rotatable 3D objects on your own shelf – scan barcodes, rate, lend and sell.
+
+## Zusatz für Beschreibung (iOS 1.2.8)
+DE: • 3D-Ansicht zum Drehen und Zoomen, 3D-Regal, anpassbare Liste der Ansichten
+EN: • 3D view to rotate and zoom, 3D shelf, customizable list of views
+
+## Hinweise für die App-Prüfung (Review Notes, Englisch, iOS 1.2.8)
+No account or login is needed to test the app. This update adds a 3D detail view and a 3D shelf layout, a customizable list of views, and a language field. There are no new permissions, no new services and no new in-app purchases. Network access is used only to look up public catalog data (book, music and price information) for items the user adds, and for optional iCloud sync.
