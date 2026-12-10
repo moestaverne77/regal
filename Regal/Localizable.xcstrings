@@ -20772,6 +20772,72 @@
           }
         }
       }
+    },
+    "Wertänderungen der letzten 30 Tage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Value changes in the last 30 days"
+          }
+        }
+      }
+    },
+    "Keine Änderungen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No changes."
+          }
+        }
+      }
+    },
+    "Wertänderung der letzten 30 Tage – klicken für die Liste": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Value change in the last 30 days – click for the list"
+          }
+        }
+      }
+    },
+    "Letzter Abgleich erfolgreich · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last sync successful · %@"
+          }
+        }
+      }
+    },
+    "Fehler löschen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear Errors"
+          }
+        }
+      }
+    },
+    "%@ → %@ · seit %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ → %@ · since %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

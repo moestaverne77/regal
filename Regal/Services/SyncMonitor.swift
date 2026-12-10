@@ -230,12 +230,18 @@ struct SyncHistoryView: View {
         }
     }
 
+    private var failures: [SyncLogEntry] { monitor.log.filter { !$0.ok } }
+
+    /// Nur Fehler werden einzeln aufgelistet; war der letzte Abgleich erfolgreich, genügt ein grüner Haken.
     private var logRows: some View {
         VStack(alignment: .leading, spacing: 6) {
-            ForEach(monitor.log) { e in
+            if monitor.phase == .done, let t = monitor.lastSync {
+                Label("Letzter Abgleich erfolgreich · \(t.formatted(date: .abbreviated, time: .shortened))", systemImage: "checkmark.circle.fill")
+                    .font(.caption).foregroundStyle(.green)
+            }
+            ForEach(failures) { e in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Image(systemName: e.ok ? "checkmark.circle.fill" : "xmark.octagon.fill")
-                        .foregroundStyle(e.ok ? Color.green : Color.red)
+                    Image(systemName: "xmark.octagon.fill").foregroundStyle(Color.red)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(title(e.kind)).font(.caption)
                         if let m = e.message { Text(m).font(.caption2).foregroundStyle(.red).lineLimit(3) }
@@ -273,7 +279,7 @@ struct SyncHistoryView: View {
                 Text("CloudKit konnte nicht gestartet werden: \(f)").font(.caption).foregroundStyle(.red)
             }
             Divider()
-            if monitor.log.isEmpty {
+            if monitor.log.isEmpty && monitor.phase != .done {
                 Text("Noch keine Vorgänge seit dem Start. Der erste Abgleich kann einige Minuten dauern.")
                     .font(.caption).foregroundStyle(.secondary)
             } else {
@@ -282,7 +288,7 @@ struct SyncHistoryView: View {
                 #else
                 ScrollView { logRows }.frame(maxHeight: 260)
                 #endif
-                Button("Verlauf löschen", role: .destructive) { monitor.clearLog() }.font(.caption)
+                if !failures.isEmpty { Button("Fehler löschen", role: .destructive) { monitor.clearLog() }.font(.caption) }
             }
         }
         .padding(14)

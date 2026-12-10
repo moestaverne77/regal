@@ -99,6 +99,7 @@ struct RootView: View {
 
     @State private var filter: ShelfFilter? = ShelfFilter.restore()
     @State private var selection: Set<PersistentIdentifier> = []
+    @State private var showValueChanges = false
     @State private var query = ""
     @AppStorage("sortKey") private var sortKey: SortKey = .addedAt
     @AppStorage("shelfLayout") private var layout: ShelfLayout = .shelf
@@ -676,20 +677,26 @@ struct RootView: View {
         }
     }
 
-    /// Wertänderung der angezeigten Artikel gegenüber dem Stand vor 30 Tagen (aus den gespeicherten Preisständen), sonst nil.
-    private var valueChange: Double? {
+    /// Artikel, deren Wert sich gegenüber dem Stand vor 30 Tagen geändert hat (aus den gespeicherten Preisständen).
+    private var valueChanges: [ValueChangeEntry] {
         let ref = Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .now
-        var now = 0.0, before = 0.0, counted = 0
+        var out: [ValueChangeEntry] = []
         for item in visibleItems {
             guard let current = item.valueMedian else { continue }
             let snaps = item.snapshots.sorted { $0.date < $1.date }
             guard let base = snaps.last(where: { $0.date <= ref }) ?? snaps.first, snaps.count > 0 else { continue }
             // ohne älteren Stand als heute gibt es keine Veränderung zu zeigen
             guard base.date < Calendar.current.startOfDay(for: .now) else { continue }
-            now += current; before += base.median; counted += 1
+            out.append(ValueChangeEntry(item: item, before: base.median, now: current, since: base.date))
         }
-        guard counted > 0 else { return nil }
-        let d = now - before
+        return out
+    }
+
+    /// Wertänderung aller angezeigten Artikel, sonst nil.
+    private var valueChange: Double? {
+        let all = valueChanges
+        guard !all.isEmpty else { return nil }
+        let d = all.reduce(0) { $0 + $1.now - $1.before }
         return abs(d) >= 0.5 ? d : nil
     }
 
@@ -702,9 +709,18 @@ struct RootView: View {
                 HStack(spacing: 4) {
                     Text(subtitle).foregroundStyle(.secondary)
                     if let d = valueChange {
-                        Text(d.formatted(.currency(code: "EUR").precision(.fractionLength(0)).sign(strategy: .always())))
-                            .foregroundStyle(d > 0 ? Color.green : Color.red)
-                            .help("Wertänderung der letzten 30 Tage")
+                        Button { showValueChanges = true } label: {
+                            Text(d.formatted(.currency(code: "EUR").precision(.fractionLength(0)).sign(strategy: .always())))
+                                .foregroundStyle(d > 0 ? Color.green : Color.red)
+                        }
+                        .buttonStyle(.plain)
+                        .help("Wertänderung der letzten 30 Tage – klicken für die Liste")
+                        .popover(isPresented: $showValueChanges) {
+                            ValueChangeList(entries: valueChanges) { item in
+                                showValueChanges = false
+                                selection = [item.id]
+                            }
+                        }
                     }
                 }
                 .font(.caption).lineLimit(1)
