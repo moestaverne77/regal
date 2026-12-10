@@ -49,7 +49,7 @@ enum SidebarConfig {
         case .readStatus: "reading"
         case .series: "series"
         case .language: "languages"
-        case .smart: "smart"
+        case .smart(let uid): "smart:\(uid)"
         case .tag: "tags"
         default: filter.stored
         }
@@ -208,7 +208,7 @@ struct SidebarView: View {
                 }
             }
             Section("Eigene Regale") {
-                ForEach(shown("smart") ? smartShelves : []) { shelf in
+                ForEach(smartShelves.filter { shown("smart:\($0.uid)") }) { shelf in
                     Label(shelf.name, systemImage: shelf.symbol)
                         .badge(owned.filter(shelf.matches).count)
                         .tag(ShelfFilter.smart(shelf.uid))
@@ -290,6 +290,7 @@ struct SidebarView: View {
 
 /// Einträge der Seitenleiste ein- und ausblenden.
 struct SidebarCustomizeSheet: View {
+    @Query(sort: \SmartShelf.createdAt) private var smartShelves: [SmartShelf]
     @AppStorage(SidebarConfig.key) private var hiddenRaw = ""
     @Environment(\.dismiss) private var dismiss
 
@@ -323,13 +324,17 @@ struct SidebarCustomizeSheet: View {
                     Toggle("Bei Discogs online", isOn: binding("discogsOnline"))
                     Toggle("Papierkorb", isOn: binding("trash"))
                 }
+                if !smartShelves.isEmpty {
+                    Section("Eigene Regale") {
+                        ForEach(smartShelves) { Toggle($0.name, isOn: binding("smart:\($0.uid)")) }
+                    }
+                }
                 Section("Weitere") {
                     Toggle("Lesen und Nutzung", isOn: binding("reading"))
                     Toggle("Reihen", isOn: binding("series"))
                     Toggle("Sprachen", isOn: binding("languages"))
                     Toggle("Wertvoll", isOn: binding("valuable"))
                     Toggle("Ohne Preis", isOn: binding("noValue"))
-                    Toggle("Eigene Regale", isOn: binding("smart"))
                     Toggle("Tags", isOn: binding("tags"))
                     Toggle("Statistik", isOn: binding("stats"))
                     Toggle("Empfehlungen", isOn: binding("recommendations"))

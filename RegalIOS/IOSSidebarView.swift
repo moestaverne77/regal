@@ -20,7 +20,7 @@ enum IOSSidebarConfig {
         case .series: "series"
         case .valuable: "valuable"
         case .noValue: "noValue"
-        case .smart: "smart"
+        case .smart(let uid): "smart:\(uid)"
         case .tag: "tags"
         case .stats: "stats"
         case .recommendations: "recommendations"
@@ -163,7 +163,7 @@ struct IOSSidebarView: View {
         Section("Intelligent") {
             if shown("valuable") { row(String(localized: "Wertvoll"), "eurosign.circle", .valuable) }
             if shown("noValue") { row(String(localized: "Ohne Preis"), "questionmark.circle", .noValue) }
-            ForEach(shown("smart") ? shelves : []) { shelf in
+            ForEach(shelves.filter { shown("smart:\($0.uid)") }) { shelf in
                 row(shelf.name, shelf.symbol, .smart(shelf.uid))
                     .swipeActions(edge: .trailing) {
                         Button("Löschen", role: .destructive) { context.delete(shelf) }
@@ -201,6 +201,7 @@ struct IOSSidebarView: View {
 
 /// Einträge der Liste ein- und ausblenden.
 struct IOSSidebarCustomizeView: View {
+    @Query(sort: \SmartShelf.createdAt) private var shelves: [SmartShelf]
     @AppStorage(IOSSidebarConfig.key) private var hiddenRaw = ""
     @Environment(\.dismiss) private var dismiss
 
@@ -232,12 +233,16 @@ struct IOSSidebarCustomizeView: View {
                     Toggle("Bei eBay online", isOn: binding("ebayOnline"))
                     Toggle("Papierkorb", isOn: binding("trash"))
                 }
+                if !shelves.isEmpty {
+                    Section("Eigene Regale") {
+                        ForEach(shelves) { Toggle($0.name, isOn: binding("smart:\($0.uid)")) }
+                    }
+                }
                 Section("Weitere") {
                     Toggle("Lesen und Nutzung", isOn: binding("reading"))
                     Toggle("Reihen", isOn: binding("series"))
                     Toggle("Wertvoll", isOn: binding("valuable"))
                     Toggle("Ohne Preis", isOn: binding("noValue"))
-                    Toggle("Eigene Regale", isOn: binding("smart"))
                     Toggle("Tags", isOn: binding("tags"))
                     Toggle("Statistik", isOn: binding("stats"))
                     Toggle("Empfehlungen", isOn: binding("recommendations"))
