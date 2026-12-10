@@ -6,6 +6,8 @@ struct AddItemView: View {
 
     let start: Start
     var wishlist = false
+    /// Typ der geöffneten Kategorie: wird in der Suche und bei manueller Eingabe vorgewählt.
+    var startKind: MediaKind?
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
 
@@ -53,6 +55,7 @@ struct AddItemView: View {
             }
             .onAppear {
                 asWishlist = wishlist
+                if let startKind, kind == nil { kind = startKind; manualKind = startKind }
                 switch start {
                 case .scan: scanning = BarcodeScannerView.isAvailable
                 case .manual: manual = true

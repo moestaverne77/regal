@@ -7,6 +7,8 @@ struct AddItemSheet: View {
     @Environment(\.dismiss) private var dismiss
     var startAsWishlist = false
     var startMode: Mode = .camera
+    /// Typ der geöffneten Kategorie (z. B. Sammelkarten): wird in der Suche und bei manueller Eingabe vorgewählt.
+    var startKind: MediaKind?
     var onAdded: (Item) -> Void
     @Query(filter: #Predicate<Item> { $0.trashedAt == nil }) private var existing: [Item]
     @AppStorage("rapidScan") private var rapid = false
@@ -139,7 +141,11 @@ struct AddItemSheet: View {
                 Task { await runSearch(query) }
             }
         }
-        .onAppear { asWishlist = startAsWishlist; mode = startMode; focusField() }
+        .onAppear {
+            asWishlist = startAsWishlist; mode = startMode
+            if let startKind, kindFilter == nil { kindFilter = startKind; mKind = startKind }
+            focusField()
+        }
         .onChange(of: mode) { _, _ in focusField() }
         .onDisappear { scanner.stop() }
     }

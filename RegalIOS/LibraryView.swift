@@ -67,7 +67,7 @@ struct LibraryView: View {
         .searchable(text: $search, prompt: Text("Regal durchsuchen"))
         .toolbar { toolbar }
         .environment(\.editMode, .constant(selecting && layoutRaw == "list" ? .active : .inactive))
-        .sheet(isPresented: $showAdd) { AddItemView(start: addStart, wishlist: isWishlist) }
+        .sheet(isPresented: $showAdd) { AddItemView(start: addStart, wishlist: isWishlist, startKind: { if case .kind(let k) = filter { k } else { kind } }()) }
         .fullScreenCover(isPresented: $showBatch) { BatchScanView(wishlist: isWishlist) }
         .sheet(item: $soldItem) { IOSSoldSheet(item: $0) }
         .sheet(item: $listingItem) { IOSListingSheet(item: $0) }

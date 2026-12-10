@@ -196,7 +196,7 @@ struct RootView: View {
             .inspectorColumnWidth(min: 270, ideal: 320, max: 440)
         }
         .sheet(isPresented: $showAdd, onDismiss: { addMode = .camera }) {
-            AddItemSheet(startAsWishlist: filter == .wishlist, startMode: addMode) { item in
+            AddItemSheet(startAsWishlist: filter == .wishlist, startMode: addMode, startKind: { if case .kind(let k)? = filter { k } else { nil } }()) { item in
                 selection = [item.id]
                 SpotlightIndexer.index([item])
                 Task { _ = await item.refreshValue() }
