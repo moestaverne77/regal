@@ -15,7 +15,7 @@ settings:
     ENABLE_HARDENED_RUNTIME: YES
     DEVELOPMENT_TEAM: "64L64HAPWZ"
     MARKETING_VERSION: "1.2.8"
-    CURRENT_PROJECT_VERSION: "36"
+    CURRENT_PROJECT_VERSION: "37"
     # Die String-Kataloge werden von tools/l10n erzeugt; Xcode soll sie beim Bauen nicht umschreiben.
     SWIFT_EMIT_LOC_STRINGS: NO
 targets:
