@@ -5,4 +5,5 @@
 - **Sammelkarten:** Magic (Scryfall) und Pokémon (Pokémon TCG) per Kartenname, ohne Schlüssel.
 - **LEGO:** Sets per Name oder Setnummer über Rebrickable (kostenloser Schlüssel).
 - **Comics:** Hefte über Comic Vine (kostenloser Schlüssel) und Google Books.
+- **Hinzufügen:** In einer Typ-Kategorie (z. B. Sammelkarten) ist der Typ im Dialog vorgewählt. Die Suche ohne Typ liefert auch Karten, LEGO und Comics.
 - Aktualisierte Hilfe (Deutsch und Englisch).
