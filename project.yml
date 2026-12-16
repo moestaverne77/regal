@@ -51,7 +51,7 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleIconName: AppIcon
         RegalBugReportURL: "https://regal-bugreport.moritz-hertel.workers.dev"
-        RegalBugReportKey: "C:9HoRRiesPiGrO"
+        RegalBugReportKey: "$(REGAL_BUGREPORT_KEY)"
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en]
         LSApplicationCategoryType: public.app-category.lifestyle
