@@ -818,8 +818,8 @@ struct RootView: View {
             if isJSON {
                 added = try Backup.importJSON(data, existing: items, into: context)
                 let marks = Backup.restoreSaleMarks(data, existing: allItems)
-                let creds = Backup.restoreCredentials(data)
-                if creds > 0 { extra = " " + String(localized: "\(creds) Zugänge wiederhergestellt.") }
+                let restored = Backup.restoreExtras(data, into: context)
+                if !restored.isEmpty { extra = " " + restored }
                 if marks > 0 { infoMessage = String(localized: "\(marks) Verkaufsmarkierungen wiederhergestellt.") + extra; if added == 0 { return } }
             } else {
                 added = CSV.importItems(String(decoding: data, as: UTF8.self), into: context)

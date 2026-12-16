@@ -21440,16 +21440,6 @@
         }
       }
     },
-    "%lld Zugänge wiederhergestellt.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld credentials restored."
-          }
-        }
-      }
-    },
     "Backups werden verschlüsselt und enthalten alle Zugänge.": {
       "localizations": {
         "en": {
@@ -21550,7 +21540,47 @@
         }
       }
     },
-    "**Automatisch:** Einstellungen › Backup › Ordner wählen. Regal sichert täglich und behält die letzten 10 Dateien.\n\n**Manuell:** Mehr (…) › Backup (JSON, enthält Cover und Verleih), CSV-Tabelle, **Webseite (HTML)** zum Teilen oder **PDF-Inventar** (z. B. für die Versicherung).\n\n**Wiederherstellen:** Mehr (…) › Importieren und die JSON-Datei wählen. Ist das Backup verschlüsselt, fragt Regal nach dem Kennwort.\n\n**Kennwort und Zugänge:** Unter Einstellungen › Backup-Kennwort kannst du ein Kennwort festlegen. Dann enthält jedes Backup zusätzlich alle Zugänge (API-Schlüssel, eBay-Anmeldung, momox) und ist mit AES-256 verschlüsselt; beim Wiederherstellen kommen sie zurück. Ohne Kennwort enthält ein Backup nur die Sammlung. Merke dir das Kennwort gut: Ohne es lässt sich das Backup nicht öffnen.": {
+    "%lld eigene Regale": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld custom shelves"
+          }
+        }
+      }
+    },
+    "%lld Einstellungen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld settings"
+          }
+        }
+      }
+    },
+    "%lld Zugänge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld credentials"
+          }
+        }
+      }
+    },
+    "Wiederhergestellt: %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restored: %@."
+          }
+        }
+      }
+    },
+    "**Automatisch:** Einstellungen › Backup › Ordner wählen. Regal sichert täglich und behält die letzten 10 Dateien.\n\n**Manuell:** Mehr (…) › Backup (JSON, enthält Cover, Verleih, eigene Regale, Preisverlauf und Einstellungen), CSV-Tabelle, **Webseite (HTML)** zum Teilen oder **PDF-Inventar** (z. B. für die Versicherung).\n\n**Wiederherstellen:** Mehr (…) › Importieren und die JSON-Datei wählen. Ist das Backup verschlüsselt, fragt Regal nach dem Kennwort.\n\n**Kennwort und Zugänge:** Unter Einstellungen › Backup-Kennwort kannst du ein Kennwort festlegen. Dann enthält jedes Backup zusätzlich alle Zugänge (API-Schlüssel, eBay-Anmeldung, momox) und ist mit AES-256 verschlüsselt; beim Wiederherstellen kommen sie zurück. Ohne Kennwort enthält ein Backup nur die Sammlung. Merke dir das Kennwort gut: Ohne es lässt sich das Backup nicht öffnen.": {
       "localizations": {
         "en": {
           "stringUnit": {

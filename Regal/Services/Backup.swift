@@ -23,6 +23,18 @@ private struct BackupFile: Codable {
     var items: [BackupItem]
     /// Zugänge (API-Schlüssel, eBay-Anmeldung …); nur in verschlüsselten Backups.
     var credentials: [String: String]?
+    /// Selbst angelegte Regale.
+    var shelves: [BackupShelf]?
+    /// Einstellungen der App (ohne gerätespezifische wie iCloud-Schalter und Backup-Ordner).
+    var settings: [String: BackupSetting]?
+}
+private struct BackupShelf: Codable {
+    var uid: String, name: String, symbol: String, matchAll: Bool, rulesJSON: String, createdAt: Date
+}
+private struct BackupSnapshot: Codable { var date: Date, median: Double }
+private struct BackupSetting: Codable {
+    var type: String      // bool, int, double, string, data
+    var value: String
 }
 private struct BackupLoan: Codable {
     var uid: String, contactName: String, contactID: String?, lentAt: Date, dueAt: Date?, returnedAt: Date?
@@ -41,6 +53,12 @@ private struct BackupItem: Codable {
     var isBorrowed: Bool?, borrowedFrom: String?, borrowedAt: Date?, borrowedDue: Date?
     var ebayListingID: String?, ebayStatus: String?, ebayViews: Int?, ebayWatchers: Int?, ebayPrice: Double?, ebayCheckedAt: Date?, priceOffers: String?, priceOffersAt: Date?
     var loans: [BackupLoan]
+    // Ergänzt (ältere Backups haben diese Felder nicht)
+    var discogsListingID: Int?
+    var saleFlaws: String?, saleNote: String?
+    var foundPrice: Double?, foundPriceAt: Date?
+    var valueLow: Double?, valueHigh: Double?, valueCount: Int?, valueSource: String?
+    var snapshots: [BackupSnapshot]?
 }
 
 enum Backup {
@@ -59,17 +77,79 @@ enum Backup {
 
     /// Das Backup, wie es gespeichert wird: mit Kennwort verschlüsselt und inkl. Zugängen, sonst nur die Sammlung.
     static func exportData(_ items: [Item], covers: Bool = true) throws -> Data {
-        guard let password = storedPassword else { return try exportJSON(items, covers: covers) }
-        return try BackupCrypto.encrypt(try exportJSON(items, covers: covers, credentials: true), password: password)
+        guard let password = storedPassword else { return try exportJSON(items, covers: covers, complete: true) }
+        return try BackupCrypto.encrypt(try exportJSON(items, covers: covers, credentials: true, complete: true), password: password)
     }
 
-    static func exportJSON(_ items: [Item], covers: Bool = true, credentials: Bool = false) throws -> Data {
+    /// Einstellungen, die auf jedem Gerät gleich gelten (nicht: iCloud-Schalter, Backup-Ordner, Kopplungscode, Zeitstempel).
+    static let settingKeys = ["appLanguage", "autoRefreshBatch", "autoRefreshDays", "autoRefreshValues", "autoUpdateCheck",
+        "coverShowFull", "detail3D", "discogsAllowOffers", "discogsLocation", "discogsWeight", "ebayMarketplace",
+        "ebayOnlineDescending", "ebayOnlineOrder", "ebayPostalCode", "ebayLanguage", "listingHouseholdFlags",
+        "exportCustomBody", "exportCustomExt", "exportGroup", "exportOrder", "exportScope", "exportTemplateID",
+        "fetchMetadataWithPrices", "insuranceAddress", "insuranceByValue", "insuranceHolder", "insuranceMinValue",
+        "insurancePhotos", "iosLayout", "iosPromoHidden", "iosSort", "labelBorder", "labelCode", "labelCreator",
+        "labelLayout", "labelLocation", "labelMode", "labelScope", "macPromoHidden", "rapidScan",
+        "setupAssistantShown", "setupButtonHidden", "setupManualDone", "shelfLayout", "sortKey", "tableVisibleColumns",
+        "shelfZoom", "sidebarHidden", "sidebarNewKinds1"]
+
+    private static func collectSettings() -> [String: BackupSetting] {
+        var out: [String: BackupSetting] = [:]
+        for k in settingKeys {
+            guard let obj = UserDefaults.standard.object(forKey: k) else { continue }
+            if let n = obj as? NSNumber {
+                if CFGetTypeID(n) == CFBooleanGetTypeID() { out[k] = BackupSetting(type: "bool", value: n.boolValue ? "1" : "0") }
+                else if CFNumberIsFloatType(n as CFNumber) { out[k] = BackupSetting(type: "double", value: String(n.doubleValue)) }
+                else { out[k] = BackupSetting(type: "int", value: String(n.int64Value)) }
+            } else if let s = obj as? String { out[k] = BackupSetting(type: "string", value: s) }
+            else if let d = obj as? Data { out[k] = BackupSetting(type: "data", value: d.base64EncodedString()) }
+        }
+        return out
+    }
+
+    /// Setzt die Einstellungen aus dem Backup; liefert die Anzahl.
+    @discardableResult
+    static func restoreSettings(_ data: Data) -> Int {
+        let dec = JSONDecoder()
+        dec.dateDecodingStrategy = .iso8601
+        guard let file = try? dec.decode(BackupFile.self, from: data), let settings = file.settings else { return 0 }
+        var n = 0
+        for (k, s) in settings where settingKeys.contains(k) {
+            switch s.type {
+            case "bool": UserDefaults.standard.set(s.value == "1", forKey: k)
+            case "int": if let v = Int64(s.value) { UserDefaults.standard.set(Int(v), forKey: k) } else { continue }
+            case "double": if let v = Double(s.value) { UserDefaults.standard.set(v, forKey: k) } else { continue }
+            case "string": UserDefaults.standard.set(s.value, forKey: k)
+            case "data": if let v = Data(base64Encoded: s.value) { UserDefaults.standard.set(v, forKey: k) } else { continue }
+            default: continue
+            }
+            n += 1
+        }
+        return n
+    }
+
+    /// Eigene Regale, die es (per uid) noch nicht gibt; liefert die Anzahl.
+    @MainActor @discardableResult
+    static func restoreShelves(_ data: Data, into context: ModelContext) -> Int {
+        let dec = JSONDecoder()
+        dec.dateDecodingStrategy = .iso8601
+        guard let file = try? dec.decode(BackupFile.self, from: data), let shelves = file.shelves else { return 0 }
+        let known = Set(((try? context.fetch(FetchDescriptor<SmartShelf>())) ?? []).map(\.uid))
+        var n = 0
+        for b in shelves where !known.contains(b.uid) {
+            let s = SmartShelf(name: b.name)
+            s.uid = b.uid; s.symbol = b.symbol; s.matchAll = b.matchAll; s.rulesJSON = b.rulesJSON; s.createdAt = b.createdAt
+            context.insert(s); n += 1
+        }
+        return n
+    }
+
+    static func exportJSON(_ items: [Item], covers: Bool = true, credentials: Bool = false, complete: Bool = false) throws -> Data {
         var creds: [String: String]?
         if credentials {
             creds = [:]
             for k in credentialKeys { if let v = Keychain.get(k), !v.isEmpty { creds?[k] = v } }
         }
-        let file = BackupFile(items: items.map { i in
+        var file = BackupFile(items: items.map { i in
             BackupItem(uid: i.uid, title: i.title, kind: i.kindRaw, creator: i.creator, genre: i.genre, publisher: i.publisher,
                        barcode: i.barcode, discogsID: i.discogsID, year: i.year, pageCount: i.pageCount, summary: i.summary,
                        notes: i.notes, addedAt: i.addedAt, condition: i.conditionRaw, purchasePrice: i.purchasePrice,
@@ -84,12 +164,38 @@ enum Backup {
                        ebayListingID: i.ebayListingID, ebayStatus: i.ebayStatus, ebayViews: i.ebayViews, ebayWatchers: i.ebayWatchers,
                        ebayPrice: i.ebayPrice, ebayCheckedAt: i.ebayCheckedAt, priceOffers: i.priceOffersRaw.isEmpty ? nil : i.priceOffersRaw, priceOffersAt: i.priceOffersAt,
                        loans: i.loans.map { BackupLoan(uid: $0.uid, contactName: $0.contactName, contactID: $0.contactID,
-                                                       lentAt: $0.lentAt, dueAt: $0.dueAt, returnedAt: $0.returnedAt) })
+                                                       lentAt: $0.lentAt, dueAt: $0.dueAt, returnedAt: $0.returnedAt) },
+                       discogsListingID: i.discogsListingID,
+                       saleFlaws: i.saleFlawsRaw.isEmpty ? nil : i.saleFlawsRaw, saleNote: i.saleNote.isEmpty ? nil : i.saleNote,
+                       foundPrice: i.foundPrice, foundPriceAt: i.foundPriceAt,
+                       valueLow: i.valueLow, valueHigh: i.valueHigh, valueCount: i.valueCount,
+                       valueSource: i.valueSource.isEmpty ? nil : i.valueSource,
+                       snapshots: i.snapshots.isEmpty ? nil : i.snapshots.map { BackupSnapshot(date: $0.date, median: $0.median) })
         }, credentials: creds)
+        if complete {
+            let ctx = items.first?.modelContext
+            let shelves = ctx.flatMap { try? $0.fetch(FetchDescriptor<SmartShelf>(sortBy: [SortDescriptor(\.createdAt)])) } ?? []
+            file.shelves = shelves.map { BackupShelf(uid: $0.uid, name: $0.name, symbol: $0.symbol, matchAll: $0.matchAll,
+                                                     rulesJSON: $0.rulesJSON, createdAt: $0.createdAt) }
+            file.settings = collectSettings()
+        }
         let enc = JSONEncoder()
         enc.dateEncodingStrategy = .iso8601
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try enc.encode(file)
+    }
+
+    /// Stellt alles außer den Artikeln wieder her (eigene Regale, Einstellungen, Zugänge); liefert einen Satz für die Meldung oder "".
+    @MainActor
+    static func restoreExtras(_ data: Data, into context: ModelContext) -> String {
+        let shelves = restoreShelves(data, into: context)
+        let settings = restoreSettings(data)
+        let creds = restoreCredentials(data)
+        var parts: [String] = []
+        if shelves > 0 { parts.append(String(localized: "\(shelves) eigene Regale")) }
+        if settings > 0 { parts.append(String(localized: "\(settings) Einstellungen")) }
+        if creds > 0 { parts.append(String(localized: "\(creds) Zugänge")) }
+        return parts.isEmpty ? "" : String(localized: "Wiederhergestellt: \(parts.joined(separator: ", ")).")
     }
 
     /// Schreibt die im Backup enthaltenen Zugänge zurück in den Schlüsselbund; liefert die Anzahl.
@@ -145,6 +251,12 @@ enum Backup {
             item.ebayListingID = b.ebayListingID; item.ebayStatus = b.ebayStatus ?? ""; item.ebayViews = b.ebayViews
             item.ebayWatchers = b.ebayWatchers; item.ebayPrice = b.ebayPrice; item.ebayCheckedAt = b.ebayCheckedAt
             item.priceOffersRaw = b.priceOffers ?? ""; item.priceOffersAt = b.priceOffersAt
+            item.discogsListingID = b.discogsListingID
+            item.saleFlawsRaw = b.saleFlaws ?? ""; item.saleNote = b.saleNote ?? ""
+            item.foundPrice = b.foundPrice; item.foundPriceAt = b.foundPriceAt
+            item.valueLow = b.valueLow; item.valueHigh = b.valueHigh; item.valueCount = b.valueCount
+            item.valueSource = b.valueSource ?? ""
+            for s in b.snapshots ?? [] { context.insert(ValueSnapshot(item: item, date: s.date, median: s.median)) }
             for l in b.loans {
                 let loan = Loan(item: item, contactName: l.contactName, contactID: l.contactID, lentAt: l.lentAt, dueAt: l.dueAt)
                 loan.uid = l.uid; loan.returnedAt = l.returnedAt

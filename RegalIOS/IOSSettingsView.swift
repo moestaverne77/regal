@@ -194,8 +194,8 @@ struct IOSSettingsView: View {
         if isJSON {
             n = try Backup.importJSON(data, existing: allItems, into: context)
             let marks = Backup.restoreSaleMarks(data, existing: allItems)
-            let creds = Backup.restoreCredentials(data)
-            if creds > 0 { extra = " " + String(localized: "\(creds) Zugänge wiederhergestellt."); load() }
+            let restored = Backup.restoreExtras(data, into: context)
+            if !restored.isEmpty { extra = " " + restored; load() }
             if marks > 0 { info = String(localized: "\(marks) Verkaufsmarkierungen wiederhergestellt.") + extra; if n == 0 { return } }
         } else {
             n = CSV.importItems(String(decoding: data, as: UTF8.self), into: context)
