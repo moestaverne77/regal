@@ -112,7 +112,10 @@ actor EbayListing {
     func views(listingID: String) async -> Int? {
         guard let token = await analyticsToken() else { return nil }
         let f = DateFormatter(); f.dateFormat = "yyyyMMdd"; f.locale = Locale(identifier: "en_US_POSIX")
-        let end = f.string(from: .now), start = f.string(from: Calendar.current.date(byAdding: .day, value: -89, to: .now) ?? .now)
+        // eBay rechnet in US-Zeit: „heute“ wäre dort teils noch Zukunft, also bis gestern abfragen.
+        f.timeZone = TimeZone(identifier: "America/Los_Angeles")
+        let endDate = Calendar.current.date(byAdding: .day, value: -1, to: .now) ?? .now
+        let end = f.string(from: endDate), start = f.string(from: Calendar.current.date(byAdding: .day, value: -88, to: endDate) ?? endDate)
         let filter = "marketplace_ids:{\(Self.marketplace)},listing_ids:{\(listingID)},date_range:[\(start)..\(end)]"
         var allowed = CharacterSet.alphanumerics; allowed.insert(charactersIn: "-._~")
         let encoded = filter.addingPercentEncoding(withAllowedCharacters: allowed) ?? filter
