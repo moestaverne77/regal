@@ -22133,6 +22133,22 @@
           }
         }
       }
+    },
+    "Kein Fensterbild: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No window picture: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Fensterbild: %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

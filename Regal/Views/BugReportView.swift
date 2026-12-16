@@ -38,6 +38,9 @@ struct BugReportView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 6)).overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
                     }
                 }
+                if screenshot == nil, !BugReport.screenshotNote.isEmpty {
+                    Text("Kein Fensterbild: \(BugReport.screenshotNote)").font(.caption).foregroundStyle(.secondary)
+                }
                 Toggle("Letzte Schritte mitsenden", isOn: $includeClicks)
                 if includeClicks { Text(clicks).font(.caption.monospaced()).foregroundStyle(.secondary).textSelection(.enabled) }
                 Toggle("Einstellungen und eingeblendete Kategorien mitsenden", isOn: $includeSettings)

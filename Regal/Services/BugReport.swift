@@ -104,6 +104,8 @@ final class ClickLog {
 enum BugReport {
     /// Beim Öffnen des Berichts aufgenommenes Bild des Programmfensters (vor dem Einblenden des Berichts).
     static var screenshot: Data?
+    /// Warum kein Bild aufgenommen wurde (wird im Bericht angezeigt, damit man es erkennt).
+    static var screenshotNote = ""
 
     static let repository = "moestaverne77/regal"
     /// Adresse des Relay-Dienstes (siehe tools/bugreport-worker). Leer: es öffnet sich stattdessen das GitHub-Formular.
@@ -115,27 +117,35 @@ enum BugReport {
     // MARK: Fenster aufnehmen
 
     #if canImport(AppKit)
+    /// JPEG über ImageIO (NSBitmapImageRep liefert für Bilder mit Alphakanal oft nichts).
+    private static func jpeg(_ image: CGImage) -> Data? {
+        let data = NSMutableData()
+        guard let dest = CGImageDestinationCreateWithData(data, "public.jpeg" as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: 0.7] as CFDictionary)
+        return CGImageDestinationFinalize(dest) ? data as Data : nil
+    }
+
     /// SwiftUI zeichnet in Ebenen (CALayer); cacheDisplay liefert dabei oft einen veralteten Stand.
     /// Deshalb wird zuerst die Ebene selbst gerendert, ersatzweise cacheDisplay.
     private static func snapshot(_ view: NSView) -> Data? {
         view.window?.displayIfNeeded()
-        let scale = view.window?.backingScaleFactor ?? 2
         let size = view.bounds.size
+        let scale: CGFloat = 1                                   // volle Pixel wären unnötig groß
         if let layer = view.layer,
            let ctx = CGContext(data: nil, width: Int(size.width * scale), height: Int(size.height * scale), bitsPerComponent: 8, bytesPerRow: 0,
-                               space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
-                               bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue) {
+                               space: CGColorSpaceCreateDeviceRGB(),
+                               bitmapInfo: CGImageAlphaInfo.noneSkipFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue) {
             ctx.setFillColor(NSColor.windowBackgroundColor.cgColor)
             ctx.fill(CGRect(x: 0, y: 0, width: size.width * scale, height: size.height * scale))
             ctx.scaleBy(x: scale, y: scale)
             if layer.isGeometryFlipped { ctx.translateBy(x: 0, y: size.height); ctx.scaleBy(x: 1, y: -1) }
             layer.render(in: ctx)
-            if let image = ctx.makeImage(),
-               let data = NSBitmapImageRep(cgImage: image).representation(using: .jpeg, properties: [.compressionFactor: 0.7]) { return data }
+            if let image = ctx.makeImage(), let data = jpeg(image) { return data }
         }
         guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return nil }
         view.cacheDisplay(in: view.bounds, to: rep)
-        return rep.representation(using: .jpeg, properties: [.compressionFactor: 0.7])
+        guard let cg = rep.cgImage else { return nil }
+        return jpeg(cg)
     }
     #endif
 
@@ -145,10 +155,13 @@ enum BugReport {
         let reportTitle = String(localized: "Fehler melden")
         let candidates = [NSApp.keyWindow, NSApp.mainWindow] + NSApp.orderedWindows.map { Optional($0) }
         screenshot = nil
+        var tried: [String] = []
         for case let window? in candidates where window.isVisible && window.title != reportTitle {
-            guard let view = window.contentView, view.bounds.width > 50 else { continue }
+            guard let view = window.contentView, view.bounds.width > 50 else { tried.append("\(window.title): kein Inhalt"); continue }
             if let data = snapshot(view) { screenshot = data; break }
+            tried.append("\(window.title): Aufnahme fehlgeschlagen")
         }
+        screenshotNote = screenshot != nil ? "" : (tried.isEmpty ? "kein passendes Fenster gefunden (\(NSApp.windows.count) Fenster)" : tried.joined(separator: "; "))
         NotificationCenter.default.post(name: .bugReportOpened, object: nil)
         #else
         guard let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
