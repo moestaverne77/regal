@@ -192,6 +192,12 @@ struct Item3DView: UIViewRepresentable {
             m.diffuse.contents = contents
             return m
         }
+        if DiscCase.applies(kind) {
+            let c = DiscCase.caseRGB(kind)
+            let caseColor = UIColor(red: c.r, green: c.g, blue: c.b, alpha: 1)
+            let dd = depth(kind, pages: pages)
+            return DiscCase.build(kind: kind, depth: dd, cover: image, spine: spineImage(edge: caseColor, title: title, creator: creator, depth: dd))
+        }
         let front = material(image ?? UIColor(white: 0.28, alpha: 1), lit: .blinn)
         front.specular.contents = UIColor(white: 0.25, alpha: 1)
         front.shininess = 0.4

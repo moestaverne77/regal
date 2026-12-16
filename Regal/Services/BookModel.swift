@@ -28,6 +28,13 @@ enum BookModel {
         let average = cover.map(averageColor) ?? NSColor(white: 0.35, alpha: 1)
         let edge = average.blended(withFraction: 0.45, of: .black) ?? average
 
+        if DiscCase.applies(kind) {
+            let c = DiscCase.caseRGB(kind)
+            let caseColor = NSColor(red: c.r, green: c.g, blue: c.b, alpha: 1)
+            return DiscCase.build(kind: kind, depth: depth(kind, pages: pages), cover: cover.flatMap { NSImage(data: $0) },
+                                  spine: spineImage(color: caseColor, title: title, creator: creator, depth: depth(kind, pages: pages)))
+        }
+
         let front = SCNMaterial()
         front.lightingModel = .blinn
         front.diffuse.contents = cover.flatMap { NSImage(data: $0) } ?? NSColor(white: 0.28, alpha: 1)
@@ -339,8 +346,22 @@ enum BookStage {
             .scale(to: restScale, duration: 0.65),
         ])
         move.timingMode = .easeInEaseOut
-        node.runAction(delay > 0 ? .sequence([.wait(duration: delay), move]) : move)
+        let settle = SCNAction.sequence([move, .run { startWiggle($0) }])
+        node.runAction(delay > 0 ? .sequence([.wait(duration: delay), settle]) : settle)
     }
+
+    /// Das Buch wippt in der Ruhelage leicht hin und her (wie in der iPhone-App); Anfassen hält es an.
+    static func startWiggle(_ node: SCNNode) {
+        guard node.action(forKey: "wiggle") == nil else { return }
+        let a = SCNAction.rotateTo(x: restAngles.x + 0.05, y: restAngles.y - 0.22, z: 0, duration: 2.0, usesShortestUnitArc: true)
+        let b = SCNAction.rotateTo(x: restAngles.x - 0.03, y: restAngles.y + 0.22, z: 0, duration: 2.0, usesShortestUnitArc: true)
+        a.timingMode = .easeInEaseOut
+        b.timingMode = .easeInEaseOut
+        node.runAction(.repeatForever(.sequence([a, b])), forKey: "wiggle")
+    }
+
+    /// Während des Wippens darf man das Buch greifen; nur eine laufende Ein-/Ausblend-Bewegung sperrt.
+    static func isBusy(_ node: SCNNode) -> Bool { node.hasActions && node.action(forKey: "wiggle") == nil }
 
     /// Genau die Umkehrung: Das Buch schrumpft und kehrt an seinen Regalplatz zurück.
     static func putBack(_ node: SCNNode, to origin: Origin, duration: TimeInterval = 0.65, completion: @escaping () -> Void) {
@@ -373,11 +394,27 @@ final class StageView: SCNView {
     /// Das Buch, das sich mit der Maus drehen lässt.
     var target: () -> SCNNode? = { nil }
     private var downPoint: NSPoint?
+    private var resume: DispatchWorkItem?
+
+    /// Nach dem Loslassen kehrt das Buch sanft in die Ruhelage zurück und wippt wieder.
+    private func pause(_ node: SCNNode) {
+        node.removeAction(forKey: "wiggle")
+        resume?.cancel()
+        let work = DispatchWorkItem { [weak self, weak node] in
+            guard let node, node.parent != nil, !BookStage.isBusy(node), self?.window != nil else { return }
+            let back = SCNAction.rotateTo(x: BookStage.restAngles.x, y: BookStage.restAngles.y, z: 0, duration: 0.7, usesShortestUnitArc: true)
+            back.timingMode = .easeInEaseOut
+            node.runAction(.sequence([back, .run { BookStage.startWiggle($0) }]), forKey: "settle")
+        }
+        resume = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0, execute: work)
+    }
 
     /// Ziehen dreht das Buch um die senkrechte und die waagerechte Achse. Weil die Drehung am Buch selbst liegt,
     /// dreht „Zurückstellen“ sie in einer Bewegung mit dem Verkleinern zurück.
     override func mouseDragged(with event: NSEvent) {
-        guard let node = target(), !node.hasActions else { return }
+        guard let node = target(), !BookStage.isBusy(node) else { return }
+        pause(node)
         let yaw = Float(event.deltaX) * 0.012, pitch = Float(event.deltaY) * 0.012
         let q = simd_quatf(angle: yaw, axis: SIMD3(0, 1, 0)) * simd_quatf(angle: pitch, axis: SIMD3(1, 0, 0))
         node.simdOrientation = q * node.simdOrientation
@@ -385,7 +422,8 @@ final class StageView: SCNView {
 
     /// Kneifen zoomt das Buch (die Größe liegt ebenfalls am Buch und läuft beim Zurückstellen mit zurück).
     override func magnify(with event: NSEvent) {
-        guard let node = target(), !node.hasActions else { return }
+        guard let node = target(), !BookStage.isBusy(node) else { return }
+        pause(node)
         let s = max(0.3, min(2.5, Float(node.scale.x) * (1 + Float(event.magnification))))
         node.scale = SCNVector3(CGFloat(s), CGFloat(s), CGFloat(s))
     }

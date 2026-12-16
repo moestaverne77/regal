@@ -29,6 +29,8 @@ struct RatingView: View {
 
 struct ItemInspector: View {
     @Bindable var item: Item
+    @AppStorage("detail3D") private var show3D = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var onLend: () -> Void
     var onFindCover: () -> Void
     var onPhotoCover: () -> Void = {}
@@ -141,7 +143,17 @@ struct ItemInspector: View {
             Section {
                 HStack {
                     Spacer()
-                    CoverView(item: item).frame(maxWidth: 160, maxHeight: 220)
+                    if show3D, item.coverData != nil {
+                        MiniBookView(kind: item.kind, cover: item.coverData, title: item.title, creator: item.creator,
+                                     pages: item.pageCount, animated: !reduceMotion)
+                            .id("\(item.uid)-\(item.coverData?.count ?? 0)-\(item.title.hashValue)")
+                            .frame(width: 200, height: 230)
+                            .contextMenu { Button("3D-Ansicht ausschalten") { show3D = false } }
+                            .help("Ziehen zum Drehen. Rechtsklick zum Ausschalten.")
+                    } else {
+                        CoverView(item: item).frame(maxWidth: 160, maxHeight: 220)
+                            .contextMenu { if !show3D { Button("3D-Ansicht einschalten") { show3D = true } } }
+                    }
                     Spacer()
                 }
                 .listRowBackground(Color.clear)

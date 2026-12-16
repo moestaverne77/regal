@@ -84,6 +84,7 @@ targets:
       - path: Regal/Services
         includes:
           - Platform.swift
+          - DiscCase.swift
           - LookupService.swift
           - WebCovers.swift
           - BoardGameGeek.swift

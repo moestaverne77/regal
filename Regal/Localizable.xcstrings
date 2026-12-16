@@ -21875,6 +21875,54 @@
           }
         }
       }
+    },
+    "3D-Ansicht ausschalten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off 3D view"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D-Ansicht ausschalten"
+          }
+        }
+      }
+    },
+    "3D-Ansicht einschalten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on 3D view"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D-Ansicht einschalten"
+          }
+        }
+      }
+    },
+    "Ziehen zum Drehen. Rechtsklick zum Ausschalten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to rotate. Right-click to turn off."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziehen zum Drehen. Rechtsklick zum Ausschalten."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
