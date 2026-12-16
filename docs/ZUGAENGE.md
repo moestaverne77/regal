@@ -131,7 +131,7 @@ Regal funktioniert **sofort ohne jede Anmeldung**: Strichcode-Scan, Bücher (Goo
 
 **In Regal eintragen:** Regal › Einstellungen › **Comic Vine (Comics)** › Comic Vine API-Schlüssel.
 
-**Hinweis Sammelkarten:** Magic (Scryfall) und Pokémon (Pokémon TCG) brauchen keinen Schlüssel.
+**Hinweis Sammelkarten:** Magic (Scryfall) und Pokémon (TCGdex) brauchen keinen Schlüssel.
 
 ## BoardGameGeek einrichten
 

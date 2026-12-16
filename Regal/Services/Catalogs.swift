@@ -156,7 +156,60 @@ enum Catalogs {
         let data: [Card]?
     }
 
+    // TCGdex: kostenlos, ohne Schlüssel, zuverlässig und mit deutschen Kartennamen. Hauptquelle für Pokémon.
+    private struct TCGdexBrief: Decodable { let id: String; let localId: String?; let name: String; let image: String? }
+    private struct TCGdexCard: Decodable {
+        struct SetInfo: Decodable { let name: String? }
+        let name: String
+        let localId: String?
+        let image: String?
+        let rarity: String?
+        let category: String?
+        let set: SetInfo?
+    }
+
+    private static func tcgdex(_ q: String, lang: String) async -> [ItemDraft] {
+        guard let url = lookup.makeURL("https://api.tcgdex.net/v2/\(lang)/cards", ["name": q]),
+              let list: [TCGdexBrief] = await get(url, timeout: 10), !list.isEmpty else { return [] }
+        // Karten mit Bild zuerst; Einzelheiten (Set, Seltenheit) für die ersten Treffer nachladen.
+        let top = (list.filter { $0.image != nil } + list.filter { $0.image == nil }).prefix(12)
+        var details: [String: TCGdexCard] = [:]
+        await withTaskGroup(of: (String, TCGdexCard?).self) { group in
+            for b in top {
+                group.addTask {
+                    guard let u = URL(string: "https://api.tcgdex.net/v2/\(lang)/cards/\(b.id)") else { return (b.id, nil) }
+                    let c: TCGdexCard? = await get(u, timeout: 10)
+                    return (b.id, c)
+                }
+            }
+            for await (id, c) in group { if let c { details[id] = c } }
+        }
+        return top.map { b in
+            let c = details[b.id]
+            var d = ItemDraft(title: b.name, kind: .card)
+            let number = (c?.localId ?? b.localId).map { "#\($0)" }
+            d.creator = [c?.set?.name, number].compactMap { $0 }.joined(separator: " ")
+            d.publisher = "Pokémon TCG"
+            d.genre = [c?.category, c?.rarity].compactMap { $0 }.joined(separator: " · ")
+            d.language = lang
+            if let img = c?.image ?? b.image { d.coverURL = URL(string: img + "/high.png") }
+            d.source = "TCGdex"
+            return d
+        }
+    }
+
     static func pokemonCards(_ raw: String) async -> [ItemDraft] {
+        let term = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !term.isEmpty else { return [] }
+        let lang = Locale.current.language.languageCode?.identifier == "de" ? "de" : "en"
+        var hits = await tcgdex(term, lang: lang)
+        if hits.isEmpty, lang != "en" { hits = await tcgdex(term, lang: "en") }
+        if !hits.isEmpty { return hits }
+        return await pokemonTCGio(raw)
+    }
+
+    /// Ersatzquelle; der Dienst ist oft überlastet (502/503).
+    private static func pokemonTCGio(_ raw: String) async -> [ItemDraft] {
         let q = raw.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\"", with: "")
         guard !q.isEmpty,
               let url = lookup.makeURL("https://api.pokemontcg.io/v2/cards",
