@@ -200,3 +200,28 @@ No account or login is needed to test the app. This update adds a 3D detail view
 - Archiv: Schema **Regal-AppStore** → Product › Archive → Distribute App → App Store Connect → Upload
 - Die neue Version in App Store Connect lässt sich erst anlegen, wenn 1.0 freigegeben ist
 - Review-Notiz: Alle API-Schlüssel sind optional. Trinkgeld-Käufe (Consumable IAP) sind freiwillig und schalten nichts frei.
+
+---
+
+# Update 1.2.13 (Mac und iOS) – „Was ist neu“
+
+## Deutsch
+**Was ist neu (max. 4000):**
+• Neu: Fehler melden direkt in der App (Hilfe › „Fehler melden …“ am Mac, Einstellungen am iPhone und iPad). Du siehst vorher genau, was gesendet wird, und kannst alles abwählen
+• DVD- und Blu-ray-Hüllen in 3D deutlich detailreicher: abgerundete Kanten, Scharnierwulst, glänzende Folie, bedruckte Rückseite
+• Mac: Das Objekt wippt sanft in der großen Ansicht, wie auf dem iPhone
+• Mac: Kleine 3D-Ansicht im Informationsbereich, drehbar (per Rechtsklick abschaltbar)
+• Verbesserungen und Fehlerbehebungen
+
+## English
+**What's New:**
+• New: report a problem right in the app (Help › “Report a problem …” on Mac, Settings on iPhone and iPad). You see exactly what is sent beforehand and can deselect anything
+• Much more detailed 3D DVD and Blu-ray cases: rounded edges, hinge ridge, glossy sleeve, printed back
+• Mac: the object sways gently in the large view, like on iPhone
+• Mac: small 3D view in the info panel, rotatable (turn off via right-click)
+• Improvements and fixes
+
+## Hinweise zur Einreichung
+- Marketingversion 1.2.13; Buildnummer wird beim Release hochgezählt
+- App-Datenschutz in App Store Connect prüfen (siehe Antwort im Chat): Fehlerbericht = optional, vom Nutzer ausgelöst
+- Review-Notiz: „New optional ‘Report a problem’ feature sends a user-reviewed report to the developer (opt-in per report, nothing is sent automatically).“
