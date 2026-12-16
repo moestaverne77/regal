@@ -36,6 +36,9 @@ struct IOSSettingsView: View {
     @State private var bgg = ""
     @State private var ebayID = ""
     @State private var ebaySecret = ""
+    @State private var tmdb = ""
+    @State private var rebrickable = ""
+    @State private var comicVine = ""
     @State private var info: String?
     @ObservedObject private var monitor = SyncMonitor.shared
     @State private var showTips = false
@@ -54,6 +57,24 @@ struct IOSSettingsView: View {
                     SecureField("Client-Secret", text: $twitchSecret)
                     TextField("RAWG-Schlüssel", text: $rawg).textInputAutocapitalization(.never).autocorrectionDisabled()
                 } header: { Text("Videospiele (IGDB, RAWG)") }
+                Section {
+                    SecureField("TMDB API-Schlüssel", text: $tmdb)
+                    Link("Kostenlosen Schlüssel bei TMDB holen", destination: URL(string: "https://www.themoviedb.org/settings/api")!)
+                } header: { Text("TMDB (Filme)") } footer: {
+                    Text("Titel, Regie, Jahr, Inhalt und Poster für DVDs und Blu-rays. Dieses Produkt verwendet die TMDB-API, wird aber nicht von TMDB unterstützt oder zertifiziert.")
+                }
+                Section {
+                    SecureField("Rebrickable API-Schlüssel", text: $rebrickable)
+                    Link("Kostenlosen Schlüssel bei Rebrickable holen", destination: URL(string: "https://rebrickable.com/api/")!)
+                } header: { Text("Rebrickable (LEGO)") } footer: {
+                    Text("Für die Suche nach LEGO-Sets per Name oder Setnummer. Daten von [Rebrickable](https://rebrickable.com).")
+                }
+                Section {
+                    SecureField("Comic Vine API-Schlüssel", text: $comicVine)
+                    Link("Kostenlosen Schlüssel bei Comic Vine holen", destination: URL(string: "https://comicvine.gamespot.com/api/")!)
+                } header: { Text("Comic Vine (Comics)") } footer: {
+                    Text("Für die Suche nach Comic-Heften. Kostenloser Schlüssel für nicht-kommerzielle Nutzung. Daten von [Comic Vine](https://comicvine.gamespot.com).")
+                }
                 Section {
                     SecureField("BoardGameGeek-Token", text: $bgg)
                     Link("Anwendung bei BoardGameGeek registrieren", destination: URL(string: "https://boardgamegeek.com/applications")!)
@@ -117,6 +138,9 @@ struct IOSSettingsView: View {
             .onChange(of: bgg) { _, v in Keychain.set(v, for: "bggToken") }
             .onChange(of: ebayID) { _, v in Keychain.set(v, for: "ebayClientID") }
             .onChange(of: ebaySecret) { _, v in Keychain.set(v, for: "ebayClientSecret") }
+            .onChange(of: tmdb) { _, v in Keychain.set(v, for: "tmdbKey") }
+            .onChange(of: rebrickable) { _, v in Keychain.set(v, for: "rebrickableKey") }
+            .onChange(of: comicVine) { _, v in Keychain.set(v, for: "comicVineKey") }
             .alert(info ?? "", isPresented: Binding(get: { info != nil }, set: { if !$0 { info = nil } })) {
                 Button("OK", role: .cancel) {}
             }
@@ -157,5 +181,8 @@ struct IOSSettingsView: View {
         bgg = Keychain.get("bggToken") ?? ""
         ebayID = Keychain.get("ebayClientID") ?? ""
         ebaySecret = Keychain.get("ebayClientSecret") ?? ""
+        tmdb = Keychain.get("tmdbKey") ?? ""
+        rebrickable = Keychain.get("rebrickableKey") ?? ""
+        comicVine = Keychain.get("comicVineKey") ?? ""
     }
 }

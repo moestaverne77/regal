@@ -209,7 +209,7 @@ struct SettingsView: View {
             } header: {
                 Text("Comic Vine (Comics)")
             } footer: {
-                Text("Für die Suche nach Comic-Heften (Typ „Comic“). Kostenloser Schlüssel für nicht-kommerzielle Nutzung unter [comicvine.gamespot.com/api](https://comicvine.gamespot.com/api/). Daten von [Comic Vine](https://comicvine.gamespot.com). Bei Magic und Pokémon (Typ „Sammelkarte“) ist kein Schlüssel nötig: Daten von [Scryfall](https://scryfall.com) und [Pokémon TCG API](https://pokemontcg.io).")
+                Text("Für die Suche nach Comic-Heften (Typ „Comic“). Kostenloser Schlüssel für nicht-kommerzielle Nutzung unter [comicvine.gamespot.com/api](https://comicvine.gamespot.com/api/). Daten von [Comic Vine](https://comicvine.gamespot.com). Bei Magic und Pokémon (Typ „Sammelkarte“) ist kein Schlüssel nötig: Daten von [Scryfall](https://scryfall.com) und [TCGdex](https://tcgdex.dev).")
             }
         }
     }

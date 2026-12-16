@@ -21039,17 +21039,6 @@
         }
       }
     },
-    "Für die Suche nach Comic-Heften (Typ „Comic“). Kostenloser Schlüssel für nicht-kommerzielle Nutzung unter [comicvine.gamespot.com/api](https://comicvine.gamespot.com/api/). Daten von [Comic Vine](https://comicvine.gamespot.com). Bei Magic und Pokémon (Typ „Sammelkarte“) ist kein Schlüssel nötig: Daten von [Scryfall](https://scryfall.com) und [Pokémon TCG API](https://pokemontcg.io).": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "For searching comic issues (type “Comic”). Free key for non-commercial use at [comicvine.gamespot.com/api](https://comicvine.gamespot.com/api/). Data from [Comic Vine](https://comicvine.gamespot.com). Magic and Pokémon (type “Trading Card”) need no key: data from [Scryfall](https://scryfall.com) and [Pokémon TCG API](https://pokemontcg.io)."
-          }
-        }
-      }
-    },
     "Die Anmeldung bei eBay wurde nicht abgeschlossen. Bitte erneut versuchen.": {
       "localizations": {
         "en": {
@@ -21166,6 +21155,257 @@
           "stringUnit": {
             "state": "translated",
             "value": "For comics, Regal uses Comic Vine with a free key (Settings › Access); without it only Google Books results appear."
+          }
+        }
+      }
+    },
+    "TMDB (Filme, optional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TMDB (films, optional)"
+          }
+        }
+      }
+    },
+    "Titel, Regie, Jahr, Inhalt und Poster für DVDs und Blu-rays, auch nach dem Scannen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title, director, year, plot and poster for DVDs and Blu-rays, also after scanning."
+          }
+        }
+      }
+    },
+    "Lege auf [themoviedb.org](https://www.themoviedb.org/signup) ein kostenloses Konto an und bestätige die E-Mail.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a free account at [themoviedb.org](https://www.themoviedb.org/signup) and confirm the email."
+          }
+        }
+      }
+    },
+    "Öffne [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api) und beantrage einen API-Schlüssel (Typ „Developer“, private Nutzung). Das Formular ist kurz; die Freigabe kommt sofort.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api) and request an API key (type “Developer”, personal use). The form is short; approval is immediate."
+          }
+        }
+      }
+    },
+    "Kopiere den **API-Schlüssel** (nicht den „Lese-Zugriffstoken“) und trage ihn in Regal › Einstellungen › **TMDB** ein. Auf dem iPhone: Einstellungen › **TMDB**, falls der iCloud-Schlüsselbund aus ist.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy the **API key** (not the “Read Access Token”) and enter it in Regal › Settings › **TMDB**. On the iPhone: Settings › **TMDB** if iCloud Keychain is off."
+          }
+        }
+      }
+    },
+    "Prüfen: In **Hinzufügen** den Typ „DVD“ wählen und nach einem Filmtitel suchen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check: in **Add** choose the type “DVD” and search for a film title."
+          }
+        }
+      }
+    },
+    "TMDB-API-Seite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TMDB API page"
+          }
+        }
+      }
+    },
+    "Rebrickable (LEGO-Sets)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rebrickable (LEGO sets)"
+          }
+        }
+      }
+    },
+    "LEGO-Sets per Name oder Setnummer finden, mit Bild und Teilezahl.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find LEGO sets by name or set number, with picture and part count."
+          }
+        }
+      }
+    },
+    "Lege auf [rebrickable.com](https://rebrickable.com/register/) ein kostenloses Konto an und bestätige die E-Mail.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a free account at [rebrickable.com](https://rebrickable.com/register/) and confirm the email."
+          }
+        }
+      }
+    },
+    "Öffne [rebrickable.com/api](https://rebrickable.com/api/) und kopiere deinen **API-Schlüssel** (unter „Settings › API“ in deinem Profil, falls die Seite ihn nicht zeigt).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open [rebrickable.com/api](https://rebrickable.com/api/) and copy your **API key** (under “Settings › API” in your profile if the page does not show it)."
+          }
+        }
+      }
+    },
+    "Trage ihn in Regal › Einstellungen › **Rebrickable** ein. Auf dem iPhone: Einstellungen › **Rebrickable**, falls der iCloud-Schlüsselbund aus ist.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter it in Regal › Settings › **Rebrickable**. On the iPhone: Settings › **Rebrickable** if iCloud Keychain is off."
+          }
+        }
+      }
+    },
+    "Prüfen: In **Hinzufügen** den Typ „LEGO“ wählen und nach „75192“ oder einem Themennamen suchen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check: in **Add** choose the type “LEGO” and search for “75192” or a theme name."
+          }
+        }
+      }
+    },
+    "Rebrickable-API": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rebrickable API"
+          }
+        }
+      }
+    },
+    "Comic Vine (Comics, optional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comic Vine (comics, optional)"
+          }
+        }
+      }
+    },
+    "Comic-Hefte per Serie und Nummer finden, mit Titelbild.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find comic issues by series and number, with cover."
+          }
+        }
+      }
+    },
+    "Lege auf [comicvine.gamespot.com](https://comicvine.gamespot.com/) ein kostenloses Konto an (GameSpot-Anmeldung) und bestätige die E-Mail.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a free account at [comicvine.gamespot.com](https://comicvine.gamespot.com/) (GameSpot login) and confirm the email."
+          }
+        }
+      }
+    },
+    "Öffne [comicvine.gamespot.com/api](https://comicvine.gamespot.com/api/). Dort steht dein **API-Schlüssel**. Er gilt nur für nicht-kommerzielle Nutzung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open [comicvine.gamespot.com/api](https://comicvine.gamespot.com/api/). Your **API key** is shown there. It is for non-commercial use only."
+          }
+        }
+      }
+    },
+    "Trage ihn in Regal › Einstellungen › **Comic Vine** ein. Auf dem iPhone: Einstellungen › **Comic Vine**, falls der iCloud-Schlüsselbund aus ist.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter it in Regal › Settings › **Comic Vine**. On the iPhone: Settings › **Comic Vine** if iCloud Keychain is off."
+          }
+        }
+      }
+    },
+    "Prüfen: In **Hinzufügen** den Typ „Comic“ wählen und nach einer Serie suchen. Ohne Schlüssel kommen nur Treffer aus Google Books.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check: in **Add** choose the type “Comic” and search for a series. Without a key only Google Books results appear."
+          }
+        }
+      }
+    },
+    "Comic-Vine-API": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comic Vine API"
+          }
+        }
+      }
+    },
+    "Für die Suche nach Comic-Heften (Typ „Comic“). Kostenloser Schlüssel für nicht-kommerzielle Nutzung unter [comicvine.gamespot.com/api](https://comicvine.gamespot.com/api/). Daten von [Comic Vine](https://comicvine.gamespot.com). Bei Magic und Pokémon (Typ „Sammelkarte“) ist kein Schlüssel nötig: Daten von [Scryfall](https://scryfall.com) und [TCGdex](https://tcgdex.dev).": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For searching comic issues (type “Comic”). Free key for non-commercial use at [comicvine.gamespot.com/api](https://comicvine.gamespot.com/api/). Data from [Comic Vine](https://comicvine.gamespot.com). Magic and Pokémon (type “Trading Card”) need no key: data from [Scryfall](https://scryfall.com) and [TCGdex](https://tcgdex.dev)."
+          }
+        }
+      }
+    },
+    "Titel, Regie, Jahr, Inhalt und Poster für DVDs und Blu-rays. Dieses Produkt verwendet die TMDB-API, wird aber nicht von TMDB unterstützt oder zertifiziert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title, director, year, plot and poster for DVDs and Blu-rays. This product uses the TMDB API but is not endorsed or certified by TMDB."
+          }
+        }
+      }
+    },
+    "Für die Suche nach LEGO-Sets per Name oder Setnummer. Daten von [Rebrickable](https://rebrickable.com).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For searching LEGO sets by name or set number. Data from [Rebrickable](https://rebrickable.com)."
+          }
+        }
+      }
+    },
+    "Für die Suche nach Comic-Heften. Kostenloser Schlüssel für nicht-kommerzielle Nutzung. Daten von [Comic Vine](https://comicvine.gamespot.com).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For searching comic issues. Free key for non-commercial use. Data from [Comic Vine](https://comicvine.gamespot.com)."
           }
         }
       }
