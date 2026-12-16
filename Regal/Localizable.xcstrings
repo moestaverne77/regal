@@ -21585,7 +21585,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Automatic:** Settings › Backup › Choose folder. Regal backs up daily and keeps the last 10 files.\n\n**Manual:** More (…) › Backup (JSON, includes covers and lending), CSV table, **web page (HTML)** for sharing or **PDF inventory** (e.g. for insurance).\n\n**Restore:** More (…) › Import and choose the JSON file.\n\n**Password and credentials:** Under Settings › Backup password you can set a password. Every backup then also contains all credentials (API keys, eBay sign-in, momox) and is encrypted with AES-256; they come back when you restore. Restoring an encrypted backup asks for the password. Without a password a backup contains only the collection. Remember the password: without it the backup cannot be opened."
+            "value": "**Automatic:** Settings › Backup › Choose folder. Regal backs up daily and keeps the last 10 files.\n\n**Manual:** More (…) › Backup (JSON, includes covers, lending, custom shelves, value history and settings), CSV table, **web page (HTML)** for sharing or **PDF inventory** (e.g. for insurance).\n\n**Restore:** More (…) › Import and choose the JSON file.\n\n**Password and credentials:** Under Settings › Backup password you can set a password. Every backup then also contains all credentials (API keys, eBay sign-in, momox) and is encrypted with AES-256; they come back when you restore. Restoring an encrypted backup asks for the password. Without a password a backup contains only the collection. Remember the password: without it the backup cannot be opened."
           }
         }
       }
