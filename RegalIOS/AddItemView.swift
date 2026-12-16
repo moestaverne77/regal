@@ -95,6 +95,11 @@ struct AddItemView: View {
                         Button { Task { await add(draft) } } label: { row(draft) }
                             .buttonStyle(.plain)
                             .disabled(adding != nil)
+                            .contextMenu {
+                                Button("Hinzufügen", systemImage: "plus.circle") { Task { await add(draft) } }
+                            } preview: {
+                                RemoteCoverPreview(url: draft.coverURL, maxWidth: 320, maxHeight: 460).padding(8)
+                            }
                     }
                 }
             }

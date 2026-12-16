@@ -21139,6 +21139,16 @@
           }
         }
       }
+    },
+    "Kein Bild verfügbar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No image available"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

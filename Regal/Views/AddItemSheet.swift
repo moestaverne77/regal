@@ -32,6 +32,8 @@ struct AddItemSheet: View {
     @State private var query = ""
     @State private var results: [ItemDraft] = []
     @State private var chosen: ItemDraft.ID?
+    @State private var previewID: ItemDraft.ID?
+    @State private var previewWait: Task<Void, Never>?
     @State private var isLoading = false
     @State private var message: String?
     @StateObject private var scanner = ScannerModel()
@@ -241,8 +243,25 @@ struct AddItemSheet: View {
                 }
             }
             .tag(draft.id)
+            .onHover { inside in
+                previewWait?.cancel()
+                guard inside, draft.coverURL != nil else { if previewID == draft.id { previewID = nil }; return }
+                previewWait = Task {
+                    try? await Task.sleep(for: .milliseconds(500))
+                    if !Task.isCancelled { previewID = draft.id }
+                }
+            }
+            .popover(isPresented: Binding(get: { previewID == draft.id }, set: { if !$0, previewID == draft.id { previewID = nil } }),
+                     arrowEdge: .trailing) {
+                RemoteCoverPreview(url: draft.coverURL).padding(10)
+            }
         }
         .listStyle(.inset)
+        .onKeyPress(.space) {
+            guard let chosen else { return .ignored }
+            previewID = previewID == chosen ? nil : chosen
+            return .handled
+        }
     }
 
     // MARK: Aktionen
