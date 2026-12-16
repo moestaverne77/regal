@@ -62,7 +62,8 @@ final class ClickLog {
             if let tip = cur.toolTip, !tip.isEmpty { return "„\(tip)“" }
             v = cur.superview
         }
-        return view.map { String(describing: type(of: $0)).replacingOccurrences(of: "SwiftUI.", with: "") } ?? "unbekannt"
+        // Ohne Beschriftung: nur der Typname, ohne die langen Generics ("NSHostingView<ModifiedContent<…>>" → "NSHostingView").
+        return view.map { String(String(describing: type(of: $0)).replacingOccurrences(of: "SwiftUI.", with: "").prefix { $0 != "<" }) } ?? "unbekannt"
     }
     #else
     /// Hängt einen stillen Tippfühler an die Fenster; muss nach dem Start (und bei neuen Fenstern) aufgerufen werden.
