@@ -110,6 +110,7 @@ struct RootView: View {
     @State private var coverTarget: Item?
     @State private var photoCoverTarget: Item?
     @State private var viewer: BookViewerRequest?
+    @State private var cardPreview: Item?
     @State private var frameStore = FrameStore()
     @State private var menuActions = MenuActions()
     @State private var workDetail: WorkDetailRequest?
@@ -154,6 +155,11 @@ struct RootView: View {
                     .background(.bar)
                 }
                 .onPreferenceChange(ItemFramesKey.self) { frameStore.frames = $0 }
+                .overlay {
+                    if let cardPreview {
+                        CardPreviewOverlay(item: cardPreview) { withAnimation(.easeIn(duration: 0.12)) { self.cardPreview = nil } }
+                    }
+                }
                 .overlay {
                     if let viewer {
                         let list = visibleItems
@@ -580,6 +586,11 @@ struct RootView: View {
 
     private func openBook(_ item: Item, _ startX: CGFloat) {   // startX wird nicht mehr gebraucht, die Regalposition kommt aus ItemFrames
         selection = [item.id]
+        // Sammelkarten: flaches, großes Bild statt 3D-Körper; die Leertaste schließt es wieder.
+        if item.kind == .card, item.coverData != nil {
+            withAnimation(.easeOut(duration: 0.15)) { cardPreview = cardPreview == nil ? item : nil }
+            return
+        }
         withAnimation(.easeOut(duration: 0.2)) { viewer = BookViewerRequest(item: item) }
     }
 

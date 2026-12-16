@@ -22,6 +22,7 @@ struct SettingsView: View {
     @State private var twitchSecret = ""
     @AppStorage("ebayMarketplace") private var marketplace = "EBAY_DE"
     @AppStorage("autoRefreshValues") private var autoRefresh = true
+    @AppStorage("hoverPreview") private var hoverPreview = true
     @AppStorage("autoRefreshBatch") private var refreshBatch = 15
     @AppStorage("autoRefreshDays") private var refreshDays = 7
     @AppStorage("iCloudSync") private var iCloudSync = false
@@ -227,6 +228,11 @@ struct SettingsView: View {
             } footer: {
                 Text("Neue Versionen erscheinen als Download auf GitHub – du musst nichts selbst bauen.")
             }
+        }
+        Section {
+            Toggle("Vorschau beim Überfahren mit der Maus", isOn: $hoverPreview)
+        } footer: {
+            Text("Zeigt das Cover nach kurzem Verweilen groß an. Bei Sammelkarten öffnet die Leertaste das Bild groß.")
         }
         Section {
             Toggle("Preise beim Start automatisch auffrischen", isOn: $autoRefresh)

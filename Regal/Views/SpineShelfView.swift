@@ -100,6 +100,7 @@ private struct SpineView: View {
         .offset(y: hovering ? -8 : 0)
         .animation(reduceMotion ? nil : .smooth(duration: 0.15), value: hovering)
         .onHover { hovering = $0 }
+        .hoverCoverPreview(item)
         .help("\(item.title)\(item.creator.isEmpty ? "" : " – \(item.creator)")")
     }
 }
