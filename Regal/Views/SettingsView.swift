@@ -40,6 +40,11 @@ struct SettingsView: View {
     @State private var folderName = AutoBackup.folder?.lastPathComponent
     @State private var backupMessage: String?
     @State private var backupDone: String?
+    @Environment(\.modelContext) private var context
+    @State private var restoreData: Data?
+    @State private var confirmRestore = false
+    @State private var askRestorePassword = false
+    @State private var restorePasswordInput = ""
 
     /// Link zur Anmeldung oder Schlüsselvergabe eines Dienstes.
     private func signupLink(_ title: String, _ url: String) -> some View {
@@ -52,6 +57,22 @@ struct SettingsView: View {
         guard name == String(localized: "PayPal") else { return name }
         let suffix = String(localized: " – Kaffee spendieren")
         return name + suffix
+    }
+
+    /// Große Überschrift, die Gruppen der Einstellungen (Allgemein, Zugänge, Backup …) klar voneinander trennt.
+    private func heading(_ title: LocalizedStringKey, _ symbol: String, _ subtitle: LocalizedStringKey) -> some View {
+        Section {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: symbol).font(.title).foregroundStyle(.tint).frame(width: 34)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.title2.bold())
+                    Text(subtitle).font(.callout).foregroundStyle(.secondary)
+                }
+            }
+            .padding(.top, 14)
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+        }
     }
 
     private static func daysLabel(_ days: Int) -> String {
@@ -95,6 +116,7 @@ struct SettingsView: View {
                 .padding(.vertical, 4)
             }
         }
+        heading("Allgemein", "gearshape.fill", "Sprache und Darstellung.")
         Section {
             Picker("Sprache", selection: $appLanguage) {
                 Text("Systemsprache").tag(AppLanguage.system)
@@ -106,6 +128,7 @@ struct SettingsView: View {
         } footer: {
             Text("Regal verwendet die Sprache deines Macs (Deutsch oder Englisch, sonst Englisch). Du kannst sie hier festlegen.")
         }
+        heading("Zugänge und Dienste", "key.fill", "Kostenlose Schlüssel und Konten für Cover, Preise, Spiele, Filme und mehr. Alles optional.")
         Section {
             Link(destination: Support.guideURL) {
                 Label("Anleitung: alle Zugänge Schritt für Schritt", systemImage: "list.number")
@@ -230,6 +253,71 @@ struct SettingsView: View {
         }
     }
 
+    /// Wählt eine Backup-Datei und stellt sie nach Rückfrage wieder her.
+    private func chooseRestoreFile() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.allowedContentTypes = [.json]
+        panel.message = String(localized: "Wähle die Backup-Datei (Regal-Backup-….json).")
+        panel.prompt = String(localized: "Auswählen")
+        if let folder = AutoBackup.folder { panel.directoryURL = folder }
+        panel.begin { response in
+            guard response == .OK, let url = panel.url else { return }
+            guard let data = try? Data(contentsOf: url) else {
+                backupDone = String(localized: "Datei konnte nicht gelesen werden."); return
+            }
+            restoreData = data
+            confirmRestore = true
+        }
+    }
+
+    /// Nach der Rückfrage: bei verschlüsseltem Backup erst entschlüsseln (gespeichertes Kennwort oder Nachfrage).
+    private func startRestore() {
+        guard let data = restoreData else { return }
+        if BackupCrypto.isEncrypted(data) {
+            if let pw = Backup.storedPassword, let plain = try? BackupCrypto.decrypt(data, password: pw) { finishRestore(plain) }
+            else { restorePasswordInput = ""; askRestorePassword = true }
+        } else {
+            finishRestore(data)
+        }
+    }
+
+    private func openRestorePassword() {
+        guard let data = restoreData else { return }
+        do { finishRestore(try BackupCrypto.decrypt(data, password: restorePasswordInput)) }
+        catch { backupDone = error.localizedDescription }
+        restorePasswordInput = ""
+    }
+
+    private func finishRestore(_ plain: Data) {
+        restoreData = nil
+        do {
+            backupDone = try Backup.restoreJSON(plain, existing: items, into: context)
+            loadCredentials()
+            SpotlightIndexer.index(items)
+        } catch { backupDone = String(localized: "Import fehlgeschlagen: \(error.localizedDescription)") }
+    }
+
+    private func loadCredentials() {
+        discogsToken = Keychain.get("discogsToken") ?? ""
+        googleKey = Keychain.get("googleCSEKey") ?? ""
+        googleCX = Keychain.get("googleCSEID") ?? ""
+        bggToken = Keychain.get("bggToken") ?? ""
+        momoxUser = Keychain.get("momoxUser") ?? ""
+        momoxPassword = Keychain.get("momoxPassword") ?? ""
+        rawgKey = Keychain.get("rawgKey") ?? ""
+        tmdbKey = Keychain.get("tmdbKey") ?? ""
+        rebrickableKey = Keychain.get("rebrickableKey") ?? ""
+        comicVineKey = Keychain.get("comicVineKey") ?? ""
+        twitchID = Keychain.get("twitchClientID") ?? ""
+        twitchSecret = Keychain.get("twitchClientSecret") ?? ""
+        clientID = Keychain.get("ebayClientID") ?? ""
+        clientSecret = Keychain.get("ebayClientSecret") ?? ""
+        ruName = Keychain.get("ebayRuName") ?? ""
+    }
+
     private func runBackup() {
         let message = AutoBackup.run(items, force: true)
         backupMessage = message
@@ -237,6 +325,7 @@ struct SettingsView: View {
     }
 
     @ViewBuilder private var appSections: some View {
+        heading("Preise und Updates", "eurosign.circle.fill", "Automatische Preisabfrage und neue Versionen.")
         if !Distribution.isAppStore {
             Section {
                 Toggle("Beim Start nach Updates suchen", isOn: $autoUpdateCheck)
@@ -268,6 +357,7 @@ struct SettingsView: View {
         } footer: {
             Text("Regal fragt eBay und Discogs mit Pausen ab, damit die Dienste nicht sperren. Der automatische Abruf startet erst etwa 90 Sekunden nach dem Start, läuft höchstens einmal am Tag und im Hintergrund, damit die App bedienbar bleibt. Alle auf einmal: Mehr › Alle Preise aktualisieren. Eigene Werte werden übersprungen.")
         }
+        heading("Backup und Wiederherstellung", "externaldrive.fill", "Sichert Sammlung, Einstellungen und (mit Kennwort) alle Zugänge. Hier stellst du sie auch wieder her.")
         Section {
             Toggle("Täglich automatisch sichern", isOn: $autoBackup).id("backup")
             LabeledContent("Ordner", value: folderName ?? String(localized: "nicht gewählt"))
@@ -278,6 +368,7 @@ struct SettingsView: View {
                     else { runBackup() }
                 }
             }
+            Button("Backup wiederherstellen …", systemImage: "arrow.counterclockwise") { chooseRestoreFile() }
             if let backupMessage { Text(backupMessage).font(.caption).foregroundStyle(.secondary) }
         } header: {
             Text("Backup")
@@ -303,6 +394,7 @@ struct SettingsView: View {
         } footer: {
             Text("Vor Änderungen an mehreren Artikeln auf einmal (Markierungen entfernen, in den Papierkorb legen, löschen) speichert Regal automatisch den Bestand ohne Cover. Die letzten \(SafetySnapshot.keep) bleiben erhalten.")
         }
+        heading("Geräte und Synchronisierung", "icloud.fill", "iPhone als Scanner und iCloud-Abgleich.")
         Section {
             Toggle("iPhone als Scanner erlauben", isOn: $phoneScanner).id("scanner")
             if phoneScanner {
@@ -365,26 +457,21 @@ struct SettingsView: View {
         .frame(minWidth: 460, idealWidth: 520, maxWidth: 800,
                minHeight: 320, idealHeight: min(780, (NSScreen.main?.visibleFrame.height ?? 800) - 60), maxHeight: .infinity)
         .background(ScreenFit())
+        .confirmationDialog("Backup wiederherstellen?", isPresented: $confirmRestore, titleVisibility: .visible) {
+            Button("Wiederherstellen") { startRestore() }
+            Button("Abbrechen", role: .cancel) { restoreData = nil }
+        } message: {
+            Text("Fehlende Artikel und eigene Regale werden ergänzt, vorhandene Artikel bleiben unverändert. Einstellungen und (bei verschlüsselten Backups) Zugangsdaten werden überschrieben.")
+        }
+        .alert("Backup-Kennwort", isPresented: $askRestorePassword) {
+            SecureField("Kennwort", text: $restorePasswordInput)
+            Button("Öffnen") { openRestorePassword() }
+            Button("Abbrechen", role: .cancel) { restoreData = nil; restorePasswordInput = "" }
+        } message: { Text("Dieses Backup ist verschlüsselt. Gib das Kennwort ein, mit dem es gesichert wurde.") }
         .alert("Backup", isPresented: Binding(get: { backupDone != nil }, set: { if !$0 { backupDone = nil } })) {
             Button("OK") {}
         } message: { Text(backupDone ?? "") }
-        .onAppear {
-            discogsToken = Keychain.get("discogsToken") ?? ""
-            googleKey = Keychain.get("googleCSEKey") ?? ""
-            googleCX = Keychain.get("googleCSEID") ?? ""
-            bggToken = Keychain.get("bggToken") ?? ""
-            momoxUser = Keychain.get("momoxUser") ?? ""
-            momoxPassword = Keychain.get("momoxPassword") ?? ""
-            rawgKey = Keychain.get("rawgKey") ?? ""
-            tmdbKey = Keychain.get("tmdbKey") ?? ""
-            rebrickableKey = Keychain.get("rebrickableKey") ?? ""
-            comicVineKey = Keychain.get("comicVineKey") ?? ""
-            twitchID = Keychain.get("twitchClientID") ?? ""
-            twitchSecret = Keychain.get("twitchClientSecret") ?? ""
-            clientID = Keychain.get("ebayClientID") ?? ""
-            clientSecret = Keychain.get("ebayClientSecret") ?? ""
-            ruName = Keychain.get("ebayRuName") ?? ""
-        }
+        .onAppear { loadCredentials() }
         .onChange(of: appLanguage) { _, v in
             v.apply()
             askRestart = true

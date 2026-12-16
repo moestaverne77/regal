@@ -21619,6 +21619,146 @@
           }
         }
       }
+    },
+    "Allgemein": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General"
+          }
+        }
+      }
+    },
+    "Sprache und Darstellung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language and appearance."
+          }
+        }
+      }
+    },
+    "Zugänge und Dienste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Access and services"
+          }
+        }
+      }
+    },
+    "Kostenlose Schlüssel und Konten für Cover, Preise, Spiele, Filme und mehr. Alles optional.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free keys and accounts for covers, prices, games, films and more. All optional."
+          }
+        }
+      }
+    },
+    "Preise und Updates": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prices and updates"
+          }
+        }
+      }
+    },
+    "Automatische Preisabfrage und neue Versionen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic price lookup and new versions."
+          }
+        }
+      }
+    },
+    "Backup und Wiederherstellung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup and restore"
+          }
+        }
+      }
+    },
+    "Sichert Sammlung, Einstellungen und (mit Kennwort) alle Zugänge. Hier stellst du sie auch wieder her.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backs up the collection, settings and (with a password) all credentials. You also restore them here."
+          }
+        }
+      }
+    },
+    "Geräte und Synchronisierung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devices and sync"
+          }
+        }
+      }
+    },
+    "iPhone als Scanner und iCloud-Abgleich.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone as scanner and iCloud sync."
+          }
+        }
+      }
+    },
+    "Backup wiederherstellen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore backup …"
+          }
+        }
+      }
+    },
+    "Wähle die Backup-Datei (Regal-Backup-….json).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the backup file (Regal-Backup-….json)."
+          }
+        }
+      }
+    },
+    "Backup wiederherstellen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore backup?"
+          }
+        }
+      }
+    },
+    "Fehlende Artikel und eigene Regale werden ergänzt, vorhandene Artikel bleiben unverändert. Einstellungen und (bei verschlüsselten Backups) Zugangsdaten werden überschrieben.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing items and custom shelves are added; existing items stay unchanged. Settings and (for encrypted backups) credentials are overwritten."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

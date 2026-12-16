@@ -185,6 +185,19 @@ enum Backup {
         return try enc.encode(file)
     }
 
+    /// Spielt ein (entschlüsseltes) JSON-Backup ein: fehlende Artikel, Verkaufsmarkierungen, eigene Regale, Einstellungen, Zugänge.
+    /// `existing` sind alle schon vorhandenen Artikel (auch im Papierkorb). Liefert die Meldung für den Nutzer.
+    @MainActor
+    static func restoreJSON(_ data: Data, existing: [Item], into context: ModelContext) throws -> String {
+        let added = try importJSON(data, existing: existing, into: context)
+        let marks = restoreSaleMarks(data, existing: existing)
+        let extra = restoreExtras(data, into: context)
+        var parts: [String] = [added == 0 ? String(localized: "Keine neuen Artikel gefunden.") : String(localized: "\(added) Artikel importiert.")]
+        if marks > 0 { parts.append(String(localized: "\(marks) Verkaufsmarkierungen wiederhergestellt.")) }
+        if !extra.isEmpty { parts.append(extra) }
+        return parts.joined(separator: " ")
+    }
+
     /// Stellt alles außer den Artikeln wieder her (eigene Regale, Einstellungen, Zugänge); liefert einen Satz für die Meldung oder "".
     @MainActor
     static func restoreExtras(_ data: Data, into context: ModelContext) -> String {
