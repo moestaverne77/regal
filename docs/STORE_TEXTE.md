@@ -133,3 +133,34 @@ EN: • 3D view to rotate and zoom, 3D shelf, customizable list of views
 
 ## Hinweise für die App-Prüfung (Review Notes, Englisch, iOS 1.2.8)
 No account or login is needed to test the app. This update adds a 3D detail view and a 3D shelf layout, a customizable list of views, and a language field. There are no new permissions, no new services and no new in-app purchases. Network access is used only to look up public catalog data (book, music and price information) for items the user adds, and for optional iCloud sync.
+
+---
+
+# Update iOS 1.2.12 – „Was ist neu“
+
+## Deutsch
+**Was ist neu (max. 4000):**
+• Neue Sammelgebiete: Sammelkarten (Magic, Pokémon), LEGO und Comics, mit Suche per Name und großer Cover-Vorschau (langer Druck auf einen Treffer) vor dem Hinzufügen
+• Backup mit Kennwort: AES-256-verschlüsselt, enthält auf Wunsch auch alle Zugänge (API-Schlüssel, eBay)
+• Vollständiges Backup mit eigenen Regalen, Preisverlauf, Verkaufsangaben und Einstellungen
+• „Backup wiederherstellen …“ in den Einstellungen; ein Backup vom Mac lässt sich per AirDrop oder Dateien-App direkt in Regal öffnen, ganz ohne iCloud
+• Neue Eingabefelder für TMDB, Rebrickable und Comic Vine, dazu neue Schritte im Einrichtungsassistenten
+• Übersichtlichere Einstellungen mit Überschriften
+• Verbesserungen und Fehlerbehebungen
+
+## English
+**What's New:**
+• New collection types: trading cards (Magic, Pokémon), LEGO and comics, searchable by name with a large cover preview (long-press a result) before adding
+• Password-protected backups: AES-256 encrypted, optionally including all access keys (API keys, eBay)
+• Complete backup with custom shelves, price history, sale details and settings
+• “Restore backup …” in Settings; a backup from your Mac can be opened directly in Regal via AirDrop or the Files app, no iCloud needed
+• New fields for TMDB, Rebrickable and Comic Vine, plus new steps in the setup assistant
+• Clearer settings with section headings
+• Improvements and fixes
+
+## Hinweise zur Einreichung (iOS)
+- Marketingversion 1.2.12, Buildnummer 41 (muss höher sein als der zuletzt hochgeladene iOS-Build; sonst in project.yml erhöhen und `xcodegen`)
+- Archiv: Schema Regal-iOS, Ziel „Any iOS Device (arm64)“ → Product › Archive → Distribute App → App Store Connect
+- In App Store Connect: neue iOS-Version 1.2.12 anlegen, Text oben einfügen, Build wählen, „Zur Prüfung hinzufügen“
+- Review-Notiz: keine neuen Berechtigungen. Neu: Regal registriert sich als Viewer für .json-Dateien (Backups). Alle API-Schlüssel sind optional, die App läuft ohne Zugangsdaten.
+- Hinweis: Comic Vine erlaubt nur nicht-kommerzielle Nutzung; der Schlüssel ist optional und vom Nutzer selbst einzutragen.
