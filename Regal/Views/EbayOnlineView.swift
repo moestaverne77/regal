@@ -67,6 +67,8 @@ struct EbayOnlineView: View {
                 if loading { ProgressView().controlSize(.small) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(summary).font(.callout).foregroundStyle(.secondary)
+                        .help("Aufrufe: die letzten 89 Tage, das ist der längste Zeitraum, den eBay liefert.")
+                    if !stats.isEmpty { Text("Aufrufe zählen die letzten 89 Tage, auch bei länger laufenden Festpreis-Angeboten.").font(.caption2).foregroundStyle(.tertiary) }
                     if !loading, !stats.isEmpty, stats.values.allSatisfy({ $0.views == nil }) {
                         HStack(spacing: 6) {
                             Text("Für Aufrufe braucht Regal ein neues Recht von eBay.")
@@ -191,6 +193,7 @@ struct EbayOnlineView: View {
             }
             if let s, s.isActive || s.views != nil || s.watchers != nil {
                 metric("eye", s.views, String(localized: "Aufrufe"))
+                    .help("Aufrufe der letzten 89 Tage (mehr liefert eBay nicht).")
                 metric("heart", s.watchers, String(localized: "Beobachter"))
             }
             if let s, s.status == "Completed", s.sold > 0 {

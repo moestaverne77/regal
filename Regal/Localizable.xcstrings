@@ -20245,16 +20245,6 @@
         }
       }
     },
-    "**Paket:** In der Verkaufssuche mehrere Artikel markieren und **Als Paket bei eBay verkaufen** wählen. Alle bekommen ein gemeinsames Angebot mit einem Paketpreis; in der Liste steht „eBay-Paket“ und wer mit im Paket ist.\n\n**Bei eBay online:** Alle laufenden Angebote, ein Paket erscheint nur einmal. **Beenden …** nimmt das Angebot bei eBay heraus. Wurde es verkauft, trägt **Als verkauft eintragen** Preis (bei Paketen gleichmäßig geteilt), Datum und Käufer „eBay“ ein.\n\nArtikel, die bei eBay online sind, lassen sich nicht versehentlich aus der Verkaufsliste abwählen.\n\n**Aufrufe:** Bei eBay online zeigt Regal auch die Aufrufe je Angebot. Dafür braucht Regal ein zusätzliches Recht von eBay: Erscheint der Hinweis, klicke auf **Jetzt neu verbinden**.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "**Bundle:** In the selling search, mark several items and choose **Sell as bundle on eBay**. They share one listing with a bundle price; the list shows “eBay bundle” and who is in it.\n\n**Online on eBay:** All running listings; a bundle appears only once. **End …** takes the listing off eBay. If it sold, **Mark as sold** records the price (split equally for bundles), date and buyer “eBay”.\n\nItems that are online on eBay cannot be unmarked from the selling list by accident.\n\n**Views:** On eBay online Regal also shows the views per listing. This needs an additional permission from eBay: if the hint appears, click **Reconnect now**."
-          }
-        }
-      }
-    },
     "**Was?** Regal fragt momox, rebuy, medimops, Booklooker und ZVAB nach dem Preis für den Strichcode. momox und rebuy liefern **Sofort-Ankaufspreise**, die anderen **Marktpreise** (Richtwerte, keine Zusage).\n\n**So geht's:** Im Detail eines Artikels unter „Verkaufssuche“ auf **Preise abrufen** klicken, oder in der Liste oben **Preise abrufen** (Auswahl, fehlende/alte oder alle). Der Abruf läuft unsichtbar im Hintergrund; für momox trägst du deine Zugangsdaten in den Einstellungen ein. Die Ergebnisse bleiben am Artikel gespeichert (mit Datum) und sind auch auf dem iPhone sichtbar.\n\n**Schallplatten und CDs:** Mit Discogs-Token (Einstellungen) holt Regal zusätzlich das niedrigste Discogs-Angebot und, falls verfügbar, den Preisvorschlag für „Very Good Plus“. Beide gibt es auch als Listenspalten.\n\n**Leere Felder ergänzen:** Beim Abruf trägt Regal fehlende Angaben wie Autor, Jahr, Seitenzahl, Verlag oder Genre nach. Das lässt sich im Menü abschalten. Vorhandene Angaben werden nie überschrieben.\n\n**Verkauft an einen Ankäufer:** Im Detail oben auf „Verkauft …“ neben dem Preis klicken. Die **Ankauf-Liste** (Verkaufssuche, markierte Artikel) zeigt die Preise nebeneinander, den besten grün, und kopiert die Strichcodes.": {
       "localizations": {
         "en": {
@@ -21086,6 +21076,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connected, but eBay returns no view counts. Check in the eBay developer portal that your keyset allows the “sell.analytics.readonly” scope."
+          }
+        }
+      }
+    },
+    "**Paket:** In der Verkaufssuche mehrere Artikel markieren und **Als Paket bei eBay verkaufen** wählen. Alle bekommen ein gemeinsames Angebot mit einem Paketpreis; in der Liste steht „eBay-Paket“ und wer mit im Paket ist.\n\n**Bei eBay online:** Alle laufenden Angebote, ein Paket erscheint nur einmal. **Beenden …** nimmt das Angebot bei eBay heraus. Wurde es verkauft, trägt **Als verkauft eintragen** Preis (bei Paketen gleichmäßig geteilt), Datum und Käufer „eBay“ ein.\n\nArtikel, die bei eBay online sind, lassen sich nicht versehentlich aus der Verkaufsliste abwählen.\n\n**Aufrufe:** Bei eBay online zeigt Regal auch die Aufrufe je Angebot. Gezählt werden die letzten 89 Tage (mehr liefert eBay nicht), auch bei Festpreis-Angeboten, die schon länger laufen. Dafür braucht Regal ein zusätzliches Recht von eBay: Erscheint der Hinweis, klicke auf **Jetzt neu verbinden**.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Bundle:** In the selling search, mark several items and choose **Sell as bundle on eBay**. They share one listing with a bundle price; the list shows “eBay bundle” and who is in it.\n\n**Online on eBay:** All running listings; a bundle appears only once. **End …** takes the listing off eBay. If it sold, **Mark as sold** records the price (split equally for bundles), date and buyer “eBay”.\n\nItems that are online on eBay cannot be unmarked from the selling list by accident.\n\n**Views:** On eBay online Regal also shows the views per listing, counted over the last 89 days (the longest period eBay provides), including long-running fixed-price listings. This needs an additional permission from eBay: if the hint appears, click **Reconnect now**."
+          }
+        }
+      }
+    },
+    "Aufrufe der letzten 89 Tage (mehr liefert eBay nicht).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Views in the last 89 days (eBay provides no more)."
+          }
+        }
+      }
+    },
+    "Aufrufe: die letzten 89 Tage, das ist der längste Zeitraum, den eBay liefert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Views: the last 89 days, the longest period eBay provides."
+          }
+        }
+      }
+    },
+    "Aufrufe zählen die letzten 89 Tage, auch bei länger laufenden Festpreis-Angeboten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Views cover the last 89 days, also for long-running fixed-price listings."
           }
         }
       }
