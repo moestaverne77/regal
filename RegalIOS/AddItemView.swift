@@ -98,7 +98,7 @@ struct AddItemView: View {
                             .contextMenu {
                                 Button("Hinzufügen", systemImage: "plus.circle") { Task { await add(draft) } }
                             } preview: {
-                                RemoteCoverPreview(url: draft.coverURL, maxWidth: 320, maxHeight: 460).padding(8)
+                                RemoteCoverPreview(url: draft.coverURL, aspect: draft.kind.coverAspect, height: 460).padding(8)
                             }
                     }
                 }

@@ -253,7 +253,7 @@ struct AddItemSheet: View {
             }
             .popover(isPresented: Binding(get: { previewID == draft.id }, set: { if !$0, previewID == draft.id { previewID = nil } }),
                      arrowEdge: .trailing) {
-                RemoteCoverPreview(url: draft.coverURL).padding(10)
+                RemoteCoverPreview(url: draft.coverURL, aspect: draft.kind.coverAspect, height: 640).padding(10)
             }
         }
         .listStyle(.inset)

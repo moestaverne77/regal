@@ -3,8 +3,9 @@ import SwiftUI
 /// Cover aus dem Netz in groß (Suchergebnisse vor dem Hinzufügen).
 struct RemoteCoverPreview: View {
     let url: URL?
-    var maxWidth: CGFloat = 340
-    var maxHeight: CGFloat = 520
+    /// Breite zu Höhe des Covers (Karten 0,72, Bücher 0,66 …); bestimmt die feste Größe der Vorschau.
+    var aspect: CGFloat = 0.72
+    var height: CGFloat = 640
 
     private var secure: URL? {
         guard let url else { return nil }
@@ -24,7 +25,6 @@ struct RemoteCoverPreview: View {
                 ProgressView().controlSize(.large)
             }
         }
-        .frame(maxWidth: maxWidth, maxHeight: maxHeight)
-        .frame(minWidth: 160, minHeight: 160)
+        .frame(width: height * min(max(aspect, 0.5), 1.3), height: height)
     }
 }
