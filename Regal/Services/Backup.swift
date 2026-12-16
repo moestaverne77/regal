@@ -1,6 +1,9 @@
 #if canImport(AppKit)
 import AppKit
 #endif
+import CommonCrypto
+import CryptoKit
+import Security
 import SwiftData
 import SwiftUI
 import UniformTypeIdentifiers
@@ -15,7 +18,12 @@ struct ExportDocument: FileDocument {
 
 // MARK: JSON-Backup (vollständig, inkl. Cover und Verleih)
 
-private struct BackupFile: Codable { var version = 1; var items: [BackupItem] }
+private struct BackupFile: Codable {
+    var version = 1
+    var items: [BackupItem]
+    /// Zugänge (API-Schlüssel, eBay-Anmeldung …); nur in verschlüsselten Backups.
+    var credentials: [String: String]?
+}
 private struct BackupLoan: Codable {
     var uid: String, contactName: String, contactID: String?, lentAt: Date, dueAt: Date?, returnedAt: Date?
 }
@@ -36,7 +44,31 @@ private struct BackupItem: Codable {
 }
 
 enum Backup {
-    static func exportJSON(_ items: [Item], covers: Bool = true) throws -> Data {
+    /// Schlüsselbund-Einträge, die in ein verschlüsseltes Backup kommen.
+    static let credentialKeys = ["discogsToken", "twitchClientID", "twitchClientSecret", "rawgKey", "bggToken",
+                                 "ebayClientID", "ebayClientSecret", "ebayRuName", "ebayRefreshToken",
+                                 "googleCSEKey", "googleCSEID", "momoxUser", "momoxPassword",
+                                 "tmdbKey", "rebrickableKey", "comicVineKey"]
+    static let passwordKey = "backupPassword"
+
+    /// Kennwort für Backups (Schlüsselbund); leer = keine Verschlüsselung.
+    static var storedPassword: String? {
+        let p = Keychain.get(passwordKey) ?? ""
+        return p.isEmpty ? nil : p
+    }
+
+    /// Das Backup, wie es gespeichert wird: mit Kennwort verschlüsselt und inkl. Zugängen, sonst nur die Sammlung.
+    static func exportData(_ items: [Item], covers: Bool = true) throws -> Data {
+        guard let password = storedPassword else { return try exportJSON(items, covers: covers) }
+        return try BackupCrypto.encrypt(try exportJSON(items, covers: covers, credentials: true), password: password)
+    }
+
+    static func exportJSON(_ items: [Item], covers: Bool = true, credentials: Bool = false) throws -> Data {
+        var creds: [String: String]?
+        if credentials {
+            creds = [:]
+            for k in credentialKeys { if let v = Keychain.get(k), !v.isEmpty { creds?[k] = v } }
+        }
         let file = BackupFile(items: items.map { i in
             BackupItem(uid: i.uid, title: i.title, kind: i.kindRaw, creator: i.creator, genre: i.genre, publisher: i.publisher,
                        barcode: i.barcode, discogsID: i.discogsID, year: i.year, pageCount: i.pageCount, summary: i.summary,
@@ -53,11 +85,22 @@ enum Backup {
                        ebayPrice: i.ebayPrice, ebayCheckedAt: i.ebayCheckedAt, priceOffers: i.priceOffersRaw.isEmpty ? nil : i.priceOffersRaw, priceOffersAt: i.priceOffersAt,
                        loans: i.loans.map { BackupLoan(uid: $0.uid, contactName: $0.contactName, contactID: $0.contactID,
                                                        lentAt: $0.lentAt, dueAt: $0.dueAt, returnedAt: $0.returnedAt) })
-        })
+        }, credentials: creds)
         let enc = JSONEncoder()
         enc.dateEncodingStrategy = .iso8601
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try enc.encode(file)
+    }
+
+    /// Schreibt die im Backup enthaltenen Zugänge zurück in den Schlüsselbund; liefert die Anzahl.
+    @discardableResult
+    static func restoreCredentials(_ data: Data) -> Int {
+        let dec = JSONDecoder()
+        dec.dateDecodingStrategy = .iso8601
+        guard let file = try? dec.decode(BackupFile.self, from: data), let creds = file.credentials else { return 0 }
+        var n = 0
+        for (k, v) in creds where credentialKeys.contains(k) && !v.isEmpty { Keychain.set(v, for: k); n += 1 }
+        return n
     }
 
     /// Setzt „Zu verkaufen“ bei vorhandenen Artikeln wieder, die im Backup so markiert waren (verkaufte, gelöschte und bei eBay laufende bleiben unberührt).
@@ -110,6 +153,63 @@ enum Backup {
             added += 1
         }
         return added
+    }
+}
+
+// MARK: Verschlüsselung
+
+/// Verschlüsseltes Backup: eine JSON-Hülle (Endung bleibt .json) mit AES-256-GCM; der Schlüssel wird per PBKDF2 aus dem Kennwort abgeleitet.
+enum BackupCrypto {
+    static let iterations = 600_000
+
+    private struct Envelope: Codable {
+        var regalEncrypted: Int
+        var kdf: String
+        var iterations: Int
+        var salt: Data
+        var data: Data
+    }
+
+    enum Failure: LocalizedError {
+        case wrongPassword, unreadable
+        var errorDescription: String? {
+            switch self {
+            case .wrongPassword: String(localized: "Das Kennwort stimmt nicht.")
+            case .unreadable: String(localized: "Das Backup konnte nicht entschlüsselt werden.")
+            }
+        }
+    }
+
+    static func isEncrypted(_ data: Data) -> Bool {
+        (try? JSONDecoder().decode(Envelope.self, from: data))?.regalEncrypted == 1
+    }
+
+    private static func key(_ password: String, salt: Data, iterations: Int) -> SymmetricKey? {
+        var derived = [UInt8](repeating: 0, count: 32)
+        let saltBytes = [UInt8](salt)
+        let status = CCKeyDerivationPBKDF(CCPBKDFAlgorithm(kCCPBKDF2), password, password.utf8.count,
+                                          saltBytes, saltBytes.count,
+                                          CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256), UInt32(iterations),
+                                          &derived, derived.count)
+        return status == Int32(kCCSuccess) ? SymmetricKey(data: derived) : nil
+    }
+
+    static func encrypt(_ plain: Data, password: String) throws -> Data {
+        var salt = Data(count: 16)
+        let ok = salt.withUnsafeMutableBytes { SecRandomCopyBytes(kSecRandomDefault, 16, $0.baseAddress!) }
+        guard ok == errSecSuccess, let k = key(password, salt: salt, iterations: iterations),
+              let combined = try AES.GCM.seal(plain, using: k).combined else { throw Failure.unreadable }
+        let enc = JSONEncoder()
+        enc.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return try enc.encode(Envelope(regalEncrypted: 1, kdf: "PBKDF2-SHA256", iterations: iterations, salt: salt, data: combined))
+    }
+
+    static func decrypt(_ data: Data, password: String) throws -> Data {
+        guard let env = try? JSONDecoder().decode(Envelope.self, from: data), env.regalEncrypted == 1,
+              env.iterations > 0, env.iterations <= 5_000_000,
+              let k = key(password, salt: env.salt, iterations: env.iterations),
+              let box = try? AES.GCM.SealedBox(combined: env.data) else { throw Failure.unreadable }
+        do { return try AES.GCM.open(box, using: k) } catch { throw Failure.wrongPassword }
     }
 }
 

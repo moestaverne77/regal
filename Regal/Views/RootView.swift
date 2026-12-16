@@ -111,6 +111,9 @@ struct RootView: View {
     @State private var photoCoverTarget: Item?
     @State private var viewer: BookViewerRequest?
     @State private var valueChangeCache: [ValueChangeEntry] = []
+    @State private var encryptedBackup: Data?
+    @State private var askBackupPassword = false
+    @State private var backupPasswordInput = ""
     @State private var frameStore = FrameStore()
     @State private var menuActions = MenuActions()
     @State private var workDetail: WorkDetailRequest?
@@ -276,6 +279,11 @@ struct RootView: View {
                 SpotlightIndexer.index(items)
             }
         }
+        .alert("Backup-Kennwort", isPresented: $askBackupPassword) {
+            SecureField("Kennwort", text: $backupPasswordInput)
+            Button("Öffnen") { openEncryptedBackup() }
+            Button("Abbrechen", role: .cancel) { encryptedBackup = nil; backupPasswordInput = "" }
+        } message: { Text("Dieses Backup ist verschlüsselt. Gib das Kennwort ein, mit dem es gesichert wurde.") }
         .alert("Hinweis", isPresented: Binding(get: { infoMessage != nil }, set: { if !$0 { infoMessage = nil } })) {
             Button("OK") {}
         } message: { Text(infoMessage ?? "") }
@@ -757,7 +765,7 @@ struct RootView: View {
     private func export(json: Bool) {
         let owned = items
         do {
-            exportDocument = ExportDocument(data: json ? try Backup.exportJSON(allItems) : CSV.export(owned))
+            exportDocument = ExportDocument(data: json ? try Backup.exportData(allItems) : CSV.export(owned))
             exportType = json ? .json : .commaSeparatedText
             exportName = String(localized: "Regal-\(Date.now.formatted(.iso8601.year().month().day()))")
             showExporter = true
@@ -784,18 +792,40 @@ struct RootView: View {
         guard case .success(let url) = result else { return }
         let granted = url.startAccessingSecurityScopedResource()
         defer { if granted { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url) else { infoMessage = String(localized: "Datei konnte nicht gelesen werden."); return }
+        guard var data = try? Data(contentsOf: url) else { infoMessage = String(localized: "Datei konnte nicht gelesen werden."); return }
+        let isJSON = url.pathExtension.lowercased() == "json"
+        if isJSON, BackupCrypto.isEncrypted(data) {
+            // Erst das gespeicherte Kennwort versuchen, sonst danach fragen.
+            if let pw = Backup.storedPassword, let plain = try? BackupCrypto.decrypt(data, password: pw) { data = plain }
+            else { encryptedBackup = data; backupPasswordInput = ""; askBackupPassword = true; return }
+        }
+        finishImport(data, isJSON: isJSON)
+    }
+
+    private func openEncryptedBackup() {
+        guard let data = encryptedBackup else { return }
+        do {
+            let plain = try BackupCrypto.decrypt(data, password: backupPasswordInput)
+            encryptedBackup = nil; backupPasswordInput = ""
+            finishImport(plain, isJSON: true)
+        } catch { infoMessage = error.localizedDescription }
+    }
+
+    private func finishImport(_ data: Data, isJSON: Bool) {
         do {
             let added: Int
-            if url.pathExtension.lowercased() == "json" {
+            var extra = ""
+            if isJSON {
                 added = try Backup.importJSON(data, existing: items, into: context)
                 let marks = Backup.restoreSaleMarks(data, existing: allItems)
-                if marks > 0 { infoMessage = String(localized: "\(marks) Verkaufsmarkierungen wiederhergestellt."); if added == 0 { return } }
+                let creds = Backup.restoreCredentials(data)
+                if creds > 0 { extra = " " + String(localized: "\(creds) Zugänge wiederhergestellt.") }
+                if marks > 0 { infoMessage = String(localized: "\(marks) Verkaufsmarkierungen wiederhergestellt.") + extra; if added == 0 { return } }
             } else {
                 added = CSV.importItems(String(decoding: data, as: UTF8.self), into: context)
             }
-            infoMessage = added == 0 ? String(localized: "Keine neuen Artikel gefunden.")
-                : String(localized: "\(added) Artikel importiert. Über „Mehr › Fehlende Cover und Daten ergänzen“ holst du Cover und Details nach.")
+            infoMessage = (added == 0 ? String(localized: "Keine neuen Artikel gefunden.")
+                : String(localized: "\(added) Artikel importiert. Über „Mehr › Fehlende Cover und Daten ergänzen“ holst du Cover und Details nach.")) + extra
         } catch { infoMessage = String(localized: "Import fehlgeschlagen: \(error.localizedDescription)") }
     }
 

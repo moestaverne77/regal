@@ -114,6 +114,7 @@ targets:
           - RecommendationsView.swift
           - CoverCropSheet.swift
           - RemoteCoverPreview.swift
+          - BackupPasswordView.swift
       - path: Regal/Cues
       - path: Regal/Localizable.xcstrings
     settings:

@@ -261,6 +261,7 @@ struct SettingsView: View {
         } footer: {
             Text("Wähle zuerst einen Ordner, am besten in iCloud Drive. Schreibt eine JSON-Datei mit allen Artikeln, Covern und Verleihdaten in den gewählten Ordner (z. B. iCloud Drive) und behält die letzten \(AutoBackup.keep).")
         }
+        BackupPasswordSection()
         Section {
             let points = SafetySnapshot.list()
             LabeledContent("Vorhanden", value: "\(points.count)")

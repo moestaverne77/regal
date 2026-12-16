@@ -145,7 +145,7 @@ enum AutoBackup {
         defer { if granted { folder.stopAccessingSecurityScopedResource() } }
         do {
             let name = "Regal-Backup-\(Date.now.formatted(.iso8601.year().month().day())).json"
-            try Backup.exportJSON(items).write(to: folder.appendingPathComponent(name), options: .atomic)
+            try Backup.exportData(items).write(to: folder.appendingPathComponent(name), options: .atomic)
             let files = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
                 .filter { $0.lastPathComponent.hasPrefix("Regal-Backup-") && $0.pathExtension == "json" }
                 .sorted { $0.lastPathComponent > $1.lastPathComponent }

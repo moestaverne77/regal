@@ -36,6 +36,9 @@ struct IOSSettingsView: View {
     @State private var bgg = ""
     @State private var ebayID = ""
     @State private var ebaySecret = ""
+    @State private var encryptedBackup: Data?
+    @State private var askBackupPassword = false
+    @State private var backupPasswordInput = ""
     @State private var tmdb = ""
     @State private var rebrickable = ""
     @State private var comicVine = ""
@@ -99,6 +102,7 @@ struct IOSSettingsView: View {
                 } footer: {
                     Text("Die Zugangsdaten werden nur übertragen, wenn der iCloud-Schlüsselbund (Einstellungen › [dein Name] › iCloud › Passwörter und Schlüsselbund) eingeschaltet ist. Sie sind Ende-zu-Ende verschlüsselt.")
                 }
+                BackupPasswordSection()
                 Section("Sammlung") {
                     ShareLink(item: CSVFile.make(from: allItems), preview: SharePreview("Regal.csv")) {
                         Label("Als CSV-Datei exportieren", systemImage: "square.and.arrow.up")
@@ -141,6 +145,11 @@ struct IOSSettingsView: View {
             .onChange(of: tmdb) { _, v in Keychain.set(v, for: "tmdbKey") }
             .onChange(of: rebrickable) { _, v in Keychain.set(v, for: "rebrickableKey") }
             .onChange(of: comicVine) { _, v in Keychain.set(v, for: "comicVineKey") }
+            .alert("Backup-Kennwort", isPresented: $askBackupPassword) {
+                SecureField("Kennwort", text: $backupPasswordInput)
+                Button("Öffnen") { openEncryptedBackup() }
+                Button("Abbrechen", role: .cancel) { encryptedBackup = nil; backupPasswordInput = "" }
+            } message: { Text("Dieses Backup ist verschlüsselt. Gib das Kennwort ein, mit dem es gesichert wurde.") }
             .alert(info ?? "", isPresented: Binding(get: { info != nil }, set: { if !$0 { info = nil } })) {
                 Button("OK", role: .cancel) {}
             }
@@ -148,7 +157,7 @@ struct IOSSettingsView: View {
 
     private func makeBackup() {
         do {
-            let data = try Backup.exportJSON(allItems)
+            let data = try Backup.exportData(allItems)
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("Regal-Backup.json")
             try data.write(to: url, options: .atomic)
             shared = SharedFile(url: url)
@@ -160,17 +169,38 @@ struct IOSSettingsView: View {
             let url = try result.get()
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            let data = try Data(contentsOf: url)
-            let n: Int
-            if url.pathExtension.lowercased() == "json" {
-                n = try Backup.importJSON(data, existing: allItems, into: context)
-                let marks = Backup.restoreSaleMarks(data, existing: allItems)
-                if marks > 0 { info = String(localized: "\(marks) Verkaufsmarkierungen wiederhergestellt."); if n == 0 { return } }
-            } else {
-                n = CSV.importItems(String(decoding: data, as: UTF8.self), into: context)
+            var data = try Data(contentsOf: url)
+            let isJSON = url.pathExtension.lowercased() == "json"
+            if isJSON, BackupCrypto.isEncrypted(data) {
+                if let pw = Backup.storedPassword, let plain = try? BackupCrypto.decrypt(data, password: pw) { data = plain }
+                else { encryptedBackup = data; backupPasswordInput = ""; askBackupPassword = true; return }
             }
-            info = n == 0 ? String(localized: "Nichts Neues gefunden.") : String(localized: "\(n) Artikel importiert.")
+            try finishImport(data, isJSON: isJSON)
         } catch { info = error.localizedDescription }
+    }
+
+    private func openEncryptedBackup() {
+        guard let data = encryptedBackup else { return }
+        do {
+            let plain = try BackupCrypto.decrypt(data, password: backupPasswordInput)
+            encryptedBackup = nil; backupPasswordInput = ""
+            try finishImport(plain, isJSON: true)
+        } catch { info = error.localizedDescription }
+    }
+
+    private func finishImport(_ data: Data, isJSON: Bool) throws {
+        let n: Int
+        var extra = ""
+        if isJSON {
+            n = try Backup.importJSON(data, existing: allItems, into: context)
+            let marks = Backup.restoreSaleMarks(data, existing: allItems)
+            let creds = Backup.restoreCredentials(data)
+            if creds > 0 { extra = " " + String(localized: "\(creds) Zugänge wiederhergestellt."); load() }
+            if marks > 0 { info = String(localized: "\(marks) Verkaufsmarkierungen wiederhergestellt.") + extra; if n == 0 { return } }
+        } else {
+            n = CSV.importItems(String(decoding: data, as: UTF8.self), into: context)
+        }
+        info = (n == 0 ? String(localized: "Nichts Neues gefunden.") : String(localized: "\(n) Artikel importiert.")) + extra
     }
 
     private func load() {
