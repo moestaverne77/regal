@@ -114,6 +114,31 @@ enum BugReport {
 
     // MARK: Fenster aufnehmen
 
+    #if canImport(AppKit)
+    /// SwiftUI zeichnet in Ebenen (CALayer); cacheDisplay liefert dabei oft einen veralteten Stand.
+    /// Deshalb wird zuerst die Ebene selbst gerendert, ersatzweise cacheDisplay.
+    private static func snapshot(_ view: NSView) -> Data? {
+        view.window?.displayIfNeeded()
+        let scale = view.window?.backingScaleFactor ?? 2
+        let size = view.bounds.size
+        if let layer = view.layer,
+           let ctx = CGContext(data: nil, width: Int(size.width * scale), height: Int(size.height * scale), bitsPerComponent: 8, bytesPerRow: 0,
+                               space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+                               bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue) {
+            ctx.setFillColor(NSColor.windowBackgroundColor.cgColor)
+            ctx.fill(CGRect(x: 0, y: 0, width: size.width * scale, height: size.height * scale))
+            ctx.scaleBy(x: scale, y: scale)
+            if layer.isGeometryFlipped { ctx.translateBy(x: 0, y: size.height); ctx.scaleBy(x: 1, y: -1) }
+            layer.render(in: ctx)
+            if let image = ctx.makeImage(),
+               let data = NSBitmapImageRep(cgImage: image).representation(using: .jpeg, properties: [.compressionFactor: 0.7]) { return data }
+        }
+        guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return nil }
+        view.cacheDisplay(in: view.bounds, to: rep)
+        return rep.representation(using: .jpeg, properties: [.compressionFactor: 0.7])
+    }
+    #endif
+
     static func captureScreenshot() {
         #if canImport(AppKit)
         // Das Fenster, aus dem der Bericht aufgerufen wird (nicht das Berichtsfenster selbst).
@@ -121,10 +146,8 @@ enum BugReport {
         let candidates = [NSApp.keyWindow, NSApp.mainWindow] + NSApp.orderedWindows.map { Optional($0) }
         screenshot = nil
         for case let window? in candidates where window.isVisible && window.title != reportTitle {
-            guard let view = window.contentView, view.bounds.width > 50,
-                  let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { continue }
-            view.cacheDisplay(in: view.bounds, to: rep)
-            if let data = rep.representation(using: .jpeg, properties: [.compressionFactor: 0.7]) { screenshot = data; break }
+            guard let view = window.contentView, view.bounds.width > 50 else { continue }
+            if let data = snapshot(view) { screenshot = data; break }
         }
         NotificationCenter.default.post(name: .bugReportOpened, object: nil)
         #else
