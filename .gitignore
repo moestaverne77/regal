@@ -10,3 +10,4 @@ RegalScanner/Info.plist
 RegalScanner/*.entitlements
 RegalIOS/Info.plist
 RegalIOS/*.entitlements
+Config/Local.xcconfig

@@ -1,0 +1,3 @@
+// Kopiere diese Datei nach Config/Local.xcconfig und trage den Wert ein (Local.xcconfig ist von Git ausgenommen).
+// Muss mit APP_KEY im Cloudflare-Worker übereinstimmen. Keine „//“ im Wert verwenden.
+REGAL_BUGREPORT_KEY = hier-den-APP_KEY-eintragen

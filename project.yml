@@ -3,6 +3,10 @@ configs:
   Debug: debug
   Release: release
   Release-AppStore: release
+configFiles:
+  Debug: Config/Regal.xcconfig
+  Release: Config/Regal.xcconfig
+  Release-AppStore: Config/Regal.xcconfig
 options:
   bundleIdPrefix: de.moestaverne
   developmentLanguage: en
@@ -136,7 +140,7 @@ targets:
       properties:
         CFBundleDisplayName: Regal
         RegalBugReportURL: "https://regal-bugreport.moritz-hertel.workers.dev"
-        RegalBugReportKey: ""
+        RegalBugReportKey: "$(REGAL_BUGREPORT_KEY)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDevelopmentRegion: en

@@ -1,0 +1,4 @@
+// Gemeinsame Build-Einstellungen. Persönliche Werte (z. B. der Bugreport-Schlüssel) stehen in Config/Local.xcconfig,
+// das nicht ins Repository gehört (siehe Local.xcconfig.example).
+REGAL_BUGREPORT_KEY =
+#include? "Local.xcconfig"
