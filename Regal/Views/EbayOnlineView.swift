@@ -111,10 +111,14 @@ struct EbayOnlineView: View {
             reconnecting = false
             await load()
             if reconnectMessage == nil, stats.values.allSatisfy({ $0.views == nil }), connected {
-                reconnectMessage = String(localized: "Verbunden, aber eBay liefert keine Aufrufe. Prüfe im eBay-Entwicklerportal, ob dein Schlüsselsatz das Recht „sell.analytics.readonly“ erlaubt.")
+                reconnectMessage = await EbayListing.shared.lastAnalyticsError()
+                    ?? String(localized: "Verbunden, aber eBay liefert keine Aufrufe.")
             }
         } }) { WebPreviewSheet(request: $0) }
-        .task { if lastLoad == nil { await load() } }
+        .task {
+            if lastLoad == nil { await load() }
+            if stats.values.allSatisfy({ $0.views == nil }) { reconnectMessage = await EbayListing.shared.lastAnalyticsError() }
+        }
         .confirmationDialog("Angebot bei eBay beenden?", isPresented: Binding(get: { toEnd != nil }, set: { if !$0 { toEnd = nil } }), titleVisibility: .visible) {
             Button("Beenden", role: .destructive) { if let g = toEnd { Task { await end(g) } } }
             Button("Abbrechen", role: .cancel) {}

@@ -91,13 +91,19 @@ actor EbayListing {
     }
 
     private var analyticsAccess: (value: String, expires: Date)?
+    /// Letzter Fehler beim Abruf der Aufrufe (Wortlaut von eBay), zur Anzeige in „Bei eBay online“.
+    private(set) var analyticsError: String?
+    func lastAnalyticsError() -> String? { analyticsError }
 
     /// Token mit dem Recht für Aufrufzahlen; nil, wenn die Anmeldung älter ist und das Recht fehlt (dann neu verbinden).
     private func analyticsToken() async -> String? {
         if let a = analyticsAccess, a.expires > .now { return a.value }
-        guard let refresh = Keychain.get("ebayRefreshToken"), !refresh.isEmpty,
-              let j = try? await tokenRequest([("grant_type", "refresh_token"), ("refresh_token", refresh), ("scope", Self.scopes)]),
-              let t = j["access_token"] as? String, let e = j["expires_in"] as? Double else { return nil }
+        guard let refresh = Keychain.get("ebayRefreshToken"), !refresh.isEmpty else { return nil }
+        let j: [String: Any]
+        do { j = try await tokenRequest([("grant_type", "refresh_token"), ("refresh_token", refresh), ("scope", Self.scopes)]) }
+        catch { analyticsError = error.localizedDescription; return nil }
+        guard let t = j["access_token"] as? String, let e = j["expires_in"] as? Double else { return nil }
+        analyticsError = nil
         analyticsAccess = (t, .now.addingTimeInterval(e - 60))
         return t
     }
@@ -113,8 +119,13 @@ actor EbayListing {
         guard let url = URL(string: "https://api.ebay.com/sell/analytics/v1/traffic_report?dimension=LISTING&metric=LISTING_VIEWS_TOTAL&filter=\(encoded)") else { return nil }
         var req = URLRequest(url: url, timeoutInterval: 30)
         req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        guard let (data, resp) = try? await URLSession.shared.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200,
-              let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        guard let (data, resp) = try? await URLSession.shared.data(for: req) else { analyticsError = "Keine Antwort von eBay."; return nil }
+        let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+        guard code == 200, let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            analyticsError = "Aufrufe: HTTP \(code) – " + String(decoding: data.prefix(300), as: UTF8.self)
+            return nil
+        }
+        analyticsError = nil
         let records = j["records"] as? [[String: Any]] ?? []
         guard let first = records.first, let m = (first["metricValues"] as? [[String: Any]])?.first else { return 0 }
         if let v = m["value"] as? Double { return Int(v) }
