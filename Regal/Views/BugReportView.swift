@@ -65,6 +65,10 @@ struct BugReportView: View {
         #if os(macOS)
         .frame(minWidth: 480, minHeight: 560)
         #endif
+        .onReceive(NotificationCenter.default.publisher(for: .bugReportOpened)) { _ in
+            screenshot = BugReport.screenshot; clicks = BugReport.clicksText(); settings = BugReport.settingsText(); includeScreenshot = true
+            if sent { text = ""; sent = false; message = nil }
+        }
         .onAppear { clicks = BugReport.clicksText(); settings = BugReport.settingsText(); screenshot = BugReport.screenshot }
     }
 

@@ -116,10 +116,17 @@ enum BugReport {
 
     static func captureScreenshot() {
         #if canImport(AppKit)
-        guard let view = (NSApp.keyWindow ?? NSApp.mainWindow)?.contentView,
-              let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { screenshot = nil; return }
-        view.cacheDisplay(in: view.bounds, to: rep)
-        screenshot = rep.representation(using: .jpeg, properties: [.compressionFactor: 0.7])
+        // Das Fenster, aus dem der Bericht aufgerufen wird (nicht das Berichtsfenster selbst).
+        let reportTitle = String(localized: "Fehler melden")
+        let candidates = [NSApp.keyWindow, NSApp.mainWindow] + NSApp.orderedWindows.map { Optional($0) }
+        screenshot = nil
+        for case let window? in candidates where window.isVisible && window.title != reportTitle {
+            guard let view = window.contentView, view.bounds.width > 50,
+                  let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { continue }
+            view.cacheDisplay(in: view.bounds, to: rep)
+            if let data = rep.representation(using: .jpeg, properties: [.compressionFactor: 0.7]) { screenshot = data; break }
+        }
+        NotificationCenter.default.post(name: .bugReportOpened, object: nil)
         #else
         guard let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
             .flatMap(\.windows).first(where: \.isKeyWindow) else { screenshot = nil; return }
@@ -127,6 +134,7 @@ enum BugReport {
             window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
         }
         screenshot = image.jpegData(compressionQuality: 0.7)
+        NotificationCenter.default.post(name: .bugReportOpened, object: nil)
         #endif
     }
 
@@ -213,3 +221,5 @@ enum BugReport {
         return .sent(number.map { "#\($0)" } ?? "")
     }
 }
+
+extension Notification.Name { static let bugReportOpened = Notification.Name("RegalBugReportOpened") }
