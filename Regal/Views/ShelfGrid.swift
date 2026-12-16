@@ -217,7 +217,6 @@ private struct ShelfCell: View {
             if perspective { shelfObject } else { flatCell }
         }
         .onHover { hovering = $0 }
-        .hoverCoverPreview(item)
     }
 
     /// Echter 3D-Körper auf dem Regalboden.

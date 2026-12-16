@@ -21109,26 +21109,6 @@
         }
       }
     },
-    "Vorschau beim Überfahren mit der Maus": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Preview when hovering with the mouse"
-          }
-        }
-      }
-    },
-    "Zeigt das Cover nach kurzem Verweilen groß an. Bei Sammelkarten öffnet die Leertaste das Bild groß.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shows the cover large after a short pause. For trading cards, the space bar opens the image large."
-          }
-        }
-      }
-    },
     "Kein Bild verfügbar": {
       "localizations": {
         "en": {
