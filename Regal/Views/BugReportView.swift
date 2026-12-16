@@ -38,8 +38,11 @@ struct BugReportView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 6)).overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.separator))
                     }
                 }
-                if screenshot == nil, !BugReport.screenshotNote.isEmpty {
-                    Text("Kein Fensterbild: \(BugReport.screenshotNote)").font(.caption).foregroundStyle(.secondary)
+                if screenshot == nil {
+                    Text("Kein Fensterbild: \(BugReport.screenshotNote.isEmpty ? String(localized: "nicht aufgenommen") : BugReport.screenshotNote)")
+                        .font(.caption).foregroundStyle(.secondary)
+                } else if let data = screenshot, PlatformImage(data: data) == nil {
+                    Text("Kein Fensterbild: Aufnahme nicht lesbar (\(data.count / 1024) KB)").font(.caption).foregroundStyle(.secondary)
                 }
                 Toggle("Letzte Schritte mitsenden", isOn: $includeClicks)
                 if includeClicks { Text(clicks).font(.caption.monospaced()).foregroundStyle(.secondary).textSelection(.enabled) }

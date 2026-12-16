@@ -22149,6 +22149,38 @@
           }
         }
       }
+    },
+    "nicht aufgenommen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not captured"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nicht aufgenommen"
+          }
+        }
+      }
+    },
+    "Kein Fensterbild: Aufnahme nicht lesbar (%lld KB)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No window picture: capture unreadable (%lld KB)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Fensterbild: Aufnahme nicht lesbar (%lld KB)"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
