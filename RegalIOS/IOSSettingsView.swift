@@ -48,6 +48,7 @@ struct IOSSettingsView: View {
     @State private var shared: SharedFile?
     @State private var importing = false
     @State private var confirmRestore = false
+    @State private var showBugReport = false
     @State private var lastBackup: String?
 
     var body: some View {
@@ -129,6 +130,7 @@ struct IOSSettingsView: View {
                 }
                 Section {
                     Link("Datenschutz", destination: URL(string: "https://github.com/moestaverne77/regal/blob/main/PRIVACY.md")!)
+                    Button("Fehler melden …", systemImage: "ladybug") { BugReport.captureScreenshot(); showBugReport = true }
                     Link("Projektseite", destination: URL(string: "https://github.com/moestaverne77/regal")!)
                 } footer: {
                     Text("Regal synchronisiert deine Sammlung über iCloud mit deinem Mac. Die Sprache stellst du in den iPhone-Einstellungen unter Regal ein.")
@@ -141,6 +143,7 @@ struct IOSSettingsView: View {
                 Text("Wähle eine Regal-Backup-Datei (.json), z. B. vom Mac per AirDrop oder aus der Dateien-App. Fehlende Artikel werden ergänzt, Einstellungen und Zugänge überschrieben. Ist das Backup verschlüsselt, fragt Regal nach dem Kennwort.")
             }
             .sheet(isPresented: $showTips) { TipJarView() }
+            .sheet(isPresented: $showBugReport) { NavigationStack { BugReportView(onDone: { showBugReport = false }).navigationTitle("Fehler melden").navigationBarTitleDisplayMode(.inline) } }
             .sheet(item: $shared) { ShareSheet(url: $0.url) }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .commaSeparatedText, .plainText]) { result in
                 importFile(result)

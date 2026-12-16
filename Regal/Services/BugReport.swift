@@ -1,0 +1,210 @@
+import Foundation
+import SwiftUI
+#if canImport(AppKit)
+import AppKit
+#else
+import UIKit
+#endif
+
+/// Merkt sich die letzten fünf Bedienschritte (nur Orte und Beschriftungen, nie Texteingaben).
+@MainActor
+final class ClickLog {
+    static let shared = ClickLog()
+    private(set) var entries: [String] = []
+    private var installed = false
+    #if canImport(UIKit)
+    private var spy: TapSpy?
+    private var spied = Set<ObjectIdentifier>()
+    #endif
+
+    func record(_ text: String) {
+        let f = DateFormatter(); f.dateFormat = "HH:mm:ss"
+        entries.append("\(f.string(from: Date()))  \(text)")
+        if entries.count > 5 { entries.removeFirst(entries.count - 5) }
+    }
+
+    #if canImport(AppKit)
+    func install() {
+        guard !installed else { return }
+        installed = true
+        NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .keyDown]) { event in
+            MainActor.assumeIsolated { ClickLog.shared.handle(event) }
+            return event
+        }
+    }
+
+    private func handle(_ event: NSEvent) {
+        if event.type == .keyDown {
+            // Nur Tastenkürzel mit ⌘, nie getippte Zeichen.
+            if event.modifierFlags.contains(.command), let c = event.charactersIgnoringModifiers, !c.isEmpty {
+                let mods = (event.modifierFlags.contains(.shift) ? "⇧" : "") + (event.modifierFlags.contains(.option) ? "⌥" : "") + "⌘"
+                record("Tastenkürzel \(mods)\(c.uppercased())")
+            } else if event.keyCode == 49 {
+                record("Leertaste")
+            }
+            return
+        }
+        let title = event.window?.title ?? ""
+        let name = title.isEmpty ? "Fenster" : title
+        let hit = event.window?.contentView?.hitTest(event.locationInWindow)
+        let p = event.locationInWindow
+        let verb = event.type == .rightMouseDown ? "Rechtsklick" : "Klick"
+        record("\(verb) auf \(Self.describe(hit)) in „\(name)“ (\(Int(p.x)), \(Int(p.y)))")
+    }
+
+    private static func describe(_ view: NSView?) -> String {
+        var v = view
+        for _ in 0..<8 {
+            guard let cur = v else { break }
+            if let label = cur.accessibilityLabel(), !label.isEmpty { return "„\(label)“" }
+            if let title = cur.accessibilityTitle(), !title.isEmpty { return "„\(title)“" }
+            if let button = cur as? NSButton, !button.title.isEmpty { return "Knopf „\(button.title)“" }
+            if let tip = cur.toolTip, !tip.isEmpty { return "„\(tip)“" }
+            v = cur.superview
+        }
+        return view.map { String(describing: type(of: $0)).replacingOccurrences(of: "SwiftUI.", with: "") } ?? "unbekannt"
+    }
+    #else
+    /// Hängt einen stillen Tippfühler an die Fenster; muss nach dem Start (und bei neuen Fenstern) aufgerufen werden.
+    func install() {
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        for w in windows where !spied.contains(ObjectIdentifier(w)) {
+            spied.insert(ObjectIdentifier(w))
+            let s = spy ?? TapSpy(); spy = s
+            let g = UITapGestureRecognizer(target: s, action: #selector(TapSpy.tapped(_:)))
+            g.cancelsTouchesInView = false
+            g.delaysTouchesEnded = false
+            g.delegate = s
+            w.addGestureRecognizer(g)
+        }
+    }
+
+    @MainActor final class TapSpy: NSObject, UIGestureRecognizerDelegate {
+        @objc func tapped(_ g: UITapGestureRecognizer) {
+            guard let v = g.view else { return }
+            let p = g.location(in: v)
+            var hit = v.hitTest(p, with: nil)
+            var what = "unbekannt"
+            for _ in 0..<8 {
+                guard let cur = hit else { break }
+                if cur is UITextField || cur is UITextView { what = "Eingabefeld"; break }
+                if let l = cur.accessibilityLabel, !l.isEmpty { what = "„\(l)“"; break }
+                hit = cur.superview
+            }
+            ClickLog.shared.record("Tippen auf \(what) (\(Int(p.x)), \(Int(p.y)))")
+        }
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+    }
+    #endif
+}
+
+/// Sammelt die Angaben für einen Fehlerbericht und schickt sie ab.
+@MainActor
+enum BugReport {
+    /// Beim Öffnen des Berichts aufgenommenes Bild des Programmfensters (vor dem Einblenden des Berichts).
+    static var screenshot: Data?
+
+    static let repository = "moestaverne77/regal"
+    /// Adresse des Relay-Dienstes (siehe tools/bugreport-worker). Leer: es öffnet sich stattdessen das GitHub-Formular.
+    static var endpoint: URL? {
+        (Bundle.main.object(forInfoDictionaryKey: "RegalBugReportURL") as? String).flatMap { $0.isEmpty ? nil : URL(string: $0) }
+    }
+    static var key: String { Bundle.main.object(forInfoDictionaryKey: "RegalBugReportKey") as? String ?? "" }
+
+    // MARK: Fenster aufnehmen
+
+    static func captureScreenshot() {
+        #if canImport(AppKit)
+        guard let view = (NSApp.keyWindow ?? NSApp.mainWindow)?.contentView,
+              let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { screenshot = nil; return }
+        view.cacheDisplay(in: view.bounds, to: rep)
+        screenshot = rep.representation(using: .jpeg, properties: [.compressionFactor: 0.7])
+        #else
+        guard let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+            .flatMap(\.windows).first(where: \.isKeyWindow) else { screenshot = nil; return }
+        let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
+        }
+        screenshot = image.jpegData(compressionQuality: 0.7)
+        #endif
+    }
+
+    // MARK: Angaben
+
+    static func systemInfo() -> String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        let os = ProcessInfo.processInfo.operatingSystemVersionString
+        #if canImport(AppKit)
+        let platform = "macOS"
+        let store = Distribution.isAppStore ? "App Store" : "Direktvertrieb"
+        #else
+        let store = "App Store/TestFlight"
+        let platform = UIDevice.current.userInterfaceIdiom == .pad ? "iPadOS" : "iOS"
+        #endif
+        let language = Locale.preferredLanguages.first ?? "?"
+        return "Regal \(version) (\(build)) · \(platform) \(os) · \(language) · \(store)"
+    }
+
+    /// Einstellungen und ausgeblendete Kategorien; nie Zugangsdaten oder Titel.
+    static func settingsText() -> String {
+        let defaults = UserDefaults.standard
+        let lines = Backup.settingKeys.sorted().compactMap { key -> String? in
+            guard let v = defaults.object(forKey: key) else { return nil }
+            var text = "\(v)"
+            if text.count > 200 { text = String(text.prefix(200)) + "…" }
+            return "\(key) = \(text)"
+        }
+        return lines.isEmpty ? "(Standardeinstellungen)" : lines.joined(separator: "\n")
+    }
+
+    static func clicksText() -> String {
+        ClickLog.shared.entries.isEmpty ? "(keine)" : ClickLog.shared.entries.joined(separator: "\n")
+    }
+
+    static func body(description: String, clicks: Bool, settings: Bool) -> String {
+        var parts = [description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "(keine Beschreibung)" : description,
+                     "---", systemInfo()]
+        if clicks { parts += ["", "**Letzte Schritte**", "```", clicksText(), "```"] }
+        if settings { parts += ["", "**Einstellungen und Ansicht**", "```", settingsText(), "```"] }
+        return parts.joined(separator: "\n")
+    }
+
+    // MARK: Senden
+
+    enum Result { case sent(String), openedBrowser }
+
+    /// Über den Relay-Dienst als GitHub-Issue; ohne eingerichteten Dienst öffnet sich das GitHub-Formular (Bild in der Zwischenablage).
+    static func send(title: String, body: String, screenshot: Data?) async throws -> Result {
+        guard let endpoint else {
+            var c = URLComponents(string: "https://github.com/\(repository)/issues/new")!
+            c.queryItems = [URLQueryItem(name: "title", value: title), URLQueryItem(name: "labels", value: "bugreport"),
+                            URLQueryItem(name: "body", value: String(body.prefix(5500)))]
+            #if canImport(AppKit)
+            if let s = screenshot, let image = NSImage(data: s) {
+                NSPasteboard.general.clearContents(); NSPasteboard.general.writeObjects([image])
+            }
+            NSWorkspace.shared.open(c.url!)
+            #else
+            if let s = screenshot, let image = UIImage(data: s) { UIPasteboard.general.image = image }
+            await UIApplication.shared.open(c.url!)
+            #endif
+            return .openedBrowser
+        }
+        var request = URLRequest(url: endpoint, timeoutInterval: 30)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(key, forHTTPHeaderField: "X-Regal-Key")
+        var json: [String: Any] = ["title": title, "body": body]
+        if let screenshot { json["screenshot"] = screenshot.base64EncodedString() }
+        request.httpBody = try JSONSerialization.data(withJSONObject: json)
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+            throw NSError(domain: "BugReport", code: 1, userInfo: [NSLocalizedDescriptionKey:
+                String(localized: "Der Bericht konnte nicht gesendet werden (\((response as? HTTPURLResponse)?.statusCode ?? 0)).")])
+        }
+        let number = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["number"]
+        return .sent(number.map { "#\($0)" } ?? "")
+    }
+}

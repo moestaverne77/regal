@@ -46,6 +46,8 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleIconName: AppIcon
+        RegalBugReportURL: ""
+        RegalBugReportKey: ""
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en]
         LSApplicationCategoryType: public.app-category.lifestyle
@@ -85,6 +87,7 @@ targets:
         includes:
           - Platform.swift
           - DiscCase.swift
+          - BugReport.swift
           - LookupService.swift
           - WebCovers.swift
           - BoardGameGeek.swift
@@ -116,6 +119,7 @@ targets:
           - CoverCropSheet.swift
           - RemoteCoverPreview.swift
           - BackupPasswordView.swift
+          - BugReportView.swift
       - path: Regal/Cues
       - path: Regal/Localizable.xcstrings
     settings:
@@ -131,6 +135,8 @@ targets:
       path: RegalIOS/Info.plist
       properties:
         CFBundleDisplayName: Regal
+        RegalBugReportURL: ""
+        RegalBugReportKey: ""
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDevelopmentRegion: en

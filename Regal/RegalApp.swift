@@ -92,7 +92,7 @@ struct HelpCommands: Commands {
             Button("Einrichtungsassistent …") { openWindow(id: "setup") }
             Divider()
             Link("Feedback senden …", destination: Support.feedbackURL)
-            Link("Fehler melden …", destination: Support.issuesURL)
+            Button("Fehler melden …") { BugReport.captureScreenshot(); openWindow(id: "bugreport") }
             Link("Projektseite auf GitHub", destination: Support.repositoryURL)
             Link("Impressum", destination: Support.impressumURL)
             if !Support.links.isEmpty {
@@ -109,6 +109,7 @@ struct HelpCommands: Commands {
 struct RegalApp: App {
     init() {
         SyncMonitor.shared.start()
+        ClickLog.shared.install()
         // Regal braucht keine Fenster-Tabs; so fehlen im Fenster-Menü die Tab-Einträge immer.
         NSWindow.allowsAutomaticWindowTabbing = false
     }
@@ -132,6 +133,12 @@ struct RegalApp: App {
             HelpView()
         }
         .defaultSize(width: 860, height: 560)
+        .windowResizability(.contentMinSize)
+
+        Window(String(localized: "Fehler melden"), id: "bugreport") {
+            BugReportView()
+        }
+        .defaultSize(width: 520, height: 640)
         .windowResizability(.contentMinSize)
 
         Window(String(localized: "Einrichtungsassistent"), id: "setup") {

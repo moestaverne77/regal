@@ -3294,6 +3294,12 @@
             "state": "translated",
             "value": "Description"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschreibung"
+          }
         }
       }
     },
@@ -5562,7 +5568,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Report a bug …"
+            "value": "Report a problem …"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fehler melden …"
           }
         }
       }
@@ -9223,6 +9235,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Close"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließen"
           }
         }
       }
@@ -21920,6 +21938,198 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ziehen zum Drehen. Rechtsklick zum Ausschalten."
+          }
+        }
+      }
+    },
+    "Fehler melden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report a problem"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fehler melden"
+          }
+        }
+      }
+    },
+    "Was ist passiert? Was hast du erwartet?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What happened? What did you expect?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ist passiert? Was hast du erwartet?"
+          }
+        }
+      }
+    },
+    "Bild des Programmfensters mitsenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include a picture of the app window"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bild des Programmfensters mitsenden"
+          }
+        }
+      }
+    },
+    "Letzte Schritte mitsenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include the last steps"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte Schritte mitsenden"
+          }
+        }
+      }
+    },
+    "Einstellungen und eingeblendete Kategorien mitsenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include settings and visible categories"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen und eingeblendete Kategorien mitsenden"
+          }
+        }
+      }
+    },
+    "Das wird mitgesendet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is sent"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das wird mitgesendet"
+          }
+        }
+      }
+    },
+    "Nie dabei: Zugangsdaten, Titel deiner Sammlung und Texteingaben. Der Bericht landet als Eintrag auf GitHub, der Entwickler wird benachrichtigt. Das Bild zeigt das Fenster, wie du es gerade siehst: Prüfe es vorher.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never included: access keys, titles of your collection and typed text. The report becomes an entry on GitHub and the developer is notified. The picture shows the window as you currently see it: check it first."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie dabei: Zugangsdaten, Titel deiner Sammlung und Texteingaben. Der Bericht landet als Eintrag auf GitHub, der Entwickler wird benachrichtigt. Das Bild zeigt das Fenster, wie du es gerade siehst: Prüfe es vorher."
+          }
+        }
+      }
+    },
+    "Senden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senden"
+          }
+        }
+      }
+    },
+    "Danke! Der Bericht ist angekommen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thank you! The report has arrived."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danke! Der Bericht ist angekommen."
+          }
+        }
+      }
+    },
+    "Danke! Der Bericht ist angekommen (%@).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thank you! The report has arrived (%@)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danke! Der Bericht ist angekommen (%@)."
+          }
+        }
+      }
+    },
+    "GitHub wurde geöffnet. Das Bild liegt in der Zwischenablage: im Formular einfügen und absenden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub was opened. The picture is in the clipboard: paste it into the form and submit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub wurde geöffnet. Das Bild liegt in der Zwischenablage: im Formular einfügen und absenden."
+          }
+        }
+      }
+    },
+    "Der Bericht konnte nicht gesendet werden (%lld).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The report could not be sent (%lld)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Bericht konnte nicht gesendet werden (%lld)."
           }
         }
       }

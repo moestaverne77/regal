@@ -50,13 +50,14 @@ struct IOSRootView: View {
         }
         .donationPrompts()
         .acceptsBackupFiles()
+        .task { ClickLog.shared.install() }
         .task {
             Item.normalizeBarcodes(in: context)
             Dedup.run(context)
             Reminders.resync(items)
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { SyncMonitor.shared.refreshAccount() }
+            if phase == .active { SyncMonitor.shared.refreshAccount(); ClickLog.shared.install() }
         }
     }
 }
