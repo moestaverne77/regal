@@ -382,6 +382,8 @@ struct LookupService {
     func makeURL(_ base: String, _ query: [String: String]) -> URL? {
         var c = URLComponents(string: base)
         c?.queryItems = query.map { URLQueryItem(name: $0.key, value: $0.value) }
+        // „+“ bleibt von URLComponents unkodiert und würde als Leerzeichen gelesen (z. B. „C++“).
+        c?.percentEncodedQuery = c?.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
         return c?.url
     }
 

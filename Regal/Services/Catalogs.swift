@@ -6,12 +6,18 @@ enum Catalogs {
     private static let lookup = LookupService()
 
     /// Wie LookupService.fetch, aber mit eigenen Kopfzeilen (Scryfall, Rebrickable, Pokémon TCG).
-    private static func get<T: Decodable>(_ url: URL, headers: [String: String] = [:]) async -> T? {
-        var req = URLRequest(url: url)
+    private static func get<T: Decodable>(_ url: URL, headers: [String: String] = [:], timeout: TimeInterval = 15) async -> T? {
+        var req = URLRequest(url: url, timeoutInterval: timeout)
         for (k, v) in headers { req.setValue(v, forHTTPHeaderField: k) }
-        guard let (data, resp) = try? await LookupService.session.data(for: req),
-              (resp as? HTTPURLResponse)?.statusCode == 200 else { return nil }
-        return try? JSONDecoder().decode(T.self, from: data)
+        // Pokémon TCG antwortet oft mit 502/503: einmal wiederholen.
+        for attempt in 0..<2 {
+            if let (data, resp) = try? await LookupService.session.data(for: req), let code = (resp as? HTTPURLResponse)?.statusCode {
+                if code == 200 { return try? JSONDecoder().decode(T.self, from: data) }
+                if code < 500 { return nil }
+            }
+            if attempt == 0 { try? await Task.sleep(for: .milliseconds(400)) }
+        }
+        return nil
     }
 
     // MARK: TMDB (Filme; kostenloser Schlüssel, Rückverweis auf TMDB erforderlich)
@@ -155,7 +161,7 @@ enum Catalogs {
         guard !q.isEmpty,
               let url = lookup.makeURL("https://api.pokemontcg.io/v2/cards",
                                        ["q": "name:\"\(q)*\"", "pageSize": "15", "orderBy": "-set.releaseDate"]),
-              let r: PokemonList = await get(url) else { return [] }
+              let r: PokemonList = await get(url, timeout: 8) else { return [] }
         return (r.data ?? []).map { c in
             var d = ItemDraft(title: c.name, kind: .card)
             d.creator = [c.set?.name, c.number.map { "#\($0)" }].compactMap { $0 }.joined(separator: " ")
