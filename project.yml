@@ -46,7 +46,7 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleIconName: AppIcon
-        RegalBugReportURL: ""
+        RegalBugReportURL: "https://regal-bugreport.moritz-hertel.workers.dev"
         RegalBugReportKey: ""
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [de, en]
@@ -135,7 +135,7 @@ targets:
       path: RegalIOS/Info.plist
       properties:
         CFBundleDisplayName: Regal
-        RegalBugReportURL: ""
+        RegalBugReportURL: "https://regal-bugreport.moritz-hertel.workers.dev"
         RegalBugReportKey: ""
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
