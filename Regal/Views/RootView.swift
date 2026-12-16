@@ -111,6 +111,7 @@ struct RootView: View {
     @State private var photoCoverTarget: Item?
     @State private var viewer: BookViewerRequest?
     @State private var cardPreview: Item?
+    @State private var valueChangeCache: [ValueChangeEntry] = []
     @State private var frameStore = FrameStore()
     @State private var menuActions = MenuActions()
     @State private var workDetail: WorkDetailRequest?
@@ -155,6 +156,10 @@ struct RootView: View {
                     .background(.bar)
                 }
                 .onPreferenceChange(ItemFramesKey.self) { frameStore.frames = $0 }
+                .task(id: valueChangeKey) {
+                    try? await Task.sleep(for: .milliseconds(400))
+                    if !Task.isCancelled { valueChangeCache = computeValueChanges() }
+                }
                 .overlay {
                     if let cardPreview {
                         CardPreviewOverlay(item: cardPreview) { withAnimation(.easeIn(duration: 0.12)) { self.cardPreview = nil } }
@@ -690,6 +695,18 @@ struct RootView: View {
 
     /// Artikel, deren Wert sich gegenüber dem Stand vor 30 Tagen geändert hat (aus den gespeicherten Preisständen).
     private var valueChanges: [ValueChangeEntry] {
+        valueChangeCache.filter { $0.item.modelContext != nil }     // gelöschte Artikel nie anzeigen
+    }
+
+    /// Nur neu berechnen, wenn sich Ansicht, Suche, Artikelzahl oder ein Wert ändert (nicht bei jedem Zeichnen: das lädt die Preisstände aller Artikel).
+    private struct ValueChangeKey: Hashable {
+        var filter: ShelfFilter?; var query: String; var count: Int; var stamp: Date?
+    }
+    private var valueChangeKey: ValueChangeKey {
+        ValueChangeKey(filter: filter, query: query, count: items.count, stamp: items.compactMap(\.valueUpdatedAt).max())
+    }
+
+    private func computeValueChanges() -> [ValueChangeEntry] {
         let ref = Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .now
         var out: [ValueChangeEntry] = []
         for item in visibleItems {

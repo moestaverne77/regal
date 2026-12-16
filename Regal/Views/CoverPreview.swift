@@ -20,7 +20,6 @@ struct CoverPreviewImage: View {
 /// Lässt sich unter Einstellungen ausschalten.
 struct HoverCoverPreview: ViewModifier {
     let item: Item
-    @AppStorage("hoverPreview") private var enabled = true
     @State private var show = false
     @State private var wait: Task<Void, Never>?
 
@@ -28,6 +27,8 @@ struct HoverCoverPreview: ViewModifier {
         content
             .onHover { inside in
                 wait?.cancel()
+                // Einstellung erst beim Überfahren lesen (kein @AppStorage in jeder Zelle).
+                let enabled = UserDefaults.standard.object(forKey: "hoverPreview") as? Bool ?? true
                 guard inside, enabled, item.coverData != nil else { show = false; return }
                 wait = Task {
                     try? await Task.sleep(for: .milliseconds(700))
