@@ -24,6 +24,8 @@ struct BugReportView: View {
     @State private var message: String?
     @State private var failed = false
     @State private var sent = false
+    @State private var showDone = false
+    @State private var doneText = ""
     @State private var screenshot = BugReport.screenshot
     @State private var clicks = BugReport.clicksText()
     @State private var settings = BugReport.settingsText()
@@ -78,6 +80,9 @@ struct BugReportView: View {
             }
         }
         .formStyle(.grouped)
+        .alert("Fehlerbericht gesendet", isPresented: $showDone) {
+            Button("OK") { close() }
+        } message: { Text(doneText) }
         .onChange(of: text) { _, _ in if sent { sent = false; message = nil } }   // neuer Text: weiterer Bericht möglich
         #if os(macOS)
         .frame(minWidth: 480, minHeight: 560)
@@ -99,18 +104,18 @@ struct BugReportView: View {
             case .sent(let n):
                 sent = true
                 message = n.isEmpty ? String(localized: "Danke! Der Bericht ist angekommen.") : String(localized: "Danke! Der Bericht ist angekommen (\(n)).")
+                doneText = n.isEmpty ? String(localized: "Dein Fehlerbericht ist angekommen. Vielen Dank!")
+                                     : String(localized: "Dein Fehlerbericht ist als \(n) eingegangen. Vielen Dank!")
             case .openedBrowser:
                 sent = true
                 message = String(localized: "GitHub wurde geöffnet. Das Bild liegt in der Zwischenablage: im Formular einfügen und absenden.")
+                doneText = message ?? ""
             }
         } catch {
             failed = true
             message = error.localizedDescription
         }
         sending = false
-        if sent && !failed {
-            try? await Task.sleep(for: .seconds(2.5))
-            if sent { close() }
-        }
+        if sent && !failed { showDone = true }
     }
 }

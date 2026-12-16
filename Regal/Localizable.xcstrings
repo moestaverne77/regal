@@ -22181,6 +22181,54 @@
           }
         }
       }
+    },
+    "Fehlerbericht gesendet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report sent"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fehlerbericht gesendet"
+          }
+        }
+      }
+    },
+    "Dein Fehlerbericht ist angekommen. Vielen Dank!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your report has arrived. Thank you!"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Fehlerbericht ist angekommen. Vielen Dank!"
+          }
+        }
+      }
+    },
+    "Dein Fehlerbericht ist als %@ eingegangen. Vielen Dank!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your report was received as %@. Thank you!"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Fehlerbericht ist als %@ eingegangen. Vielen Dank!"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
