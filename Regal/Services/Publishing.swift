@@ -145,13 +145,16 @@ enum AutoBackup {
         defer { if granted { folder.stopAccessingSecurityScopedResource() } }
         do {
             let name = "Regal-Backup-\(Date.now.formatted(.iso8601.year().month().day())).json"
-            try Backup.exportData(items).write(to: folder.appendingPathComponent(name), options: .atomic)
+            let target = folder.appendingPathComponent(name)
+            try Backup.exportData(items).write(to: target, options: .atomic)
+            let bytes = (try? target.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
             let files = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
                 .filter { $0.lastPathComponent.hasPrefix("Regal-Backup-") && $0.pathExtension == "json" }
                 .sorted { $0.lastPathComponent > $1.lastPathComponent }
             files.dropFirst(keep).forEach { try? FileManager.default.removeItem(at: $0) }
             UserDefaults.standard.set(Date.now, forKey: lastKey)
-            return String(localized: "Backup gespeichert: \(name)")
+            let size = ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+            return String(localized: "Backup fertig: \(name) (\(size))")
         } catch {
             return String(localized: "Backup fehlgeschlagen: \(error.localizedDescription)")
         }

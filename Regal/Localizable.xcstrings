@@ -21589,6 +21589,36 @@
           }
         }
       }
+    },
+    "Backup fertig: %@ (%@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup finished: %@ (%@)"
+          }
+        }
+      }
+    },
+    "Ordner: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder: %@"
+          }
+        }
+      }
+    },
+    "Wähle den Ordner für die Backups, am besten in iCloud Drive.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the folder for backups, ideally in iCloud Drive."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

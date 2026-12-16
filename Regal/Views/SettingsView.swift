@@ -37,9 +37,9 @@ struct SettingsView: View {
     @AppStorage("phonePairCode") private var phonePairCode = ""
     @Query private var items: [Item]
     @ObservedObject private var receiver = ScanReceiver.shared
-    @State private var pickFolder = false
     @State private var folderName = AutoBackup.folder?.lastPathComponent
     @State private var backupMessage: String?
+    @State private var backupDone: String?
 
     /// Link zur Anmeldung oder Schlüsselvergabe eines Dienstes.
     private func signupLink(_ title: String, _ url: String) -> some View {
@@ -213,6 +213,29 @@ struct SettingsView: View {
         }
     }
 
+    /// Öffnet die Ordnerauswahl (direkt über das Öffnen-Fenster, das im Einstellungsfenster zuverlässiger ist als fileImporter).
+    private func chooseBackupFolder(thenBackup: Bool) {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.message = String(localized: "Wähle den Ordner für die Backups, am besten in iCloud Drive.")
+        panel.prompt = String(localized: "Auswählen")
+        panel.begin { response in
+            guard response == .OK, let url = panel.url else { return }
+            AutoBackup.setFolder(url)
+            folderName = url.lastPathComponent
+            if thenBackup { runBackup() }
+        }
+    }
+
+    private func runBackup() {
+        let message = AutoBackup.run(items, force: true)
+        backupMessage = message
+        if let message { backupDone = message + (folderName.map { "\n" + String(localized: "Ordner: \($0)") } ?? "") }
+    }
+
     @ViewBuilder private var appSections: some View {
         if !Distribution.isAppStore {
             Section {
@@ -249,10 +272,10 @@ struct SettingsView: View {
             Toggle("Täglich automatisch sichern", isOn: $autoBackup).id("backup")
             LabeledContent("Ordner", value: folderName ?? String(localized: "nicht gewählt"))
             HStack {
-                Button("Ordner wählen …") { pickFolder = true }
+                Button("Ordner wählen …") { chooseBackupFolder(thenBackup: false) }
                 Button("Jetzt sichern") {
-                    if folderName == nil { pickFolder = true }          // erst einen Ordner wählen lassen
-                    else { backupMessage = AutoBackup.run(items, force: true) }
+                    if folderName == nil { chooseBackupFolder(thenBackup: true) }   // erst Ordner wählen, dann sichern
+                    else { runBackup() }
                 }
             }
             if let backupMessage { Text(backupMessage).font(.caption).foregroundStyle(.secondary) }
@@ -342,9 +365,9 @@ struct SettingsView: View {
         .frame(minWidth: 460, idealWidth: 520, maxWidth: 800,
                minHeight: 320, idealHeight: min(780, (NSScreen.main?.visibleFrame.height ?? 800) - 60), maxHeight: .infinity)
         .background(ScreenFit())
-        .fileImporter(isPresented: $pickFolder, allowedContentTypes: [.folder]) { result in
-            if case .success(let url) = result { AutoBackup.setFolder(url); folderName = url.lastPathComponent }
-        }
+        .alert("Backup", isPresented: Binding(get: { backupDone != nil }, set: { if !$0 { backupDone = nil } })) {
+            Button("OK") {}
+        } message: { Text(backupDone ?? "") }
         .onAppear {
             discogsToken = Keychain.get("discogsToken") ?? ""
             googleKey = Keychain.get("googleCSEKey") ?? ""
