@@ -49,6 +49,7 @@ struct IOSRootView: View {
             .id(selection)
         }
         .donationPrompts()
+        .acceptsBackupFiles()
         .task {
             Item.normalizeBarcodes(in: context)
             Dedup.run(context)

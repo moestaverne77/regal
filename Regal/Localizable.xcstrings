@@ -15022,6 +15022,12 @@
             "state": "translated",
             "value": "Restore"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiederherstellen"
+          }
         }
       }
     },
@@ -21647,6 +21653,12 @@
             "state": "translated",
             "value": "Access and services"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugänge und Dienste"
+          }
         }
       }
     },
@@ -21687,6 +21699,12 @@
             "state": "translated",
             "value": "Backup and restore"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup und Wiederherstellung"
+          }
         }
       }
     },
@@ -21706,6 +21724,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Devices and sync"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geräte und Synchronisierung"
           }
         }
       }
@@ -21727,6 +21751,12 @@
             "state": "translated",
             "value": "Restore backup …"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup wiederherstellen …"
+          }
         }
       }
     },
@@ -21747,6 +21777,12 @@
             "state": "translated",
             "value": "Restore backup?"
           }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup wiederherstellen?"
+          }
         }
       }
     },
@@ -21756,6 +21792,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Missing items and custom shelves are added; existing items stay unchanged. Settings and (for encrypted backups) credentials are overwritten."
+          }
+        }
+      }
+    },
+    "CSV oder Backup importieren …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import CSV or backup …"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV oder Backup importieren …"
+          }
+        }
+      }
+    },
+    "Backup-Datei wählen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose backup file …"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup-Datei wählen …"
+          }
+        }
+      }
+    },
+    "Wähle eine Regal-Backup-Datei (.json), z. B. vom Mac per AirDrop oder aus der Dateien-App. Fehlende Artikel werden ergänzt, Einstellungen und Zugänge überschrieben. Ist das Backup verschlüsselt, fragt Regal nach dem Kennwort.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a Regal backup file (.json), e.g. from your Mac via AirDrop or the Files app. Missing items are added; settings and access keys are overwritten. If the backup is encrypted, Regal asks for the password."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle eine Regal-Backup-Datei (.json), z. B. vom Mac per AirDrop oder aus der Dateien-App. Fehlende Artikel werden ergänzt, Einstellungen und Zugänge überschrieben. Ist das Backup verschlüsselt, fragt Regal nach dem Kennwort."
+          }
+        }
+      }
+    },
+    "Fehlende Artikel werden ergänzt, vorhandene bleiben unverändert. Einstellungen und Zugänge aus dem Backup überschreiben die hier gespeicherten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing items are added, existing ones stay unchanged. Settings and access keys from the backup overwrite the ones stored here."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fehlende Artikel werden ergänzt, vorhandene bleiben unverändert. Einstellungen und Zugänge aus dem Backup überschreiben die hier gespeicherten."
+          }
+        }
+      }
+    },
+    "Letztes Backup: %@. Speichere es über das Teilen-Menü in Dateien oder schicke es per AirDrop an ein anderes Gerät.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last backup: %@. Save it to Files via the share menu or send it to another device with AirDrop."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letztes Backup: %@. Speichere es über das Teilen-Menü in Dateien oder schicke es per AirDrop an ein anderes Gerät."
           }
         }
       }

@@ -47,10 +47,13 @@ struct IOSSettingsView: View {
     @State private var showTips = false
     @State private var shared: SharedFile?
     @State private var importing = false
+    @State private var confirmRestore = false
+    @State private var lastBackup: String?
 
     var body: some View {
         Form {
                 Section { MacBenefitsCard() }
+                Section { EmptyView() } header: { Label("Zugänge und Dienste", systemImage: "key").font(.title3.bold()).textCase(nil).foregroundStyle(.primary) }
                 Section {
                     SecureField("Discogs-Token", text: $discogs)
                     Link("Token bei Discogs erzeugen", destination: URL(string: "https://www.discogs.com/settings/developers")!)
@@ -90,6 +93,7 @@ struct IOSSettingsView: View {
                 } header: { Text("eBay (Preise)") } footer: {
                     Text("Die Zugangsdaten liegen im Schlüsselbund und werden nur an den jeweiligen Dienst gesendet.")
                 }
+                Section { EmptyView() } header: { Label("Geräte und Synchronisierung", systemImage: "icloud").font(.title3.bold()).textCase(nil).foregroundStyle(.primary) }
                 Section {
                     LabeledContent("Sammlung", value: monitor.accountAvailable ? String(localized: "über iCloud") : String(localized: "nur auf diesem Gerät"))
                     LabeledContent("Zugangsdaten", value: Keychain.isSynced ? String(localized: "über iCloud-Schlüsselbund") : String(localized: "nur auf diesem Gerät"))
@@ -102,13 +106,16 @@ struct IOSSettingsView: View {
                 } footer: {
                     Text("Die Zugangsdaten werden nur übertragen, wenn der iCloud-Schlüsselbund (Einstellungen › [dein Name] › iCloud › Passwörter und Schlüsselbund) eingeschaltet ist. Sie sind Ende-zu-Ende verschlüsselt.")
                 }
+                Section { EmptyView() } header: { Label("Backup und Wiederherstellung", systemImage: "externaldrive").font(.title3.bold()).textCase(nil).foregroundStyle(.primary) }
                 BackupPasswordSection()
                 Section("Sammlung") {
                     ShareLink(item: CSVFile.make(from: allItems), preview: SharePreview("Regal.csv")) {
                         Label("Als CSV-Datei exportieren", systemImage: "square.and.arrow.up")
                     }
                     Button("Backup erstellen (JSON mit Covern)", systemImage: "externaldrive") { makeBackup() }
-                    Button("Backup oder CSV importieren …", systemImage: "square.and.arrow.down") { importing = true }
+                    if let b = lastBackup { Text(b).font(.caption).foregroundStyle(.secondary) }
+                    Button("Backup wiederherstellen …", systemImage: "arrow.counterclockwise") { confirmRestore = true }
+                    Button("CSV oder Backup importieren …", systemImage: "square.and.arrow.down") { importing = true }
                     Button("Doppelte Einträge zusammenführen") {
                         let n = Dedup.run(context)
                         info = n == 0 ? String(localized: "Keine Doppelten gefunden.") : String(localized: "\(n) Doppelte zusammengeführt.")
@@ -126,6 +133,12 @@ struct IOSSettingsView: View {
                 } footer: {
                     Text("Regal synchronisiert deine Sammlung über iCloud mit deinem Mac. Die Sprache stellst du in den iPhone-Einstellungen unter Regal ein.")
                 }
+            }
+            .confirmationDialog("Backup wiederherstellen?", isPresented: $confirmRestore, titleVisibility: .visible) {
+                Button("Backup-Datei wählen …") { importing = true }
+                Button("Abbrechen", role: .cancel) {}
+            } message: {
+                Text("Wähle eine Regal-Backup-Datei (.json), z. B. vom Mac per AirDrop oder aus der Dateien-App. Fehlende Artikel werden ergänzt, Einstellungen und Zugänge überschrieben. Ist das Backup verschlüsselt, fragt Regal nach dem Kennwort.")
             }
             .sheet(isPresented: $showTips) { TipJarView() }
             .sheet(item: $shared) { ShareSheet(url: $0.url) }
@@ -161,6 +174,7 @@ struct IOSSettingsView: View {
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("Regal-Backup.json")
             try data.write(to: url, options: .atomic)
             shared = SharedFile(url: url)
+            lastBackup = String(localized: "Letztes Backup: \(ByteCountFormatter.string(fromByteCount: Int64(data.count), countStyle: .file)). Speichere es über das Teilen-Menü in Dateien oder schicke es per AirDrop an ein anderes Gerät.")
         } catch { info = error.localizedDescription }
     }
 
@@ -190,17 +204,14 @@ struct IOSSettingsView: View {
 
     private func finishImport(_ data: Data, isJSON: Bool) throws {
         let n: Int
-        var extra = ""
         if isJSON {
-            n = try Backup.importJSON(data, existing: allItems, into: context)
-            let marks = Backup.restoreSaleMarks(data, existing: allItems)
-            let restored = Backup.restoreExtras(data, into: context)
-            if !restored.isEmpty { extra = " " + restored; load() }
-            if marks > 0 { info = String(localized: "\(marks) Verkaufsmarkierungen wiederhergestellt.") + extra; if n == 0 { return } }
+            info = try Backup.restoreJSON(data, existing: allItems, into: context)
+            load()
+            return
         } else {
             n = CSV.importItems(String(decoding: data, as: UTF8.self), into: context)
         }
-        info = (n == 0 ? String(localized: "Nichts Neues gefunden.") : String(localized: "\(n) Artikel importiert.")) + extra
+        info = (n == 0 ? String(localized: "Nichts Neues gefunden.") : String(localized: "\(n) Artikel importiert."))
     }
 
     private func load() {

@@ -5,3 +5,4 @@
 - **Backup wiederherstellen:** In den Einstellungen gibt es unter „Backup“ den Knopf „Backup wiederherstellen …“. Datei wählen, bestätigen, bei Bedarf das Kennwort eingeben; Regal meldet danach, was zurückgekommen ist.
 - **Jetzt sichern:** Ist noch kein Ordner gewählt, öffnet sich die Ordnerauswahl und das Backup läuft danach gleich los. Am Ende meldet Regal, dass das Backup fertig ist, und nennt die Dateigröße.
 - **Einstellungen übersichtlicher:** Große Überschriften trennen jetzt Allgemein, Zugänge und Dienste, Preise und Updates, Backup und Wiederherstellung sowie Geräte und Synchronisierung.
+- **iPhone und iPad:** Dieselben Backup-Funktionen: Kennwort, vollständiges Backup, „Backup wiederherstellen …“ und Überschriften. Ein am Mac erstelltes (verschlüsseltes) Backup lässt sich ohne iCloud übertragen: per AirDrop oder über die Dateien-App an Regal übergeben, bestätigen, Kennwort eingeben.
