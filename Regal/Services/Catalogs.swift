@@ -5,6 +5,18 @@ import Foundation
 enum Catalogs {
     private static let lookup = LookupService()
 
+    /// Hinweis, wenn für den gewählten Typ ein nötiger Schlüssel fehlt (sonst bliebe die Suche still leer).
+    static func missingKeyHint(for kind: MediaKind?) -> String? {
+        func missing(_ k: String) -> Bool { (Keychain.get(k) ?? "").isEmpty }
+        switch kind {
+        case .lego? where missing("rebrickableKey"):
+            return String(localized: "Für LEGO-Sets braucht Regal einen kostenlosen Rebrickable-Schlüssel (Einstellungen › Zugänge). Ohne ihn gibt es keine Treffer.")
+        case .comic? where missing("comicVineKey"):
+            return String(localized: "Für Comic-Hefte nutzt Regal Comic Vine mit einem kostenlosen Schlüssel (Einstellungen › Zugänge); ohne ihn kommen nur Treffer aus Google Books.")
+        default: return nil
+        }
+    }
+
     /// Wie LookupService.fetch, aber mit eigenen Kopfzeilen (Scryfall, Rebrickable, Pokémon TCG).
     private static func get<T: Decodable>(_ url: URL, headers: [String: String] = [:], timeout: TimeInterval = 15) async -> T? {
         var req = URLRequest(url: url, timeoutInterval: timeout)

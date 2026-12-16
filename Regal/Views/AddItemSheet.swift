@@ -272,7 +272,8 @@ struct AddItemSheet: View {
         isLoading = false
         if found.isEmpty {
             query = text
-            message = String(localized: "Nichts gefunden. Prüfe die Eingabe oder lege den Artikel manuell an.")
+            message = Catalogs.missingKeyHint(for: kindFilter)
+                ?? String(localized: "Nichts gefunden. Prüfe die Eingabe oder lege den Artikel manuell an.")
             if mode == .camera { mode = .search }
         } else if rapid, mode == .camera, let first = found.first, duplicate(of: first) == nil {
             await add(first, close: false)

@@ -21149,6 +21149,26 @@
           }
         }
       }
+    },
+    "Für LEGO-Sets braucht Regal einen kostenlosen Rebrickable-Schlüssel (Einstellungen › Zugänge). Ohne ihn gibt es keine Treffer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For LEGO sets, Regal needs a free Rebrickable key (Settings › Access). Without it there are no results."
+          }
+        }
+      }
+    },
+    "Für Comic-Hefte nutzt Regal Comic Vine mit einem kostenlosen Schlüssel (Einstellungen › Zugänge); ohne ihn kommen nur Treffer aus Google Books.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For comics, Regal uses Comic Vine with a free key (Settings › Access); without it only Google Books results appear."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

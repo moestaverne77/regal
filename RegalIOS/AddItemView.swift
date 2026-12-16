@@ -84,7 +84,7 @@ struct AddItemView: View {
             }
             if searched && results.isEmpty && !searching {
                 Section {
-                    Text("Nichts gefunden. Probiere einen anderen Begriff oder trage den Artikel von Hand ein.")
+                    Text(Catalogs.missingKeyHint(for: kind) ?? String(localized: "Nichts gefunden. Probiere einen anderen Begriff oder trage den Artikel von Hand ein."))
                         .foregroundStyle(.secondary)
                     Button("Von Hand eintragen", systemImage: "square.and.pencil") { manual = true; manualTitle = query }
                 }
