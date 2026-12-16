@@ -4,6 +4,7 @@ import SwiftUI
 /// Alles, was gesendet wird, ist vorher sichtbar.
 struct BugReportView: View {
     var onDone: () -> Void = {}
+    @Environment(\.dismiss) private var dismiss
     @State private var text = ""
     @State private var includeScreenshot = true
     @State private var includeClicks = true
@@ -50,7 +51,7 @@ struct BugReportView: View {
             }
             Section {
                 HStack {
-                    Button("Schließen", role: .cancel) { onDone() }
+                    Button("Schließen", role: .cancel) { onDone(); dismiss() }
                     Spacer()
                     if sending { ProgressView().controlSize(.small) }
                     Button("Senden") { Task { await send() } }
@@ -60,6 +61,7 @@ struct BugReportView: View {
             }
         }
         .formStyle(.grouped)
+        .onChange(of: text) { _, _ in if sent { sent = false; message = nil } }   // neuer Text: weiterer Bericht möglich
         #if os(macOS)
         .frame(minWidth: 480, minHeight: 560)
         #endif
@@ -85,5 +87,9 @@ struct BugReportView: View {
             message = error.localizedDescription
         }
         sending = false
+        if sent && !failed {
+            try? await Task.sleep(for: .seconds(2.5))
+            if sent { onDone(); dismiss() }
+        }
     }
 }
