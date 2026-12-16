@@ -151,6 +151,9 @@ enum BugReport {
     static func settingsText() -> String {
         let defaults = UserDefaults.standard
         let lines = Backup.settingKeys.sorted().compactMap { key -> String? in
+            // Persönliches (Adresse, Name, Postleitzahl, Standort, Versicherung) gehört nie in einen Bericht.
+            let lower = key.lowercased()
+            if ["address", "holder", "postal", "location", "insurance", "household"].contains(where: lower.contains) { return nil }
             guard let v = defaults.object(forKey: key) else { return nil }
             var text = "\(v)"
             if text.count > 200 { text = String(text.prefix(200)) + "…" }
@@ -201,8 +204,9 @@ enum BugReport {
         request.httpBody = try JSONSerialization.data(withJSONObject: json)
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+            let detail = String(decoding: data.prefix(300), as: UTF8.self)
             throw NSError(domain: "BugReport", code: 1, userInfo: [NSLocalizedDescriptionKey:
-                String(localized: "Der Bericht konnte nicht gesendet werden (\((response as? HTTPURLResponse)?.statusCode ?? 0)).")])
+                String(localized: "Der Bericht konnte nicht gesendet werden (\((response as? HTTPURLResponse)?.statusCode ?? 0)).") + (detail.isEmpty ? "" : "\n" + detail)])
         }
         let number = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["number"]
         return .sent(number.map { "#\($0)" } ?? "")

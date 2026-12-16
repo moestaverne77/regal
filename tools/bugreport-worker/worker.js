@@ -35,7 +35,10 @@ export default {
     if (owner) body += `\n\ncc @${owner}`;
 
     const res = await gh("/issues", { method: "POST", body: JSON.stringify({ title, body, labels: ["bugreport"] }) });
-    if (!res.ok) return new Response("github error", { status: 502 });
+    if (!res.ok) {
+      const detail = (await res.text()).slice(0, 300);
+      return new Response(`GitHub ${res.status}: ${detail}`, { status: 502 });
+    }
     const issue = await res.json();
 
     if (env.NTFY_TOPIC) {
