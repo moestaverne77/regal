@@ -5,10 +5,10 @@ Der Worker legt daraus ein GitHub-Issue an. Das GitHub-Token liegt nur im Worker
 Bis der Dienst eingerichtet ist, öffnet die App stattdessen das GitHub-Formular (Bild in der Zwischenablage).
 
 ## Einrichten (einmalig, ca. 10 Minuten)
-1. **Privates Repository** `regal-bugreports` auf GitHub anlegen (dort landen Issues und Screenshots; privat, weil Bilder die Sammlung zeigen können). Dort einmal eine leere Datei `README.md` committen, damit `main` existiert.
+1. **Privates Repository** `regal-bugreport` auf GitHub anlegen (dort landen Issues und Screenshots; privat, weil Bilder die Sammlung zeigen können). Dort einmal eine leere Datei `README.md` committen, damit `main` existiert.
 2. **Token**: GitHub › Settings › Developer settings › Fine-grained tokens › nur dieses Repository, Rechte *Issues: Read and write* und *Contents: Read and write*.
 3. **Worker**: dash.cloudflare.com › Workers & Pages › Create › Hello World-Worker, Inhalt von `worker.js` einfügen, deployen.
-4. Unter *Settings › Variables and Secrets*: `GITHUB_TOKEN` (Secret), `REPO` = `moestaverne77/regal-bugreports`, `OWNER` = `moestaverne77`, `APP_KEY` = ein zufälliger Text, optional `NTFY_TOPIC` (siehe unten).
+4. Unter *Settings › Variables and Secrets*: `GITHUB_TOKEN` (Secret), `REPO` = `moestaverne77/regal-bugreport`, `OWNER` = `moestaverne77`, `APP_KEY` = ein zufälliger Text, optional `NTFY_TOPIC` (siehe unten).
 5. In `project.yml` bei **beiden** Zielen (Regal und RegalIOS) eintragen:
    ```yaml
    RegalBugReportURL: "https://<dein-worker>.workers.dev"
