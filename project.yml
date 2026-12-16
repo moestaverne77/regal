@@ -14,8 +14,8 @@ settings:
     MACOSX_DEPLOYMENT_TARGET: "26.0"
     ENABLE_HARDENED_RUNTIME: YES
     DEVELOPMENT_TEAM: "64L64HAPWZ"
-    MARKETING_VERSION: "1.2.10"
-    CURRENT_PROJECT_VERSION: "39"
+    MARKETING_VERSION: "1.2.11"
+    CURRENT_PROJECT_VERSION: "40"
     # Die String-Kataloge werden von tools/l10n erzeugt; Xcode soll sie beim Bauen nicht umschreiben.
     SWIFT_EMIT_LOC_STRINGS: NO
 targets:
