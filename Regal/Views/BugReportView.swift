@@ -5,6 +5,17 @@ import SwiftUI
 struct BugReportView: View {
     var onDone: () -> Void = {}
     @Environment(\.dismiss) private var dismiss
+    #if os(macOS)
+    @Environment(\.dismissWindow) private var dismissWindow
+    #endif
+    private func close() {
+        onDone()
+        #if os(macOS)
+        dismissWindow(id: "bugreport")      // Ein Fenster der App wird mit dismiss() nicht geschlossen
+        #else
+        dismiss()
+        #endif
+    }
     @State private var text = ""
     @State private var includeScreenshot = true
     @State private var includeClicks = true
@@ -57,7 +68,7 @@ struct BugReportView: View {
             }
             Section {
                 HStack {
-                    Button("Schließen", role: .cancel) { onDone(); dismiss() }
+                    Button("Schließen", role: .cancel) { close() }
                     Spacer()
                     if sending { ProgressView().controlSize(.small) }
                     Button("Senden") { Task { await send() } }
@@ -99,7 +110,7 @@ struct BugReportView: View {
         sending = false
         if sent && !failed {
             try? await Task.sleep(for: .seconds(2.5))
-            if sent { onDone(); dismiss() }
+            if sent { close() }
         }
     }
 }

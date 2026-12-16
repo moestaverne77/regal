@@ -125,9 +125,21 @@ enum BugReport {
         return CGImageDestinationFinalize(dest) ? data as Data : nil
     }
 
+    /// Fensterbild über CGWindowListCreateImage (für eigene Fenster ohne Freigabe). Die Funktion ist im neuen SDK als „obsolet“
+    /// markiert, existiert aber weiter; deshalb wird sie zur Laufzeit gesucht. Fehlt sie, greift die Ebenenaufnahme.
+    private static func windowImage(_ window: NSWindow) -> CGImage? {
+        typealias Fn = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+        guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage") else { return nil }
+        let create = unsafeBitCast(symbol, to: Fn.self)
+        // optionIncludingWindow = 1 << 3, boundsIgnoreFraming = 1 << 0, nominalResolution = 1 << 9
+        return create(.null, 1 << 3, UInt32(window.windowNumber), (1 << 0) | (1 << 9))?.takeRetainedValue()
+    }
+
     /// SwiftUI zeichnet in Ebenen (CALayer); cacheDisplay liefert dabei oft einen veralteten Stand.
     /// Deshalb wird zuerst die Ebene selbst gerendert, ersatzweise cacheDisplay.
     private static func snapshot(_ view: NSView) -> Data? {
+        // Beste Quelle: das Fenster, wie es der Fenstermanager zeigt (nicht der Ebenenbaum, der hinterherhinken kann).
+        if let window = view.window, let image = windowImage(window), let data = jpeg(image) { return data }
         view.window?.displayIfNeeded()
         let size = view.bounds.size
         let scale: CGFloat = 1                                   // volle Pixel wären unnötig groß
