@@ -75,6 +75,7 @@ actor EbayListing {
         let j = try await tokenRequest([("grant_type", "authorization_code"), ("code", code), ("redirect_uri", Self.ruName)])
         guard let refresh = j["refresh_token"] as? String else { throw ListingFailure(String(localized: "eBay hat kein Anmelde-Token geliefert.")) }
         Keychain.set(refresh, for: "ebayRefreshToken")
+        analyticsAccess = nil
         if let t = j["access_token"] as? String, let e = j["expires_in"] as? Double { access = (t, .now.addingTimeInterval(e - 60)) }
     }
 

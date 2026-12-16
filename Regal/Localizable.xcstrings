@@ -21069,6 +21069,26 @@
           }
         }
       }
+    },
+    "Die Anmeldung bei eBay wurde nicht abgeschlossen. Bitte erneut versuchen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The eBay sign-in was not completed. Please try again."
+          }
+        }
+      }
+    },
+    "Verbunden, aber eBay liefert keine Aufrufe. Prüfe im eBay-Entwicklerportal, ob dein Schlüsselsatz das Recht „sell.analytics.readonly“ erlaubt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected, but eBay returns no view counts. Check in the eBay developer portal that your keyset allows the “sell.analytics.readonly” scope."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -26,6 +26,10 @@ struct EbayOnlineView: View {
     @State private var loading = false
     @State private var web: WebPreview.Request?
     @State private var lastLoad: Date?
+    @State private var connectTask: Task<Void, Never>?
+    @State private var reconnectMessage: String?
+    @State private var reconnecting = false
+    @State private var connected = false
 
     @State private var toEnd: [Item]?
     @State private var endError: String?
@@ -70,6 +74,9 @@ struct EbayOnlineView: View {
                             Button("Jetzt neu verbinden") { reconnect() }
                                 .buttonStyle(.link).font(.caption)
                         }
+                        if let m = reconnectMessage {
+                            Text(m).font(.caption).foregroundStyle(.red)
+                        }
                     }
                 }
                 Spacer()
@@ -98,7 +105,15 @@ struct EbayOnlineView: View {
                 else { List(sorted) { item in row(item) }.listStyle(.inset) }
             }
         }
-        .sheet(item: $web, onDismiss: { Task { await load() } }) { WebPreviewSheet(request: $0) }
+        .sheet(item: $web, onDismiss: { Task {
+            if let t = connectTask { await t.value; connectTask = nil }
+            else if reconnecting { reconnectMessage = String(localized: "Die Anmeldung bei eBay wurde nicht abgeschlossen. Bitte erneut versuchen.") }
+            reconnecting = false
+            await load()
+            if reconnectMessage == nil, stats.values.allSatisfy({ $0.views == nil }), connected {
+                reconnectMessage = String(localized: "Verbunden, aber eBay liefert keine Aufrufe. Prüfe im eBay-Entwicklerportal, ob dein Schlüsselsatz das Recht „sell.analytics.readonly“ erlaubt.")
+            }
+        } }) { WebPreviewSheet(request: $0) }
         .task { if lastLoad == nil { await load() } }
         .confirmationDialog("Angebot bei eBay beenden?", isPresented: Binding(get: { toEnd != nil }, set: { if !$0 { toEnd = nil } }), titleVisibility: .visible) {
             Button("Beenden", role: .destructive) { if let g = toEnd { Task { await end(g) } } }
@@ -212,9 +227,15 @@ struct EbayOnlineView: View {
         var req = WebPreview.Request(url: url, title: String(localized: "eBay-Anmeldung"))
         req.interceptor = { visited in
             guard let code = EbayListing.authCode(from: visited) else { return false }
-            Task { try? await EbayListing.shared.connect(code: code) }
+            connectTask = Task { @MainActor in
+                do {
+                    try await EbayListing.shared.connect(code: code)
+                    reconnectMessage = nil; connected = true
+                } catch { reconnectMessage = error.localizedDescription }
+            }
             return true
         }
+        reconnecting = true; connected = false
         web = req
     }
 
