@@ -164,3 +164,39 @@ No account or login is needed to test the app. This update adds a 3D detail view
 - In App Store Connect: neue iOS-Version 1.2.12 anlegen, Text oben einfügen, Build wählen, „Zur Prüfung hinzufügen“
 - Review-Notiz: keine neuen Berechtigungen. Neu: Regal registriert sich als Viewer für .json-Dateien (Backups). Alle API-Schlüssel sind optional, die App läuft ohne Zugangsdaten.
 - Hinweis: Comic Vine erlaubt nur nicht-kommerzielle Nutzung; der Schlüssel ist optional und vom Nutzer selbst einzutragen.
+
+---
+
+# Update Mac 1.2.12 – „Was ist neu“
+
+## Deutsch
+**Was ist neu (max. 4000):**
+• Neue Sammelgebiete: Sammelkarten (Magic, Pokémon), LEGO und Comics, mit Suche per Name
+• Große Cover-Vorschau in den Suchergebnissen (Maus darüber halten oder Leertaste), bevor du einen Treffer hinzufügst
+• Backup mit Kennwort: AES-256-verschlüsselt, enthält auf Wunsch auch alle Zugänge (API-Schlüssel, eBay, momox)
+• Vollständiges Backup mit eigenen Regalen, Preisverlauf, Verkaufsangaben und Einstellungen
+• Neuer Knopf „Backup wiederherstellen …“ in den Einstellungen; „Jetzt sichern“ öffnet bei Bedarf die Ordnerauswahl und meldet danach die Dateigröße
+• Ein Mac-Backup lässt sich auf dem iPhone oder iPad öffnen (AirDrop oder Dateien), auch ohne iCloud
+• Einrichtungsassistent mit neuen Schritten für TMDB, Rebrickable und Comic Vine
+• Übersichtlichere Einstellungen mit großen Überschriften
+• Schnellere Anzeige der Wertänderung
+• Verbesserungen und Fehlerbehebungen
+
+## English
+**What's New:**
+• New collection types: trading cards (Magic, Pokémon), LEGO and comics, searchable by name
+• Large cover preview in search results (hover or press Space) before you add a result
+• Password-protected backups: AES-256 encrypted, optionally including all access keys (API keys, eBay, momox)
+• Complete backup with custom shelves, price history, sale details and settings
+• New “Restore backup …” button in Settings; “Back up now” opens the folder picker if needed and reports the file size afterwards
+• A Mac backup can be opened on iPhone or iPad (AirDrop or Files), even without iCloud
+• Setup assistant with new steps for TMDB, Rebrickable and Comic Vine
+• Clearer settings with large section headings
+• Faster display of the value change
+• Improvements and fixes
+
+## Hinweise zur Einreichung (Mac)
+- Marketingversion 1.2.12, Build 41 (muss höher sein als 30)
+- Archiv: Schema **Regal-AppStore** → Product › Archive → Distribute App → App Store Connect → Upload
+- Die neue Version in App Store Connect lässt sich erst anlegen, wenn 1.0 freigegeben ist
+- Review-Notiz: Alle API-Schlüssel sind optional. Trinkgeld-Käufe (Consumable IAP) sind freiwillig und schalten nichts frei.
