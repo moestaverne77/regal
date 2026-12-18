@@ -19,8 +19,8 @@ struct LibraryView: View {
     @State private var selecting = false
     @State private var selected = Set<PersistentIdentifier>()
     @State private var showBulk = false
-    @State private var showAdd = false
-    @State private var addStart: AddItemView.Start = .search
+    @State private var addRequest: AddRequest?
+    struct AddRequest: Identifiable { let id = UUID(); let start: AddItemView.Start }
 
     @AppStorage("macPromoHidden") private var welcomeHidden = false
     /// Der Willkommens-Eintrag steht ganz oben in „Alle Artikel“, solange er nicht entfernt wurde.
@@ -67,7 +67,7 @@ struct LibraryView: View {
         .searchable(text: $search, prompt: Text("Regal durchsuchen"))
         .toolbar { toolbar }
         .environment(\.editMode, .constant(selecting && layoutRaw == "list" ? .active : .inactive))
-        .sheet(isPresented: $showAdd) { AddItemView(start: addStart, wishlist: isWishlist, startKind: { if case .kind(let k) = filter { k } else { kind } }()) }
+        .sheet(item: $addRequest) { req in AddItemView(start: req.start, wishlist: isWishlist, startKind: { if case .kind(let k) = filter { k } else { kind } }()) }
         .fullScreenCover(isPresented: $showBatch) { BatchScanView(wishlist: isWishlist) }
         .sheet(item: $soldItem) { IOSSoldSheet(item: $0) }
         .sheet(item: $listingItem) { IOSListingSheet(item: $0) }
@@ -136,14 +136,14 @@ struct LibraryView: View {
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
                 if BarcodeScannerView.isAvailable {
-                    Button("Strichcode scannen", systemImage: "barcode.viewfinder") { addStart = .scan; showAdd = true }
+                    Button("Strichcode scannen", systemImage: "barcode.viewfinder") { addRequest = AddRequest(start: .scan) }
                     Button("Mehrere Strichcodes scannen", systemImage: "barcode.viewfinder") { showBatch = true }
                 }
                 if CardScannerView.isAvailable {
-                    Button("Karte fotografieren", systemImage: "camera.viewfinder") { addStart = .card; showAdd = true }
+                    Button("Karte fotografieren", systemImage: "camera.viewfinder") { addRequest = AddRequest(start: .card) }
                 }
-                Button("Titel suchen", systemImage: "magnifyingglass") { addStart = .search; showAdd = true }
-                Button("Von Hand eintragen", systemImage: "square.and.pencil") { addStart = .manual; showAdd = true }
+                Button("Titel suchen", systemImage: "magnifyingglass") { addRequest = AddRequest(start: .search) }
+                Button("Von Hand eintragen", systemImage: "square.and.pencil") { addRequest = AddRequest(start: .manual) }
             } label: {
                 Image(systemName: "plus")
             }
