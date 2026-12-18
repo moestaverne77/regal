@@ -17,6 +17,9 @@ struct AddItemView: View {
     @State private var searching = false
     @State private var searched = false
     @State private var scanning = false
+    @State private var scanningCard = false
+    @State private var cardHandle = CardScannerView.Handle()
+    @State private var cardMiss = false
     @State private var manual = false
     @State private var adding: UUID?
     @State private var asWishlist = false
@@ -26,7 +29,27 @@ struct AddItemView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if scanning {
+                if scanningCard {
+                    ZStack(alignment: .bottom) {
+                        CardScannerView(onRead: { name, number in
+                            scanningCard = false
+                            query = name
+                            Task { await runSearch() }
+                        }, handle: cardHandle)
+                        .ignoresSafeArea()
+                        VStack(spacing: 12) {
+                            Text(cardMiss ? "Kein Kartenname erkannt – näher heran, Spiegelung vermeiden." : "Karte so halten, dass der Name oben gut lesbar ist")
+                                .font(.headline).multilineTextAlignment(.center)
+                                .padding(10).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+                            Button { cardMiss = !cardHandle.capture() } label: {
+                                Label("Karte lesen", systemImage: "camera.viewfinder").font(.headline)
+                                    .padding(.horizontal, 20).padding(.vertical, 12)
+                                    .background(.tint, in: Capsule()).foregroundStyle(.white)
+                            }
+                        }
+                        .padding(.bottom, 30).padding(.horizontal)
+                    }
+                } else if scanning {
                     ZStack(alignment: .bottom) {
                         BarcodeScannerView { code in
                             scanning = false
@@ -47,7 +70,15 @@ struct AddItemView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
-                if !scanning && !manual && BarcodeScannerView.isAvailable {
+                if scanningCard {
+                    ToolbarItem(placement: .primaryAction) { Button("Fertig") { scanningCard = false } }
+                }
+                if !scanning && !scanningCard && !manual && CardScannerView.isAvailable {
+                    ToolbarItem(placement: .secondaryAction) {
+                        Button("Karte fotografieren", systemImage: "camera.viewfinder") { cardMiss = false; scanningCard = true }
+                    }
+                }
+                if !scanning && !scanningCard && !manual && BarcodeScannerView.isAvailable {
                     ToolbarItem(placement: .primaryAction) {
                         Button("Scannen", systemImage: "barcode.viewfinder") { scanning = true }
                     }

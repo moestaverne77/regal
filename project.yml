@@ -151,7 +151,7 @@ targets:
         UIBackgroundModes: [remote-notification]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
-        NSCameraUsageDescription: Regal liest mit der Kamera den Strichcode (EAN/ISBN) deiner Artikel.
+        NSCameraUsageDescription: Regal liest mit der Kamera den Strichcode (EAN/ISBN) und den Namen von Sammelkarten. Bilder bleiben auf dem Gerät.
         LSSupportsOpeningDocumentsInPlace: false
         CFBundleDocumentTypes:
           - CFBundleTypeName: Regal-Backup

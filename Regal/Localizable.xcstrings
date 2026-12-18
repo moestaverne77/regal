@@ -22229,6 +22229,46 @@
           }
         }
       }
+    },
+    "Kein Kartenname erkannt – näher heran, Spiegelung vermeiden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No card name recognised – move closer and avoid glare."
+          }
+        }
+      }
+    },
+    "Karte so halten, dass der Name oben gut lesbar ist": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the card so the name at the top is easy to read"
+          }
+        }
+      }
+    },
+    "Karte lesen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read card"
+          }
+        }
+      }
+    },
+    "Karte fotografieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan card"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
