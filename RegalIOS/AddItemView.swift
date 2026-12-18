@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 struct AddItemView: View {
-    enum Start { case scan, search, manual }
+    enum Start { case scan, card, search, manual }
 
     let start: Start
     var wishlist = false
@@ -89,6 +89,7 @@ struct AddItemView: View {
                 if let startKind, kind == nil { kind = startKind; manualKind = startKind }
                 switch start {
                 case .scan: scanning = BarcodeScannerView.isAvailable
+                case .card: scanningCard = CardScannerView.isAvailable; if kind == nil { kind = .card }
                 case .manual: manual = true
                 case .search: break
                 }

@@ -139,6 +139,9 @@ struct LibraryView: View {
                     Button("Strichcode scannen", systemImage: "barcode.viewfinder") { addStart = .scan; showAdd = true }
                     Button("Mehrere Strichcodes scannen", systemImage: "barcode.viewfinder") { showBatch = true }
                 }
+                if CardScannerView.isAvailable {
+                    Button("Karte fotografieren", systemImage: "camera.viewfinder") { addStart = .card; showAdd = true }
+                }
                 Button("Titel suchen", systemImage: "magnifyingglass") { addStart = .search; showAdd = true }
                 Button("Von Hand eintragen", systemImage: "square.and.pencil") { addStart = .manual; showAdd = true }
             } label: {
