@@ -13,12 +13,13 @@ struct CardScannerView: UIViewControllerRepresentable {
     /// Wird vom Auslöser-Knopf benutzt, um den aktuellen Bildinhalt auszuwerten.
     final class Handle {
         fileprivate weak var scanner: DataScannerViewController?
+        fileprivate var items: [RecognizedItem] = []
         var onRead: ((String, String?) -> Void)?
         /// Gibt `false` zurück, wenn kein Kartenname erkannt wurde.
         @MainActor func capture() -> Bool {
-            guard let scanner else { return false }
+            guard scanner != nil else { return false }
             var lines: [(text: String, box: CGRect)] = []
-            for case .text(let t) in scanner.recognizedItems {
+            for case .text(let t) in items {
                 let b = t.bounds
                 let ys = [b.topLeft.y, b.topRight.y, b.bottomLeft.y, b.bottomRight.y]
                 let xs = [b.topLeft.x, b.topRight.x, b.bottomLeft.x, b.bottomRight.x]
@@ -39,6 +40,7 @@ struct CardScannerView: UIViewControllerRepresentable {
             isHighlightingEnabled: true)
         handle.scanner = vc
         handle.onRead = onRead
+        vc.delegate = context.coordinator
         try? vc.startScanning()
         return vc
     }
@@ -46,6 +48,17 @@ struct CardScannerView: UIViewControllerRepresentable {
     func updateUIViewController(_ vc: DataScannerViewController, context: Context) {
         handle.scanner = vc
         handle.onRead = onRead
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(handle: handle) }
+
+    /// Merkt sich laufend die erkannten Textzeilen.
+    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
+        let handle: Handle
+        init(handle: Handle) { self.handle = handle }
+        func dataScanner(_ s: DataScannerViewController, didAdd added: [RecognizedItem], allItems: [RecognizedItem]) { handle.items = allItems }
+        func dataScanner(_ s: DataScannerViewController, didUpdate updated: [RecognizedItem], allItems: [RecognizedItem]) { handle.items = allItems }
+        func dataScanner(_ s: DataScannerViewController, didRemove removed: [RecognizedItem], allItems: [RecognizedItem]) { handle.items = allItems }
     }
 }
 
