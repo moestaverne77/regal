@@ -22668,6 +22668,216 @@
           }
         }
       }
+    },
+    "Einstieg: So funktioniert Regal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getting started: how Regal works"
+          }
+        }
+      }
+    },
+    "Ein kurzer Rundgang durch die Bereiche der App. Alles ist freiwillig, du kannst jederzeit loslegen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A short tour of the app's areas. Everything is optional, you can start any time."
+          }
+        }
+      }
+    },
+    "Einrichtungsassistent öffnen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open setup assistant"
+          }
+        }
+      }
+    },
+    "Einstieg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getting started"
+          }
+        }
+      }
+    },
+    "Kurzer Rundgang · wischen zum Entfernen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Short tour · swipe to remove"
+          }
+        }
+      }
+    },
+    "Kurzer Rundgang": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Short tour"
+          }
+        }
+      }
+    },
+    "Dein Regal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your shelf"
+          }
+        }
+      }
+    },
+    "In der Seitenleiste (Zurück-Pfeil links oben) wählst du, was du siehst: **Alle Artikel** oder einzelne Sorten wie Bücher, LPs, CDs, DVDs, Spiele und Brettspiele. Über das Symbol oben rechts änderst du Typ, Sortierung und **Darstellung**: Raster, 3D-Regal, Regal mit Buchrücken oder Liste. Mit **Liste anpassen** blendest du Bereiche aus, die du nicht brauchst.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the sidebar (back arrow at the top left) you choose what you see: **All items** or single kinds such as books, LPs, CDs, DVDs, games and board games. The icon at the top right changes type, sorting and **view**: grid, 3D shelf, shelf with spines or list. **Customize list** hides sections you don't need."
+          }
+        }
+      }
+    },
+    "Tippe oben rechts auf **+**. **Strichcode scannen** erkennt EAN und ISBN, **Mehrere Strichcodes scannen** füllt das Regal in einem Rutsch. **Karte fotografieren** liest den Namen einer Sammelkarte. Mit **Titel suchen** findest du Artikel per Namen, **Von Hand eintragen** geht immer. Wähle in der Trefferliste den passenden Eintrag und tippe auf **Hinzufügen**.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap **+** at the top right. **Scan barcode** reads EAN and ISBN, **Scan several barcodes** fills the shelf in one go. **Scan card** reads the name of a trading card. **Search title** finds items by name, **Enter by hand** always works. Pick the right result and tap **Add**."
+          }
+        }
+      }
+    },
+    "Ein Artikel im Detail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An item in detail"
+          }
+        }
+      }
+    },
+    "Tippe einen Artikel an: Du siehst Cover, Angaben, Notizen und Preise und kannst Felder ändern. Bei Büchern, Platten und Filmen gibt es eine 3D-Ansicht zum Drehen. Über das Menü verleihst du Artikel, setzt sie auf die Wunschliste oder markierst sie als zu verkaufen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap an item to see cover, details, notes and prices, and to edit fields. Books, records and films have a 3D view you can rotate. The menu lets you lend items, put them on the wishlist or mark them for sale."
+          }
+        }
+      }
+    },
+    "Verleihen und Wunschliste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lending and wishlist"
+          }
+        }
+      }
+    },
+    "Unter **Status** in der Seitenleiste findest du **Verliehen**, **Ausgeliehen**, **Wunschliste**, **Zum Verkauf** und **Verkauft**. So behältst du im Blick, wer was hat, was du noch haben willst und was weg ist.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Under **Status** in the sidebar you find **Lent**, **Borrowed**, **Wishlist**, **For sale** and **Sold**. It shows who has what, what you still want and what is gone."
+          }
+        }
+      }
+    },
+    "Suchen und Ordnen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searching and organizing"
+          }
+        }
+      }
+    },
+    "Das Suchfeld unten durchsucht deine ganze Sammlung. Mit **Auswählen** bearbeitest du mehrere Artikel auf einmal. **Smarte Regale** sammeln Artikel nach Regeln, **Tags** und **Serien** gruppieren, was zusammengehört.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The search field at the bottom searches your whole collection. **Select** edits several items at once. **Smart shelves** collect items by rules, **tags** and **series** group what belongs together."
+          }
+        }
+      }
+    },
+    "iCloud und Backup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud and backup"
+          }
+        }
+      }
+    },
+    "Mit iCloud ist deine Sammlung auf iPhone, iPad und Mac gleich. Den Stand siehst du unten in der Seitenleiste. Unter **Einstellungen › Backup und Wiederherstellung** sicherst du alles als Datei, auf Wunsch mit Kennwort, und spielst sie wieder ein, auch von einem Mac per AirDrop.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With iCloud your collection is the same on iPhone, iPad and Mac. The status is shown at the bottom of the sidebar. Under **Settings › Backup and restore** you save everything as a file, with a password if you like, and restore it, also from a Mac via AirDrop."
+          }
+        }
+      }
+    },
+    "Mehr Dienste freischalten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock more services"
+          }
+        }
+      }
+    },
+    "Regal funktioniert sofort ohne Anmeldung. Für Spiele, Filme, LEGO, Comics oder Preise schaltest du kostenlose Zugänge frei. Der **Einrichtungsassistent** führt dich Schritt für Schritt, sortiert nach Aufwand. Du erreichst ihn über den Knopf **Einrichtung** oben links in der Seitenleiste.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal works right away without signing in. For games, films, LEGO, comics or prices you unlock free accounts. The **setup assistant** guides you step by step, sorted by effort. Reach it with the **Setup** button at the top left of the sidebar."
+          }
+        }
+      }
+    },
+    "Hilfe und Fehler": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help and bugs"
+          }
+        }
+      }
+    },
+    "Etwas klappt nicht? **Einstellungen › Fehler melden** schickt dir mit einem Tipp eine Nachricht an den Entwickler, auf Wunsch mit Bildschirmfoto. Du siehst vorher, was gesendet wird. Wenn dir Regal gefällt, freue ich mich über einen Kaffee über **Regal unterstützen**.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something not working? **Settings › Report a bug** sends a message to the developer with one tap, with a screenshot if you like. You see what is sent beforehand. If you like Regal, I'd be happy about a coffee via **Support Regal**."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -23,7 +23,9 @@ struct LibraryView: View {
     struct AddRequest: Identifiable { let id = UUID(); let start: AddItemView.Start }
 
     @AppStorage("macPromoHidden") private var welcomeHidden = false
+    @AppStorage("guideHidden") private var guideHidden = false
     /// Der Willkommens-Eintrag steht ganz oben in „Alle Artikel“, solange er nicht entfernt wurde.
+    private var showsGuide: Bool { filter == .all && search.isEmpty && !guideHidden && !selecting && kind == nil }
     private var showsWelcome: Bool { filter == .all && search.isEmpty && !welcomeHidden && !selecting && kind == nil }
 
     private var isSeries: Bool { if case .series = filter { return true } else { return false } }
@@ -56,7 +58,7 @@ struct LibraryView: View {
 
     var body: some View {
         Group {
-            if visible.isEmpty && !showsWelcome { emptyState }
+            if visible.isEmpty && !showsWelcome && !showsGuide { emptyState }
             else if layoutRaw == "spines" { IOSSpineShelf(items: visible) { remove($0) } }
             else if layoutRaw == "grid" || layoutRaw == "3d" { gridView }
             else { listView }
@@ -161,6 +163,11 @@ struct LibraryView: View {
         ScrollView {
             header.padding(.top, 4)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 14)], spacing: 18) {
+                if showsGuide {
+                    NavigationLink { BeginnerGuideView() } label: { GuideCell() }
+                        .buttonStyle(.plain)
+                        .contextMenu { Button("Entfernen", role: .destructive) { guideHidden = true } }
+                }
                 if showsWelcome {
                     NavigationLink { WelcomeDetail() } label: { WelcomeCell() }
                         .buttonStyle(.plain)
@@ -210,6 +217,10 @@ struct LibraryView: View {
     private var listView: some View {
         List(selection: $selected) {
             Section(footer: header) {
+                if showsGuide {
+                    NavigationLink { BeginnerGuideView() } label: { GuideRow() }
+                        .swipeActions(edge: .trailing) { Button("Entfernen", role: .destructive) { guideHidden = true } }
+                }
                 if showsWelcome {
                     NavigationLink { WelcomeDetail() } label: { WelcomeRow() }
                         .swipeActions(edge: .trailing) { Button("Entfernen", role: .destructive) { welcomeHidden = true } }
