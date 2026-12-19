@@ -57,6 +57,10 @@ struct IOSSidebarView: View {
     @AppStorage(IOSSidebarConfig.key) private var hiddenRaw = ""
     @State private var showCustomize = false
     @State private var lastCounts: IOSSidebarCounts?
+    @State private var showSetup = false
+    @State private var setupTick = 0
+    @AppStorage("setupManualDone") private var setupManualRaw = ""
+    @Environment(\.scenePhase) private var scenePhase
 
     private var hidden: Set<String> { IOSSidebarConfig.set(hiddenRaw) }
     private func shown(_ id: String) -> Bool { !hidden.contains(id) }
@@ -107,6 +111,15 @@ struct IOSSidebarView: View {
         }
         .navigationTitle("Regal")
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                let total = IOSSetupStep.all.count
+                let done = { _ = setupTick; return IOSSetupProgress.finished(manualRaw: setupManualRaw) }()
+                let f = total == 0 ? 1 : Double(done) / Double(total)
+                Button { showSetup = true } label: {
+                    Label("Einrichtung \(done)/\(total)", systemImage: "checklist").foregroundStyle(IOSSetupProgress.color(f))
+                }
+                .accessibilityLabel("Einrichtungsassistent, \(done) von \(total) erledigt")
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Liste anpassen", systemImage: "slider.horizontal.3") { showCustomize = true }
             }
@@ -117,6 +130,10 @@ struct IOSSidebarView: View {
             if let f = selection, let id = IOSSidebarConfig.id(for: f), hidden.contains(id) { selection = .all }
         }
         .sheet(isPresented: $showCustomize) { IOSSidebarCustomizeView() }
+        .sheet(isPresented: $showSetup, onDismiss: { setupTick += 1 }) {
+            NavigationStack { SetupAssistantIOS().toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { showSetup = false } } } }
+        }
+        .onChange(of: scenePhase) { _, _ in setupTick += 1 }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
                 SupportButton()

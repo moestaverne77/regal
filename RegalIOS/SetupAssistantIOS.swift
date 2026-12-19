@@ -86,6 +86,16 @@ struct IOSSetupStep: Identifiable {
     ]
 }
 
+/// Gesamtstand der Einrichtung (für den Knopf in der Seitenleiste).
+enum IOSSetupProgress {
+    static func finished(manualRaw: String) -> Int {
+        let manual = Set(manualRaw.split(separator: ",").map(String.init))
+        return IOSSetupStep.all.filter { manual.contains($0.id) || $0.detected }.count
+    }
+    /// Rot bis 40 %, Orange bis 80 %, danach Grün.
+    static func color(_ f: Double) -> Color { f >= 0.8 ? .green : (f >= 0.4 ? .orange : .red) }
+}
+
 /// Einrichtungsassistent (Einstellungen › Einrichtungsassistent): alle Zugänge, sortiert nach Aufwand.
 struct SetupAssistantIOS: View {
     @AppStorage("setupManualDone") private var manualRaw = ""
