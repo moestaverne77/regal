@@ -58,6 +58,7 @@ open <App>.xcodeproj
 5. Vor dem ersten Einreichen: CloudKit-Schema von Development nach Production übernehmen (falls iCloud genutzt wird). Version und Build müssen pro Upload eindeutig sein.
 
 ## Häufige Stolpersteine
+- **CloudKit:** Neue Felder im synchronisierten Modell vor dem Release im CloudKit-Dashboard per *Deploy Schema Changes to Production* übernehmen (Details in `docs/APPSTORE.md`). Sonst Sync-Fehler „Failed to modify some records“.
 - „Missing Document Configuration“ beim iOS-Upload: `LSSupportsOpeningDocumentsInPlace` und `CFBundleDocumentTypes` im Info.plist setzen.
 - Versionsnummer schon vergeben: Skript bricht ab, höhere Nummer nehmen.
 - Geheimnisse (Schlüssel, Tokens) nie in `project.yml`, sondern in eine nicht eingecheckte `Config/Local.xcconfig`.

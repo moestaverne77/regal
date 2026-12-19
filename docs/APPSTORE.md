@@ -26,3 +26,12 @@ Signiert wird automatisch mit „Apple Distribution“ (Xcode legt die Zertifika
 ## Vor dem ersten Einreichen
 - CloudKit-Schema im CloudKit-Dashboard von „Development“ nach „Production“ übernehmen.
 - Die Quellenangabe für BoardGameGeek („Data provided by BoardGameGeek“) ist Pflicht und muss in der App sichtbar sein.
+
+## CloudKit-Schema bei jedem Update prüfen
+Die App aus dem Store nutzt die Production-Umgebung von CloudKit. Dort entstehen Felder nicht automatisch wie in Development.
+Fügt eine Version dem synchronisierten Modell (z. B. `Item`) neue Felder hinzu, **vor der Veröffentlichung**:
+1. `icloud.developer.apple.com/dashboard` › Container `iCloud.de.moestaverne.Regal` › Umgebung *Development*.
+2. **Deploy Schema Changes to Production …**, Änderungen prüfen (nur additiv), **Deploy**.
+Ohne das meldet die iCloud-Synchronisierung „Failed to modify some records“ / „Couldn't fetch some items when fetching changes“ (so geschehen bei Version 1.2.x; nach dem Deploy war der Fehler weg).
+Einmal deployte Felder lassen sich nicht mehr ändern oder löschen.
+
