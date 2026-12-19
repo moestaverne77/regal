@@ -56,7 +56,7 @@ struct IOSSettingsView: View {
                 Section { MacBenefitsCard() }
                 Section { EmptyView() } header: { Label("Zugänge und Dienste", systemImage: "key").font(.title3.bold()).textCase(nil).foregroundStyle(.primary) }
                 Section {
-                    NavigationLink { AccessHelpView() } label: { Label("Schritt für Schritt: Zugänge einrichten", systemImage: "questionmark.circle") }
+                    NavigationLink { SetupAssistantIOS() } label: { Label("Einrichtungsassistent", systemImage: "checklist") }
                 }
                 Section {
                     SecureField("Discogs-Token", text: $discogs)

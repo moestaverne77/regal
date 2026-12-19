@@ -11105,16 +11105,6 @@
         }
       }
     },
-    "Videospiele (IGDB, RAWG)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Video games (IGDB, RAWG)"
-          }
-        }
-      }
-    },
     "Von": {
       "localizations": {
         "en": {
@@ -12041,16 +12031,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "eBay (%1$lld): "
-          }
-        }
-      }
-    },
-    "eBay (Preise)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "eBay (prices)"
           }
         }
       }
@@ -13319,16 +13299,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sync via iCloud"
-          }
-        }
-      }
-    },
-    "Überblick": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Overview"
           }
         }
       }
@@ -20932,17 +20902,6 @@
         }
       }
     },
-    "TMDB (Filme)": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TMDB (films)"
-          }
-        }
-      }
-    },
     "TMDB API-Schlüssel": {
       "extractionState": "manual",
       "localizations": {
@@ -22270,122 +22229,422 @@
         }
       }
     },
-    "Regal funktioniert **ohne jede Anmeldung**: Strichcode-Scan, Bücher, Musik und Wikipedia-Cover sind eingebaut. Alles Weitere schaltest du mit **kostenlosen Zugängen** frei, einzeln und in beliebiger Reihenfolge.\n\n**Empfohlene Reihenfolge:** Discogs (LPs/CDs) → IGDB (Spiele) → TMDB (Filme) → Rest nach Bedarf.\n\n**So trägst du einen Zugang ein:**\n1. Tippe in den Einstellungen unter dem Dienst auf den Link (Safari öffnet sich).\n2. Melde dich dort an und erzeuge den Schlüssel.\n3. Halte den Schlüssel gedrückt, tippe auf **Kopieren**, wechsle zurück zu Regal und füge ihn ins Feld ein.\n\nDie Schlüssel liegen im Schlüsselbund. Behandle sie wie Passwörter und gib sie nicht weiter. Die Webseiten ändern sich gelegentlich, Beschriftungen können abweichen.\n\n**Tipp:** Am Mac geht das Einrichten bequemer. Zugangsdaten kommen dann über den iCloud-Schlüsselbund oder ein Backup aufs iPhone (Einstellungen › Zugangsdaten zeigt, ob sie synchronisiert werden).": {
+    "Platten und CDs finden, mit Cover und Marktplatzpreis.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Regal works **without any sign-in**: barcode scan, books, music and Wikipedia covers are built in. You unlock everything else with **free accounts**, one at a time and in any order.\n\n**Suggested order:** Discogs (LPs/CDs) → IGDB (games) → TMDB (films) → the rest as needed.\n\n**How to enter an access key:**\n1. In Settings, tap the link under the service (Safari opens).\n2. Sign in there and create the key.\n3. Touch and hold the key, tap **Copy**, switch back to Regal and paste it into the field.\n\nKeys are stored in the keychain. Treat them like passwords and don't share them. Websites change now and then, so labels may differ.\n\n**Tip:** Setting up is easier on the Mac. Credentials then reach the iPhone via iCloud Keychain or a backup (Settings › Credentials shows whether they sync)."
+            "value": "Find LPs and CDs with cover and marketplace price."
           }
         }
       }
     },
-    "Discogs": {
+    "Lege auf discogs.com ein kostenloses Konto an und bestätige die E-Mail.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Discogs"
+            "value": "Create a free account at discogs.com and confirm the email."
           }
         }
       }
     },
-    "**Wofür?** LPs und CDs per Strichcode oder Titel finden, mit Cover und günstigstem Marktplatzpreis. **Kosten:** kostenlos, etwa 5 Minuten.\n\n1. Lege auf discogs.com ein Konto an und bestätige die E-Mail.\n2. Öffne in Regal unter **Discogs** den Link **Token bei Discogs erzeugen** (oder discogs.com/settings/developers).\n3. Tippe auf **Generate new token**.\n4. Kopiere den langen Text (dein persönlicher Zugriffstoken).\n5. Füge ihn in Regal in das Feld **Discogs-Token** ein.\n\n**Prüfen:** Suche eine LP oder CD per Titel. Es sollten Treffer mit Cover erscheinen.\n\n**Klappt nicht?** Prüfe, ob der ganze Token ohne Leerzeichen am Ende kopiert wurde. Discogs erlaubt etwa 60 Anfragen pro Minute, dann kurz warten.": {
+    "Tippe auf **Token erzeugen** und melde dich an.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "**What for?** Find LPs and CDs by barcode or title, with cover and lowest marketplace price. **Cost:** free, about 5 minutes.\n\n1. Create an account at discogs.com and confirm the email.\n2. In Regal, under **Discogs**, open the link **Token bei Discogs erzeugen** (or discogs.com/settings/developers).\n3. Tap **Generate new token**.\n4. Copy the long text (your personal access token).\n5. Paste it into the **Discogs-Token** field in Regal.\n\n**Check:** Search an LP or CD by title. Results with covers should appear.\n\n**Not working?** Make sure the whole token was copied without a trailing space. Discogs allows about 60 requests per minute, so wait a moment."
+            "value": "Tap **Create token** and sign in."
           }
         }
       }
     },
-    "**Wofür?** Videospiele per Titel finden, von Game Boy bis PlayStation, mit Cover. **Kosten:** kostenlos, etwa 10 Minuten.\n\n**IGDB (Twitch):**\n1. Lege auf twitch.tv ein Konto an.\n2. Aktiviere die **Zwei-Faktor-Anmeldung** (Twitch › Einstellungen › Sicherheit und Datenschutz). Twitch verlangt das für Entwickler.\n3. Öffne dev.twitch.tv/console/apps und tippe auf **Anwendung registrieren**.\n4. Name: z. B. „Regal Spielesuche“. OAuth Redirect URL: `https://localhost`. Kategorie: Application Integration. Client-Typ: **Vertraulich**.\n5. Tippe auf **Erstellen**, dann auf **Verwalten**.\n6. Kopiere die **Client-ID** und erzeuge mit **Neues Geheimnis** das **Client-Secret** (wird nur einmal angezeigt).\n7. Trage beides in Regal unter **Videospiele** ein.\n\n**RAWG (optional, zweite Quelle):** Auf rawg.io/apidocs einen **API Key** anfordern (Konto, kurzes Formular, nicht kommerziell) und in das Feld **RAWG-Schlüssel** einfügen.\n\n**Prüfen:** Suche „Tetris Game Boy“ mit Typ „Spiel“. Es sollten Treffer mit „IGDB“ erscheinen.\n\n**Klappt nicht?** Client-ID und Secret nicht vertauscht? Secret verloren: unter Verwalten ein neues erzeugen.": {
+    "Tippe auf **Generate new token** und kopiere den langen Text (halten, dann **Kopieren**).": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "**What for?** Find video games by title, from Game Boy to PlayStation, with cover art. **Cost:** free, about 10 minutes.\n\n**IGDB (Twitch):**\n1. Create an account at twitch.tv.\n2. Turn on **two-factor authentication** (Twitch › Settings › Security and Privacy). Twitch requires it for developers.\n3. Open dev.twitch.tv/console/apps and tap **Register Your Application**.\n4. Name: e.g. “Regal Game Search”. OAuth Redirect URL: `https://localhost`. Category: Application Integration. Client type: **Confidential**.\n5. Tap **Create**, then **Manage**.\n6. Copy the **Client ID** and create the **Client Secret** with **New Secret** (shown only once).\n7. Enter both in Regal under **Videospiele**.\n\n**RAWG (optional, second source):** Request an **API key** at rawg.io/apidocs (account, short form, non-commercial) and paste it into the **RAWG-Schlüssel** field.\n\n**Check:** Search “Tetris Game Boy” with type “Game”. Results marked “IGDB” should appear.\n\n**Not working?** Client ID and secret mixed up? Lost the secret: create a new one under Manage."
+            "value": "Tap **Generate new token** and copy the long text (touch and hold, then **Copy**)."
           }
         }
       }
     },
-    "**Wofür?** DVDs und Blu-rays mit Regie, Jahr, Inhalt und Poster. **Kosten:** kostenlos für nicht-kommerzielle Nutzung, etwa 5 Minuten.\n\n1. Lege auf themoviedb.org ein Konto an und bestätige die E-Mail.\n2. Öffne in Regal unter **TMDB** den Link zum Schlüssel (themoviedb.org/settings/api).\n3. Beantrage einen API-Schlüssel: Typ **Developer**, nicht kommerziell, kurze Beschreibung der App.\n4. Kopiere den **API-Schlüssel** (nicht den „API Read Access Token“).\n5. Füge ihn in Regal in **TMDB API-Schlüssel** ein.\n\n**Prüfen:** Suche mit Typ „DVD“ einen bekannten Film. Treffer mit „TMDB“ zeigen, dass es klappt.": {
+    "Wechsle zurück zu Regal und füge ihn in den Einstellungen bei **Discogs** ein.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "**What for?** DVDs and Blu-rays with director, year, plot and poster. **Cost:** free for non-commercial use, about 5 minutes.\n\n1. Create an account at themoviedb.org and confirm the email.\n2. In Regal, under **TMDB**, open the link to the key page (themoviedb.org/settings/api).\n3. Request an API key: type **Developer**, non-commercial, short description of the app.\n4. Copy the **API key** (not the “API Read Access Token”).\n5. Paste it into **TMDB API-Schlüssel** in Regal.\n\n**Check:** Search a well-known film with type “DVD”. Results marked “TMDB” show it works."
+            "value": "Switch back to Regal and paste it under **Discogs** in Settings."
           }
         }
       }
     },
-    "Rebrickable und Comic Vine": {
+    "Videospiele (IGDB)": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rebrickable and Comic Vine"
+            "value": "Video games (IGDB)"
           }
         }
       }
     },
-    "**Rebrickable (LEGO-Sets per Name oder Nummer, z. B. 75192)**\n1. Lege auf rebrickable.com ein Konto an.\n2. Öffne in Regal unter **Rebrickable** den Link oder rebrickable.com/api.\n3. Kopiere deinen **API-Schlüssel** und füge ihn in Regal ein.\n\n**Comic Vine (Comic-Hefte mit Ausgabe, Jahr und Cover)**\n1. Lege auf comicvine.gamespot.com ein Konto an.\n2. Öffne in Regal unter **Comic Vine** den Link oder comicvine.gamespot.com/api.\n3. Kopiere den **API-Schlüssel** und füge ihn in Regal ein.\n\nBeide sind kostenlos (Comic Vine für nicht-kommerzielle Nutzung), jeweils etwa 5 Minuten. **Sammelkarten** (Magic, Pokémon) brauchen keinen Schlüssel.": {
+    "Spiele von Game Boy bis PlayStation per Titel, mit Cover.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Rebrickable (LEGO sets by name or number, e.g. 75192)**\n1. Create an account at rebrickable.com.\n2. In Regal, under **Rebrickable**, open the link or rebrickable.com/api.\n3. Copy your **API key** and paste it into Regal.\n\n**Comic Vine (comic issues with issue number, year and cover)**\n1. Create an account at comicvine.gamespot.com.\n2. In Regal, under **Comic Vine**, open the link or comicvine.gamespot.com/api.\n3. Copy the **API key** and paste it into Regal.\n\nBoth are free (Comic Vine for non-commercial use), about 5 minutes each. **Trading cards** (Magic, Pokémon) need no key."
+            "value": "Games from Game Boy to PlayStation by title, with cover."
           }
         }
       }
     },
-    "BoardGameGeek": {
+    "Lege auf twitch.tv ein Konto an und aktiviere die **Zwei-Faktor-Anmeldung** (Einstellungen › Sicherheit und Datenschutz). Twitch verlangt das für Entwickler.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "BoardGameGeek"
+            "value": "Create an account at twitch.tv and turn on **two-factor authentication** (Settings › Security and Privacy). Twitch requires it for developers."
           }
         }
       }
     },
-    "**Wofür?** Brett- und Gesellschaftsspiele per Titel, mit Autor, Verlag, Jahr, Spielerzahl und Schachtelbild. **Kosten:** kostenlos für nicht-kommerzielle Nutzung, etwa 10 Minuten.\n\n1. Lege auf boardgamegeek.com ein Konto an und bestätige die E-Mail.\n2. Öffne in Regal unter **BoardGameGeek** den Link **Anwendung bei BoardGameGeek registrieren** (boardgamegeek.com/applications).\n3. Registriere eine Anwendung („Regal“, private, nicht-kommerzielle Sammlungs-App) und erzeuge einen **Token**.\n4. Kopiere den Token und füge ihn in **BoardGameGeek-Token** ein.\n\n**Prüfen:** Wähle beim Hinzufügen den Typ „Brettspiel“ und suche „Catan“.\n\n**Klappt nicht?** BoardGameGeek hat das Verfahren erst kürzlich eingeführt und prüft Anträge. Folge den Hinweisen auf der Seite. Token abgelaufen: neuen erzeugen. Ohne Token geht es weiter per Strichcode oder von Hand.": {
+    "Öffne die Twitch-Konsole und tippe auf **Anwendung registrieren**.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "**What for?** Board games by title, with author, publisher, year, player count and box image. **Cost:** free for non-commercial use, about 10 minutes.\n\n1. Create an account at boardgamegeek.com and confirm the email.\n2. In Regal, under **BoardGameGeek**, open the link **Anwendung bei BoardGameGeek registrieren** (boardgamegeek.com/applications).\n3. Register an application (“Regal”, private non-commercial collection app) and create a **token**.\n4. Copy the token and paste it into **BoardGameGeek-Token**.\n\n**Check:** When adding, choose type “Board game” and search “Catan”.\n\n**Not working?** BoardGameGeek introduced this process recently and reviews applications. Follow the instructions on the page. Token expired: create a new one. Without a token you can still add by barcode or by hand."
+            "value": "Open the Twitch console and tap **Register Your Application**."
           }
         }
       }
     },
-    "**Wofür?** Marktwert und Preisvergleich aus aktuellen eBay-Angeboten (keine Verkaufspreise). **Kosten:** kostenlos, etwa 20 Minuten. Der aufwendigste Zugang, am Mac bequemer.\n\n1. Lege bei Bedarf ein eBay-Konto an.\n2. Registriere dich auf developer.ebay.com mit deinem eBay-Konto als Entwickler und akzeptiere die Bedingungen.\n3. Öffne developer.ebay.com/my/keys und erzeuge ein **Production**-Schlüsselpaar (nicht Sandbox), Name z. B. „Regal“.\n4. eBay verlangt eine Erklärung zur Löschung von Nutzerkonten. Wähle die Option, dass du **keine eBay-Nutzerdaten speicherst** (Ausnahme beantragen). Regal speichert nur Preise.\n5. Kopiere **App ID (Client ID)** und **Cert ID (Client Secret)**.\n6. Trage beides in Regal unter **eBay (Preise)** ein.\n\n**Klappt nicht?** Die Ausnahme zur Kontolöschung muss zuerst bestätigt sein. „Keine passenden Angebote“: manche Artikel haben kaum Angebote, suche über Titel statt Strichcode.": {
+    "Name z. B. „Regal Spielesuche“. OAuth Redirect URL: `https://localhost`. Kategorie: Application Integration. Client-Typ: **Vertraulich**.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "**What for?** Market value and price comparison from current eBay listings (not sold prices). **Cost:** free, about 20 minutes. The most involved account; easier on the Mac.\n\n1. Create an eBay account if needed.\n2. Register at developer.ebay.com with your eBay account as a developer and accept the terms.\n3. Open developer.ebay.com/my/keys and create a **Production** key pair (not Sandbox), name e.g. “Regal”.\n4. eBay asks for a statement about deleting user accounts. Choose the option that you **don't store eBay user data** (request exemption). Regal only stores prices.\n5. Copy the **App ID (Client ID)** and **Cert ID (Client Secret)**.\n6. Enter both in Regal under **eBay (Preise)**.\n\n**Not working?** The account-deletion exemption must be confirmed first. “No matching listings”: some items have few listings, search by title instead of barcode."
+            "value": "Name e.g. “Regal Game Search”. OAuth Redirect URL: `https://localhost`. Category: Application Integration. Client type: **Confidential**."
           }
         }
       }
     },
-    "Anleitung: Zugänge": {
+    "Tippe auf **Erstellen**, dann auf **Verwalten**. Kopiere die **Client-ID** und erzeuge mit **Neues Geheimnis** das **Client-Secret** (wird nur einmal angezeigt).": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Guide: Accounts"
+            "value": "Tap **Create**, then **Manage**. Copy the **Client ID** and create the **Client Secret** with **New Secret** (shown only once)."
           }
         }
       }
     },
-    "Schritt für Schritt: Zugänge einrichten": {
+    "Trage beides in den Einstellungen unter **Videospiele** ein.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Step by step: setting up accounts"
+            "value": "Enter both in Settings under **Videospiele**."
+          }
+        }
+      }
+    },
+    "RAWG (optional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAWG (optional)"
+          }
+        }
+      }
+    },
+    "Fordere auf rawg.io/apidocs einen kostenlosen **API Key** an (Konto, kurzes Formular, nicht kommerziell).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request a free **API key** at rawg.io/apidocs (account, short form, non-commercial)."
+          }
+        }
+      }
+    },
+    "Füge ihn in den Einstellungen bei **RAWG-Schlüssel** ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste it into **RAWG-Schlüssel** in Settings."
+          }
+        }
+      }
+    },
+    "TMDB (Filme)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TMDB (films)"
+          }
+        }
+      }
+    },
+    "DVDs und Blu-rays mit Regie, Jahr, Inhalt und Poster.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DVDs and Blu-rays with director, year, plot and poster."
+          }
+        }
+      }
+    },
+    "Lege auf themoviedb.org ein Konto an und bestätige die E-Mail.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create an account at themoviedb.org and confirm the email."
+          }
+        }
+      }
+    },
+    "Öffne den Link **API-Schlüssel beantragen**. Typ: **Developer**, nicht kommerziell, kurze Beschreibung der App.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the link **Request API key**. Type: **Developer**, non-commercial, short description of the app."
+          }
+        }
+      }
+    },
+    "Kopiere den **API-Schlüssel** (nicht den „API Read Access Token“) und füge ihn bei **TMDB** ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy the **API key** (not the “API Read Access Token”) and paste it under **TMDB**."
+          }
+        }
+      }
+    },
+    "API-Schlüssel beantragen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request API key"
+          }
+        }
+      }
+    },
+    "LEGO-Sets per Name oder Setnummer, z. B. 75192.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LEGO sets by name or set number, e.g. 75192."
+          }
+        }
+      }
+    },
+    "Lege auf rebrickable.com ein Konto an.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create an account at rebrickable.com."
+          }
+        }
+      }
+    },
+    "Öffne die API-Seite und kopiere deinen **API-Schlüssel**.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the API page and copy your **API key**."
+          }
+        }
+      }
+    },
+    "Füge ihn bei **Rebrickable** in den Einstellungen ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste it under **Rebrickable** in Settings."
+          }
+        }
+      }
+    },
+    "API-Seite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API page"
+          }
+        }
+      }
+    },
+    "Comic-Hefte mit Ausgabe, Jahr und Cover.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comic issues with issue number, year and cover."
+          }
+        }
+      }
+    },
+    "Lege auf comicvine.gamespot.com ein Konto an.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create an account at comicvine.gamespot.com."
+          }
+        }
+      }
+    },
+    "Öffne die API-Seite und kopiere den **API-Schlüssel**.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the API page and copy the **API key**."
+          }
+        }
+      }
+    },
+    "Füge ihn bei **Comic Vine** in den Einstellungen ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste it under **Comic Vine** in Settings."
+          }
+        }
+      }
+    },
+    "Brettspiele per Titel, mit Verlag, Spielerzahl und Schachtelbild.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Board games by title, with publisher, player count and box image."
+          }
+        }
+      }
+    },
+    "Lege auf boardgamegeek.com ein Konto an und bestätige die E-Mail.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create an account at boardgamegeek.com and confirm the email."
+          }
+        }
+      }
+    },
+    "Öffne **Anwendung registrieren**, trage „Regal“ als private, nicht-kommerzielle Sammlungs-App ein und erzeuge einen **Token**. BoardGameGeek prüft Anträge, das kann dauern.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open **Register application**, enter “Regal” as a private non-commercial collection app and create a **token**. BoardGameGeek reviews applications, which can take a while."
+          }
+        }
+      }
+    },
+    "Füge den Token bei **BoardGameGeek** in den Einstellungen ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste the token under **BoardGameGeek** in Settings."
+          }
+        }
+      }
+    },
+    "Anwendung registrieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Register application"
+          }
+        }
+      }
+    },
+    "eBay (Preise)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eBay (prices)"
+          }
+        }
+      }
+    },
+    "Marktwert und Preisvergleich aus aktuellen Angeboten. Am Mac bequemer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Market value and price comparison from current listings. Easier on the Mac."
+          }
+        }
+      }
+    },
+    "Registriere dich auf developer.ebay.com mit deinem eBay-Konto als Entwickler und akzeptiere die Bedingungen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Register at developer.ebay.com with your eBay account as a developer and accept the terms."
+          }
+        }
+      }
+    },
+    "Öffne **Application Keys** und erzeuge ein **Production**-Schlüsselpaar (nicht Sandbox).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open **Application Keys** and create a **Production** key pair (not Sandbox)."
+          }
+        }
+      }
+    },
+    "Wähle bei der Frage zur Kontolöschung, dass du **keine eBay-Nutzerdaten speicherst** (Ausnahme beantragen). Regal speichert nur Preise.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When asked about account deletion, choose that you **don't store eBay user data** (request exemption). Regal only stores prices."
+          }
+        }
+      }
+    },
+    "Kopiere **App ID (Client ID)** und **Cert ID (Client Secret)** und trage beides bei **eBay (Preise)** ein.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy the **App ID (Client ID)** and **Cert ID (Client Secret)** and enter both under **eBay (Preise)**."
+          }
+        }
+      }
+    },
+    "Application Keys": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Application Keys"
           }
         }
       }
