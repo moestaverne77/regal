@@ -225,3 +225,28 @@ No account or login is needed to test the app. This update adds a 3D detail view
 - Marketingversion 1.2.13; Buildnummer wird beim Release hochgezählt
 - App-Datenschutz in App Store Connect prüfen (siehe Antwort im Chat): Fehlerbericht = optional, vom Nutzer ausgelöst
 - Review-Notiz: „New optional ‘Report a problem’ feature sends a user-reviewed report to the developer (opt-in per report, nothing is sent automatically).“
+
+---
+
+# Update 1.2.14 (iOS) – „Was ist neu“
+
+## Deutsch
+**Was ist neu (max. 4000):**
+• Neu: Sammelkarten fotografieren. Über + › „Karte fotografieren“ liest Regal den Namen von Magic- und Pokémon-Karten mit der Kamera und sucht die passende Karte. Die Texterkennung läuft auf deinem Gerät
+• Neu: Einrichtungsassistent. Führt Schritt für Schritt durch alle kostenlosen Zugänge (Discogs, IGDB, TMDB, BoardGameGeek, eBay und mehr), mit Fortschrittsanzeige links oben in der Seitenleiste
+• Neu: „Einstieg: So funktioniert Regal“, ein kurzer Rundgang durch die Bereiche der App direkt in „Alle Artikel“
+• Verbesserungen und Fehlerbehebungen
+
+## English
+**What's New:**
+• New: scan trading cards. Tap + › “Scan card” and Regal reads the name of Magic and Pokémon cards with the camera and finds the matching card. Text recognition runs on your device
+• New: setup assistant. Guides you step by step through all free accounts (Discogs, IGDB, TMDB, BoardGameGeek, eBay and more), with a progress button at the top left of the sidebar
+• New: “Getting started: how Regal works”, a short tour of the app's areas right in “All items”
+• Improvements and fixes
+
+## Hinweise zur Einreichung (iOS 1.2.14)
+- Marketingversion 1.2.14, Build 43 (project.yml bereits gesetzt)
+- Kein neues CloudKit-Feld: kein Schema-Deploy nötig
+- Kamera-Text (NSCameraUsageDescription) nennt jetzt auch Sammelkarten; Texterkennung nur auf dem Gerät, nur der erkannte Name geht an Scryfall/TCGdex. App-Datenschutz: keine Änderung nötig
+- Review-Notiz: „New: camera text recognition (VisionKit, on device) to find trading cards by name; setup assistant and a short getting-started guide. All API keys remain optional.“
+- Das Mac-Update 1.2.14 enthält diese iOS-Funktionen nicht; Mac erst nach Freigabe von 1.0 einreichen (dort als 1.2.13/1.2.14 nach Stand der Prüfung)
