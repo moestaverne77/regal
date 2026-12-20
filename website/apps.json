@@ -1,0 +1,104 @@
+{
+ "nucleon": {
+  "name": "Nucleon",
+  "slogan": "Der schnelle, native Texteditor für den Mac.",
+  "short": "Code, Markdown und Notizen: ein schneller, nativer Texteditor mit Projektordnern, Tabs und Syntaxfärbung. Kostenlos und quelloffen.",
+  "intro": "Nucleon ist ein schneller, nativer Texteditor für den Mac. Du öffnest einzelne Dateien oder ganze Ordner als Projekt, arbeitest mit Tabs und geteilten Bereichen und färbst Quelltext in vielen Sprachen ein. Nucleon ist kostenlos und quelloffen (MIT-Lizenz) und sammelt keine Daten. Wer möchte, gibt optional Trinkgeld, das schaltet keine Funktion frei.",
+  "platforms": "Mac (macOS 14 oder neuer)",
+  "price": "Kostenlos, quelloffen",
+  "version": "1.0.0",
+  "features": [
+   [
+    "Projektordner",
+    "Ordner als Projekt öffnen, mit Seitenleiste, Tabs und geteilten Bereichen."
+   ],
+   [
+    "Syntaxfärbung",
+    "Quelltext in vielen Sprachen eingefärbt (Tree-sitter), Code lässt sich falten."
+   ],
+   [
+    "Suchen im ganzen Projekt",
+    "Treffer in allen Dateien finden, nicht nur im offenen Dokument."
+   ],
+   [
+    "Mehrfachauswahl und Snippets",
+    "Mehrere Cursor, alle Vorkommen auswählen und Textbausteine einfügen."
+   ],
+   [
+    "Markdown-Vorschau",
+    "Markdown schreiben und die Vorschau direkt daneben sehen."
+   ],
+   [
+    "Farbschemata und Diff",
+    "Farbschemata nach Geschmack und ein Dateivergleich für Änderungen."
+   ]
+  ],
+  "buttons": [
+   {
+    "label": "Im Mac App Store",
+    "sub": "wird bald veröffentlicht",
+    "url": null,
+    "kind": "soon"
+   }
+  ],
+  "links": [
+   [
+    "Quelltext",
+    "https://github.com/moestaverne77/nucleon"
+   ],
+   [
+    "Datenschutz",
+    "https://github.com/moestaverne77/nucleon/blob/main/PRIVACY.md"
+   ]
+  ]
+ },
+ "sd-flasher": {
+  "name": "SD-Flasher",
+  "slogan": "SD-Karten beschreiben, klonen und testen.",
+  "short": "Schreibt Images auf SD-Karten, sichert Karten als komprimierte Images und erkennt defekte oder gefälschte Karten. Für den Mac.",
+  "intro": "SD-Flasher ist eine kleine Mac-App, die Images auf SD-Karten schreibt und Karten als komprimierte Images sichert. Sie prüft das Ergebnis und erkennt defekte oder gefälschte Karten. Kostenlos und quelloffen (MIT-Lizenz). SD-Flasher überträgt keine Daten: Gespeichert werden nur deine Einstellungen und ein Protokoll auf deinem Mac.",
+  "platforms": "Mac (macOS 27 oder neuer, Apple silicon)",
+  "price": "Kostenlos, quelloffen",
+  "version": "1.0",
+  "features": [
+   [
+    "Images schreiben",
+    "Formate .img, .iso, .gz, .xz, .bz2 und .zip, mit Fortschritt in Prozent, Restzeit und Geschwindigkeit."
+   ],
+   [
+    "Prüfung nach dem Schreiben",
+    "Das Ergebnis wird per SHA-256 verglichen."
+   ],
+   [
+    "Karte sichern",
+    "Die Karte als .img.gz oder .img.xz sichern, mit Prüfsummen-Datei."
+   ],
+   [
+    "Image verkleinern",
+    "Ein Image für eine kleinere Karte anpassen."
+   ],
+   [
+    "Mehrere Karten nacheinander",
+    "Dasselbe Image auf eine Karte nach der anderen schreiben."
+   ],
+   [
+    "Karte testen",
+    "Defekte und gefälschte Kapazität erkennen. Der Mac schläft währenddessen nicht ein."
+   ]
+  ],
+  "buttons": [
+   {
+    "label": "Download für den Mac",
+    "sub": "kostenlos, von GitHub",
+    "url": "https://github.com/moestaverne77/SD-Flasher/releases/latest",
+    "kind": "primary"
+   }
+  ],
+  "links": [
+   [
+    "Quelltext und Releases",
+    "https://github.com/moestaverne77/SD-Flasher"
+   ]
+  ]
+ }
+}
