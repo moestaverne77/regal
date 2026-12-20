@@ -22948,6 +22948,16 @@
           }
         }
       }
+    },
+    "Sammelkarten erkennt Regal auf dem iPhone und iPad am besten: Dort liest die Kamera Name und Nummer der Karte, vergleicht dein Foto mit den Treffern und erfasst auf Wunsch viele Karten hintereinander. Dein Regal ist über iCloud auf beiden Geräten dasselbe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal recognises trading cards best on iPhone and iPad: there the camera reads the card's name and number, compares your photo with the results and can capture many cards in a row. Your shelf is the same on both devices via iCloud."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

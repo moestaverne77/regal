@@ -75,6 +75,14 @@ struct AddItemSheet: View {
             }
             .padding()
 
+            if kindFilter == .card {
+                Label("Sammelkarten erkennt Regal auf dem iPhone und iPad am besten: Dort liest die Kamera Name und Nummer der Karte, vergleicht dein Foto mit den Treffern und erfasst auf Wunsch viele Karten hintereinander. Dein Regal ist über iCloud auf beiden Geräten dasselbe.",
+                      systemImage: "iphone.gen3.radiowaves.left.and.right")
+                    .font(.callout).foregroundStyle(.secondary)
+                    .padding(.horizontal).padding(.bottom, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
             // Die Kameraansicht bleibt im Baum (nur unsichtbar): Sie abzubauen, während die Kamera noch
             // anhält, blockiert den Hauptthread (Beachball).
             ZStack {
