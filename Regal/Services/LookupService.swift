@@ -71,7 +71,7 @@ struct LookupService {
 
     // MARK: Einstieg
 
-    func search(_ raw: String, kind: MediaKind?) async -> [ItemDraft] {
+    func search(_ raw: String, kind: MediaKind?, cardNumber: String? = nil) async -> [ItemDraft] {
         let q = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return [] }
         let code = q.replacingOccurrences(of: "-", with: "").replacingOccurrences(of: " ", with: "")
@@ -106,8 +106,8 @@ struct LookupService {
         } else {
             async let books: [ItemDraft] = (kind == nil || kind == .book || kind == .comic) ? googleBooks("intitle:\(q)") : []
             async let tmdbFilms: [ItemDraft] = (kind == nil || kind == .dvd || kind == .bluray) ? Catalogs.tmdb(q, kind: kind) : []
-            async let magic: [ItemDraft] = (kind == nil || kind == .card) ? Catalogs.magicCards(q) : []
-            async let pokemon: [ItemDraft] = (kind == nil || kind == .card) ? Catalogs.pokemonCards(q) : []
+            async let magic: [ItemDraft] = (kind == nil || kind == .card) ? Catalogs.magicCards(q, number: cardNumber) : []
+            async let pokemon: [ItemDraft] = (kind == nil || kind == .card) ? Catalogs.pokemonCards(q, number: cardNumber) : []
             async let lego: [ItemDraft] = (kind == nil || kind == .lego) ? Catalogs.legoSets(q) : []
             async let comics: [ItemDraft] = (kind == nil || kind == .comic) ? Catalogs.comics(q) : []
             async let music: [ItemDraft] = (kind == nil || kind == .cd || kind == .lp) ? musicSearch(q, kind: kind) : []

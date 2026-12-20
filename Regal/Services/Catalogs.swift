@@ -131,12 +131,29 @@ enum Catalogs {
         let data: [Card]?
     }
 
-    static func magicCards(_ raw: String) async -> [ItemDraft] {
+    /// Sammlernummer ohne führende Nullen („025“ → „25“), für den Vergleich von Karten-Nummern.
+    static func normNumber(_ s: String) -> String {
+        var t = s.uppercased().filter { $0.isLetter || $0.isNumber }
+        while t.count > 1, t.first == "0" { t.removeFirst() }
+        return t
+    }
+
+    static func magicCards(_ raw: String, number: String? = nil) async -> [ItemDraft] {
         let q = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !q.isEmpty,
-              let url = lookup.makeURL("https://api.scryfall.com/cards/search",
-                                       ["q": q, "unique": "prints", "order": "released", "dir": "desc"]),
-              let r: ScryfallList = await get(url, headers: ["Accept": "application/json"]) else { return [] }
+        guard !q.isEmpty else { return [] }
+        func fetch(_ query: String) async -> ScryfallList? {
+            guard let url = lookup.makeURL("https://api.scryfall.com/cards/search",
+                                           ["q": query, "unique": "prints", "order": "released", "dir": "desc"]) else { return nil }
+            return await get(url, headers: ["Accept": "application/json"])
+        }
+        // Mit erkannter Sammlernummer zuerst genau diese Ausgabe suchen, sonst alle Drucke des Namens.
+        var list: ScryfallList?
+        if let number, let n = Int(normNumber(number.split(separator: "/").first.map(String.init) ?? number)) {
+            list = await fetch("\(q) cn:\(n)")
+            if (list?.data ?? []).isEmpty { list = nil }
+        }
+        if list == nil { list = await fetch(q) }
+        guard let r = list else { return [] }
         return (r.data ?? []).prefix(15).map { c in
             var d = ItemDraft(title: c.name, kind: .card)
             d.creator = [c.set_name, c.collector_number.map { "#\($0)" }].compactMap { $0 }.joined(separator: " ")
@@ -180,11 +197,15 @@ enum Catalogs {
         let set: SetInfo?
     }
 
-    private static func tcgdex(_ q: String, lang: String) async -> [ItemDraft] {
+    private static func tcgdex(_ q: String, lang: String, number: String? = nil) async -> [ItemDraft] {
         guard let url = lookup.makeURL("https://api.tcgdex.net/v2/\(lang)/cards", ["name": q]),
               let list: [TCGdexBrief] = await get(url, timeout: 10), !list.isEmpty else { return [] }
         // Karten mit Bild zuerst; Einzelheiten (Set, Seltenheit) für die ersten Treffer nachladen.
-        let top = (list.filter { $0.image != nil } + list.filter { $0.image == nil }).prefix(12)
+        // Passt die erkannte Sammlernummer, steht die Karte zuerst (und fällt nicht aus den ersten 12 heraus).
+        let wanted = number.map { normNumber($0.split(separator: "/").first.map(String.init) ?? $0) }
+        let matches = wanted.map { w in list.filter { $0.localId.map(normNumber) == w } } ?? []
+        let rest = list.filter { b in !matches.contains { $0.id == b.id } }
+        let top = (matches + rest.filter { $0.image != nil } + rest.filter { $0.image == nil }).prefix(12)
         var details: [String: TCGdexCard] = [:]
         await withTaskGroup(of: (String, TCGdexCard?).self) { group in
             for b in top {
@@ -210,12 +231,12 @@ enum Catalogs {
         }
     }
 
-    static func pokemonCards(_ raw: String) async -> [ItemDraft] {
+    static func pokemonCards(_ raw: String, number: String? = nil) async -> [ItemDraft] {
         let term = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !term.isEmpty else { return [] }
         let lang = Locale.current.language.languageCode?.identifier == "de" ? "de" : "en"
-        var hits = await tcgdex(term, lang: lang)
-        if hits.isEmpty, lang != "en" { hits = await tcgdex(term, lang: "en") }
+        var hits = await tcgdex(term, lang: lang, number: number)
+        if hits.isEmpty, lang != "en" { hits = await tcgdex(term, lang: "en", number: number) }
         if !hits.isEmpty { return hits }
         return await pokemonTCGio(raw)
     }

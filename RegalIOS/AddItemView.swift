@@ -20,6 +20,7 @@ struct AddItemView: View {
     @State private var scanningCard = false
     @State private var cardHandle = CardScannerView.Handle()
     @State private var cardMiss = false
+    @State private var scannedNumber: String?
     @State private var manual = false
     @State private var adding: UUID?
     @State private var asWishlist = false
@@ -33,6 +34,7 @@ struct AddItemView: View {
                     ZStack(alignment: .bottom) {
                         CardScannerView(onRead: { name, number in
                             scanningCard = false
+                            scannedNumber = number
                             query = name
                             Task { await runSearch() }
                         }, handle: cardHandle)
@@ -178,7 +180,8 @@ struct AddItemView: View {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return }
         searching = true
-        results = await LookupService().search(q, kind: kind)
+        results = await LookupService().search(q, kind: kind, cardNumber: scannedNumber)
+        scannedNumber = nil
         searching = false
         searched = true
     }
