@@ -250,3 +250,26 @@ No account or login is needed to test the app. This update adds a 3D detail view
 - Kamera-Text (NSCameraUsageDescription) nennt jetzt auch Sammelkarten; Texterkennung nur auf dem Gerät, nur der erkannte Name geht an Scryfall/TCGdex. App-Datenschutz: keine Änderung nötig
 - Review-Notiz: „New: camera text recognition (VisionKit, on device) to find trading cards by name; setup assistant and a short getting-started guide. All API keys remain optional.“
 - Das Mac-Update 1.2.14 enthält diese iOS-Funktionen nicht; Mac erst nach Freigabe von 1.0 einreichen (dort als 1.2.13/1.2.14 nach Stand der Prüfung)
+
+---
+
+# Update 1.2.15 (iOS) – „Was ist neu“
+
+## Deutsch
+**Was ist neu (max. 4000):**
+• Sammelkarten viel zuverlässiger erkennen: „Karte fotografieren“ liest jetzt die ganze Karte nach dem Foto, probiert mehrere Suchvarianten und ordnet die Treffer nach Ähnlichkeit mit deinem Foto. Die Erkennung läuft auf deinem Gerät
+• Neu: Serienmodus. Mehrere Karten hintereinander fotografieren und alle auf einmal hinzufügen
+• Findet auch Karten mit Namen in anderen Sprachen und zeigt bei Misserfolg den erkannten Text zum Antippen
+• Verbesserungen und Fehlerbehebungen
+
+## English
+**What's New:**
+• Much more reliable trading card recognition: “Scan card” now takes a photo of the whole card, reads all of its text, tries several search variants and sorts the results by similarity to your photo. Recognition runs on your device
+• New: series mode. Photograph several cards in a row and add them all at once
+• Also finds cards with names in other languages and shows the recognised text to tap if nothing matches
+• Improvements and fixes
+
+## Hinweise zur Einreichung (iOS 1.2.15)
+- Marketingversion 1.2.15, Build 44 (project.yml gesetzt). Kein neues CloudKit-Feld: kein Schema-Deploy nötig.
+- Review-Notiz: „Improved on-device card recognition: the camera takes a still photo of a trading card, Apple's Vision framework reads the text on the device, and only the card name is sent to the public catalogs Scryfall and TCGdex. The image never leaves the device. No sign-in required.“
+- Screenshots: Reihenfolge lässt sich erst auf der neuen Version 1.2.15 ändern (Bilder werden aus 1.2.14 übernommen).
