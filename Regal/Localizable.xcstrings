@@ -22958,6 +22958,66 @@
           }
         }
       }
+    },
+    "Nichts gefunden. Karte näher heran, Spiegelungen vermeiden und noch einmal aufnehmen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing found. Move closer, avoid glare and take another photo."
+          }
+        }
+      }
+    },
+    "Eine Karte nach der anderen fotografieren. Regal sammelt die Treffer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photograph one card after another. Regal collects the matches."
+          }
+        }
+      }
+    },
+    "Die ganze Karte ins Bild legen, ruhig halten und aufnehmen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fit the whole card in the frame, hold steady and shoot"
+          }
+        }
+      }
+    },
+    "Foto aufnehmen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take photo"
+          }
+        }
+      }
+    },
+    "Karte wird gelesen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading the card …"
+          }
+        }
+      }
+    },
+    "Erkannter Text – tippe eine Zeile als Suchbegriff": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recognised text – tap a line as search term"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

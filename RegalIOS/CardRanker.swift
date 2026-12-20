@@ -7,7 +7,7 @@ enum CardRanker {
     /// Bringt die Treffer, die dem Foto am ähnlichsten sind, nach vorn. Treffer mit passender Sammlernummer bekommen einen Bonus.
     static func rank(photo: UIImage, drafts: [ItemDraft], number: String?) async -> [ItemDraft] {
         let cards = drafts.filter { $0.kind == .card && $0.coverURL != nil }
-        guard cards.count > 1, let cg = prepared(photo), let mine = featurePrint(cg) else { return drafts }
+        guard cards.count > 1, let cg = prepared(photo, cropToCard: true), let mine = featurePrint(cg) else { return drafts }
         let top = Array(cards.prefix(10))
         var scores: [UUID: Float] = [:]
         await withTaskGroup(of: (UUID, Float?).self) { group in
@@ -43,12 +43,13 @@ enum CardRanker {
     }
 
     /// Dreht das Foto aufrecht, verkleinert es und schneidet die Karte (größtes Rechteck) entzerrt aus.
-    private static func prepared(_ photo: UIImage) -> CGImage? {
+    static func prepared(_ photo: UIImage, cropToCard: Bool) -> CGImage? {
         let maxSide: CGFloat = 1000
         let scale = min(1, maxSide / max(photo.size.width, photo.size.height))
         let size = CGSize(width: photo.size.width * scale, height: photo.size.height * scale)
         let upright = UIGraphicsImageRenderer(size: size).image { _ in photo.draw(in: CGRect(origin: .zero, size: size)) }
         guard let cg = upright.cgImage else { return nil }
+        guard cropToCard else { return cg }
         let req = VNDetectRectanglesRequest()
         req.minimumAspectRatio = 0.4
         req.maximumAspectRatio = 1.0

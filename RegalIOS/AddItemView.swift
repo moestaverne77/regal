@@ -20,7 +20,8 @@ struct AddItemView: View {
     @State private var scanningCard = false
     @State private var cardHandle = CardScannerView.Handle()
     @State private var cardMiss = false
-    @State private var scanned: CardReading?
+    @State private var recognizing = false
+    @State private var ocrLines: [String] = []
     @State private var serial = false
     @State private var pending: [ItemDraft] = []
     @State private var collecting = 0
@@ -38,29 +39,36 @@ struct AddItemView: View {
                         CardScannerView(handle: cardHandle)
                             .ignoresSafeArea()
                         VStack(spacing: 12) {
-                            Text(cardMiss ? "Kein Kartenname erkannt – näher heran, Spiegelung vermeiden."
-                                 : (serial ? "Karten nacheinander vor die Kamera halten. Regal erkennt jede von selbst."
-                                    : "Karte ruhig halten, der Name oben muss gut lesbar sein"))
+                            Text(cardMiss ? "Nichts gefunden. Karte näher heran, Spiegelungen vermeiden und noch einmal aufnehmen."
+                                 : (serial ? "Eine Karte nach der anderen fotografieren. Regal sammelt die Treffer."
+                                    : "Die ganze Karte ins Bild legen, ruhig halten und aufnehmen"))
                                 .font(.headline).multilineTextAlignment(.center)
                                 .padding(10).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
-                            if serial && (!pending.isEmpty || collecting > 0) {
-                                Label(collecting > 0 ? String(localized: "\(pending.count) Karten gesammelt, suche …")
-                                      : String(localized: "\(pending.count) Karten gesammelt"), systemImage: "square.stack")
+                            if serial && !pending.isEmpty {
+                                Label(String(localized: "\(pending.count) Karten gesammelt"), systemImage: "square.stack")
                                     .font(.subheadline.weight(.semibold))
                                     .padding(8).background(.regularMaterial, in: Capsule())
                             }
                             Toggle("Serienmodus", isOn: $serial)
                                 .padding(.horizontal, 14).padding(.vertical, 8)
                                 .background(.regularMaterial, in: Capsule()).fixedSize()
-                            Button { cardMiss = !cardHandle.capture() } label: {
-                                Label("Karte lesen", systemImage: "camera.viewfinder").font(.headline)
+                            Button { Task { await takeCardPhoto() } } label: {
+                                Label("Foto aufnehmen", systemImage: "camera.circle.fill").font(.headline)
                                     .padding(.horizontal, 20).padding(.vertical, 12)
                                     .background(.tint, in: Capsule()).foregroundStyle(.white)
                             }
+                            .disabled(recognizing)
                         }
                         .padding(.bottom, 30).padding(.horizontal)
+                        if recognizing {
+                            VStack(spacing: 10) {
+                                ProgressView().controlSize(.large)
+                                Text("Karte wird gelesen …").font(.headline)
+                            }
+                            .padding(24).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
+                            .frame(maxHeight: .infinity)
+                        }
                     }
-                    .onAppear { cardHandle.onRead = { reading in handleReading(reading) } }
                 } else if scanning {
                     ZStack(alignment: .bottom) {
                         BarcodeScannerView { code in
@@ -141,6 +149,13 @@ struct AddItemView: View {
                     Button("Von Hand eintragen", systemImage: "square.and.pencil") { manual = true; manualTitle = query }
                 }
             }
+            if searched && results.isEmpty && !searching && !ocrLines.isEmpty {
+                Section("Erkannter Text – tippe eine Zeile als Suchbegriff") {
+                    ForEach(Array(ocrLines.enumerated()), id: \.offset) { _, line in
+                        Button(line) { query = line; kind = .card; Task { await runSearch() } }
+                    }
+                }
+            }
             if !results.isEmpty {
                 Section("Treffer") {
                     ForEach(results) { draft in
@@ -198,34 +213,34 @@ struct AddItemView: View {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return }
         searching = true
-        let reading = scanned
-        scanned = nil
-        var found = await LookupService().search(q, kind: kind, cardNumber: reading?.number, cardSet: reading?.setCode)
-        if let photo = reading?.photo, kind == .card { found = await CardRanker.rank(photo: photo, drafts: found, number: reading?.number) }
-        results = found
+        results = await LookupService().search(q, kind: kind)
         searching = false
         searched = true
     }
 
-    /// Eine erkannte Karte: einzeln in die Trefferliste, im Serienmodus als beste Übereinstimmung in den Stapel.
-    private func handleReading(_ r: CardReading) {
-        if !serial {
-            scanningCard = false
-            scanned = r
-            query = r.name
-            Task { await runSearch() }
-            return
-        }
-        collecting += 1
-        Task {
-            defer { collecting -= 1 }
-            var found = await LookupService().search(r.name, kind: .card, cardNumber: r.number, cardSet: r.setCode)
-            if let photo = r.photo { found = await CardRanker.rank(photo: photo, drafts: found, number: r.number) }
-            guard let best = found.first else { return }
+    /// Foto aufnehmen, ganz lesen, mit mehreren Suchvarianten suchen und die Treffer nach Ähnlichkeit ordnen.
+    private func takeCardPhoto() async {
+        guard !recognizing else { return }
+        recognizing = true
+        defer { recognizing = false }
+        guard let photo = await cardHandle.takePhoto() else { cardMiss = true; return }
+        let ocr = await CardOCRReader.read(photo)
+        ocrLines = ocr.texts
+        let (found, used) = await CardIdentifier.identify(ocr, photo: photo)
+        if serial {
+            guard let best = found.first else { cardMiss = true; return }
+            cardMiss = false
             if let last = pending.last, last.title == best.title, last.creator == best.creator { return }
             pending.append(best)
             UINotificationFeedbackGenerator().notificationOccurred(.success)
+            return
         }
+        scanningCard = false
+        kind = .card
+        query = used ?? ocr.nameCandidates.first ?? ""
+        results = found
+        searched = true
+        cardMiss = false
     }
 
     private func addPending() async {
