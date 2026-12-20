@@ -20,6 +20,7 @@ struct AddItemView: View {
     @State private var scanningCard = false
     @State private var cardHandle = CardScannerView.Handle()
     @State private var cardMiss = false
+    @State private var cardFail = false
     @State private var recognizing = false
     @State private var ocrLines: [String] = []
     @State private var serial = false
@@ -39,7 +40,8 @@ struct AddItemView: View {
                         CardScannerView(handle: cardHandle)
                             .ignoresSafeArea()
                         VStack(spacing: 12) {
-                            Text(cardMiss ? "Nichts gefunden. Karte näher heran, Spiegelungen vermeiden und noch einmal aufnehmen."
+                            Text(cardFail ? "Das Foto konnte nicht aufgenommen werden. Prüfe den Kamera-Zugriff in den iOS-Einstellungen und versuche es noch einmal."
+                                 : cardMiss ? "Nichts gefunden. Karte näher heran, Spiegelungen vermeiden und noch einmal aufnehmen."
                                  : (serial ? "Eine Karte nach der anderen fotografieren. Regal sammelt die Treffer."
                                     : "Die ganze Karte ins Bild legen, ruhig halten und aufnehmen"))
                                 .font(.headline).multilineTextAlignment(.center)
@@ -69,6 +71,8 @@ struct AddItemView: View {
                             .frame(maxHeight: .infinity)
                         }
                     }
+                    .onAppear { cardHandle.start() }
+                    .onDisappear { cardHandle.stop() }
                 } else if scanning {
                     ZStack(alignment: .bottom) {
                         BarcodeScannerView { code in
@@ -223,7 +227,8 @@ struct AddItemView: View {
         guard !recognizing else { return }
         recognizing = true
         defer { recognizing = false }
-        guard let photo = await cardHandle.takePhoto() else { cardMiss = true; return }
+        guard let photo = await cardHandle.takePhoto() else { cardFail = true; return }
+        cardFail = false
         let ocr = await CardOCRReader.read(photo)
         ocrLines = ocr.texts
         let (found, used) = await CardIdentifier.identify(ocr, photo: photo)

@@ -23018,6 +23018,16 @@
           }
         }
       }
+    },
+    "Das Foto konnte nicht aufgenommen werden. Prüfe den Kamera-Zugriff in den iOS-Einstellungen und versuche es noch einmal.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The photo could not be taken. Check camera access in iOS Settings and try again."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
