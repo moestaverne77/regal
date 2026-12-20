@@ -13,3 +13,4 @@ Den **Inhalt von `dist/`** per FTP nach `…/apps/` hochladen (neben WordPress, 
 Anpassen: Texte, Status („wird bald veröffentlicht“ = Button ohne `url`) und Links stehen oben in `build.py` (Liste `APPS`).
 Sobald eine App im Store ist: `url` eintragen, `kind="primary"`, neu bauen, hochladen.
 Texte weiterer Apps können in `website/apps.json` stehen (überschreibt die Felder gleichen Namens).
+Icons: `assets-src/<app>/icon.png` (256×256) ablegen, dann wird es automatisch genutzt (Nucleon: `Assets/AppIcon.png`, SD-Flasher: `Icon/icon_1024.png` aus deren Repos).

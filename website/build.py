@@ -59,6 +59,9 @@ if os.path.exists(ov):
         for a in APPS:
             if a["slug"] == slug: a.update(d)
 
+for a in APPS:   # Icon automatisch nehmen, wenn assets-src/<slug>/icon.png liegt
+    if not a.get("icon") and os.path.exists(os.path.join(HERE, "assets-src", a["slug"], "icon.png")): a["icon"] = a["slug"] + "/icon.png"
+
 e = html.escape
 def url(p): return f"{BASE}/{p}".replace("//", "/") if p else f"{BASE}/"
 
