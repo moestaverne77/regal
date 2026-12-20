@@ -20,7 +20,10 @@ struct AddItemView: View {
     @State private var scanningCard = false
     @State private var cardHandle = CardScannerView.Handle()
     @State private var cardMiss = false
-    @State private var scannedNumber: String?
+    @State private var scanned: CardReading?
+    @State private var serial = false
+    @State private var pending: [ItemDraft] = []
+    @State private var collecting = 0
     @State private var manual = false
     @State private var adding: UUID?
     @State private var asWishlist = false
@@ -32,17 +35,23 @@ struct AddItemView: View {
             Group {
                 if scanningCard {
                     ZStack(alignment: .bottom) {
-                        CardScannerView(onRead: { name, number in
-                            scanningCard = false
-                            scannedNumber = number
-                            query = name
-                            Task { await runSearch() }
-                        }, handle: cardHandle)
-                        .ignoresSafeArea()
+                        CardScannerView(handle: cardHandle)
+                            .ignoresSafeArea()
                         VStack(spacing: 12) {
-                            Text(cardMiss ? "Kein Kartenname erkannt – näher heran, Spiegelung vermeiden." : "Karte so halten, dass der Name oben gut lesbar ist")
+                            Text(cardMiss ? "Kein Kartenname erkannt – näher heran, Spiegelung vermeiden."
+                                 : (serial ? "Karten nacheinander vor die Kamera halten. Regal erkennt jede von selbst."
+                                    : "Karte ruhig halten, der Name oben muss gut lesbar sein"))
                                 .font(.headline).multilineTextAlignment(.center)
                                 .padding(10).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+                            if serial && (!pending.isEmpty || collecting > 0) {
+                                Label(collecting > 0 ? String(localized: "\(pending.count) Karten gesammelt, suche …")
+                                      : String(localized: "\(pending.count) Karten gesammelt"), systemImage: "square.stack")
+                                    .font(.subheadline.weight(.semibold))
+                                    .padding(8).background(.regularMaterial, in: Capsule())
+                            }
+                            Toggle("Serienmodus", isOn: $serial)
+                                .padding(.horizontal, 14).padding(.vertical, 8)
+                                .background(.regularMaterial, in: Capsule()).fixedSize()
                             Button { cardMiss = !cardHandle.capture() } label: {
                                 Label("Karte lesen", systemImage: "camera.viewfinder").font(.headline)
                                     .padding(.horizontal, 20).padding(.vertical, 12)
@@ -51,6 +60,7 @@ struct AddItemView: View {
                         }
                         .padding(.bottom, 30).padding(.horizontal)
                     }
+                    .onAppear { cardHandle.onRead = { reading in handleReading(reading) } }
                 } else if scanning {
                     ZStack(alignment: .bottom) {
                         BarcodeScannerView { code in
@@ -77,7 +87,7 @@ struct AddItemView: View {
                 }
                 if !scanning && !scanningCard && !manual && CardScannerView.isAvailable {
                     ToolbarItem(placement: .secondaryAction) {
-                        Button("Karte fotografieren", systemImage: "camera.viewfinder") { cardMiss = false; scanningCard = true }
+                        Button("Karte fotografieren", systemImage: "camera.viewfinder") { cardMiss = false; kind = .card; scanningCard = true }
                     }
                 }
                 if !scanning && !scanningCard && !manual && BarcodeScannerView.isAvailable {
@@ -101,6 +111,14 @@ struct AddItemView: View {
 
     private var searchForm: some View {
         List {
+            if !pending.isEmpty {
+                Section("Gesammelte Karten (\(pending.count))") {
+                    ForEach(pending) { d in row(d) }
+                        .onDelete { pending.remove(atOffsets: $0) }
+                    Button("Alle \(pending.count) hinzufügen", systemImage: "plus.circle.fill") { Task { await addPending() } }
+                        .disabled(adding != nil)
+                }
+            }
             Section {
                 HStack {
                     TextField("Titel, EAN oder ISBN", text: $query)
@@ -180,10 +198,50 @@ struct AddItemView: View {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return }
         searching = true
-        results = await LookupService().search(q, kind: kind, cardNumber: scannedNumber)
-        scannedNumber = nil
+        let reading = scanned
+        scanned = nil
+        var found = await LookupService().search(q, kind: kind, cardNumber: reading?.number, cardSet: reading?.setCode)
+        if let photo = reading?.photo, kind == .card { found = await CardRanker.rank(photo: photo, drafts: found, number: reading?.number) }
+        results = found
         searching = false
         searched = true
+    }
+
+    /// Eine erkannte Karte: einzeln in die Trefferliste, im Serienmodus als beste Übereinstimmung in den Stapel.
+    private func handleReading(_ r: CardReading) {
+        if !serial {
+            scanningCard = false
+            scanned = r
+            query = r.name
+            Task { await runSearch() }
+            return
+        }
+        collecting += 1
+        Task {
+            defer { collecting -= 1 }
+            var found = await LookupService().search(r.name, kind: .card, cardNumber: r.number, cardSet: r.setCode)
+            if let photo = r.photo { found = await CardRanker.rank(photo: photo, drafts: found, number: r.number) }
+            guard let best = found.first else { return }
+            if let last = pending.last, last.title == best.title, last.creator == best.creator { return }
+            pending.append(best)
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        }
+    }
+
+    private func addPending() async {
+        adding = pending.first?.id
+        for d in pending {
+            var cover: Data?
+            if let url = d.coverURL { cover = await LookupService().coverData(from: url) }
+            let item = Item.make(from: d, kind: d.kind, cover: cover)
+            item.isWishlist = asWishlist
+            context.insert(item)
+            TitleCues.added(item)
+            IOSDonation.shared.registerScan()
+        }
+        adding = nil
+        pending = []
+        dismiss()
     }
 
     private func add(_ draft: ItemDraft) async {

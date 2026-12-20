@@ -22878,6 +22878,76 @@
           }
         }
       }
+    },
+    "Karten nacheinander vor die Kamera halten. Regal erkennt jede von selbst.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold cards up one after another. Regal recognises each one by itself."
+          }
+        }
+      }
+    },
+    "Karte ruhig halten, der Name oben muss gut lesbar sein": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the card steady, the name at the top must be easy to read"
+          }
+        }
+      }
+    },
+    "Serienmodus": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series mode"
+          }
+        }
+      }
+    },
+    "%lld Karten gesammelt, suche …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld cards collected, searching …"
+          }
+        }
+      }
+    },
+    "%lld Karten gesammelt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld cards collected"
+          }
+        }
+      }
+    },
+    "Gesammelte Karten (%lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collected cards (%lld)"
+          }
+        }
+      }
+    },
+    "Alle %lld hinzufügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add all %lld"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

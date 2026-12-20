@@ -138,7 +138,7 @@ enum Catalogs {
         return t
     }
 
-    static func magicCards(_ raw: String, number: String? = nil) async -> [ItemDraft] {
+    static func magicCards(_ raw: String, number: String? = nil, set: String? = nil) async -> [ItemDraft] {
         let q = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return [] }
         func fetch(_ query: String) async -> ScryfallList? {
@@ -149,8 +149,14 @@ enum Catalogs {
         // Mit erkannter Sammlernummer zuerst genau diese Ausgabe suchen, sonst alle Drucke des Namens.
         var list: ScryfallList?
         if let number, let n = Int(normNumber(number.split(separator: "/").first.map(String.init) ?? number)) {
-            list = await fetch("\(q) cn:\(n)")
-            if (list?.data ?? []).isEmpty { list = nil }
+            if let set, !set.isEmpty {
+                list = await fetch("\(q) set:\(set) cn:\(n)")
+                if (list?.data ?? []).isEmpty { list = nil }
+            }
+            if list == nil {
+                list = await fetch("\(q) cn:\(n)")
+                if (list?.data ?? []).isEmpty { list = nil }
+            }
         }
         if list == nil { list = await fetch(q) }
         guard let r = list else { return [] }
@@ -237,6 +243,13 @@ enum Catalogs {
         let lang = Locale.current.language.languageCode?.identifier == "de" ? "de" : "en"
         var hits = await tcgdex(term, lang: lang, number: number)
         if hits.isEmpty, lang != "en" { hits = await tcgdex(term, lang: "en", number: number) }
+        // Karten in anderen Sprachen (Französisch, Italienisch, Spanisch, Japanisch …) tragen dort ihren eigenen Namen.
+        if hits.isEmpty {
+            for other in ["fr", "it", "es", "pt", "ja", "ko", "zh-tw"] where other != lang {
+                hits = await tcgdex(term, lang: other, number: number)
+                if !hits.isEmpty { break }
+            }
+        }
         if !hits.isEmpty { return hits }
         return await pokemonTCGio(raw)
     }
