@@ -178,7 +178,7 @@ def privacy():
 <p>Diese Seite ist statisch und setzt <strong>keine Cookies</strong>, nutzt <strong>keine Statistik- oder Werbedienste</strong> und lädt <strong>keine Schriften oder Skripte von Dritten</strong>. Die Wahl der Darstellung (Hell/Dunkel) speichert dein Browser lokal, sie wird nicht übertragen.</p>
 <h2>Server-Protokolle</h2><p>Beim Aufruf speichert der Webserver des Hosters technisch notwendige Daten, etwa die IP-Adresse, Datum und Uhrzeit sowie die aufgerufene Seite, kurzzeitig in Protokolldateien. Sie dienen dem sicheren Betrieb der Seite und werden nicht mit anderen Daten zusammengeführt.</p>
 <h2>Externe Links</h2><p>Links zu GitHub, dem App Store und PayPal verlassen diese Seite. Dort gelten die Datenschutzbestimmungen der jeweiligen Anbieter.</p>
-<h2>Datenschutz der Apps</h2><p>Die Hinweise zu den Apps stehen auf deren Seiten. Regal erhebt keine Daten über dich, siehe <a href="https://github.com/moestaverne77/regal/blob/main/PRIVACY.md">Datenschutzerklärung von Regal</a>.</p>
+<h2>Datenschutz der Apps</h2><p>Die Hinweise zu den Apps stehen auf deren Seiten. Regal erhebt keine Daten über dich, siehe <a href="https://github.com/moestaverne77/regal/blob/main/PRIVACY.md">Datenschutzerklärung von Regal</a>. SD-Flasher sendet keine eigenen Daten; nur die abschaltbare Updatesuche ruft die öffentliche Release-Seite auf GitHub ab, wobei GitHub deine IP-Adresse sieht.</p>
 <h2>Verantwortlich</h2><p>Siehe <a href="''' + IMPRESSUM + '''">Impressum</a>.</p></div>'''
     return page("Datenschutz · " + SITE, "Datenschutz dieser Webseite", body, "datenschutz")
 

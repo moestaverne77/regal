@@ -74,10 +74,10 @@
   "name": "SD-Flasher",
   "slogan": "SD-Karten beschreiben, klonen und testen.",
   "short": "Schreibt Images auf SD-Karten, sichert Karten als komprimierte Images und erkennt defekte oder gefälschte Karten. Für den Mac.",
-  "intro": "SD-Flasher ist eine kleine Mac-App, die Images auf SD-Karten schreibt und Karten als komprimierte Images sichert. Sie prüft das Ergebnis und erkennt defekte oder gefälschte Karten. Kostenlos und quelloffen (MIT-Lizenz). SD-Flasher überträgt keine Daten: Gespeichert werden nur deine Einstellungen und ein Protokoll auf deinem Mac.",
+  "intro": "SD-Flasher ist eine kleine Mac-App, die Images auf SD-Karten schreibt und Karten als komprimierte Images sichert. Sie prüft das Ergebnis und erkennt defekte oder gefälschte Karten. Kostenlos und quelloffen (MIT-Lizenz). SD-Flasher sendet keine eigenen Daten. Die einzige Netzwerkverbindung ist die Updatesuche: Sie ruft die öffentliche Release-Seite auf GitHub ab, dabei sieht GitHub deine IP-Adresse. Du kannst sie in den Einstellungen abschalten. Auf deinem Mac gespeichert werden nur Einstellungen und ein Protokoll.",
   "platforms": "Mac (macOS 27 oder neuer, Apple silicon)",
   "price": "Kostenlos, quelloffen",
-  "version": "1.0",
+  "version": "1.0.1",
   "features": [
    [
     "Images schreiben",
@@ -102,6 +102,14 @@
    [
     "Karte testen",
     "Defekte und gefälschte Kapazität erkennen. Der Mac schläft währenddessen nicht ein."
+   ],
+   [
+    "Geschwindigkeit messen",
+    "Schreib- und Lesegeschwindigkeit messen, eingeordnet in die SD-Karten-Klassen."
+   ],
+   [
+    "Updatesuche",
+    "Beim Start und im Menü, in den Einstellungen abschaltbar."
    ]
   ],
   "buttons": [
