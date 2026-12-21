@@ -50,6 +50,24 @@
     "Datenschutz",
     "https://github.com/moestaverne77/nucleon/blob/main/PRIVACY.md"
    ]
+  ],
+  "shots": [
+   [
+    "project-tabs",
+    "Projektordner mit Tabs und Seitenleiste"
+   ],
+   [
+    "syntax",
+    "Syntaxfärbung und Code-Faltung"
+   ],
+   [
+    "inspector",
+    "Infoleiste mit Datei- und Textangaben"
+   ],
+   [
+    "welcome",
+    "Startansicht"
+   ]
   ]
  },
  "sd-flasher": {

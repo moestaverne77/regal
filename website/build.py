@@ -148,7 +148,7 @@ def app_page(a):
     shots = ""
     if a["shots"]:
         shots = '<h2 class="sec">Screenshots</h2><div class="shots">' + "".join(
-            f'<figure><img loading="lazy" src="{url("img/regal/"+n+".webp")}" alt="{e(c)}"><figcaption>{e(c)}</figcaption></figure>' for n, c in a["shots"]) + "</div>"
+            f'<figure><img loading="lazy" src="{url("img/"+a["slug"]+"/"+n+".webp")}" alt="{e(c)}"><figcaption>{e(c)}</figcaption></figure>' for n, c in a["shots"]) + "</div>"
     links = "".join(f'<a href="{e(u)}" rel="noopener">{e(t)}</a>' for t, u in a["links"])
     body = f'''<section class="app-hero">{tile(a)}<div><h1>{e(a["name"])}</h1><p>{e(a["slogan"])}</p></div></section>
 <div class="facts"><span class="pill">{e(a["platforms"])}</span><span class="pill">{e(a["price"])}</span><span class="pill">Version {e(a["version"])}</span></div>
