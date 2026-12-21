@@ -100,14 +100,28 @@ h2.sec{font-size:28px;letter-spacing:-.02em;margin:48px 0 16px}
 .feat{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}.feat div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
 .feat h3{margin:0 0 4px;font-size:18px}.feat p{margin:0;color:var(--mut);font-size:16px}
 .shots{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
-figure{margin:0}figure img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);display:block}figcaption{color:var(--mut);font-size:14px;margin-top:6px}
+figure{margin:0}figure img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);display:block}figcaption{color:var(--mut);font-size:14px;margin-top:6px}.shots img{cursor:zoom-in;transition:transform .15s}.shots img:hover{transform:scale(1.015)}.shots img:focus-visible{outline:3px solid var(--a1,#2563eb);outline-offset:3px}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:24px}.lb[hidden]{display:none}
+.lb figure{max-width:min(96vw,1400px);max-height:94vh;display:flex;flex-direction:column;align-items:center}.lb figure img{max-width:100%;max-height:calc(94vh - 40px);width:auto;cursor:default;border-radius:12px}.lb figcaption{color:#e5e7eb;margin-top:10px;text-align:center}
+.lb button{position:absolute;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;width:46px;height:46px;font-size:30px;line-height:1;cursor:pointer}.lb button:hover{background:rgba(255,255,255,.28)}
+.lbx{top:16px;right:16px}.lbp{left:14px;top:50%}.lbn{right:14px;top:50%}
 .links a{margin-right:18px}footer{border-top:1px solid var(--line);margin-top:64px;padding:28px 0 44px;color:var(--mut);font-size:15px;display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 footer a{margin-right:16px}.prose{max-width:42em}.prose h2{margin-top:34px}
 @media(max-width:560px){nav a{margin-left:12px}.theme{margin-left:12px}}
 """
 JS = """(function(){var r=document.documentElement,k='theme',s=localStorage.getItem(k);if(s)r.dataset.theme=s;
 var b=document.getElementById('theme');function lab(){var t=r.dataset.theme;b.textContent=t==='dark'?'Dunkel':t==='light'?'Hell':'Auto'}
-if(b){lab();b.onclick=function(){var t=r.dataset.theme,n=!t?'light':t==='light'?'dark':'';if(n){r.dataset.theme=n;localStorage.setItem(k,n)}else{delete r.dataset.theme;localStorage.removeItem(k)}lab()}}})();"""
+if(b){lab();b.onclick=function(){var t=r.dataset.theme,n=!t?'light':t==='light'?'dark':'';if(n){r.dataset.theme=n;localStorage.setItem(k,n)}else{delete r.dataset.theme;localStorage.removeItem(k)}lab()}}})();
+(function(){var im=[].slice.call(document.querySelectorAll('.shots img'));if(!im.length)return;var i=0,o=document.createElement('div');o.className='lb';o.hidden=true;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+o.innerHTML='<button class="lbx" aria-label="Schließen">&times;</button><button class="lbp" aria-label="Zurück">&#8249;</button><button class="lbn" aria-label="Weiter">&#8250;</button><figure><img alt=""><figcaption></figcaption></figure>';document.body.appendChild(o);
+var pic=o.querySelector('img'),cap=o.querySelector('figcaption'),last;
+function show(n){i=(n+im.length)%im.length;pic.src=im[i].src;pic.alt=im[i].alt;cap.textContent=im[i].alt+'  ('+(i+1)+'/'+im.length+')'}
+function open(n){last=document.activeElement;show(n);o.hidden=false;document.body.style.overflow='hidden';o.querySelector('.lbx').focus()}
+function close(){o.hidden=true;document.body.style.overflow='';if(last)last.focus()}
+im.forEach(function(g,n){g.tabIndex=0;g.setAttribute('role','button');g.onclick=function(){open(n)};g.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(n)}}});
+o.onclick=function(e){if(e.target===o||e.target.className==='lbx')close();else if(e.target.className==='lbp')show(i-1);else if(e.target.className==='lbn')show(i+1)};
+document.addEventListener('keydown',function(e){if(o.hidden)return;if(e.key==='Escape')close();else if(e.key==='ArrowLeft')show(i-1);else if(e.key==='ArrowRight')show(i+1)});
+})();"""
 
 def tile(a, big=False):
     st = f"--a1:{a['accent'][0]};--a2:{a['accent'][1]}"
