@@ -117,6 +117,24 @@
     "Quelltext und Releases",
     "https://github.com/moestaverne77/SD-Flasher"
    ]
+  ],
+  "shots": [
+   [
+    "write",
+    "Image auf SD-Karte schreiben, mit Prüfung danach"
+   ],
+   [
+    "backup",
+    "Image von einer SD-Karte erstellen"
+   ],
+   [
+    "test",
+    "SD-Karte auf Fehler und gefälschte Größe testen"
+   ],
+   [
+    "test-running",
+    "Kartentest mit Fortschritt und Restzeit"
+   ]
   ]
  }
 }
