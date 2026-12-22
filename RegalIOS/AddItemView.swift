@@ -27,6 +27,7 @@ struct AddItemView: View {
     @State private var pending: [ItemDraft] = []
     @State private var collecting = 0
     @State private var manual = false
+    @State private var albumPhoto = false
     @State private var adding: UUID?
     @State private var asWishlist = false
     @State private var manualTitle = ""
@@ -108,6 +109,12 @@ struct AddItemView: View {
                     }
                 }
             }
+            .fullScreenCover(isPresented: $albumPhoto) {
+                AlbumPhotoView(kind: kind == .cd ? .cd : .lp) { draft in
+                    albumPhoto = false
+                    await add(draft)
+                }
+            }
             .onAppear {
                 asWishlist = wishlist
                 if let startKind, kind == nil { kind = startKind; manualKind = startKind }
@@ -133,7 +140,7 @@ struct AddItemView: View {
             }
             Section {
                 HStack {
-                    TextField("Titel, EAN oder ISBN", text: $query)
+                    TextField("Titel, EAN, ISBN oder Katalognr.", text: $query)
                         .submitLabel(.search)
                         .onSubmit { Task { await runSearch() } }
                     if searching { ProgressView() }
@@ -145,6 +152,9 @@ struct AddItemView: View {
                 Toggle("Auf die Wunschliste", isOn: $asWishlist)
                 Button("Suchen", systemImage: "magnifyingglass") { Task { await runSearch() } }
                     .disabled(query.trimmingCharacters(in: .whitespaces).isEmpty || searching)
+                if (kind == nil || kind == .lp || kind == .cd) && CardScannerView.isAvailable {
+                    Button("Platte fotografieren", systemImage: "camera.viewfinder") { albumPhoto = true }
+                }
             }
             if searched && results.isEmpty && !searching {
                 Section {

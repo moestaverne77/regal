@@ -265,9 +265,76 @@ struct LookupService {
     }
 
     private func musicSearch(_ q: String, kind: MediaKind?) async -> [ItemDraft] {
-        var found = await discogs(["q": q, "format": kind == .lp ? "Vinyl" : (kind == .cd ? "CD" : "")])
-        if found.isEmpty { found = await musicBrainz("\"\(q)\"") }
+        let t = q.trimmingCharacters(in: .whitespacesAndNewlines)
+        // ASIN (Amazon-Nummer, z. B. B000002UB2): MusicBrainz speichert sie bei vielen Veröffentlichungen.
+        if Self.looksLikeASIN(t) {
+            let r = await musicBrainz("asin:\(t.uppercased())")
+            if !r.isEmpty { return r }
+        }
+        var found = await discogs(["q": t, "format": kind == .lp ? "Vinyl" : (kind == .cd ? "CD" : "")])
+        // Katalognummer (z. B. „8 55 348“ bei Amiga/DDR): Discogs und MusicBrainz kennen sie auch bei alten Platten.
+        if found.isEmpty && Self.looksLikeCatalogNumber(t) { found = await musicByCatalog(t) }
+        if found.isEmpty { found = await musicBrainz(Self.luceneEscape(t)) }
+        if found.isEmpty { found = await musicBrainzSplit(t) }
         return found
+    }
+
+    /// Katalognummer eines Labels, z. B. „8 55 348“, „6.25070 BL“ oder „ST-11593“.
+    func musicByCatalog(_ catno: String) async -> [ItemDraft] {
+        var found = await discogs(["catno": catno])
+        if found.isEmpty { found = await musicBrainz("catno:\"\(Self.luceneEscape(catno))\"") }
+        return found
+    }
+
+    /// Titel von der Rückseite: Discogs sucht nach Titeln in der Titelliste, MusicBrainz nach Aufnahmen.
+    func musicByTracks(_ tracks: [String], artist: String?) async -> [ItemDraft] {
+        let t = Array(tracks.prefix(3))
+        guard !t.isEmpty else { return [] }
+        var found: [ItemDraft] = []
+        for title in t.prefix(2) {
+            found += await discogs(["track": title, "artist": artist ?? ""])
+        }
+        if found.isEmpty, t.count >= 2 {
+            let artistPart = (artist?.isEmpty == false) ? " AND artist:(\(Self.luceneEscape(artist!)))" : ""
+            found = await musicBrainz("recording:\"\(Self.luceneEscape(t[0]))\" AND recording:\"\(Self.luceneEscape(t[1]))\"\(artistPart)")
+        }
+        var seen = Set<Int>()
+        return found.filter { d in d.discogsID.map { seen.insert($0).inserted } ?? true }
+    }
+
+    static func looksLikeASIN(_ s: String) -> Bool {
+        s.count == 10 && s.uppercased().hasPrefix("B0") && s.allSatisfy { $0.isLetter || $0.isNumber } && !s.allSatisfy(\.isNumber)
+    }
+
+    static func looksLikeCatalogNumber(_ s: String) -> Bool {
+        guard s.count >= 4, s.count <= 24, s.filter(\.isNumber).count >= 3 else { return false }
+        return s.range(of: #"^[A-Za-z0-9]{1,6}[\s.\-/][A-Za-z0-9\s.\-/]{2,}$"#, options: .regularExpression) != nil
+            || s.range(of: #"^[A-Za-z]{1,4}\d{3,}$"#, options: .regularExpression) != nil
+    }
+
+    /// Sonderzeichen der Lucene-Suche von MusicBrainz entschärfen.
+    static func luceneEscape(_ s: String) -> String {
+        var out = ""
+        for ch in s {
+            if "+-&|!(){}[]^\"~*?:\\/".contains(ch) { out.append("\\") }
+            out.append(ch)
+        }
+        return out
+    }
+
+    /// „Künstler Titel“ ohne Trennzeichen: ein paar Aufteilungen nacheinander versuchen.
+    private func musicBrainzSplit(_ q: String) async -> [ItemDraft] {
+        let words = q.split(separator: " ").map(String.init)
+        guard words.count >= 2 else { return [] }
+        var cuts = [1, 2, words.count - 1, words.count - 2].filter { $0 >= 1 && $0 < words.count }
+        var seen = Set<Int>(); cuts = cuts.filter { seen.insert($0).inserted }
+        for cut in cuts.prefix(3) {
+            let artist = Self.luceneEscape(words[..<cut].joined(separator: " "))
+            let title = Self.luceneEscape(words[cut...].joined(separator: " "))
+            let r = await musicBrainz("artist:(\(artist)) AND release:(\(title))")
+            if !r.isEmpty { return r }
+        }
+        return []
     }
 
     private func discogs(_ params: [String: String]) async -> [ItemDraft] {
@@ -317,8 +384,16 @@ struct LookupService {
 
     private func musicBrainz(_ q: String) async -> [ItemDraft] {
         guard let url = makeURL("https://musicbrainz.org/ws/2/release/",
-                                ["query": q, "fmt": "json", "limit": "10"]),
-              let res: MBResponse = await fetch(url) else { return [] }
+                                ["query": q, "fmt": "json", "limit": "10"]) else { return [] }
+        // MusicBrainz erlaubt eine Anfrage pro Sekunde; bei „busy“ einmal wiederholen.
+        await MusicBrainzGate.shared.wait()
+        var response: MBResponse? = await fetch(url)
+        if response == nil {
+            try? await Task.sleep(for: .seconds(1.5))
+            await MusicBrainzGate.shared.wait()
+            response = await fetch(url)
+        }
+        guard let res = response else { return [] }
         return (res.releases ?? []).map { r in
             let format = r.media?.first?.format?.lowercased() ?? ""
             var d = ItemDraft(title: r.title, kind: (format.contains("vinyl") || format.contains("12")) ? .lp : .cd)
@@ -393,5 +468,17 @@ struct LookupService {
         guard let (data, resp) = try? await Self.session.data(from: url),
               (resp as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         return try? JSONDecoder().decode(T.self, from: data)
+    }
+}
+
+/// Hält die Abstände zwischen Anfragen an MusicBrainz ein (höchstens eine pro Sekunde).
+actor MusicBrainzGate {
+    static let shared = MusicBrainzGate()
+    private var next = Date.distantPast
+    func wait() async {
+        let slot = max(Date(), next)
+        next = slot.addingTimeInterval(1.1)
+        let delay = slot.timeIntervalSinceNow
+        if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
     }
 }

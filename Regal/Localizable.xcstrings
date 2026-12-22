@@ -23428,6 +23428,156 @@
           }
         }
       }
+    },
+    "Platte fotografieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photograph record"
+          }
+        }
+      }
+    },
+    "Rückseite fotografieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photograph back"
+          }
+        }
+      }
+    },
+    "Das ganze Cover ins Bild legen, ruhig halten und aufnehmen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fit the whole cover in the frame, hold steady and shoot"
+          }
+        }
+      }
+    },
+    "Die Rückseite ins Bild legen, sodass Titel, Katalognummer und Strichcode lesbar sind": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fit the back in the frame so titles, catalogue number and barcode are readable"
+          }
+        }
+      }
+    },
+    "Nichts gefunden. Näher heran, Spiegelungen vermeiden und noch einmal aufnehmen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing found. Move closer, avoid reflections and shoot again."
+          }
+        }
+      }
+    },
+    "Das Foto konnte nicht aufgenommen werden. Prüfe den Kamera-Zugriff in den iOS-Einstellungen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The photo could not be taken. Check camera access in iOS Settings."
+          }
+        }
+      }
+    },
+    "Cover wird gelesen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading cover …"
+          }
+        }
+      }
+    },
+    "Rückseite wird gelesen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading back …"
+          }
+        }
+      }
+    },
+    "Zurück zu den Treffern": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to results"
+          }
+        }
+      }
+    },
+    "Keine Treffer. Fotografiere die Rückseite: Titel, Katalognummer und Strichcode helfen bei alten Platten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No results. Photograph the back: titles, catalogue number and barcode help with old records."
+          }
+        }
+      }
+    },
+    "Treffer – tippe auf die richtige Platte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Results – tap the right record"
+          }
+        }
+      }
+    },
+    "Nichts dabei? Rückseite fotografieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None match? Photograph the back"
+          }
+        }
+      }
+    },
+    "Cover noch einmal fotografieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photograph cover again"
+          }
+        }
+      }
+    },
+    "Erkannter Text": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recognised text"
+          }
+        }
+      }
+    },
+    "Titel, EAN, ISBN oder Katalognr.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title, EAN, ISBN or catalogue no."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

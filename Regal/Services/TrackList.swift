@@ -78,9 +78,10 @@ enum TrackList {
         let query = barcode.isEmpty ? "release:\"\(title)\" AND artist:\"\(creator)\"" : "barcode:\(barcode)"
         var c = URLComponents(string: "https://musicbrainz.org/ws/2/release/")
         c?.queryItems = [.init(name: "query", value: query), .init(name: "fmt", value: "json"), .init(name: "limit", value: "1")]
+        await MusicBrainzGate.shared.wait()
         guard let url = c?.url, let (d1, r1) = try? await session.data(from: url), (r1 as? HTTPURLResponse)?.statusCode == 200,
               let id = (try? JSONDecoder().decode(MBSearch.self, from: d1))?.releases?.first?.id else { return nil }
-        try? await Task.sleep(for: .milliseconds(1100))                 // MusicBrainz erlaubt eine Anfrage pro Sekunde
+        await MusicBrainzGate.shared.wait()                              // MusicBrainz erlaubt eine Anfrage pro Sekunde
         guard let u2 = URL(string: "https://musicbrainz.org/ws/2/release/\(id)?inc=recordings&fmt=json"),
               let (d2, r2) = try? await session.data(from: u2), (r2 as? HTTPURLResponse)?.statusCode == 200,
               let rel = try? JSONDecoder().decode(MBRelease.self, from: d2) else { return nil }

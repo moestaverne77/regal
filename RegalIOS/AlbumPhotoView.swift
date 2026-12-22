@@ -1,0 +1,329 @@
+import SwiftUI
+import UIKit
+import Vision
+
+/// Erkennung einer LP oder CD per Foto: erst das Cover, bei Bedarf zusätzlich die Rückseite (Titel, Katalognummer, Strichcode).
+/// Die Texterkennung läuft auf dem Gerät. Nur die erkannten Suchbegriffe gehen an Discogs und MusicBrainz.
+struct AlbumPhotoView: View {
+    enum Side { case front, back }
+
+    let kind: MediaKind
+    /// Gewählter Treffer wird übernommen (Hinzufügen oder Wunschliste, je nach Aufrufer).
+    let onPick: (ItemDraft) async -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var handle = CardScannerView.Handle()
+    @State private var side: Side = .front
+    @State private var shooting = true
+    @State private var working = false
+    @State private var failed = false
+    @State private var results: [ItemDraft] = []
+    @State private var frontLines: [AlbumRecognizer.Line] = []
+    @State private var lastTexts: [String] = []
+    @State private var artistHint: String?
+    @State private var adding: UUID?
+    @State private var missed = false
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if shooting { camera } else { resultList }
+            }
+            .navigationTitle(side == .front ? String(localized: "Cover fotografieren") : String(localized: "Rückseite fotografieren"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } } }
+        }
+    }
+
+    private var camera: some View {
+        ZStack(alignment: .bottom) {
+            CardScannerView(handle: handle).ignoresSafeArea()
+            VStack(spacing: 12) {
+                Text(failed ? String(localized: "Das Foto konnte nicht aufgenommen werden. Prüfe den Kamera-Zugriff in den iOS-Einstellungen.")
+                     : missed ? String(localized: "Nichts gefunden. Näher heran, Spiegelungen vermeiden und noch einmal aufnehmen.")
+                     : side == .front ? String(localized: "Das ganze Cover ins Bild legen, ruhig halten und aufnehmen")
+                     : String(localized: "Die Rückseite ins Bild legen, sodass Titel, Katalognummer und Strichcode lesbar sind"))
+                    .font(.headline).multilineTextAlignment(.center)
+                    .padding(10).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+                Button { Task { await capture() } } label: {
+                    Label("Foto aufnehmen", systemImage: "camera.circle.fill").font(.headline)
+                        .padding(.horizontal, 20).padding(.vertical, 12)
+                        .background(.tint, in: Capsule()).foregroundStyle(.white)
+                }
+                .disabled(working)
+                if !results.isEmpty {
+                    Button("Zurück zu den Treffern") { shooting = false }
+                        .padding(.horizontal, 14).padding(.vertical, 8).background(.regularMaterial, in: Capsule())
+                }
+            }
+            .padding(.bottom, 30).padding(.horizontal)
+            if working {
+                VStack(spacing: 10) {
+                    ProgressView().controlSize(.large)
+                    Text(side == .front ? "Cover wird gelesen …" : "Rückseite wird gelesen …").font(.headline)
+                }
+                .padding(24).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
+                .frame(maxHeight: .infinity)
+            }
+        }
+        .onAppear { handle.start() }
+        .onDisappear { handle.stop() }
+    }
+
+    private var resultList: some View {
+        List {
+            if results.isEmpty {
+                Section {
+                    Text("Keine Treffer. Fotografiere die Rückseite: Titel, Katalognummer und Strichcode helfen bei alten Platten.")
+                        .foregroundStyle(.secondary)
+                }
+            } else {
+                Section("Treffer – tippe auf die richtige Platte") {
+                    ForEach(results) { d in
+                        Button { Task { adding = d.id; await onPick(d); adding = nil } } label: { row(d) }
+                            .buttonStyle(.plain).disabled(adding != nil)
+                    }
+                }
+            }
+            Section {
+                if side == .front {
+                    Button("Nichts dabei? Rückseite fotografieren", systemImage: "arrow.triangle.2.circlepath.camera") {
+                        side = .back; missed = false; shooting = true
+                    }
+                } else {
+                    Button("Cover noch einmal fotografieren", systemImage: "camera") { side = .front; missed = false; shooting = true }
+                }
+            }
+            if !lastTexts.isEmpty {
+                Section("Erkannter Text") {
+                    Text(lastTexts.prefix(14).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private func row(_ d: ItemDraft) -> some View {
+        HStack(spacing: 12) {
+            AsyncImage(url: d.coverURL) { phase in
+                if let image = phase.image { image.resizable().scaledToFill() } else { Image(systemName: d.kind.symbol).foregroundStyle(.secondary) }
+            }
+            .frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(d.title).lineLimit(2)
+                Text([d.creator, d.year.map(String.init) ?? "", d.publisher].filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                if !d.source.isEmpty { Text(d.source).font(.caption2).foregroundStyle(.tertiary) }
+            }
+            Spacer()
+            if adding == d.id { ProgressView() } else { Image(systemName: "plus.circle").foregroundStyle(Color.accentColor) }
+        }
+    }
+
+    private func capture() async {
+        guard !working else { return }
+        working = true
+        defer { working = false }
+        guard let photo = await handle.takePhoto() else { failed = true; return }
+        failed = false
+        let lines = await AlbumRecognizer.lines(photo)
+        lastTexts = lines.map(\.text)
+        let found: [ItemDraft]
+        switch side {
+        case .front:
+            frontLines = lines
+            found = await AlbumRecognizer.findFront(lines, photo: photo, kind: kind)
+            artistHint = AlbumRecognizer.artistGuess(lines)
+        case .back:
+            found = await AlbumRecognizer.findBack(lines, kind: kind, artistHint: artistHint, frontLines: frontLines)
+        }
+        // Treffer beider Aufnahmen zusammenführen, die neuen zuerst.
+        var merged: [ItemDraft] = [], seen = Set<String>()
+        for d in found + results {
+            let key = d.discogsID.map { "d\($0)" } ?? "\(d.title.lowercased())|\(d.creator.lowercased())|\(d.year ?? 0)"
+            if seen.insert(key).inserted { merged.append(d) }
+        }
+        if found.isEmpty && side == .front && results.isEmpty { missed = false }
+        results = Array(merged.prefix(15))
+        missed = found.isEmpty && results.isEmpty
+        shooting = missed
+        if !missed { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+        if found.isEmpty && !results.isEmpty { shooting = false }
+    }
+}
+
+/// Texterkennung und Suche für LP- und CD-Fotos.
+enum AlbumRecognizer {
+    struct Line { var text: String; var top: CGFloat; var height: CGFloat }
+
+    // MARK: Text lesen
+
+    static func lines(_ photo: UIImage) async -> [Line] {
+        await Task.detached(priority: .userInitiated) { linesSync(photo) }.value
+    }
+
+    private static func linesSync(_ photo: UIImage) -> [Line] {
+        let maxSide: CGFloat = 2400
+        let scale = min(1, maxSide / max(photo.size.width, photo.size.height))
+        let size = CGSize(width: photo.size.width * scale, height: photo.size.height * scale)
+        let upright = UIGraphicsImageRenderer(size: size).image { _ in photo.draw(in: CGRect(origin: .zero, size: size)) }
+        guard let cg = upright.cgImage else { return [] }
+        let req = VNRecognizeTextRequest()
+        req.recognitionLevel = .accurate
+        req.usesLanguageCorrection = false
+        req.automaticallyDetectsLanguage = true
+        req.minimumTextHeight = 0.008
+        try? VNImageRequestHandler(cgImage: cg).perform([req])
+        return (req.results ?? []).compactMap { o in
+            guard let c = o.topCandidates(1).first else { return nil }
+            let t = c.string.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !t.isEmpty else { return nil }
+            return Line(text: t, top: 1 - o.boundingBox.maxY, height: o.boundingBox.height)
+        }
+    }
+
+    private static func letters(_ s: String) -> Int { s.filter(\.isLetter).count }
+
+    // MARK: Vorderseite
+
+    /// Die größten Textzeilen in Lesereihenfolge: meist Interpret und Albumtitel.
+    private static func bigLines(_ lines: [Line]) -> [Line] {
+        let candidates = lines.filter { letters($0.text) >= 3 && $0.text.count <= 60 }
+        let big = candidates.sorted { $0.height > $1.height }.prefix(5)
+        return big.sorted { $0.top < $1.top }
+    }
+
+    static func artistGuess(_ lines: [Line]) -> String? { bigLines(lines).first?.text }
+
+    static func frontQueries(_ lines: [Line]) -> [String] {
+        let big = bigLines(lines).map { clean($0.text) }.filter { !$0.isEmpty }
+        var q: [String] = []
+        if big.count >= 2 { q.append(big[0] + " " + big[1]) }
+        if big.count >= 3 { q.append(big[1] + " " + big[2]); q.append(big[0] + " " + big[2]); q.append(big.prefix(3).joined(separator: " ")) }
+        q += big.prefix(3)
+        var seen = Set<String>()
+        return q.filter { seen.insert($0.lowercased()).inserted }.prefix(7).map { $0 }
+    }
+
+    static func findFront(_ lines: [Line], photo: UIImage, kind: MediaKind) async -> [ItemDraft] {
+        var found: [ItemDraft] = [], seen = Set<String>()
+        for q in frontQueries(lines) {
+            for d in await LookupService().search(q, kind: kind) {
+                let key = d.discogsID.map { "d\($0)" } ?? "\(d.title.lowercased())|\(d.creator.lowercased())"
+                if seen.insert(key).inserted { found.append(d) }
+            }
+            if found.count >= 12 { break }
+        }
+        return await rankByCover(photo: photo, drafts: found)
+    }
+
+    /// Ordnet die Treffer nach Ähnlichkeit ihres Covers mit dem Foto (Vision-Bildabdruck, auf dem Gerät).
+    private static func rankByCover(photo: UIImage, drafts: [ItemDraft]) async -> [ItemDraft] {
+        let withCover = drafts.filter { $0.coverURL != nil }
+        guard withCover.count > 1, let cg = CardRanker.prepared(photo, cropToCard: true), let mine = featurePrint(cg) else { return drafts }
+        let top = Array(withCover.prefix(10))
+        var scores: [UUID: Float] = [:]
+        await withTaskGroup(of: (UUID, Float?).self) { group in
+            for d in top {
+                group.addTask {
+                    guard let url = d.coverURL, let data = await LookupService().coverData(from: url),
+                          let img = UIImage(data: data)?.cgImage, let fp = featurePrint(img) else { return (d.id, nil) }
+                    var dist: Float = 0
+                    do { try mine.computeDistance(&dist, to: fp) } catch { return (d.id, nil) }
+                    return (d.id, dist)
+                }
+            }
+            for await (id, s) in group { if let s { scores[id] = s } }
+        }
+        let ranked = top.sorted { (scores[$0.id] ?? .greatestFiniteMagnitude) < (scores[$1.id] ?? .greatestFiniteMagnitude) }
+        let ids = Set(ranked.map(\.id))
+        return ranked + drafts.filter { !ids.contains($0.id) }
+    }
+
+    private static func featurePrint(_ cg: CGImage) -> VNFeaturePrintObservation? {
+        let req = VNGenerateImageFeaturePrintRequest()
+        try? VNImageRequestHandler(cgImage: cg).perform([req])
+        return req.results?.first
+    }
+
+    // MARK: Rückseite
+
+    struct BackSignals { var barcodes: [String] = []; var catalogNumbers: [String] = []; var tracks: [String] = [] }
+
+    static func backSignals(_ lines: [Line]) -> BackSignals {
+        var s = BackSignals()
+        var used = Set<Int>()
+        for (i, l) in lines.enumerated() {
+            let digits = l.text.filter(\.isNumber)
+            let nonDigit = l.text.filter { !$0.isNumber && !$0.isWhitespace && $0 != "-" }
+            if (digits.count == 12 || digits.count == 13) && nonDigit.count <= 1 { s.barcodes.append(digits); used.insert(i); continue }
+            let found = catalogNumbers(in: l.text)
+            if !found.isEmpty { s.catalogNumbers += found; if letters(l.text) <= 6 { used.insert(i) } }
+        }
+        var seenCat = Set<String>()
+        s.catalogNumbers = s.catalogNumbers.filter { seenCat.insert($0.uppercased()).inserted }.prefix(4).map { $0 }
+        var seenTrack = Set<String>()
+        for (i, l) in lines.enumerated() where !used.contains(i) {
+            let t = trackTitle(l.text)
+            guard letters(t) >= 3, t.count <= 50, seenTrack.insert(t.lowercased()).inserted else { continue }
+            s.tracks.append(t)
+        }
+        s.tracks = Array(s.tracks.prefix(14))
+        return s
+    }
+
+    private static func catalogNumbers(in text: String) -> [String] {
+        let patterns = [
+            #"\b\d\s?\d{2}\s?\d{3}\b"#,                                   // Amiga/DDR: 8 55 348
+            #"\b\d\.\d{5}\s?[A-Z]{1,3}\b"#,                                // Teldec: 6.25070 BL
+            #"\b[A-Z]{1,4}[\s\-.]?\d{3,6}(?:[\s\-./]\d{1,4})?\b"#          // ST-11593, LC 0194
+        ]
+        var out: [String] = []
+        let upper = text.uppercased()
+        for p in patterns {
+            guard let re = try? NSRegularExpression(pattern: p) else { continue }
+            for m in re.matches(in: upper, range: NSRange(upper.startIndex..., in: upper)) {
+                if let r = Range(m.range, in: upper) {
+                    let c = String(upper[r]).trimmingCharacters(in: .whitespaces)
+                    if c.filter(\.isNumber).count >= 4 && !c.hasPrefix("19") && !c.hasPrefix("20") || c.contains(where: \.isLetter) { out.append(c) }
+                }
+            }
+        }
+        return out
+    }
+
+    /// Entfernt Nummerierung wie „1.“, „A1“ oder „B 2 –“ am Zeilenanfang und Laufzeiten am Ende.
+    private static func trackTitle(_ s: String) -> String {
+        var t = s.trimmingCharacters(in: .whitespacesAndNewlines)
+        t = t.replacingOccurrences(of: #"^\s*[A-D]?\s?\d{1,2}[\.\):\-–]?\s+"#, with: "", options: .regularExpression)
+        t = t.replacingOccurrences(of: #"\s+\(?\d{1,2}[:'.]\d{2}\)?\s*$"#, with: "", options: .regularExpression)
+        return clean(t)
+    }
+
+    static func findBack(_ lines: [Line], kind: MediaKind, artistHint: String?, frontLines: [Line]) async -> [ItemDraft] {
+        let s = backSignals(lines)
+        var found: [ItemDraft] = [], seen = Set<String>()
+        func add(_ list: [ItemDraft]) {
+            for d in list {
+                let key = d.discogsID.map { "d\($0)" } ?? "\(d.title.lowercased())|\(d.creator.lowercased())|\(d.year ?? 0)"
+                if seen.insert(key).inserted { found.append(d) }
+            }
+        }
+        for code in s.barcodes.prefix(2) where found.count < 8 { add(await LookupService().search(code, kind: kind)) }
+        for cat in s.catalogNumbers where found.count < 10 { add(await LookupService().musicByCatalog(cat)) }
+        if found.count < 6 { add(await LookupService().musicByTracks(s.tracks, artist: artistHint)) }
+        // Treffer mit den gelesenen Titeln vergleichen: die mit den meisten übereinstimmenden Titeln nach vorn.
+        guard !s.tracks.isEmpty, found.count > 1 else { return found }
+        let wanted = Set(s.tracks.map(HitFinder.normalize).filter { $0.count >= 3 })
+        var scores: [UUID: Int] = [:]
+        for d in found.prefix(5) {
+            guard let list = await TrackList.fetch(discogsID: d.discogsID, barcode: d.barcode, title: d.title, creator: d.creator) else { continue }
+            let titles = Set(TrackList.decode(list).map { HitFinder.normalize($0.title) })
+            scores[d.id] = wanted.intersection(titles).count
+        }
+        return found.sorted { (scores[$0.id] ?? -1) > (scores[$1.id] ?? -1) }
+    }
+
+    private static func clean(_ s: String) -> String {
+        s.trimmingCharacters(in: CharacterSet(charactersIn: " \t\n.,;:-–—|*•\"'()[]"))
+    }
+}
