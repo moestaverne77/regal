@@ -144,6 +144,9 @@ struct LibraryView: View {
                 if CardScannerView.isAvailable {
                     Button("Karte fotografieren", systemImage: "camera.viewfinder") { addRequest = AddRequest(start: .card) }
                 }
+                if CardScannerView.isAvailable {
+                    Button("Platte fotografieren", systemImage: "opticaldisc") { addRequest = AddRequest(start: .album) }
+                }
                 Button("Titel suchen", systemImage: "magnifyingglass") { addRequest = AddRequest(start: .search) }
                 Button("Von Hand eintragen", systemImage: "square.and.pencil") { addRequest = AddRequest(start: .manual) }
             } label: {

@@ -23578,6 +23578,16 @@
           }
         }
       }
+    },
+    "Tippe oben rechts auf **+**. **Strichcode scannen** erkennt EAN und ISBN, **Mehrere Strichcodes scannen** füllt das Regal in einem Rutsch. **Karte fotografieren** liest den Namen einer Sammelkarte, **Platte fotografieren** erkennt LPs und CDs an Cover und Rückseite. Mit **Titel suchen** findest du Artikel per Namen, **Von Hand eintragen** geht immer. Wähle in der Trefferliste den passenden Eintrag und tippe auf **Hinzufügen**.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap **+** at the top right. **Scan barcode** reads EAN and ISBN, **Scan several barcodes** fills the shelf in one go. **Scan card** reads the name of a trading card. **Search title** finds items by name, **Enter by hand** always works. Pick the right result and tap **Add**."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
