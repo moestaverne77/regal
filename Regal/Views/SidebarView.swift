@@ -249,7 +249,7 @@ struct SidebarView: View {
             Section("Auswertung") {
                 if shown("stats") { Label("Statistik", systemImage: "chart.bar.xaxis").tag(ShelfFilter.stats) }
                 if shown("recommendations") { Label("Empfehlungen", systemImage: "sparkles").tag(ShelfFilter.recommendations) }
-                if shown("hitFinder") { Label("Hit-Finder", systemImage: "music.note.list").tag(ShelfFilter.hitFinder) }
+                if shown("hitFinder") { Label("Hit-Finder", systemImage: "music.note.list").padding(.leading, 18).tag(ShelfFilter.hitFinder) }
                 Button("Seitenleiste anpassen …", systemImage: "slider.horizontal.3") { showCustomize = true }
                     .buttonStyle(.plain).foregroundStyle(.secondary)
             }

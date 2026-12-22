@@ -225,7 +225,7 @@ struct IOSSidebarView: View {
         Section {
             if shown("stats") { Label("Statistik", systemImage: "chart.bar.xaxis").tag(IOSFilter.stats) }
             if shown("recommendations") { Label("Empfehlungen", systemImage: "sparkles").tag(IOSFilter.recommendations) }
-            if shown("hitFinder") { Label("Hit-Finder", systemImage: "music.note.list").tag(IOSFilter.hitFinder) }
+            if shown("hitFinder") { Label("Hit-Finder", systemImage: "music.note.list").padding(.leading, 18).tag(IOSFilter.hitFinder) }
             Label("Berichte und Etiketten", systemImage: "doc.richtext").tag(IOSFilter.reports)
             if shown("ebayOnline") { Label("Bei eBay online", systemImage: "cart").badge(items.filter { $0.ebayListingID != nil }.count).tag(IOSFilter.ebayOnline) }
             if shown("trash") { Label("Papierkorb", systemImage: "trash").badge(trashed.count).tag(IOSFilter.trash) }
