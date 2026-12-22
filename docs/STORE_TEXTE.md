@@ -297,3 +297,88 @@ No account or login is needed to test the app. This update adds a 3D detail view
 - Review-Notiz: „New: Hit finder (Recommendations). The user enters an artist name or song title; the app queries the public Deezer API (no key, no sign-in) for the artist's top tracks and album track lists and ranks albums by how many top tracks they contain. Only the search term is sent, nothing is collected or tracked. Track lists of LPs/CDs are loaded from Discogs (user's own token) or MusicBrainz. No sign-in required.“
 - Datenschutz-Angaben: keine Änderung nötig (keine Daten werden von uns erhoben, nur Suchbegriffe an öffentliche Kataloge wie bisher).
 - Screenshots werden von der Vorversion übernommen.
+
+---
+
+# Mac App Store 1.3.0 (Erstveröffentlichung, ersetzt die Texte von 1.0) – komplette Produktseite
+
+Version in App Store Connect: 1.3.0, Build 46 (Schema `Regal-AppStore`). Untertitel unverändert („Dein virtuelles Regal“ / „Your virtual shelf“).
+
+## Deutsch
+**Werbetext (max. 170):** Bücher, LPs, CDs, DVDs, Spiele, Sammelkarten, LEGO und Comics als schönes 3D-Regal – erfassen, bewerten, verleihen, verkaufen und Preise vergleichen.
+
+**Beschreibung:**
+Regal ist dein virtuelles Regal für alles, was du sammelst: Bücher, LPs, CDs, DVDs, Blu-rays, Videospiele, Brettspiele, Sammelkarten, LEGO und Comics.
+
+ERFASSEN
+• Per Strichcode (Kamera oder iPhone als Scanner), Titelsuche oder von Hand
+• Cover und Daten aus vielen Quellen, ohne Anmeldung nutzbar; optionale kostenlose Zugänge für Filme, Spiele, LEGO, Comics und Preise, mit Einrichtungsassistent
+• Sammelkarten (Magic, Pokémon) per Kartenname; die Erkennung per Foto funktioniert am besten auf dem iPhone
+• Titelliste für LPs und CDs wird automatisch geholt und ist über die Suche auffindbar
+
+ANSEHEN
+• Schönes Regal mit Buchrücken, Cover-Ansicht, Liste und Tabelle mit Spaltensuche, Filtern und Sortierung
+• Drehbarer 3D-Betrachter mit Titelliste oder Inhaltsangabe auf der Rückseite, DVD- und Blu-ray-Hüllen in 3D
+• Eigene und intelligente Regale, Reihen, Genres, Tags, manuelle Anordnung
+
+ENTDECKEN
+• Empfehlungen aus deinen Lieblingskünstlern und -autoren
+• Hit-Finder: Suche nach Künstler oder Songtitel und finde die Alben mit den meisten bekanntesten Titeln, ideal für den Einstieg ins Plattensammeln
+
+WERT UND VERKAUF
+• Wunschliste mit Zielpreis, Marktwert-Schätzung und eigenem Wert, Statistik mit Wert im Zeitverlauf
+• Preisabruf bei Ankäufern und Märkten, Verkaufshilfe mit Inseraten bei eBay und Discogs
+• Verleih mit Erinnerung, Etiketten, PDF-Export, Export als Tabelle und Webseite
+
+SICHER
+• Synchronisierung über iCloud, verschlüsselte Backups mit Kennwort und Wiederherstellung, Papierkorb
+• Deutsch und Englisch
+• Deine Daten bleiben bei dir: kein Konto, kein Tracking
+
+Hinweis: Brettspiel-Daten stammen von BoardGameGeek.
+
+**Schlüsselwörter (max. 100):** Sammlung,Bibliothek,Bücher,Schallplatten,CD,DVD,Brettspiele,Katalog,Strichcode,Sammelkarten,LEGO
+
+## English
+**Promotional text:** Books, records, CDs, DVDs, games, trading cards, LEGO and comics on a beautiful 3D shelf – scan, rate, lend, sell and compare prices.
+
+**Description:**
+Regal is a virtual shelf for everything you collect: books, LPs, CDs, DVDs, Blu-rays, video games, board games, trading cards, LEGO and comics.
+
+ADD
+• By barcode (camera or iPhone as scanner), title search or by hand
+• Covers and metadata from many sources, no sign-up needed; optional free accounts for movies, games, LEGO, comics and prices, with a setup assistant
+• Trading cards (Magic, Pokémon) by card name; photo recognition works best on iPhone
+• Track lists for LPs and CDs are fetched automatically and searchable
+
+BROWSE
+• Beautiful shelf with spines, cover view, list and table with column search, filters and sorting
+• Rotatable 3D viewer with track list or summary on the back, DVD and Blu-ray cases in 3D
+• Custom and smart shelves, series, genres, tags, manual arrangement
+
+DISCOVER
+• Recommendations based on your favourite artists and authors
+• Hit finder: search by artist or song title and find the albums with the most of the best-known songs, ideal when you start collecting records
+
+VALUE AND SELLING
+• Wishlist with target price, market value estimate and your own value, statistics with value over time
+• Price lookup at buyers and marketplaces, selling helper with listings on eBay and Discogs
+• Lending with reminders, labels, PDF export, export as spreadsheet and web page
+
+SAFE
+• iCloud sync, encrypted backups with a password and restore, trash
+• German and English
+• Your data stays yours: no account, no tracking
+
+Note: Board game data is provided by BoardGameGeek.
+
+**Keywords:** collection,library,books,records,CD,DVD,board games,catalog,barcode,trading cards,LEGO
+
+## Hinweise für die App-Prüfung (Review Notes, Englisch, Mac 1.3.0)
+Hello, thank you for the review. Regal runs without any sign-in; all third-party accounts (eBay, Discogs, IGDB, BoardGameGeek, TMDB, ...) are optional and not needed to test the app. Fix for the previous rejection (Guideline 4): the Window menu now contains "Regal Main Window" (Cmd-0), which reopens the main window after it has been closed. Network use: public catalogs only (e.g. Open Library, Google Books, MusicBrainz, Scryfall, TCGdex, Deezer); only the search term is sent. Nothing is collected or tracked.
+
+## Hinweise zur Einreichung (Mac 1.3.0)
+- Bei der „Was ist neu“-Zeile ist für eine Erstveröffentlichung nichts nötig.
+- Screenshots: die vorhandenen 5 genügen; wer will, tauscht sie gegen neue (z. B. Statistik, Hit-Finder, 3D-Ansicht).
+- Datenschutz-Angaben unverändert („Benutzerinhalte“ und „Diagnosedaten“, nur App-Funktionalität, nicht verknüpft, kein Tracking).
+
