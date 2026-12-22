@@ -260,6 +260,7 @@ No account or login is needed to test the app. This update adds a 3D detail view
 • Sammelkarten viel zuverlässiger erkennen: „Karte fotografieren“ liest jetzt die ganze Karte nach dem Foto, probiert mehrere Suchvarianten und ordnet die Treffer nach Ähnlichkeit mit deinem Foto. Die Erkennung läuft auf deinem Gerät
 • Neu: Serienmodus. Mehrere Karten hintereinander fotografieren und alle auf einmal hinzufügen
 • Findet auch Karten mit Namen in anderen Sprachen und zeigt bei Misserfolg den erkannten Text zum Antippen
+• Der Einrichtungsassistent ist jetzt gleich oben in der Liste und in den Einstellungen zu finden, und führt zusätzlich zur Startseite jedes Dienstes
 • Verbesserungen und Fehlerbehebungen
 
 ## English
@@ -267,6 +268,7 @@ No account or login is needed to test the app. This update adds a 3D detail view
 • Much more reliable trading card recognition: “Scan card” now takes a photo of the whole card, reads all of its text, tries several search variants and sorts the results by similarity to your photo. Recognition runs on your device
 • New: series mode. Photograph several cards in a row and add them all at once
 • Also finds cards with names in other languages and shows the recognised text to tap if nothing matches
+• The setup assistant now sits at the top of the list and in Settings, and also links to each service's home page
 • Improvements and fixes
 
 ## Hinweise zur Einreichung (iOS 1.2.15)

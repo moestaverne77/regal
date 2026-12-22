@@ -101,6 +101,12 @@ struct IOSSidebarView: View {
 
     var body: some View {
         List(selection: $selection) {
+            if !SetupBanner.isComplete(manualRaw: setupManualRaw) {
+                Section {
+                    Button { showSetup = true } label: { SetupBanner() }
+                        .listRowBackground(Color.blue.opacity(0.12))
+                }
+            }
             shelfSection
             statusSection
             readingSection

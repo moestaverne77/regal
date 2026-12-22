@@ -23028,6 +23028,26 @@
           }
         }
       }
+    },
+    "Startseite: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Website: %@"
+          }
+        }
+      }
+    },
+    "Schalte kostenlose Dienste für Spiele, Filme, LEGO und mehr frei. %lld von %lld erledigt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock free services for games, movies, LEGO and more. %1$lld of %2$lld done."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

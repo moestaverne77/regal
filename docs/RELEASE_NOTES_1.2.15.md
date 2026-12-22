@@ -4,3 +4,5 @@
 - **Serienmodus:** Mehrere Karten hintereinander fotografieren, die besten Treffer sammeln und mit einem Tipp alle hinzufügen.
 - Das Bild verlässt dein Gerät nicht, nur der Suchbegriff geht an Scryfall und TCGdex.
 - Mac: Beim Hinzufügen einer Sammelkarte weist ein Hinweis darauf hin, dass die iPhone-Version die Karten besser erkennt.
+- **Einrichtungsassistent besser sichtbar:** Eine Karte mit Fortschritt steht jetzt ganz oben in der Liste und oben in den Einstellungen, solange nicht alles eingerichtet ist.
+- **Startseiten der Dienste:** Im Einrichtungsassistenten führt ein zusätzlicher Knopf direkt zur Startseite des Dienstes (z. B. discogs.com), neben dem Link zur API-Seite.

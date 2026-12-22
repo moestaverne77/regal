@@ -13,6 +13,18 @@ struct IOSSetupStep: Identifiable {
     let steps: [String]
     let links: [(String, URL)]
 
+    /// Startseite des Dienstes (zum Anlegen des Kontos), zusätzlich zum Link auf die API-Seite.
+    var home: URL? { Self.homes[id] }
+    private static let homes: [String: URL] = [
+        "discogs": URL(string: "https://www.discogs.com")!,
+        "igdb": URL(string: "https://www.twitch.tv")!,
+        "rawg": URL(string: "https://rawg.io")!,
+        "tmdb": URL(string: "https://www.themoviedb.org")!,
+        "rebrickable": URL(string: "https://rebrickable.com")!,
+        "comicvine": URL(string: "https://comicvine.gamespot.com")!,
+        "bgg": URL(string: "https://boardgamegeek.com")!,
+        "ebay": URL(string: "https://developer.ebay.com")!]
+
     var detected: Bool { keys.allSatisfy { !(Keychain.get($0) ?? "").isEmpty } }
 
     static let all: [IOSSetupStep] = [
@@ -203,9 +215,15 @@ struct SetupAssistantIOS: View {
                             Text(LocalizedStringKey(text)).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
                         }
                     }
-                    ForEach(Array(step.links.enumerated()), id: \.offset) { _, l in
-                        Link(destination: l.1) { Label(l.0, systemImage: "arrow.up.right.square") }.buttonStyle(.bordered)
+                    HStack(spacing: 10) {
+                        if let home = step.home {
+                            Link(destination: home) { Label("Startseite: \((home.host() ?? "").replacingOccurrences(of: "www.", with: ""))", systemImage: "house") }.buttonStyle(.bordered)
+                        }
+                        ForEach(Array(step.links.enumerated()), id: \.offset) { _, l in
+                            Link(destination: l.1) { Label(l.0, systemImage: "arrow.up.right.square") }.buttonStyle(.bordered)
+                        }
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                     Text("Trage den Schlüssel danach hier ein: Einstellungen › Zugänge und Dienste.").font(.caption).foregroundStyle(.secondary)
                     if step.detected {
                         Label("Regal hat die Einrichtung erkannt.", systemImage: "checkmark.circle").font(.callout).foregroundStyle(.green)
@@ -219,5 +237,40 @@ struct SetupAssistantIOS: View {
         .background(RoundedRectangle(cornerRadius: 14).fill(highlight ? Color.blue.opacity(0.08) : Color.primary.opacity(0.05)))
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(highlight ? Color.blue.opacity(0.45) : Color.primary.opacity(0.08), lineWidth: highlight ? 1.5 : 1))
         .opacity(done ? 0.75 : 1)
+    }
+}
+
+
+/// Auffällige Karte oben in der Liste und in den Einstellungen: zeigt den Stand und führt in den Einrichtungsassistenten.
+struct SetupBanner: View {
+    @AppStorage("setupManualDone") private var manualRaw = ""
+    @Environment(\.scenePhase) private var phase
+    @State private var tick = 0
+
+    static func isComplete(manualRaw: String) -> Bool { IOSSetupProgress.finished(manualRaw: manualRaw) >= IOSSetupStep.all.count }
+
+    var body: some View {
+        let total = IOSSetupStep.all.count
+        let done = { _ = tick; return IOSSetupProgress.finished(manualRaw: manualRaw) }()
+        let f = total == 0 ? 1 : Double(done) / Double(total)
+        HStack(spacing: 14) {
+            ZStack {
+                Circle().stroke(.quaternary, lineWidth: 6)
+                Circle().trim(from: 0, to: CGFloat(f)).stroke(IOSSetupProgress.color(f), style: StrokeStyle(lineWidth: 6, lineCap: .round)).rotationEffect(.degrees(-90))
+                Image(systemName: "checklist").font(.system(size: 17, weight: .semibold)).foregroundStyle(IOSSetupProgress.color(f))
+            }
+            .frame(width: 46, height: 46)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Einrichtungsassistent").font(.headline).foregroundStyle(.primary)
+                Text("Schalte kostenlose Dienste für Spiele, Filme, LEGO und mehr frei. \(done) von \(total) erledigt.")
+                    .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+            }
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(.tertiary)
+        }
+        .padding(.vertical, 6)
+        .onChange(of: phase) { _, _ in tick += 1 }
+        .onAppear { tick += 1 }
+        .accessibilityElement(children: .combine)
     }
 }
