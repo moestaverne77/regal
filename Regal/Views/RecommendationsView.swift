@@ -48,7 +48,7 @@ struct RecommendationsView: View {
             }
         }
         .toolbar {
-            ToolbarItem { Button("Hit-Finder", systemImage: "music.note.list") { showHits = true } }
+            ToolbarItem { Button("Hit-Finder", systemImage: "music.note.list") { showHits = true }.labelStyle(.titleAndIcon) }
             ToolbarItem { Button("Neu laden", systemImage: "arrow.clockwise") { Task { await load() } }.disabled(loading) }
         }
         .task { if recs.isEmpty { await load() } }
