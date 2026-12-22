@@ -260,7 +260,6 @@ No account or login is needed to test the app. This update adds a 3D detail view
 • Sammelkarten viel zuverlässiger erkennen: „Karte fotografieren“ liest jetzt die ganze Karte nach dem Foto, probiert mehrere Suchvarianten und ordnet die Treffer nach Ähnlichkeit mit deinem Foto. Die Erkennung läuft auf deinem Gerät
 • Neu: Serienmodus. Mehrere Karten hintereinander fotografieren und alle auf einmal hinzufügen
 • Findet auch Karten mit Namen in anderen Sprachen und zeigt bei Misserfolg den erkannten Text zum Antippen
-• Der Einrichtungsassistent ist jetzt gleich oben in der Liste und in den Einstellungen zu finden, und führt zusätzlich zur Startseite jedes Dienstes
 • Verbesserungen und Fehlerbehebungen
 
 ## English
@@ -268,10 +267,30 @@ No account or login is needed to test the app. This update adds a 3D detail view
 • Much more reliable trading card recognition: “Scan card” now takes a photo of the whole card, reads all of its text, tries several search variants and sorts the results by similarity to your photo. Recognition runs on your device
 • New: series mode. Photograph several cards in a row and add them all at once
 • Also finds cards with names in other languages and shows the recognised text to tap if nothing matches
-• The setup assistant now sits at the top of the list and in Settings, and also links to each service's home page
 • Improvements and fixes
 
 ## Hinweise zur Einreichung (iOS 1.2.15)
 - Marketingversion 1.2.15, Build 44 (project.yml gesetzt). Kein neues CloudKit-Feld: kein Schema-Deploy nötig.
 - Review-Notiz: „Improved on-device card recognition: the camera takes a still photo of a trading card, Apple's Vision framework reads the text on the device, and only the card name is sent to the public catalogs Scryfall and TCGdex. The image never leaves the device. No sign-in required.“
 - Screenshots: Reihenfolge lässt sich erst auf der neuen Version 1.2.15 ändern (Bilder werden aus 1.2.14 übernommen).
+
+---
+
+# Update 1.2.16 (iOS) – „Was ist neu“
+
+## Deutsch
+**Was ist neu (max. 4000):**
+• Der Einrichtungsassistent ist jetzt gut sichtbar: Eine Karte mit Fortschritt steht ganz oben in der Liste und oben in den Einstellungen
+• Im Assistenten führt ein zusätzlicher Knopf direkt zur Startseite jedes Dienstes, neben dem Link zur API-Seite
+• Verbesserungen und Fehlerbehebungen
+
+## English
+**What's New:**
+• The setup assistant is now easy to find: a card with your progress sits at the top of the list and at the top of Settings
+• The assistant now also links directly to each service's home page, in addition to its API page
+• Improvements and fixes
+
+## Hinweise zur Einreichung (iOS 1.2.16)
+- Marketingversion 1.2.16, Build 45. Kein neues CloudKit-Feld: kein Schema-Deploy nötig.
+- Review-Notiz: „Minor update: the setup assistant is now shown more prominently, and it additionally links to the home pages of the optional third-party services. No sign-in required.“
+- Screenshots werden von der Vorversion übernommen.
