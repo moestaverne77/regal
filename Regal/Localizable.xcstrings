@@ -23368,6 +23368,56 @@
           }
         }
       }
+    },
+    "Künstler, Band oder Titel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artist, band or song"
+          }
+        }
+      }
+    },
+    "Songs": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Songs"
+          }
+        }
+      }
+    },
+    "Gesucht: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searching for: %@"
+          }
+        }
+      }
+    },
+    "enthält „%@“": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "contains “%@”"
+          }
+        }
+      }
+    },
+    "Findet Alben, auf denen möglichst viele der bekanntesten Titel eines Künstlers vorkommen, zum Beispiel Best-of-Alben. Die Daten kommen von Deezer, übertragen wird nur dein Suchbegriff.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finds albums that contain as many of an artist's best-known songs as possible, such as best-of albums. The data comes from Deezer; only your search term is sent."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

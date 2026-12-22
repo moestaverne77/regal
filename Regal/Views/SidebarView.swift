@@ -249,6 +249,7 @@ struct SidebarView: View {
             Section("Auswertung") {
                 if shown("stats") { Label("Statistik", systemImage: "chart.bar.xaxis").tag(ShelfFilter.stats) }
                 if shown("recommendations") { Label("Empfehlungen", systemImage: "sparkles").tag(ShelfFilter.recommendations) }
+                if shown("hitFinder") { Label("Hit-Finder", systemImage: "music.note.list").tag(ShelfFilter.hitFinder) }
                 Button("Seitenleiste anpassen …", systemImage: "slider.horizontal.3") { showCustomize = true }
                     .buttonStyle(.plain).foregroundStyle(.secondary)
             }
@@ -349,6 +350,7 @@ struct SidebarCustomizeSheet: View {
                     Toggle("Tags", isOn: binding("tags"))
                     Toggle("Statistik", isOn: binding("stats"))
                     Toggle("Empfehlungen", isOn: binding("recommendations"))
+                    Toggle("Hit-Finder", isOn: binding("hitFinder"))
                 }
             }
             .formStyle(.grouped)

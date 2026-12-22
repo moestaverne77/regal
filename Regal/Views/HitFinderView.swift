@@ -14,8 +14,11 @@ struct HitFinderView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     let items: [Item]
+    /// Als eigener Bildschirm (Seitenleiste) statt als Blatt.
+    var embedded = false
     @State private var query: String
     @State private var artists: [HitFinder.Artist] = []
+    @State private var songs: [HitFinder.Song] = []
     @State private var result: HitFinder.Result?
     @State private var working = false
     @State private var progress: (Int, Int) = (0, 0)
@@ -27,8 +30,9 @@ struct HitFinderView: View {
     @State private var expanded: Int?
     @State private var run = 0
 
-    init(items: [Item], artist: String = "") {
+    init(items: [Item], artist: String = "", embedded: Bool = false) {
         self.items = items
+        self.embedded = embedded
         _query = State(initialValue: artist)
     }
 
@@ -52,11 +56,26 @@ struct HitFinderView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        if embedded { list } else {
+            NavigationStack {
+                list
+                    .navigationTitle("Hit-Finder")
+                    #if os(iOS)
+                    .navigationBarTitleDisplayMode(.inline)
+                    #endif
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
+            }
+            #if os(macOS)
+            .frame(minWidth: 520, minHeight: 600)
+            #endif
+        }
+    }
+
+    private var list: some View {
             List {
                 Section {
                     HStack {
-                        TextField("Künstler oder Band", text: $query).onSubmit { Task { await search() } }
+                        TextField("Künstler, Band oder Titel", text: $query).onSubmit { Task { await search() } }
                         Button("Suchen", systemImage: "magnifyingglass") { Task { await search() } }
                             .labelStyle(.iconOnly).disabled(query.trimmingCharacters(in: .whitespaces).isEmpty || working)
                     }
@@ -66,12 +85,22 @@ struct HitFinderView: View {
                         }
                     }
                 } footer: {
-                    Text("Findet Alben, auf denen möglichst viele der bekanntesten Titel eines Künstlers vorkommen, zum Beispiel Best-of-Alben. Die Daten kommen von Deezer, es wird nur der Künstlername übertragen.")
+                    Text("Findet Alben, auf denen möglichst viele der bekanntesten Titel eines Künstlers vorkommen, zum Beispiel Best-of-Alben. Die Daten kommen von Deezer, übertragen wird nur dein Suchbegriff.")
                 }
 
-                if artists.count > 1 && result == nil && !working {
+                if (artists.count > 1 || (!songs.isEmpty && !artists.isEmpty)) && result == nil && !working {
                     Section("Meintest du …") {
                         ForEach(artists) { a in Button { Task { await analyse(a) } } label: { Label(a.name, systemImage: "person.crop.circle") } }
+                    }
+                }
+                if !songs.isEmpty && result == nil && !working {
+                    Section("Songs") {
+                        ForEach(songs) { s in
+                            Button { Task { await analyse(s.artist, focus: s.title) } } label: {
+                                Label { VStack(alignment: .leading) { Text(s.title); Text(s.artist.name).font(.caption).foregroundStyle(.secondary) } }
+                                    icon: { Image(systemName: "music.note") }
+                            }
+                        }
                     }
                 }
 
@@ -91,6 +120,7 @@ struct HitFinderView: View {
                 if let r = result, !working {
                     Section {
                         Text("\(r.artist.name): \(r.hits.count) bekannte Titel verglichen")
+                        if let f = r.focus { Label("Gesucht: \(f)", systemImage: "magnifyingglass").font(.callout) }
                         Picker("Sortierung", selection: $sorting) { ForEach(Sorting.allCases) { Text($0.label).tag($0) } }.pickerStyle(.segmented)
                         Toggle("Live-Alben ausblenden", isOn: $hideLive)
                         Picker("Als Wunsch merken als", selection: $kind) { Text("LP").tag(MediaKind.lp); Text("CD").tag(MediaKind.cd) }.pickerStyle(.segmented)
@@ -101,16 +131,7 @@ struct HitFinderView: View {
                     } header: { Text("Alben mit den meisten Hits") }
                 }
             }
-            .navigationTitle("Hit-Finder")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } } }
             .task { if !query.isEmpty && result == nil { await search() } }
-        }
-        #if os(macOS)
-        .frame(minWidth: 520, minHeight: 600)
-        #endif
     }
 
     private func row(_ album: HitFinder.Album, _ r: HitFinder.Result) -> some View {
@@ -125,6 +146,7 @@ struct HitFinderView: View {
                         .font(.caption).foregroundStyle(.secondary)
                     Label("\(album.matched.count) von \(r.hits.count) Hits", systemImage: "star.fill")
                         .font(.callout.weight(.semibold)).foregroundStyle(.orange)
+                    if album.hasFocus, let f = r.focus { Label("enthält „\(f)“", systemImage: "checkmark.seal.fill").font(.caption).foregroundStyle(.green) }
                 }
                 Spacer(minLength: 0)
             }
@@ -163,20 +185,23 @@ struct HitFinderView: View {
     private func search() async {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return }
-        working = true; failed = false; result = nil; artists = []; progress = (0, 0)
-        let found = await HitFinder.searchArtists(q)
-        artists = found
-        guard let first = found.first else { working = false; failed = true; return }
-        // Passt der Name genau, direkt auswerten, sonst die Auswahl zeigen.
-        if found.count == 1 || HitFinder.normalize(first.name) == HitFinder.normalize(q) { await analyse(first) }
+        working = true; failed = false; result = nil; artists = []; songs = []; progress = (0, 0)
+        async let a = HitFinder.searchArtists(q)
+        async let s = HitFinder.searchSongs(q)
+        let found = await a, foundSongs = await s
+        artists = found; songs = foundSongs
+        guard let first = found.first ?? foundSongs.first?.artist else { working = false; failed = true; return }
+        // Passt der Künstlername genau, direkt auswerten, sonst die Auswahl (Künstler und Songs) zeigen.
+        if let f = found.first, HitFinder.normalize(f.name) == HitFinder.normalize(q) { await analyse(f) }
+        else if found.count == 1 && foundSongs.isEmpty { await analyse(first) }
         else { working = false }
     }
 
-    private func analyse(_ artist: HitFinder.Artist) async {
+    private func analyse(_ artist: HitFinder.Artist, focus: String? = nil) async {
         working = true; failed = false; result = nil; progress = (0, 0); added = []; expanded = nil
         run += 1
         let mine = run
-        let r = await HitFinder.analyse(artist) { done, total in Task { @MainActor in if mine == run { progress = (done, total) } } }
+        let r = await HitFinder.analyse(artist, focus: focus) { done, total in Task { @MainActor in if mine == run { progress = (done, total) } } }
         guard mine == run else { return }
         result = r; failed = r == nil || (r?.albums.isEmpty ?? true)
         working = false

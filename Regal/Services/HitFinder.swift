@@ -20,6 +20,8 @@ enum HitFinder {
         let tracks: [String]
         /// Welche der Hits (Index in `Result.hits`) auf dem Album vorkommen.
         let matched: [Int]
+        /// Enthält den gesuchten Titel (nur bei der Suche nach einem Song).
+        var hasFocus = false
 
         /// Live-Mitschnitte erkennt man am Titel; sie lassen sich in der Ansicht ausblenden.
         var isLive: Bool {
@@ -30,8 +32,17 @@ enum HitFinder {
         var quota: Double { tracks.isEmpty ? 0 : Double(matched.count) / Double(tracks.count) }
     }
 
+    /// Treffer der Titelsuche.
+    struct Song: Identifiable, Hashable {
+        let id: Int
+        let title: String
+        let artist: Artist
+    }
+
     struct Result {
         let artist: Artist
+        /// Gesuchter Titel, falls nach einem Song gesucht wurde.
+        var focus: String? = nil
         let hits: [String]
         let albums: [Album]
     }
@@ -67,6 +78,26 @@ enum HitFinder {
         return await get(Page<Artist>.self, u)?.data ?? []
     }
 
+    private struct SongDTO: Decodable {
+        struct A: Decodable { let id: Int; let name: String; let picture_medium: String? }
+        let id: Int; let title: String?; let title_short: String?; let artist: A?
+    }
+
+    /// Titelsuche (verträgt kleine Tippfehler). Gleiche Titel desselben Künstlers werden zusammengefasst.
+    static func searchSongs(_ query: String) async -> [Song] {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty, let u = url("search/track", ["q": q, "limit": "20"]) else { return [] }
+        var seen = Set<String>(), out: [Song] = []
+        for d in await get(Page<SongDTO>.self, u)?.data ?? [] {
+            guard let a = d.artist, let t = d.title_short ?? d.title, !t.isEmpty else { continue }
+            let key = "\(a.id)|\(normalize(t))"
+            guard seen.insert(key).inserted else { continue }
+            out.append(Song(id: d.id, title: t, artist: Artist(id: a.id, name: a.name, picture_medium: a.picture_medium)))
+            if out.count >= 5 { break }
+        }
+        return out
+    }
+
     private struct TopTrack: Decodable { let title: String?; let title_short: String? }
     private struct AlbumInfo: Decodable {
         let id: Int
@@ -80,7 +111,7 @@ enum HitFinder {
     // MARK: Auswertung
 
     /// Holt die bekanntesten Titel und prüft die Alben des Künstlers. `progress` meldet (erledigt, gesamt).
-    static func analyse(_ artist: Artist, hitCount: Int = 30, progress: @escaping @Sendable (Int, Int) -> Void) async -> Result? {
+    static func analyse(_ artist: Artist, focus: String? = nil, hitCount: Int = 30, progress: @escaping @Sendable (Int, Int) -> Void) async -> Result? {
         guard let topURL = url("artist/\(artist.id)/top", ["limit": String(max(10, min(hitCount, 50)))]),
               let top = await get(Page<TopTrack>.self, topURL)?.data, !top.isEmpty else { return nil }
 
@@ -92,6 +123,7 @@ enum HitFinder {
             if !key.isEmpty, seen.insert(key).inserted { hits.append(name) }
         }
         let hitKeys = hits.map(normalize)
+        let focusKey = focus.map(normalize) ?? ""
 
         var infos: [AlbumInfo] = []
         var next = url("artist/\(artist.id)/albums", ["limit": "100"])
@@ -118,21 +150,22 @@ enum HitFinder {
                         let matched = hitKeys.enumerated().filter { keys.contains($0.element) }.map(\.offset)
                         return Album(id: info.id, title: info.title, year: info.release_date.flatMap { Int($0.prefix(4)) },
                                      cover: info.cover_big.flatMap(URL.init(string:)), isCompilation: info.record_type == "compile",
-                                     tracks: names, matched: matched)
+                                     tracks: names, matched: matched, hasFocus: !focusKey.isEmpty && keys.contains(focusKey))
                     }
                 }
                 for await a in group {
                     done += 1; progress(done, total)
-                    if let a, !a.matched.isEmpty { albums.append(a) }
+                    if let a, !a.matched.isEmpty || a.hasFocus { albums.append(a) }
                 }
             }
         }
         albums.sort {
+            if $0.hasFocus != $1.hasFocus { return $0.hasFocus }
             if $0.matched.count != $1.matched.count { return $0.matched.count > $1.matched.count }
             if $0.tracks.count != $1.tracks.count { return $0.tracks.count < $1.tracks.count }   // kompakter zuerst
             return ($0.year ?? 9999) < ($1.year ?? 9999)
         }
-        return Result(artist: artist, hits: hits, albums: Array(albums.prefix(25)))
+        return Result(artist: artist, focus: focus, hits: hits, albums: Array(albums.prefix(40)))
     }
 
     // MARK: Hilfen

@@ -5,7 +5,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum ShelfFilter: Hashable {
-    case all, kind(MediaKind), lent, borrowed, wishlist, forSale, sold, valuable, noValue, tag(String), language(String), series(String), readStatus(ReadStatus), smart(String), stats, recommendations, sell, trash, ebayOnline, discogsOnline
+    case all, kind(MediaKind), lent, borrowed, wishlist, forSale, sold, valuable, noValue, tag(String), language(String), series(String), readStatus(ReadStatus), smart(String), stats, recommendations, hitFinder, sell, trash, ebayOnline, discogsOnline
 }
 
 extension ShelfFilter {
@@ -28,6 +28,7 @@ extension ShelfFilter {
         case .smart(let u): "smart:\(u)"
         case .stats: "stats"
         case .recommendations: "recommendations"
+        case .hitFinder: "hitFinder"
         case .sell: "sell"
         case .trash: "trash"
         case .ebayOnline: "ebayOnline"
@@ -55,6 +56,7 @@ extension ShelfFilter {
         case "smart": self = .smart(arg)
         case "stats": self = .stats
         case "recommendations": self = .recommendations
+        case "hitFinder": self = .hitFinder
         case "sell": self = .sell
         case "trash": self = .trash
         case "ebayOnline": self = .ebayOnline
@@ -359,6 +361,8 @@ struct RootView: View {
             StatsView(items: items.filter(\.isOwned), snapshots: snapshots, sold: items.filter(\.isSold))
         } else if filter == .recommendations {
             RecommendationsView(items: items)
+        } else if filter == .hitFinder {
+            HitFinderView(items: items.filter { $0.trashedAt == nil }, embedded: true)
         } else if filter == .ebayOnline {
             EbayOnlineView(items: items.filter { $0.ebayListingID != nil }, search: query)
         } else if filter == .discogsOnline {
@@ -436,7 +440,7 @@ struct RootView: View {
             }
     }
 
-    private var showsLayoutControls: Bool { filter != .stats && filter != .recommendations && filter != .sell && filter != .ebayOnline && filter != .discogsOnline }
+    private var showsLayoutControls: Bool { filter != .stats && filter != .recommendations && filter != .hitFinder && filter != .sell && filter != .ebayOnline && filter != .discogsOnline }
 
     /// Immer sichtbare Leiste über dem Inhalt (die System-Toolbar blendet Symbole sonst ins Überlaufmenü aus).
     private var viewBar: some View {
@@ -648,7 +652,7 @@ struct RootView: View {
         case .language(let code): base = owned.filter { $0.language == code }
         case .series(let name): base = items.filter { SeriesInfo.same($0.series, name) && !$0.isSold && !$0.isBorrowed }
         case .readStatus(let st): base = owned.filter { $0.status == st }
-        case .stats, .recommendations, .sell, .ebayOnline, .discogsOnline: base = []
+        case .stats, .recommendations, .hitFinder, .sell, .ebayOnline, .discogsOnline: base = []
         case .trash: base = trashed
         }
         let q = query.trimmingCharacters(in: .whitespaces)
@@ -673,6 +677,7 @@ struct RootView: View {
         case .borrowed: String(localized: "Ausgeliehen")
         case .smart(let uid): smartShelves.first { $0.uid == uid }?.name ?? String(localized: "Regal")
         case .recommendations: String(localized: "Empfehlungen")
+        case .hitFinder: String(localized: "Hit-Finder")
         case .sell: String(localized: "Verkaufssuche")
         case .ebayOnline: String(localized: "Bei eBay online")
         case .discogsOnline: String(localized: "Bei Discogs online")
@@ -754,7 +759,7 @@ struct RootView: View {
     }
 
     private var subtitle: String {
-        if filter == .stats || filter == .recommendations || filter == .sell || filter == .ebayOnline || filter == .discogsOnline { return "" }
+        if filter == .stats || filter == .recommendations || filter == .hitFinder || filter == .sell || filter == .ebayOnline || filter == .discogsOnline { return "" }
         let total = visibleItems.compactMap(\.valueMedian).reduce(0, +)
         let count = String(localized: "\(visibleItems.count) Artikel")
         return total > 0 ? String(localized: "\(count) · ca. \(total.formatted(.currency(code: "EUR").precision(.fractionLength(0))))") : count

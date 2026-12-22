@@ -304,6 +304,7 @@ struct IOSDetailView: View {
         switch filter {
         case .stats: IOSStatsScreen()
         case .recommendations: IOSRecommendationsScreen()
+        case .hitFinder: IOSHitFinderScreen()
         case .reports: ReportsView()
         case .ebayOnline: IOSEbayOnlineView()
         case .settings: IOSSettingsView()
@@ -319,6 +320,16 @@ struct IOSRecommendationsScreen: View {
     var body: some View {
         RecommendationsView(items: items)
             .navigationTitle("Empfehlungen")
+            .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct IOSHitFinderScreen: View {
+    @Query(filter: #Predicate<Item> { $0.trashedAt == nil }) private var items: [Item]
+
+    var body: some View {
+        HitFinderView(items: items, embedded: true)
+            .navigationTitle("Hit-Finder")
             .navigationBarTitleDisplayMode(.inline)
     }
 }
