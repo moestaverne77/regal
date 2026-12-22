@@ -23584,7 +23584,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap **+** at the top right. **Scan barcode** reads EAN and ISBN, **Scan several barcodes** fills the shelf in one go. **Scan card** reads the name of a trading card. **Search title** finds items by name, **Enter by hand** always works. Pick the right result and tap **Add**."
+            "value": "Tap **+** at the top right. **Scan barcode** reads EAN and ISBN, **Scan several barcodes** fills the shelf in one go. **Scan card** reads the name of a trading card, **Photograph record** identifies LPs and CDs from cover and back. **Search title** finds items by name, **Enter by hand** always works. Pick the right result and tap **Add**."
           }
         }
       }
