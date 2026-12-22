@@ -264,7 +264,13 @@ final class Item {
     }
 
     func matches(_ query: String) -> Bool {
-        ([title, creator, genre, barcode, publisher, location, tagsRaw, series]).contains { $0.localizedCaseInsensitiveContains(query) }
+        if ([title, creator, genre, barcode, publisher, location, tagsRaw, series]).contains(where: { $0.localizedCaseInsensitiveContains(query) }) { return true }
+        // LPs und CDs: auch die Titel der Titelliste durchsuchen (ab drei Zeichen, damit „1“ nicht alles findet).
+        guard query.count >= 3, !tracklist.isEmpty else { return false }
+        return tracklist.split(separator: "\n").contains { line in
+            let f = line.split(separator: "\t", omittingEmptySubsequences: false)
+            return (f.count > 1 ? f[1] : f[0]).localizedCaseInsensitiveContains(query)
+        }
     }
 
     /// Entwurf für einen Verkaufstext (eBay, Kleinanzeigen …).

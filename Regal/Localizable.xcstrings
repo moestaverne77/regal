@@ -23048,6 +23048,326 @@
           }
         }
       }
+    },
+    "Meiste Hits": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most hits"
+          }
+        }
+      }
+    },
+    "Kompakt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compact"
+          }
+        }
+      }
+    },
+    "Künstler oder Band": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artist or band"
+          }
+        }
+      }
+    },
+    "Findet Alben, auf denen möglichst viele der bekanntesten Titel eines Künstlers vorkommen, zum Beispiel Best-of-Alben. Die Daten kommen von Deezer, es wird nur der Künstlername übertragen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finds albums that contain as many of an artist's best-known songs as possible, such as best-of albums. The data comes from Deezer; only the artist name is sent."
+          }
+        }
+      }
+    },
+    "Meintest du …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Did you mean …"
+          }
+        }
+      }
+    },
+    "Suche bekannte Titel …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking up well-known songs …"
+          }
+        }
+      }
+    },
+    "Prüfe Alben: %lld von %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking albums: %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Nichts gefunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing found"
+          }
+        }
+      }
+    },
+    "Prüfe die Schreibweise oder die Internetverbindung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the spelling or your internet connection."
+          }
+        }
+      }
+    },
+    "%@: %lld bekannte Titel verglichen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$lld well-known songs compared"
+          }
+        }
+      }
+    },
+    "Live-Alben ausblenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide live albums"
+          }
+        }
+      }
+    },
+    "Als Wunsch merken als": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save wish as"
+          }
+        }
+      }
+    },
+    "LP": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LP"
+          }
+        }
+      }
+    },
+    "CD": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CD"
+          }
+        }
+      }
+    },
+    "Keine passenden Alben.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No matching albums."
+          }
+        }
+      }
+    },
+    "Alben mit den meisten Hits": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albums with the most hits"
+          }
+        }
+      }
+    },
+    "Hit-Finder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hit finder"
+          }
+        }
+      }
+    },
+    "Enthaltene Hits": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Included hits"
+          }
+        }
+      }
+    },
+    "Fehlen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing"
+          }
+        }
+      }
+    },
+    "Weniger": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Less"
+          }
+        }
+      }
+    },
+    "Bei Discogs suchen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search on Discogs"
+          }
+        }
+      }
+    },
+    "Im Regal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In your shelf"
+          }
+        }
+      }
+    },
+    "%lld Titel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tracks"
+          }
+        }
+      }
+    },
+    "Sampler": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilation"
+          }
+        }
+      }
+    },
+    "%lld von %lld Hits": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld hits"
+          }
+        }
+      }
+    },
+    "Suche Titelliste …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking up track list …"
+          }
+        }
+      }
+    },
+    "Noch keine Titelliste.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No track list yet."
+          }
+        }
+      }
+    },
+    "Titelliste laden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load track list"
+          }
+        }
+      }
+    },
+    "Alben mit den Hits von %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albums with the hits of %@"
+          }
+        }
+      }
+    },
+    "Quelle: Discogs (mit deinem Token) oder MusicBrainz. Die Titel lassen sich auch über die Suche finden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source: Discogs (with your token) or MusicBrainz. The titles are also searchable."
+          }
+        }
+      }
+    },
+    "Eine Zeile je Titel. Optional mit Tabulator: Position, Titel, Dauer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One line per track. Optionally with tabs: position, title, duration."
+          }
+        }
+      }
+    },
+    "Keine Titelliste gefunden. Du kannst sie auch selbst eintragen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No track list found. You can also enter it yourself."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

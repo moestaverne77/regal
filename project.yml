@@ -18,7 +18,7 @@ settings:
     MACOSX_DEPLOYMENT_TARGET: "26.0"
     ENABLE_HARDENED_RUNTIME: YES
     DEVELOPMENT_TEAM: "64L64HAPWZ"
-    MARKETING_VERSION: "1.2.16"
+    MARKETING_VERSION: "1.3.0"
     CURRENT_PROJECT_VERSION: "45"
     # Die String-Kataloge werden von tools/l10n erzeugt; Xcode soll sie beim Bauen nicht umschreiben.
     SWIFT_EMIT_LOC_STRINGS: NO
@@ -115,7 +115,8 @@ targets:
           - DNBCatalog.swift
           - Catalogs.swift
           - Languages.swift
-          - Languages.swift
+          - TrackList.swift
+          - HitFinder.swift
       - path: Regal/Views
         includes:
           - StatsView.swift
@@ -124,6 +125,7 @@ targets:
           - RemoteCoverPreview.swift
           - BackupPasswordView.swift
           - BugReportView.swift
+          - HitFinderView.swift
       - path: Regal/Cues
       - path: Regal/Localizable.xcstrings
     settings:

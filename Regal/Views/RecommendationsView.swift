@@ -10,6 +10,7 @@ struct RecommendationsView: View {
     @State private var recs: [Rec] = []
     @State private var loading = false
     @State private var added = Set<UUID>()
+    @State private var showHits = false
     private let lookup = LookupService()
 
     var body: some View {
@@ -47,9 +48,11 @@ struct RecommendationsView: View {
             }
         }
         .toolbar {
+            ToolbarItem { Button("Hit-Finder", systemImage: "music.note.list") { showHits = true } }
             ToolbarItem { Button("Neu laden", systemImage: "arrow.clockwise") { Task { await load() } }.disabled(loading) }
         }
         .task { if recs.isEmpty { await load() } }
+        .sheet(isPresented: $showHits) { HitFinderView(items: items) }
     }
 
     private static func secure(_ url: URL) -> URL {

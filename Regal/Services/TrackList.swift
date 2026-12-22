@@ -25,9 +25,18 @@ enum TrackList {
     @MainActor private static var tried = Set<String>()
     @MainActor static func markTried(_ uid: String) -> Bool { tried.insert(uid).inserted }
 
+    /// Neue LP oder CD: Titelliste im Hintergrund holen, sobald der Artikel angelegt ist.
+    @MainActor static func fetchIfNeeded(_ item: Item) {
+        guard item.kind == .lp || item.kind == .cd, item.tracklist.isEmpty, markTried(item.uid) else { return }
+        let id = item.discogsID, code = item.barcode, title = item.title, creator = item.creator
+        Task {
+            if let t = await fetch(discogsID: id, barcode: code, title: title, creator: creator), item.tracklist.isEmpty { item.tracklist = t }
+        }
+    }
+
     private static let session: URLSession = {
         let c = URLSessionConfiguration.default
-        c.httpAdditionalHeaders = ["User-Agent": "Regal/1.0 (private collection app for macOS)"]
+        c.httpAdditionalHeaders = ["User-Agent": "Regal/1.2 (private collection app)"]
         c.timeoutIntervalForRequest = 15
         return URLSession(configuration: c)
     }()

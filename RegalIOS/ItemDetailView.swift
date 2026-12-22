@@ -41,6 +41,7 @@ struct ItemDetailView: View {
             }
             coverSection
             detailsSection
+            if item.kind == .lp || item.kind == .cd { TrackListSection(item: item) }
             ownershipSection
             valueSection
             priceOffersSection

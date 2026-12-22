@@ -276,21 +276,24 @@ No account or login is needed to test the app. This update adds a 3D detail view
 
 ---
 
-# Update 1.2.16 (iOS) – „Was ist neu“
+# Update 1.3.0 (iOS) – „Was ist neu“
 
 ## Deutsch
 **Was ist neu (max. 4000):**
-• Der Einrichtungsassistent ist jetzt gut sichtbar: Eine Karte mit Fortschritt steht ganz oben in der Liste und oben in den Einstellungen
-• Im Assistenten führt ein zusätzlicher Knopf direkt zur Startseite jedes Dienstes, neben dem Link zur API-Seite
+• Neu: Hit-Finder. Unter „Empfehlungen“ findest du zu einem Künstler die Alben mit den meisten seiner bekanntesten Titel, zum Beispiel Best-ofs, ideal für den Einstieg ins Plattensammeln. Mit einem Tipp auf die Wunschliste oder direkt bei Discogs suchen
+• Titelliste für LPs und CDs: wird beim Hinzufügen automatisch geladen, lässt sich ansehen, bearbeiten und über die Suche finden
+• Der Einrichtungsassistent ist jetzt gut sichtbar und führt zusätzlich zur Startseite jedes Dienstes
 • Verbesserungen und Fehlerbehebungen
 
 ## English
 **What's New:**
-• The setup assistant is now easy to find: a card with your progress sits at the top of the list and at the top of Settings
-• The assistant now also links directly to each service's home page, in addition to its API page
+• New: Hit finder. Under “Recommendations” find, for any artist, the albums that contain the most of their best-known songs, such as best-ofs, ideal when you start collecting records. Add to your wish list with a tap or search on Discogs
+• Track list for LPs and CDs: loaded automatically when you add an item, viewable, editable and searchable
+• The setup assistant is now easy to find and also links to each service's home page
 • Improvements and fixes
 
-## Hinweise zur Einreichung (iOS 1.2.16)
-- Marketingversion 1.2.16, Build 45. Kein neues CloudKit-Feld: kein Schema-Deploy nötig.
-- Review-Notiz: „Minor update: the setup assistant is now shown more prominently, and it additionally links to the home pages of the optional third-party services. No sign-in required.“
+## Hinweise zur Einreichung (iOS 1.3.0)
+- Marketingversion 1.3.0, Build 45. Kein neues CloudKit-Feld (Titelliste gab es schon): kein Schema-Deploy nötig.
+- Review-Notiz: „New: Hit finder (Recommendations). The user enters an artist name; the app queries the public Deezer API (no key, no sign-in) for the artist's top tracks and album track lists and ranks albums by how many top tracks they contain. Only the artist name is sent, nothing is collected or tracked. Track lists of LPs/CDs are loaded from Discogs (user's own token) or MusicBrainz. No sign-in required.“
+- Datenschutz-Angaben: keine Änderung nötig (keine Daten werden von uns erhoben, nur Suchbegriffe an öffentliche Kataloge wie bisher).
 - Screenshots werden von der Vorversion übernommen.

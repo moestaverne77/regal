@@ -368,6 +368,7 @@ struct AddItemSheet: View {
         }
         if item.title.isEmpty { item.title = String(localized: "Ohne Titel") }
         context.insert(item)
+        TrackList.fetchIfNeeded(item)
         TitleCues.added(item)
         try? context.save()
         onAdded(item)

@@ -256,6 +256,7 @@ struct AddItemView: View {
             let item = Item.make(from: d, kind: d.kind, cover: cover)
             item.isWishlist = asWishlist
             context.insert(item)
+            TrackList.fetchIfNeeded(item)
             TitleCues.added(item)
             IOSDonation.shared.registerScan()
         }
@@ -271,6 +272,7 @@ struct AddItemView: View {
         let item = Item.make(from: draft, kind: draft.kind, cover: cover)
         item.isWishlist = asWishlist
         context.insert(item)
+        TrackList.fetchIfNeeded(item)
         TitleCues.added(item)
         IOSDonation.shared.registerScan()
         adding = nil
