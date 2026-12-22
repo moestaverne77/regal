@@ -23418,6 +23418,16 @@
           }
         }
       }
+    },
+    "Regal-Hauptfenster": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal Main Window"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

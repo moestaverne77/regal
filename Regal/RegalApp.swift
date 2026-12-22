@@ -83,6 +83,31 @@ struct AppMenuCommands: Commands {
     }
 }
 
+/// Fenster-Menü: Hauptfenster wieder öffnen, nachdem es geschlossen wurde (App-Store-Richtlinie 4).
+struct MainWindowCommands: Commands {
+    @Environment(\.openWindow) private var openWindow
+    var body: some Commands {
+        CommandGroup(before: .windowList) {
+            Button("Regal-Hauptfenster") { MainWindow.show(openWindow: openWindow) }
+                .keyboardShortcut("0", modifiers: .command)
+            Divider()
+        }
+    }
+}
+
+enum MainWindow {
+    /// Holt das vorhandene Hauptfenster nach vorn oder öffnet es neu, wenn es geschlossen wurde.
+    @MainActor static func show(openWindow: OpenWindowAction) {
+        NSApp.activate(ignoringOtherApps: true)
+        if let w = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix("main") == true }) {
+            if w.isMiniaturized { w.deminiaturize(nil) }
+            w.makeKeyAndOrderFront(nil)
+        } else {
+            openWindow(id: "main")
+        }
+    }
+}
+
 struct HelpCommands: Commands {
     @Environment(\.openWindow) private var openWindow
     var body: some Commands {
@@ -115,7 +140,7 @@ struct RegalApp: App {
     }
 
     var body: some Scene {
-        WindowGroup("Regal") {
+        WindowGroup("Regal", id: "main") {
             RootView()
                 .frame(minWidth: 1140, minHeight: 520)
         }
@@ -126,6 +151,7 @@ struct RegalApp: App {
             ItemViewCommands()
             ToolbarCommands()
             AppMenuCommands()
+            MainWindowCommands()
             HelpCommands()
         }
 

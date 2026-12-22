@@ -293,7 +293,7 @@ No account or login is needed to test the app. This update adds a 3D detail view
 • Improvements and fixes
 
 ## Hinweise zur Einreichung (iOS 1.3.0)
-- Marketingversion 1.3.0, Build 45. Kein neues CloudKit-Feld (Titelliste gab es schon): kein Schema-Deploy nötig.
+- Marketingversion 1.3.0, Build 46. Kein neues CloudKit-Feld (Titelliste gab es schon): kein Schema-Deploy nötig.
 - Review-Notiz: „New: Hit finder (Recommendations). The user enters an artist name or song title; the app queries the public Deezer API (no key, no sign-in) for the artist's top tracks and album track lists and ranks albums by how many top tracks they contain. Only the search term is sent, nothing is collected or tracked. Track lists of LPs/CDs are loaded from Discogs (user's own token) or MusicBrainz. No sign-in required.“
 - Datenschutz-Angaben: keine Änderung nötig (keine Daten werden von uns erhoben, nur Suchbegriffe an öffentliche Kataloge wie bisher).
 - Screenshots werden von der Vorversion übernommen.
