@@ -138,7 +138,8 @@ struct AlbumPhotoView: View {
         }
         // Treffer beider Aufnahmen zusammenführen, die neuen zuerst.
         var merged: [ItemDraft] = [], seen = Set<String>()
-        for d in found + results {
+        // Rückseite ist aussagekräftiger als das Cover: gibt es dort Treffer, ersetzen sie die vom Cover.
+        for d in (side == .back && !found.isEmpty ? found : found + results) {
             let key = d.discogsID.map { "d\($0)" } ?? "\(d.title.lowercased())|\(d.creator.lowercased())|\(d.year ?? 0)"
             if seen.insert(key).inserted { merged.append(d) }
         }
@@ -161,24 +162,94 @@ enum AlbumRecognizer {
         await Task.detached(priority: .userInitiated) { linesSync(photo) }.value
     }
 
+    /// Liest das Foto ganz und zusätzlich in vier überlappenden Ausschnitten. Kleiner Text (Katalognummer, Kleingedrucktes)
+    /// wird so deutlich besser erkannt als bei einem einzigen Durchgang über das verkleinerte Gesamtbild.
     private static func linesSync(_ photo: UIImage) -> [Line] {
-        let maxSide: CGFloat = 2400
+        let maxSide: CGFloat = 3000
         let scale = min(1, maxSide / max(photo.size.width, photo.size.height))
         let size = CGSize(width: photo.size.width * scale, height: photo.size.height * scale)
-        let upright = UIGraphicsImageRenderer(size: size).image { _ in photo.draw(in: CGRect(origin: .zero, size: size)) }
+        let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1
+        let upright = UIGraphicsImageRenderer(size: size, format: fmt).image { _ in photo.draw(in: CGRect(origin: .zero, size: size)) }
         guard let cg = upright.cgImage else { return [] }
-        let req = VNRecognizeTextRequest()
-        req.recognitionLevel = .accurate
-        req.usesLanguageCorrection = false
-        req.automaticallyDetectsLanguage = true
-        req.minimumTextHeight = 0.008
-        try? VNImageRequestHandler(cgImage: cg).perform([req])
-        return (req.results ?? []).compactMap { o in
-            guard let c = o.topCandidates(1).first else { return nil }
-            let t = c.string.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !t.isEmpty else { return nil }
-            return Line(text: t, top: 1 - o.boundingBox.maxY, height: o.boundingBox.height)
+        let w = CGFloat(cg.width), h = CGFloat(cg.height)
+        // Bereiche in Bruchteilen des Bildes: ganz, dann 2×2 mit 20 % Überlappung.
+        let regions: [CGRect] = [
+            CGRect(x: 0, y: 0, width: 1, height: 1),
+            CGRect(x: 0, y: 0, width: 0.6, height: 0.6), CGRect(x: 0.4, y: 0, width: 0.6, height: 0.6),
+            CGRect(x: 0, y: 0.4, width: 0.6, height: 0.6), CGRect(x: 0.4, y: 0.4, width: 0.6, height: 0.6)
+        ]
+        var all: [[Line]] = Array(repeating: [], count: regions.count)
+        let lock = NSLock()
+        DispatchQueue.concurrentPerform(iterations: regions.count) { i in
+            let r = regions[i]
+            let crop = CGRect(x: r.minX * w, y: r.minY * h, width: r.width * w, height: r.height * h).integral
+            guard let part = i == 0 ? cg : cg.cropping(to: crop) else { return }
+            let req = VNRecognizeTextRequest()
+            req.recognitionLevel = .accurate
+            req.usesLanguageCorrection = true
+            req.recognitionLanguages = ["de-DE", "en-US"]
+            req.minimumTextHeight = i == 0 ? 0.008 : 0.012
+            try? VNImageRequestHandler(cgImage: part).perform([req])
+            let found: [Line] = (req.results ?? []).compactMap { o in
+                guard let c = o.topCandidates(1).first else { return nil }
+                let t = c.string.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !t.isEmpty else { return nil }
+                let b = o.boundingBox
+                // Koordinaten zurück ins Gesamtbild (Ursprung oben links, 0…1).
+                return Line(text: t, top: r.minY + (1 - b.maxY) * r.height, height: b.height * r.height)
+            }
+            lock.lock(); all[i] = found; lock.unlock()
         }
+        // Zusammenführen: Zeilen mit gleichem Text an fast gleicher Stelle nur einmal, sonst alle behalten.
+        var out: [Line] = all[0]
+        for part in all.dropFirst() {
+            for l in part {
+                let key = l.text.lowercased()
+                let dup = out.contains { $0.text.lowercased() == key && abs($0.top - l.top) < 0.04 }
+                    || out.contains { $0.text.lowercased().contains(key) && abs($0.top - l.top) < 0.04 }
+                if !dup { out.append(l) }
+            }
+        }
+        return out.sorted { $0.top < $1.top }
+    }
+
+    // MARK: Textähnlichkeit
+
+    private static func tokens(_ s: String) -> [String] {
+        s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+            .components(separatedBy: CharacterSet.alphanumerics.inverted).filter { $0.count >= 3 }
+    }
+
+    private static func distance(_ a: String, _ b: String) -> Int {
+        let a = Array(a), b = Array(b)
+        if a.isEmpty { return b.count }; if b.isEmpty { return a.count }
+        var prev = Array(0...b.count)
+        for i in 1...a.count {
+            var cur = [i] + Array(repeating: 0, count: b.count)
+            for j in 1...b.count { cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1)) }
+            prev = cur
+        }
+        return prev[b.count]
+    }
+
+    /// Anteil der Wörter von Titel und Interpret des Treffers, die (mit Tippfehlertoleranz) im gelesenen Text vorkommen.
+    static func textScore(_ d: ItemDraft, lines: [Line]) -> Double {
+        let seen = Set(lines.flatMap { tokens($0.text) })
+        func hit(_ w: String) -> Bool { seen.contains { distance($0, w) <= max(1, w.count / 4) } }
+        let t = tokens(d.title)
+        guard !t.isEmpty else { return 0 }
+        let titleScore = Double(t.filter(hit).count) / Double(t.count)
+        let c = tokens(d.creator)
+        let creatorScore = c.isEmpty ? 0 : Double(c.filter(hit).count) / Double(c.count)
+        return titleScore * 0.8 + creatorScore * 0.2
+    }
+
+    /// Behält nur Treffer, die zum gelesenen Text passen (wenn es solche gibt), und sortiert sie danach; die Reihenfolge davor bleibt bei Gleichstand.
+    static func filterByText(_ list: [ItemDraft], lines: [Line]) -> [ItemDraft] {
+        let scored = list.map { ($0, textScore($0, lines: lines)) }
+        let good = scored.filter { $0.1 >= 0.5 }
+        let base = good.isEmpty ? scored : good
+        return base.enumerated().sorted { ($0.element.1, -Double($0.offset)) > ($1.element.1, -Double($1.offset)) }.map(\.element.0)
     }
 
     private static func letters(_ s: String) -> Int { s.filter(\.isLetter).count }
@@ -227,7 +298,8 @@ enum AlbumRecognizer {
             }
             if found.count >= 12 { break }
         }
-        return await rankByCover(photo: photo, drafts: found)
+        let ranked = await rankByCover(photo: photo, drafts: Array(found.prefix(30)))
+        return filterByText(ranked, lines: lines)
     }
 
     /// Ordnet die Treffer nach Ähnlichkeit ihres Covers mit dem Foto (Vision-Bildabdruck, auf dem Gerät).
@@ -334,9 +406,9 @@ enum AlbumRecognizer {
         }
         for code in s.barcodes.prefix(2) where found.count < 8 { add(await LookupService().search(code, kind: kind)) }
         for cat in s.catalogNumbers where found.count < 10 { add(await LookupService().musicByCatalog(cat)) }
-        if found.count < 6 { add(await LookupService().musicByTracks(s.tracks, artist: artistHint)) }
+        if found.count < 6 { add(await LookupService().musicByTracks(s.tracks, artist: nil)) }
         // Treffer mit den gelesenen Titeln vergleichen: die mit den meisten übereinstimmenden Titeln nach vorn.
-        guard !s.tracks.isEmpty, found.count > 1 else { return found }
+        guard !s.tracks.isEmpty, found.count > 1 else { return filterByText(found, lines: lines) }
         let wanted = Set(s.tracks.map(HitFinder.normalize).filter { $0.count >= 3 })
         var scores: [UUID: Int] = [:]
         for d in found.prefix(5) {
@@ -344,7 +416,11 @@ enum AlbumRecognizer {
             let titles = Set(TrackList.decode(list).map { HitFinder.normalize($0.title) })
             scores[d.id] = wanted.intersection(titles).count
         }
-        return found.sorted { (scores[$0.id] ?? -1) > (scores[$1.id] ?? -1) }
+        let best = scores.values.max() ?? 0
+        let byTracks = found.enumerated().sorted { (scores[$0.element.id] ?? -1, -$0.offset) > (scores[$1.element.id] ?? -1, -$1.offset) }.map(\.element)
+        // Mindestens zwei übereinstimmende Titel: dann nur diese Treffer zeigen.
+        if best >= 2 { return byTracks.filter { (scores[$0.id] ?? 0) >= max(2, best / 2) } }
+        return filterByText(byTracks, lines: lines)
     }
 
     private static func clean(_ s: String) -> String {
