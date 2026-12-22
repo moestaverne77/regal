@@ -187,7 +187,8 @@ enum AlbumRecognizer {
 
     /// Die größten Textzeilen in Lesereihenfolge: meist Interpret und Albumtitel.
     private static func bigLines(_ lines: [Line]) -> [Line] {
-        let candidates = lines.filter { letters($0.text) >= 3 && $0.text.count <= 60 }
+        let noise: Set<String> = ["stereo", "mono", "eterna", "amiga", "litera", "nova", "pool", "lp", "hifi", "hi-fi"]
+        let candidates = lines.filter { letters($0.text) >= 3 && $0.text.count <= 60 && !noise.contains($0.text.lowercased().trimmingCharacters(in: .whitespaces)) }
         let big = candidates.sorted { $0.height > $1.height }.prefix(5)
         return big.sorted { $0.top < $1.top }
     }
@@ -197,6 +198,12 @@ enum AlbumRecognizer {
     static func frontQueries(_ lines: [Line]) -> [String] {
         let big = bigLines(lines).map { clean($0.text) }.filter { !$0.isEmpty }
         var q: [String] = []
+        // Mehrzeiliger Titel, auch mit Trennstrich am Zeilenende („Weihnachts-“ + „zeit“).
+        let raw = bigLines(lines).map { $0.text.trimmingCharacters(in: .whitespaces) }
+        var joined = ""
+        for t in raw { joined += joined.hasSuffix("-") ? String(joined.dropLast()) + t.lowercased() : (joined.isEmpty ? "" : " ") + t }
+        let whole = clean(joined)
+        if big.count >= 2 { q.append(whole) }
         if big.count >= 2 { q.append(big[0] + " " + big[1]) }
         if big.count >= 3 { q.append(big[1] + " " + big[2]); q.append(big[0] + " " + big[2]); q.append(big.prefix(3).joined(separator: " ")) }
         q += big.prefix(3)
@@ -206,6 +213,13 @@ enum AlbumRecognizer {
 
     static func findFront(_ lines: [Line], photo: UIImage, kind: MediaKind) async -> [ItemDraft] {
         var found: [ItemDraft] = [], seen = Set<String>()
+        // Katalognummer auf dem Cover (z. B. „ETERNA 8 26 101“) ist bei alten Platten der sicherste Treffer.
+        for cat in backSignals(lines).catalogNumbers.prefix(3) {
+            for d in await LookupService().musicByCatalog(cat) {
+                let key = d.discogsID.map { "d\($0)" } ?? "\(d.title.lowercased())|\(d.creator.lowercased())"
+                if seen.insert(key).inserted { found.append(d) }
+            }
+        }
         for q in frontQueries(lines) {
             for d in await LookupService().search(q, kind: kind) {
                 let key = d.discogsID.map { "d\($0)" } ?? "\(d.title.lowercased())|\(d.creator.lowercased())"
@@ -262,12 +276,22 @@ enum AlbumRecognizer {
         var seenCat = Set<String>()
         s.catalogNumbers = s.catalogNumbers.filter { seenCat.insert($0.uppercased()).inserted }.prefix(4).map { $0 }
         var seenTrack = Set<String>()
+        let creditWords = ["komponist", "bearbeiter", "text:", "dirigent", "chor", "orchester", "volkslied", "volksweise", "cembalo", "gruppe", "regie",
+                           "veb", "made in", "verpackung", "gestaltung", "foto", "druck", "seite", "side", "produced", "written", "arranged", "conductor", "mikrorillen"]
+        var titles: [(Int, String, CGFloat)] = []
         for (i, l) in lines.enumerated() where !used.contains(i) {
+            let low = l.text.lowercased()
+            if low.contains(":") || creditWords.contains(where: { low.contains($0) }) { continue }
             let t = trackTitle(l.text)
             guard letters(t) >= 3, t.count <= 50, seenTrack.insert(t.lowercased()).inserted else { continue }
-            s.tracks.append(t)
+            titles.append((i, t, l.height))
         }
-        s.tracks = Array(s.tracks.prefix(14))
+        // Bei vielen Zeilen gelten die größeren (Titel statt Kleingedrucktem) und die Lesereihenfolge bleibt erhalten.
+        if titles.count > 14 {
+            let cut = titles.map(\.2).sorted(by: >)[13]
+            titles = titles.filter { $0.2 >= cut }
+        }
+        s.tracks = titles.prefix(14).map(\.1)
         return s
     }
 
