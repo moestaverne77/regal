@@ -129,6 +129,7 @@ struct SpineShelfView: View {
     @State private var localScroll: ScrollRequest?
     @State private var shelfWidth: CGFloat = 900
     @FocusState private var focused: Bool
+    @State private var flight = DragFlight()
 
     private var selectedItems: [Item] { items.filter { selection.contains($0.id) } }
     private let spacing: CGFloat = 2
@@ -171,7 +172,7 @@ struct SpineShelfView: View {
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { selection = [] }
-                .rubberBandSelection(items, selection: $selection) { focused = true }
+                .rubberBandSelection(items, selection: $selection, flight: flight) { focused = true }
 
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { shelfWidth = $0 }
@@ -241,13 +242,15 @@ struct SpineShelfView: View {
             })
             .onDrag {
                 let payload = ItemDrag.payload(item, among: selectedItems)
-                reorder?.begin(ItemDrag.uids(from: [payload]))
+                let uids = ItemDrag.uids(from: [payload])
+                reorder?.begin(uids)
+                flight.begin(items.filter { uids.contains($0.uid) })
                 return NSItemProvider(object: payload as NSString)
             } preview: { DragStack(item: item, selected: selectedItems) }
             .dropDestination(for: String.self) { payloads, _ in
                 reorder?.drop(onto: item, payloads: payloads) ?? false
             } isTargeted: { reorder?.hover(item, targeted: $0) }
-            .opacity(reorder.map { $0.order != nil && $0.dragging.contains(item.uid) } == true ? 0.4 : 1)
+            .opacity(flight.uids.contains(item.uid) ? 0.25 : reorder.map { $0.order != nil && $0.dragging.contains(item.uid) } == true ? 0.4 : 1)
             .contextMenu {
                 ItemContextMenu(targets: selection.contains(item.id) ? selectedItems : [item],
                                 onLend: onLend, onFindCover: onFindCover, onDelete: onDelete)

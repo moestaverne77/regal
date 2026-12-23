@@ -17,6 +17,7 @@ struct ShelfGrid: View {
     @State private var anchor: PersistentIdentifier?
     @State private var localScroll: ScrollRequest?
     @FocusState private var focused: Bool
+    @State private var flight = DragFlight()
 
     @AppStorage(ShelfZoom.key) private var zoom = 1.0
     private var cellWidth: CGFloat { 150 * zoom }
@@ -30,7 +31,7 @@ struct ShelfGrid: View {
             }
             .contentShape(Rectangle())
             .onTapGesture { selection = [] }                       // Klick ins Leere hebt die Auswahl auf
-            .rubberBandSelection(items, selection: $selection) { focused = true }
+            .rubberBandSelection(items, selection: $selection, flight: flight) { focused = true }
             .focusable()
             .focused($focused)
             .focusEffectDisabled()
@@ -165,13 +166,15 @@ struct ShelfGrid: View {
             })
             .onDrag {
                 let payload = ItemDrag.payload(item, among: selectedItems)
-                reorder?.begin(ItemDrag.uids(from: [payload]))
+                let uids = ItemDrag.uids(from: [payload])
+                reorder?.begin(uids)
+                flight.begin(items.filter { uids.contains($0.uid) })
                 return NSItemProvider(object: payload as NSString)
             } preview: { DragStack(item: item, selected: selectedItems) }
             .dropDestination(for: String.self) { payloads, _ in
                 reorder?.drop(onto: item, payloads: payloads) ?? false
             } isTargeted: { reorder?.hover(item, targeted: $0) }
-            .opacity(reorder.map { $0.order != nil && $0.dragging.contains(item.uid) } == true ? 0.4 : 1)
+            .opacity(flight.uids.contains(item.uid) ? 0.25 : reorder.map { $0.order != nil && $0.dragging.contains(item.uid) } == true ? 0.4 : 1)
             .contextMenu {
                 ItemContextMenu(targets: selection.contains(item.id) ? selectedItems : [item],
                                 onLend: onLend, onFindCover: onFindCover, onDelete: onDelete)
