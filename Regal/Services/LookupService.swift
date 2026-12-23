@@ -286,6 +286,13 @@ struct LookupService {
         return found
     }
 
+    /// Album mit genau diesem Namen – bei Discogs und zusätzlich immer bei MusicBrainz (dort sind auch DDR-Platten gut erfasst).
+    func musicByTitle(_ title: String) async -> [ItemDraft] {
+        let d = await discogs(["release_title": title])
+        let m = await musicBrainz("release:\"\(Self.luceneEscape(title))\"")
+        return Array(d.prefix(6)) + m
+    }
+
     /// Titel von der Rückseite: Discogs sucht nach Titeln in der Titelliste, MusicBrainz nach Aufnahmen.
     func musicByTracks(_ tracks: [String], artist: String?) async -> [ItemDraft] {
         let t = Array(tracks.prefix(3))

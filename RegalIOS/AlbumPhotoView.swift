@@ -499,18 +499,21 @@ enum AlbumRecognizer {
         }
         for code in s.barcodes.prefix(2) where found.count < 8 { add(await LookupService().search(code, kind: kind)) }
         for cat in s.catalogNumbers where found.count < 10 { add(await LookupService().musicByCatalog(cat)) }
-        // Der erste Titel heißt oft wie das ganze Album.
-        if found.count < 6, let first = s.tracks.first { add(await LookupService().search(first, kind: kind)) }
+        // Ein Titel (meist der erste) heißt oft wie das ganze Album.
+        for title in s.tracks.prefix(3) where title.count >= 8 { add(await LookupService().musicByTitle(title)) }
         if found.count < 10 { add(await LookupService().musicByTracks(s.tracks, artist: nil)) }
         // Treffer mit den gelesenen Titeln vergleichen: die mit den meisten übereinstimmenden Titeln nach vorn.
-        guard !s.tracks.isEmpty, found.count > 1 else { return filterByText(found, lines: lines) }
-        let wanted = Set(s.tracks.map(HitFinder.normalize).filter { $0.count >= 3 })
+        guard !s.tracks.isEmpty, !found.isEmpty else { return filterByText(found, lines: lines) }
+        // Verglichen wird mit allem Gelesenen, nicht nur mit den fetten Zeilen – falls der Fettdruck nicht erkannt wurde.
+        let read = Set((s.tracks + lines.map(\.text)).map(HitFinder.normalize).filter { $0.count >= 4 })
         var scores: [UUID: Int] = [:]
-        for d in filterByText(found, lines: lines).prefix(6) {
+        for d in filterByText(found, lines: lines).prefix(8) {
             guard let list = await TrackList.fetch(discogsID: d.discogsID, barcode: d.barcode, title: d.title, creator: d.creator) else { continue }
             let titles = Set(TrackList.decode(list).map { HitFinder.normalize($0.title) })
-            // Kleine Lesefehler zulassen.
-            scores[d.id] = wanted.filter { w in titles.contains { distance(w, $0) <= w.count / 6 } }.count
+            // Kleine Lesefehler zulassen; lange Titel dürfen auf zwei Zeilen verteilt sein (dann passt der Anfang).
+            scores[d.id] = titles.filter { t in
+                t.count >= 4 && read.contains { r in distance(r, t) <= t.count / 6 || (r.count >= 10 && t.hasPrefix(r)) }
+            }.count
         }
         let best = scores.values.max() ?? 0
         let byTracks = found.enumerated().sorted { (scores[$0.element.id] ?? -1, -$0.offset) > (scores[$1.element.id] ?? -1, -$1.offset) }.map(\.element)
