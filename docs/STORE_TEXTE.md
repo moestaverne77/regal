@@ -407,6 +407,7 @@ Hello, thank you for the review. Regal runs without any sign-in; all third-party
 • Neu: Platte fotografieren – LPs und CDs am Cover oder an der Rückseite erkennen
 • Bessere Treffer bei alten Platten: Discogs und MusicBrainz werden gemeinsam durchsucht
 • Suche auch über Katalognummer und ASIN
+• Mehrere Artikel mit einem Auswahlrahmen markieren
 • „Verleihen“ in der Seitenleiste
 ```
 
@@ -416,6 +417,7 @@ Hello, thank you for the review. Regal runs without any sign-in; all third-party
 • New: Photograph a record – identify LPs and CDs from the front or back cover
 • Better results for older records: Discogs and MusicBrainz are searched together
 • Search by catalogue number and ASIN
+• Select several items by dragging a selection rectangle
 • Small wording fix for lending
 ```
 

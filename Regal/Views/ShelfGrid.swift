@@ -16,6 +16,7 @@ struct ShelfGrid: View {
     var reorder: ReorderCoordinator?
     @State private var anchor: PersistentIdentifier?
     @State private var localScroll: ScrollRequest?
+    @FocusState private var focused: Bool
 
     @AppStorage(ShelfZoom.key) private var zoom = 1.0
     private var cellWidth: CGFloat { 150 * zoom }
@@ -29,7 +30,9 @@ struct ShelfGrid: View {
             }
             .contentShape(Rectangle())
             .onTapGesture { selection = [] }                       // Klick ins Leere hebt die Auswahl auf
+            .rubberBandSelection(items, selection: $selection) { focused = true }
             .focusable()
+            .focused($focused)
             .focusEffectDisabled()
             .onKeyPress(.escape) { selection = []; return .handled }
             .onKeyPress(.space) {

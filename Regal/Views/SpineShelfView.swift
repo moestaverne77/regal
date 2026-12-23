@@ -128,6 +128,7 @@ struct SpineShelfView: View {
     @State private var anchor: PersistentIdentifier?
     @State private var localScroll: ScrollRequest?
     @State private var shelfWidth: CGFloat = 900
+    @FocusState private var focused: Bool
 
     private var selectedItems: [Item] { items.filter { selection.contains($0.id) } }
     private let spacing: CGFloat = 2
@@ -170,11 +171,13 @@ struct SpineShelfView: View {
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { selection = [] }
+                .rubberBandSelection(items, selection: $selection) { focused = true }
 
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { shelfWidth = $0 }
         }
         .focusable()
+        .focused($focused)
         .focusEffectDisabled()
         .onKeyPress(.escape) { selection = []; return .handled }
         .onKeyPress(.space) {
