@@ -13,7 +13,7 @@ MusicBrainz / Cover Art Archive, Discogs, UPCitemdb, Deezer, iTunes Search, Wiki
 eBay und – falls eingerichtet – die Google-Bildersuche. Es gelten die Datenschutzbestimmungen dieser Dienste.
 Daten über Personen (z. B. Verleih-Kontakte) werden nicht übertragen.
 
-**Kamera:** Strichcodes werden lokal auf dem Gerät erkannt; Bilder werden nicht gespeichert oder gesendet.
+**Kamera:** Strichcodes werden lokal auf dem Gerät erkannt; Bilder werden nicht gespeichert oder gesendet. Auch bei „Platte fotografieren“ werden Cover und Rückseite nur auf dem Gerät gelesen; an Discogs und MusicBrainz gehen ausschließlich die erkannten Suchbegriffe (Titel, Katalognummer, Strichcode).
 **Kontakte:** Beim Verleih wählst du einen Kontakt über den System-Dialog; es wird nur dein ausgewählter Name gespeichert.
 **iPhone-Scanner:** Übertragung nur im lokalen Netz zwischen deinen Geräten, verschlüsselt und durch einen Kopplungscode geschützt.
 **Fehlerbericht (nur auf deinen Wunsch):** Über „Fehler melden …“ kannst du dem Entwickler einen Bericht schicken. Du siehst vorher alles, was gesendet wird, und kannst jeden Teil abwählen: deine Beschreibung, ein Bild des Programmfensters, die letzten fünf Bedienschritte (Orte und Beschriftungen, keine Texteingaben), App-Einstellungen und eingeblendete Kategorien sowie Version, Systemversion und Sprache. Nie enthalten sind Zugangsdaten, Titel deiner Sammlung, Adressen und Namen. Der Bericht geht über einen kleinen Weiterleitungsdienst (Cloudflare) in ein nicht öffentliches GitHub-Repository des Entwicklers und wird nur zur Fehlersuche gelesen. Ohne dein Zutun wird nichts gesendet.

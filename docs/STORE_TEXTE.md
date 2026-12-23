@@ -382,3 +382,43 @@ Hello, thank you for the review. Regal runs without any sign-in; all third-party
 - Screenshots: die vorhandenen 5 genügen; wer will, tauscht sie gegen neue (z. B. Statistik, Hit-Finder, 3D-Ansicht).
 - Datenschutz-Angaben unverändert („Benutzerinhalte“ und „Diagnosedaten“, nur App-Funktionalität, nicht verknüpft, kein Tracking).
 
+
+# Update 1.3.1 (iOS und Mac)
+
+## iOS – Was ist neu (Deutsch)
+
+```
+• Neu: Platte fotografieren – LPs und CDs am Cover oder an der Rückseite erkennen
+• Bessere Treffer bei alten Platten, auch über die Katalognummer
+• „Verleihen“ in der Seitenleiste
+```
+
+## iOS – What's New (English)
+
+```
+• New: Photograph a record – identify LPs and CDs from the front or back cover
+• Better results for older records, including search by catalogue number
+• Small wording fix for lending
+```
+
+## Mac – Was ist neu (Deutsch)
+
+```
+• Bessere Treffer bei alten Platten: Discogs und MusicBrainz werden gemeinsam durchsucht
+• Suche auch über Katalognummer und ASIN
+• „Verleihen“ in der Seitenleiste
+```
+
+## Mac – What's New (English)
+
+```
+• Better results for older records: Discogs and MusicBrainz are searched together
+• Search by catalogue number and ASIN
+• Small wording fix for lending
+```
+
+## Review Notes (iOS 1.3.1)
+
+```
+New in this version: "Platte fotografieren" (Photograph record) in the + menu. The camera photo of an LP/CD cover or back is read with on-device text recognition (Vision). Photos are not stored or uploaded; only the recognised search terms are sent to Discogs and MusicBrainz. To test without a record: + menu > "Titel suchen", choose type LP and search for "Kind of Blue". No account needed.
+```
