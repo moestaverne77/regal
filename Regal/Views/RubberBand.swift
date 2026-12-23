@@ -35,7 +35,6 @@ private struct RubberBandSelection: ViewModifier {
                         .allowsHitTesting(false)
                 }
             }
-            .clipped()
     }
 
     private func changed(_ value: DragGesture.Value) {
