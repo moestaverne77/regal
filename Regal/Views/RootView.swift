@@ -673,7 +673,7 @@ struct RootView: View {
         switch filter ?? .all {
         case .all: String(localized: "Alle Artikel")
         case .kind(let k): k.title
-        case .lent: String(localized: "Verliehen")
+        case .lent: String(localized: "Verleihen")
         case .borrowed: String(localized: "Ausgeliehen")
         case .smart(let uid): smartShelves.first { $0.uid == uid }?.name ?? String(localized: "Regal")
         case .recommendations: String(localized: "Empfehlungen")

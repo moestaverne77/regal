@@ -142,7 +142,7 @@ struct SidebarView: View {
             }
             if statusIDs.contains(where: shown) { Section("Status") {
                 if shown("lent") {
-                    Label("Verliehen", systemImage: "person.crop.circle.badge.clock")
+                    Label("Verleihen", systemImage: "person.crop.circle.badge.clock")
                         .badge(owned.filter { $0.activeLoan != nil }.count).tag(ShelfFilter.lent)
                 }
                 if shown("borrowed") {
@@ -326,7 +326,7 @@ struct SidebarCustomizeSheet: View {
                     ForEach(MediaKind.allCases) { Toggle($0.title, isOn: binding("kind:\($0.rawValue)")) }
                 }
                 Section("Status") {
-                    Toggle("Verliehen", isOn: binding("lent"))
+                    Toggle("Verleihen", isOn: binding("lent"))
                     Toggle("Ausgeliehen", isOn: binding("borrowed"))
                     Toggle("Wunschliste", isOn: binding("wishlist"))
                     Toggle("Zu verkaufen", isOn: binding("forSale"))

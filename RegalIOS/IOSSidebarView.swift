@@ -167,7 +167,7 @@ struct IOSSidebarView: View {
 
     @ViewBuilder private var statusSection: some View {
         if ["lent", "borrowed", "wishlist", "forSale", "sold"].contains(where: shown) { Section("Status") {
-            if shown("lent") { row(String(localized: "Verliehen"), "person.crop.circle.badge.clock", .lent) }
+            if shown("lent") { row(String(localized: "Verleihen"), "person.crop.circle.badge.clock", .lent) }
             if shown("borrowed") { row(String(localized: "Ausgeliehen"), "arrow.down.circle", .borrowed) }
             if shown("wishlist") { row(String(localized: "Wunschliste"), "heart", .wishlist) }
             if shown("forSale") { row(String(localized: "Zu verkaufen"), "tag", .forSale) }
@@ -260,7 +260,7 @@ struct IOSSidebarCustomizeView: View {
                     ForEach(MediaKind.allCases) { Toggle($0.title, isOn: binding("kind:\($0.rawValue)")) }
                 }
                 Section("Status") {
-                    Toggle("Verliehen", isOn: binding("lent"))
+                    Toggle("Verleihen", isOn: binding("lent"))
                     Toggle("Ausgeliehen", isOn: binding("borrowed"))
                     Toggle("Wunschliste", isOn: binding("wishlist"))
                     Toggle("Zu verkaufen", isOn: binding("forSale"))

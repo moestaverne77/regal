@@ -36,7 +36,7 @@ enum IOSFilter: Hashable {
         switch self {
         case .all: String(localized: "Alle Artikel")
         case .kind(let k): k.title
-        case .lent: String(localized: "Verliehen")
+        case .lent: String(localized: "Verleihen")
         case .borrowed: String(localized: "Ausgeliehen")
         case .wishlist: String(localized: "Wunschliste")
         case .forSale: String(localized: "Zu verkaufen")

@@ -40,7 +40,7 @@ struct LoansView: View {
                     }
                 }
             }
-        .navigationTitle("Verliehen")
+        .navigationTitle("Verleihen")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
