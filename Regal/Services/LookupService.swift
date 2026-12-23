@@ -96,8 +96,9 @@ struct LookupService {
                 if let dnb, found[0].language.isEmpty { found[0].language = dnb.language }
             }
             if found.isEmpty, kind == nil || kind == .cd || kind == .lp {
-                found = await discogs(["barcode": code])
-                if found.isEmpty { found = await musicBrainz("barcode:\(code)") }
+                async let d = discogs(["barcode": code])
+                async let m = musicBrainz("barcode:\(code)")
+                found = Self.merged(await d, await m)
             }
             if found.isEmpty { found = await upcItemDB(lookup: code) }
             // Filme: Regie, Jahr, Inhalt und Poster aus TMDB ergänzen (falls ein Schlüssel hinterlegt ist).
@@ -271,26 +272,40 @@ struct LookupService {
             let r = await musicBrainz("asin:\(t.uppercased())")
             if !r.isEmpty { return r }
         }
-        var found = await discogs(["q": t, "format": kind == .lp ? "Vinyl" : (kind == .cd ? "CD" : "")])
-        // Katalognummer (z. B. „8 55 348“ bei Amiga/DDR): Discogs und MusicBrainz kennen sie auch bei alten Platten.
-        if found.isEmpty && Self.looksLikeCatalogNumber(t) { found = await musicByCatalog(t) }
-        if found.isEmpty { found = await musicBrainz(Self.luceneEscape(t)) }
+        // Immer beide fragen: Bei manchen Platten (etwa aus der DDR) hat nur einer von beiden den richtigen Eintrag.
+        async let d = discogs(["q": t, "format": kind == .lp ? "Vinyl" : (kind == .cd ? "CD" : "")])
+        async let m = musicBrainz(Self.luceneEscape(t))
+        // Katalognummer (z. B. „8 55 348“ bei Amiga/DDR): beide Verzeichnisse auch gezielt danach fragen.
+        let byNumber = Self.looksLikeCatalogNumber(t) ? await musicByCatalog(t) : []
+        var found = Self.merged(byNumber, Self.merged(await d, await m))
         if found.isEmpty { found = await musicBrainzSplit(t) }
         return found
     }
 
+    /// Treffer beider Verzeichnisse abwechselnd zusammenführen (damit keines das andere verdrängt), doppelte nur einmal.
+    static func merged(_ a: [ItemDraft], _ b: [ItemDraft]) -> [ItemDraft] {
+        var out: [ItemDraft] = [], seen = Set<String>()
+        for i in 0..<max(a.count, b.count) {
+            for d in [i < a.count ? a[i] : nil, i < b.count ? b[i] : nil].compactMap({ $0 }) {
+                let key = "\(HitFinder.normalize(d.title))|\(HitFinder.normalize(d.creator))|\(d.year ?? 0)"
+                if seen.insert(key).inserted { out.append(d) }
+            }
+        }
+        return out
+    }
+
     /// Katalognummer eines Labels, z. B. „8 55 348“, „6.25070 BL“ oder „ST-11593“.
     func musicByCatalog(_ catno: String) async -> [ItemDraft] {
-        var found = await discogs(["catno": catno])
-        if found.isEmpty { found = await musicBrainz("catno:\"\(Self.luceneEscape(catno))\"") }
-        return found
+        async let d = discogs(["catno": catno])
+        async let m = musicBrainz("catno:\"\(Self.luceneEscape(catno))\"")
+        return Self.merged(await m, await d)
     }
 
     /// Album mit genau diesem Namen – bei Discogs und zusätzlich immer bei MusicBrainz (dort sind auch DDR-Platten gut erfasst).
     func musicByTitle(_ title: String) async -> [ItemDraft] {
-        let d = await discogs(["release_title": title])
-        let m = await musicBrainz("release:\"\(Self.luceneEscape(title))\"")
-        return Array(d.prefix(6)) + m
+        async let d = discogs(["release_title": title])
+        async let m = musicBrainz("release:\"\(Self.luceneEscape(title))\"")
+        return Self.merged(Array(await d.prefix(6)), await m)
     }
 
     /// Titel von der Rückseite: Discogs sucht nach Titeln in der Titelliste, MusicBrainz nach Aufnahmen.
