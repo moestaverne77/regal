@@ -1,0 +1,5 @@
+# Regal 1.3.1
+
+- **Platte fotografieren (iPhone/iPad):** LPs und CDs am Cover erkennen. Hilft das nicht, liest Regal die Rückseite: fett gedruckte Liedtitel, Katalognummer und Strichcode.
+- **Bessere Suche für alte Platten (Mac, iPhone, iPad):** Discogs und MusicBrainz werden immer beide befragt. Die Suche versteht auch Katalognummern (z. B. „8 26 101“) und ASINs. Damit werden etwa DDR-Pressungen gefunden.
+- **Verleihen:** Der Eintrag in der Seitenleiste heißt jetzt „Verleihen“.
