@@ -22789,16 +22789,6 @@
         }
       }
     },
-    "Unter **Status** in der Seitenleiste findest du **Verliehen**, **Ausgeliehen**, **Wunschliste**, **Zum Verkauf** und **Verkauft**. So behältst du im Blick, wer was hat, was du noch haben willst und was weg ist.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Under **Status** in the sidebar you find **Lent**, **Borrowed**, **Wishlist**, **For sale** and **Sold**. It shows who has what, what you still want and what is gone."
-          }
-        }
-      }
-    },
     "Suchen und Ordnen": {
       "localizations": {
         "en": {
@@ -23595,6 +23585,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Read as titles (bold)"
+          }
+        }
+      }
+    },
+    "Unter **Status** in der Seitenleiste findest du **Verleihen**, **Ausgeliehen**, **Wunschliste**, **Zum Verkauf** und **Verkauft**. So behältst du im Blick, wer was hat, was du noch haben willst und was weg ist.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Under **Status** in the sidebar you find **Lent**, **Borrowed**, **Wishlist**, **For sale** and **Sold**. It shows who has what, what you still want and what is gone."
           }
         }
       }
