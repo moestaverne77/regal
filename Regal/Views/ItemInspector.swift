@@ -138,6 +138,58 @@ struct ItemInspector: View {
         }
     }
 
+    // MARK: Änderungen (widerrufbar)
+
+    private var kindBinding: Binding<MediaKind> {
+        Binding(get: { item.kind }, set: { setKind($0) })
+    }
+    private var statusBinding: Binding<ReadStatus> {
+        Binding(get: { item.status }, set: { setStatus($0) })
+    }
+    private func setKind(_ kind: MediaKind) {
+        ItemUndo.shared.change(String(localized: "Typ ändern"), [item]) { item.kind = kind }
+    }
+    private func setStatus(_ status: ReadStatus) {
+        ItemUndo.shared.change(String(localized: "Status ändern"), [item]) { item.apply(status: status) }
+    }
+    private func keepWish() {
+        ItemUndo.shared.change(String(localized: "In Besitz übernehmen"), [item]) { item.isWishlist = false }
+    }
+    private func keepBorrowed() {
+        ItemUndo.shared.change(String(localized: "In Besitz übernehmen"), [item]) { item.isBorrowed = false }
+    }
+    private func trash() {
+        ItemUndo.shared.change(String(localized: "In den Papierkorb legen"), [item]) { item.moveToTrash() }
+    }
+    private func markReturned(_ loan: Loan) {
+        ItemUndo.shared.markReturned(loan)
+    }
+
+    @ViewBuilder private var loanSection: some View {
+        Section("Verleih") {
+            if let loan = item.activeLoan {
+                LabeledContent("Verliehen an", value: loan.contactName)
+                LabeledContent("Seit", value: loan.lentAt.formatted(date: .abbreviated, time: .omitted))
+                if let due = loan.dueAt {
+                    LabeledContent("Zurück bis") {
+                        Text(due.formatted(date: .abbreviated, time: .omitted))
+                            .foregroundStyle(loan.isOverdue ? Color.red : Color.primary)
+                    }
+                }
+                ShareLink("Erinnerung senden …", item: loan.reminderText, subject: Text("Rückgabe"))
+                Button("Zurückgegeben", systemImage: "arrow.uturn.backward") { markReturned(loan) }
+            } else {
+                Button("Verleihen …", systemImage: "person.crop.circle.badge.plus", action: onLend)
+            }
+            ForEach(item.pastLoans, id: \.uid) { loan in
+                LabeledContent(loan.contactName) {
+                    Text("\(loan.lentAt.formatted(date: .numeric, time: .omitted)) – \(loan.returnedAt?.formatted(date: .numeric, time: .omitted) ?? "")")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
     private var form: some View {
         Form {
             Section {
@@ -173,7 +225,7 @@ struct ItemInspector: View {
                     }
                 }
                 if item.isWishlist {
-                    Button("In Besitz übernehmen", systemImage: "checkmark.circle") { ItemUndo.shared.change(String(localized: "In Besitz übernehmen"), [item]) { item.isWishlist = false } }
+                    Button("In Besitz übernehmen", systemImage: "checkmark.circle") { keepWish() }
                 }
             }
 
@@ -182,7 +234,7 @@ struct ItemInspector: View {
             Section("Details") {
                 TextField("Titel", text: $item.title, axis: .vertical)
                 TextField(item.kind == .book ? String(localized: "Autor") : String(localized: "Interpret / Regie"), text: $item.creator)
-                Picker("Typ", selection: Binding(get: { item.kind }, set: { new in ItemUndo.shared.change(String(localized: "Typ ändern"), [item]) { item.kind = new } })) {
+                Picker("Typ", selection: kindBinding) {
                     ForEach(MediaKind.allCases) { Text($0.singular).tag($0) }
                 }
                 TextField("Genre", text: $item.genre)
@@ -246,7 +298,7 @@ struct ItemInspector: View {
 
             if item.isOwned {
                 Section(item.kind == .book ? String(localized: "Lesen") : String(localized: "Nutzung")) {
-                    Picker("Status", selection: Binding(get: { item.status }, set: { new in ItemUndo.shared.change(String(localized: "Status ändern"), [item]) { item.apply(status: new) } })) {
+                    Picker("Status", selection: statusBinding) {
                         ForEach(ReadStatus.allCases) { Text($0.label(for: item.kind)).tag($0) }
                     }
                     if item.startedAt != nil {
@@ -318,11 +370,11 @@ struct ItemInspector: View {
                     }
                     Button("Zurückgegeben – entfernen", systemImage: "arrow.uturn.backward", role: .destructive) {
                         Reminders.cancelBorrowed(item)
-                        ItemUndo.shared.change(String(localized: "In den Papierkorb legen"), [item]) { item.moveToTrash() }
+                        trash()
                     }
                     Button("Behalten (in Besitz übernehmen)", systemImage: "checkmark.circle") {
                         Reminders.cancelBorrowed(item)
-                        ItemUndo.shared.change(String(localized: "In Besitz übernehmen"), [item]) { item.isBorrowed = false }
+                        keepBorrowed()
                     }
                 }
             }
@@ -336,28 +388,7 @@ struct ItemInspector: View {
                     ShareLink("Verkaufstext teilen …", item: item.saleText)
                 }
 
-                Section("Verleih") {
-                    if let loan = item.activeLoan {
-                        LabeledContent("Verliehen an", value: loan.contactName)
-                        LabeledContent("Seit", value: loan.lentAt.formatted(date: .abbreviated, time: .omitted))
-                        if let due = loan.dueAt {
-                            LabeledContent("Zurück bis") {
-                                Text(due.formatted(date: .abbreviated, time: .omitted))
-                                    .foregroundStyle(loan.isOverdue ? Color.red : Color.primary)
-                            }
-                        }
-                        ShareLink("Erinnerung senden …", item: loan.reminderText, subject: Text("Rückgabe"))
-                        Button("Zurückgegeben", systemImage: "arrow.uturn.backward") { ItemUndo.shared.markReturned(loan) }
-                    } else {
-                        Button("Verleihen …", systemImage: "person.crop.circle.badge.plus", action: onLend)
-                    }
-                    ForEach(item.pastLoans) { loan in
-                        LabeledContent(loan.contactName) {
-                            Text("\(loan.lentAt.formatted(date: .numeric, time: .omitted)) – \(loan.returnedAt?.formatted(date: .numeric, time: .omitted) ?? "")")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                }
+                loanSection
             }
 
             Section("Notizen") {
