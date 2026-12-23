@@ -404,6 +404,7 @@ Hello, thank you for the review. Regal runs without any sign-in; all third-party
 ## Mac – Was ist neu (Deutsch)
 
 ```
+• Neu: Platte fotografieren – LPs und CDs am Cover oder an der Rückseite erkennen
 • Bessere Treffer bei alten Platten: Discogs und MusicBrainz werden gemeinsam durchsucht
 • Suche auch über Katalognummer und ASIN
 • „Verleihen“ in der Seitenleiste
@@ -412,6 +413,7 @@ Hello, thank you for the review. Regal runs without any sign-in; all third-party
 ## Mac – What's New (English)
 
 ```
+• New: Photograph a record – identify LPs and CDs from the front or back cover
 • Better results for older records: Discogs and MusicBrainz are searched together
 • Search by catalogue number and ASIN
 • Small wording fix for lending

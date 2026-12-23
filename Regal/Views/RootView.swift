@@ -122,6 +122,7 @@ struct RootView: View {
     @State private var deleteTargets: [Item] = []
     @State private var showBatch = false
     @State private var showPhoto = false
+    @State private var showAlbum = false
     @State private var showLink = false
     @State private var showTemplateExport = false
     @State private var showLabels = false
@@ -218,6 +219,13 @@ struct RootView: View {
                 Task { _ = await item.refreshValue() }
             }
         }
+        .sheet(isPresented: $showAlbum) {
+            AlbumPhotoSheet(startAsWishlist: filter == .wishlist, startKind: filter == .kind(.cd) ? .cd : .lp) { item in
+                selection = [item.id]
+                SpotlightIndexer.index([item])
+                Task { _ = await item.refreshValue() }
+            }
+        }
         .sheet(isPresented: $showPhoto) {
             PhotoCaptureSheet(startAsWishlist: filter == .wishlist) { item in
                 selection = [item.id]
@@ -291,7 +299,7 @@ struct RootView: View {
         } message: { Text(infoMessage ?? "") }
         .sheet(isPresented: $donation.showTips) { TipJarView() }
         .alert("Gefällt dir Regal?", isPresented: Binding(
-            get: { donation.pending && !showAdd && !showBatch && !showPhoto && !showLendScan },
+            get: { donation.pending && !showAdd && !showBatch && !showPhoto && !showAlbum && !showLendScan },
             set: { if !$0 { donation.later() } })) {
             Button("Kaffee spendieren ☕️") { donation.donate() }
             Button("Später", role: .cancel) { donation.later() }
@@ -450,6 +458,7 @@ struct RootView: View {
                 Button("Manuell anlegen …") { addMode = .manual; showAdd = true }
                 Button("Serien-Scan (ohne Bestätigung) …") { showBatch = true }
                 Button("Buch fotografieren (ohne Strichcode) …") { showPhoto = true }
+                Button("Platte fotografieren (LP/CD) …") { showAlbum = true }
                 Button("Aus Link übernehmen (Shop-Seite, Wunschliste) …") { showLink = true }
                 Button("Verleih-Scan (verleihen / zurücknehmen) …") { showLendScan = true }
             } label: {

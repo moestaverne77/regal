@@ -23598,6 +23598,106 @@
           }
         }
       }
+    },
+    "Platte fotografieren (LP/CD) …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photograph record (LP/CD) …"
+          }
+        }
+      }
+    },
+    "Seite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Side"
+          }
+        }
+      }
+    },
+    "Rückseite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
+    "Bild wählen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose image …"
+          }
+        }
+      }
+    },
+    "In der Zwischenablage ist kein Bild.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no image on the clipboard."
+          }
+        }
+      }
+    },
+    "Das ganze Cover ins Bild halten. Die Katalognummer sollte lesbar sein. Du kannst auch eine Bilddatei hineinziehen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the whole cover in view. The catalogue number should be readable. You can also drop an image file here."
+          }
+        }
+      }
+    },
+    "Die Rückseite ins Bild halten, sodass die Titel und die Katalognummer lesbar sind. Am schärfsten wird es mit dem iPhone als Kamera.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the back in view so that titles and catalogue number are readable. It is sharpest with the iPhone as camera."
+          }
+        }
+      }
+    },
+    "Das Foto konnte nicht aufgenommen werden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The photo could not be taken."
+          }
+        }
+      }
+    },
+    "Nichts gefunden. Versuche es mit der Rückseite.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing found. Try the back."
+          }
+        }
+      }
+    },
+    "✓ „%@“ hinzugefügt – nächste Platte fotografieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "✓ “%@” added – photograph the next record"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
