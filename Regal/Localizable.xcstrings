@@ -23588,6 +23588,16 @@
           }
         }
       }
+    },
+    "Als Titel gelesen (fett)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read as titles (bold)"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

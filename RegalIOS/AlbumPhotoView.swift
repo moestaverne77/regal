@@ -20,6 +20,7 @@ struct AlbumPhotoView: View {
     @State private var results: [ItemDraft] = []
     @State private var frontLines: [AlbumRecognizer.Line] = []
     @State private var lastTexts: [String] = []
+    @State private var boldTitles: [String] = []
     @State private var artistHint: String?
     @State private var adding: UUID?
     @State private var missed = false
@@ -94,6 +95,11 @@ struct AlbumPhotoView: View {
                     Button("Cover noch einmal fotografieren", systemImage: "camera") { side = .front; missed = false; shooting = true }
                 }
             }
+            if !boldTitles.isEmpty {
+                Section("Als Titel gelesen (fett)") {
+                    Text(boldTitles.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                }
+            }
             if !lastTexts.isEmpty {
                 Section("Erkannter Text") {
                     Text(lastTexts.prefix(14).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
@@ -127,6 +133,7 @@ struct AlbumPhotoView: View {
         failed = false
         let lines = await AlbumRecognizer.lines(photo)
         lastTexts = lines.map(\.text)
+        boldTitles = side == .back ? AlbumRecognizer.boldTitles(lines) : []
         let found: [ItemDraft]
         switch side {
         case .front:
@@ -154,7 +161,8 @@ struct AlbumPhotoView: View {
 
 /// Texterkennung und Suche für LP- und CD-Fotos.
 enum AlbumRecognizer {
-    struct Line { var text: String; var top: CGFloat; var height: CGFloat }
+    /// `stroke` ist die mittlere Strichstärke in Pixeln – daran wird fette Schrift erkannt.
+    struct Line { var text: String; var top: CGFloat; var height: CGFloat; var left: CGFloat = 0; var stroke: CGFloat = 0 }
 
     // MARK: Text lesen
 
@@ -196,7 +204,8 @@ enum AlbumRecognizer {
                 guard !t.isEmpty else { return nil }
                 let b = o.boundingBox
                 // Koordinaten zurück ins Gesamtbild (Ursprung oben links, 0…1).
-                return Line(text: t, top: r.minY + (1 - b.maxY) * r.height, height: b.height * r.height)
+                return Line(text: t, top: r.minY + (1 - b.maxY) * r.height, height: b.height * r.height,
+                            left: r.minX + b.minX * r.width, stroke: strokeWidth(part, box: b))
             }
             lock.lock(); all[i] = found; lock.unlock()
         }
@@ -211,6 +220,88 @@ enum AlbumRecognizer {
             }
         }
         return out.sorted { $0.top < $1.top }
+    }
+
+    // MARK: Fettdruck
+
+    /// Mittlere Strichstärke einer Textzeile: Zeile ausschneiden, Schrift vom Hintergrund trennen (Otsu),
+    /// Strichstärke = 2 × Fläche ÷ Umfang der Schrift. Vision selbst liefert keine Schriftstärke.
+    private static func strokeWidth(_ image: CGImage, box: CGRect) -> CGFloat {
+        let iw = CGFloat(image.width), ih = CGFloat(image.height)
+        let rect = CGRect(x: box.minX * iw, y: (1 - box.maxY) * ih, width: box.width * iw, height: box.height * ih).integral
+        guard let crop = image.cropping(to: rect), crop.width > 4, crop.height > 4 else { return 0 }
+        let w = crop.width, h = crop.height
+        var px = [UInt8](repeating: 0, count: w * h)
+        let drawn = px.withUnsafeMutableBytes { buf -> Bool in
+            guard let ctx = CGContext(data: buf.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w,
+                                      space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+            ctx.draw(crop, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return true
+        }
+        guard drawn else { return 0 }
+        var hist = [Int](repeating: 0, count: 256)
+        for v in px { hist[Int(v)] += 1 }
+        let total = px.count
+        let sum = hist.enumerated().reduce(0.0) { $0 + Double($1.offset * $1.element) }
+        var sumB = 0.0, countB = 0, best = 0.0, threshold = 127
+        for t in 0..<256 {
+            countB += hist[t]
+            if countB == 0 { continue }
+            if countB == total { break }
+            sumB += Double(t * hist[t])
+            let mB = sumB / Double(countB), mF = (sum - sumB) / Double(total - countB)
+            let between = Double(countB) * Double(total - countB) * (mB - mF) * (mB - mF)
+            if between > best { best = between; threshold = t }
+        }
+        // Schrift ist die kleinere der beiden Gruppen (dunkel auf hell oder hell auf dunkel).
+        let dark = px.reduce(0) { $0 + (Int($1) <= threshold ? 1 : 0) }
+        let inkIsDark = dark * 2 <= total
+        let ink = px.map { (Int($0) <= threshold) == inkIsDark }
+        var area = 0, edge = 0
+        for y in 0..<h {
+            for x in 0..<w where ink[y * w + x] {
+                area += 1
+                if x == 0 || !ink[y * w + x - 1] { edge += 1 }
+                if x == w - 1 || !ink[y * w + x + 1] { edge += 1 }
+                if y == 0 || !ink[(y - 1) * w + x] { edge += 1 }
+                if y == h - 1 || !ink[(y + 1) * w + x] { edge += 1 }
+            }
+        }
+        return edge == 0 ? 0 : 2 * CGFloat(area) / CGFloat(edge)
+    }
+
+    private static let creditWords = ["komponist", "bearbeiter", "text:", "dirigent", "chor", "orchester", "volkslied", "volksweise", "cembalo", "gruppe", "regie",
+                                      "veb", "made in", "verpackung", "gestaltung", "foto", "druck", "seite", "side", "produced", "written", "arranged",
+                                      "conductor", "mikrorillen", "schallplatten", "berlin ddr", "berlinddr", "stereo"]
+
+    private static func isCredit(_ s: String) -> Bool {
+        let low = s.lowercased()
+        return low.contains(":") || creditWords.contains { low.contains($0) }
+    }
+
+    /// Die fett gedruckten Zeilen (auf Rückseiten sind das die Liedtitel). Mehrzeilige Titel derselben Spalte werden verbunden.
+    static func boldTitles(_ lines: [Line]) -> [String] {
+        let strokes = lines.map(\.stroke).filter { $0 > 0 }.sorted()
+        guard strokes.count >= 5 else { return [] }
+        // Die Mehrheit ist normale Schrift (Komponist, Dirigent …): deren Median ist der Maßstab.
+        let median = strokes[strokes.count / 2]
+        var bold = lines.filter { $0.stroke >= median * 1.2 && letters($0.text) >= 3 && !isCredit($0.text) }.sorted { $0.top < $1.top }
+        // Die riesige Überschrift (Albumtitel in Schmuckschrift) ist kein Liedtitel und wird oft falsch gelesen.
+        let heights = bold.map(\.height).sorted()
+        if !heights.isEmpty { bold.removeAll { $0.height > heights[heights.count / 2] * 2.2 } }
+        var used = Set<Int>(), titles: [String] = [], seen = Set<String>()
+        for i in bold.indices where !used.contains(i) {
+            var last = bold[i], text = bold[i].text
+            for j in bold.indices where j > i && !used.contains(j) {
+                let next = bold[j]
+                guard abs(next.left - last.left) < 0.03, next.top - last.top < last.height * 1.9, next.top > last.top else { continue }
+                text = text.hasSuffix("-") ? String(text.dropLast()) + next.text : text + " " + next.text
+                used.insert(j); last = next
+            }
+            let t = trackTitle(text)
+            if letters(t) >= 3, t.count <= 90, seen.insert(t.lowercased()).inserted { titles.append(t) }
+        }
+        return titles
     }
 
     // MARK: Textähnlichkeit
@@ -347,13 +438,13 @@ enum AlbumRecognizer {
         }
         var seenCat = Set<String>()
         s.catalogNumbers = s.catalogNumbers.filter { seenCat.insert($0.uppercased()).inserted }.prefix(4).map { $0 }
+        // Fett gedruckte Zeilen sind die Titel. Nur wenn kein Fettdruck erkennbar ist, zählt der übrige Text.
+        let bold = boldTitles(lines)
+        if bold.count >= 2 { s.tracks = Array(bold.prefix(14)); return s }
         var seenTrack = Set<String>()
-        let creditWords = ["komponist", "bearbeiter", "text:", "dirigent", "chor", "orchester", "volkslied", "volksweise", "cembalo", "gruppe", "regie",
-                           "veb", "made in", "verpackung", "gestaltung", "foto", "druck", "seite", "side", "produced", "written", "arranged", "conductor", "mikrorillen"]
         var titles: [(Int, String, CGFloat)] = []
         for (i, l) in lines.enumerated() where !used.contains(i) {
-            let low = l.text.lowercased()
-            if low.contains(":") || creditWords.contains(where: { low.contains($0) }) { continue }
+            if isCredit(l.text) { continue }
             let t = trackTitle(l.text)
             guard letters(t) >= 3, t.count <= 50, seenTrack.insert(t.lowercased()).inserted else { continue }
             titles.append((i, t, l.height))
@@ -380,6 +471,8 @@ enum AlbumRecognizer {
             for m in re.matches(in: upper, range: NSRange(upper.startIndex..., in: upper)) {
                 if let r = Range(m.range, in: upper) {
                     let c = String(upper[r]).trimmingCharacters(in: .whitespaces)
+                    // TGL (DDR-Norm), Ag (Druckgenehmigung) und LC (Labelcode) sind keine Katalognummern.
+                    if ["TGL", "AG", "LC"].contains(where: { c.hasPrefix($0) }) { continue }
                     if c.filter(\.isNumber).count >= 4 && !c.hasPrefix("19") && !c.hasPrefix("20") || c.contains(where: \.isLetter) { out.append(c) }
                 }
             }
@@ -406,15 +499,18 @@ enum AlbumRecognizer {
         }
         for code in s.barcodes.prefix(2) where found.count < 8 { add(await LookupService().search(code, kind: kind)) }
         for cat in s.catalogNumbers where found.count < 10 { add(await LookupService().musicByCatalog(cat)) }
-        if found.count < 6 { add(await LookupService().musicByTracks(s.tracks, artist: nil)) }
+        // Der erste Titel heißt oft wie das ganze Album.
+        if found.count < 6, let first = s.tracks.first { add(await LookupService().search(first, kind: kind)) }
+        if found.count < 10 { add(await LookupService().musicByTracks(s.tracks, artist: nil)) }
         // Treffer mit den gelesenen Titeln vergleichen: die mit den meisten übereinstimmenden Titeln nach vorn.
         guard !s.tracks.isEmpty, found.count > 1 else { return filterByText(found, lines: lines) }
         let wanted = Set(s.tracks.map(HitFinder.normalize).filter { $0.count >= 3 })
         var scores: [UUID: Int] = [:]
-        for d in found.prefix(5) {
+        for d in filterByText(found, lines: lines).prefix(6) {
             guard let list = await TrackList.fetch(discogsID: d.discogsID, barcode: d.barcode, title: d.title, creator: d.creator) else { continue }
             let titles = Set(TrackList.decode(list).map { HitFinder.normalize($0.title) })
-            scores[d.id] = wanted.intersection(titles).count
+            // Kleine Lesefehler zulassen.
+            scores[d.id] = wanted.filter { w in titles.contains { distance(w, $0) <= w.count / 6 } }.count
         }
         let best = scores.values.max() ?? 0
         let byTracks = found.enumerated().sorted { (scores[$0.element.id] ?? -1, -$0.offset) > (scores[$1.element.id] ?? -1, -$1.offset) }.map(\.element)
