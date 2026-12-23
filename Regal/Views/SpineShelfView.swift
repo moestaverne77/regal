@@ -243,7 +243,7 @@ struct SpineShelfView: View {
                 let payload = ItemDrag.payload(item, among: selectedItems)
                 reorder?.begin(ItemDrag.uids(from: [payload]))
                 return NSItemProvider(object: payload as NSString)
-            } preview: { CoverView(item: item).frame(width: 70) }
+            } preview: { DragStack(item: item, selected: selectedItems) }
             .dropDestination(for: String.self) { payloads, _ in
                 reorder?.drop(onto: item, payloads: payloads) ?? false
             } isTargeted: { reorder?.hover(item, targeted: $0) }
