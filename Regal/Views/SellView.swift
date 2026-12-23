@@ -94,7 +94,7 @@ struct SellView: View {
                              refresh: { item in await checkOffers(item) })
         }
         .confirmationDialog("Als verkauft eintragen?", isPresented: Binding(get: { pendingSale != nil }, set: { if !$0 { pendingSale = nil } }), titleVisibility: .visible, presenting: pendingSale) { p in
-            Button("Als an \(p.offer.name) verkauft eintragen") { p.item.sell(to: p.offer) }
+            Button("Als an \(p.offer.name) verkauft eintragen") { ItemUndo.shared.change(String(localized: "Verkauf"), [p.item]) { p.item.sell(to: p.offer) } }
             Button("Abbrechen", role: .cancel) {}
         } message: { p in
             Text("„\(p.item.title)“ für \(p.offer.price.formatted(.currency(code: "EUR"))) an \(p.offer.name). Der Artikel verlässt das Regal und zählt als Einnahme.")
@@ -135,7 +135,8 @@ struct SellView: View {
     private func markBinding(_ item: Item) -> Binding<Bool> {
         Binding(get: { item.forSale }, set: {
             if !$0 { keepVisible.insert(item.uid) } else { keepVisible.remove(item.uid) }
-            item.forSale = $0
+            let on = $0
+            ItemUndo.shared.change(String(localized: "Verkaufsmarkierung"), [item]) { item.forSale = on }
         })
     }
 

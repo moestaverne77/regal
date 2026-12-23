@@ -13,7 +13,7 @@ final class SellRouter {
     var focus: PersistentIdentifier?
 
     func sell(_ items: [Item]) {
-        for i in items { i.forSale = true; i.isWishlist = false }
+        ItemUndo.shared.change(String(localized: "Zum Verkauf markieren"), items) { for i in items { i.forSale = true; i.isWishlist = false } }
         focus = items.count == 1 ? items[0].persistentModelID : nil
         showSell = true
     }
@@ -64,17 +64,19 @@ struct SoldSheet: View {
             HStack {
                 if item.isSold {
                     Button("Zurück ins Regal", role: .destructive) {
-                        item.soldAt = nil; item.soldPrice = nil; item.soldTo = ""
+                        ItemUndo.shared.change(String(localized: "Zurück ins Regal"), [item]) { item.soldAt = nil; item.soldPrice = nil; item.soldTo = "" }
                         dismiss()
                     }
                 }
                 Spacer()
                 Button("Abbrechen") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Speichern") {
-                    item.soldAt = date
-                    item.soldPrice = price
-                    item.soldTo = buyer.trimmingCharacters(in: .whitespaces)
-                    item.forSale = false
+                    ItemUndo.shared.change(String(localized: "Verkauf"), [item]) {
+                        item.soldAt = date
+                        item.soldPrice = price
+                        item.soldTo = buyer.trimmingCharacters(in: .whitespaces)
+                        item.forSale = false
+                    }
                     dismiss()
                 }
                 .keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)

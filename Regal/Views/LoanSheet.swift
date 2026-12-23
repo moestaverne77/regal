@@ -44,6 +44,7 @@ struct LoanSheet: View {
                     let loan = Loan(item: item, contactName: name.trimmingCharacters(in: .whitespaces),
                                     contactID: contactID, lentAt: lentAt, dueAt: hasDue ? dueAt : nil)
                     context.insert(loan)
+                    ItemUndo.shared.lent(loan)
                     if hasDue { Reminders.requestAuthorization(); Reminders.schedule(for: loan) }
                     dismiss()
                 }

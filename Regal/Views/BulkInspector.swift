@@ -30,13 +30,13 @@ struct BulkInspector: View {
             Section("Ändern") {
                 Picker("Typ", selection: Binding<MediaKind?>(
                     get: { Set(items.map(\.kind)).count == 1 ? items.first?.kind : nil },
-                    set: { new in if let new { items.forEach { $0.kind = new } } })) {
+                    set: { new in if let new { ItemUndo.shared.change(String(localized: "Typ ändern"), items) { items.forEach { $0.kind = new } } } })) {
                     Text("Verschieden").tag(MediaKind?.none)
                     ForEach(MediaKind.allCases) { Text($0.singular).tag(MediaKind?.some($0)) }
                 }
                 Picker("Zustand", selection: Binding<Condition?>(
                     get: { Set(items.map(\.condition)).count == 1 ? items.first?.condition : nil },
-                    set: { new in if let new { items.forEach { $0.condition = new } } })) {
+                    set: { new in if let new { ItemUndo.shared.change(String(localized: "Zustand ändern"), items) { items.forEach { $0.condition = new } } } })) {
                     Text("Verschieden").tag(Condition?.none)
                     ForEach(Condition.allCases) { Text($0.label).tag(Condition?.some($0)) }
                 }
@@ -45,7 +45,7 @@ struct BulkInspector: View {
                     set: { new in
                         guard let new else { return }
                         SafetySnapshot.take(allItems, reason: "Sprache")
-                        items.forEach { $0.language = new }
+                        ItemUndo.shared.change(String(localized: "Sprache ändern"), items) { items.forEach { $0.language = new } }
                     })) {
                     Text("Verschieden").tag(String?.none)
                     Text("Keine Angabe").tag(String?.some(""))
@@ -78,7 +78,8 @@ struct BulkInspector: View {
                 Button("Nummern nach Titel vergeben (A–Z)", systemImage: "number") { numberByTitle() }
                     .disabled(items.allSatisfy { $0.series.isEmpty })
                 Button("Reihe und Band aus Titeln erkennen", systemImage: "wand.and.stars") {
-                    let n = SeriesInfo.detect(in: items, overwrite: true)
+                    var n = 0
+                    ItemUndo.shared.change(String(localized: "Reihe erkennen"), items) { n = SeriesInfo.detect(in: items, overwrite: true) }
                     seriesMessage = n == 0 ? String(localized: "In den Titeln steht kein „Band 3“, „Teil 2“ oder „#4“.") : String(localized: "\(n) Artikel erkannt.")
                 }
                 if let seriesMessage { Text(seriesMessage).font(.caption).foregroundStyle(.secondary) }
@@ -88,7 +89,7 @@ struct BulkInspector: View {
                 Menu("Status setzen", systemImage: "bookmark") {
                     ForEach(ReadStatus.allCases) { st in
                         Button(st.label(for: .other).replacingOccurrences(of: String(localized: "Offen"), with: String(localized: "Noch offen"))) {
-                            items.forEach { $0.apply(status: st) }
+                            ItemUndo.shared.change(String(localized: "Status ändern"), items) { items.forEach { $0.apply(status: st) } }
                         }
                     }
                 }
@@ -98,12 +99,12 @@ struct BulkInspector: View {
                 Button(allWishlist ? String(localized: "In Besitz übernehmen") : String(localized: "Auf die Wunschliste setzen"), systemImage: "heart") {
                     let target = !allWishlist
                     SafetySnapshot.take(allItems, reason: "Wunschliste")
-                    items.forEach { $0.isWishlist = target }
+                    ItemUndo.shared.change(String(localized: "Wunschliste ändern"), items) { items.forEach { $0.isWishlist = target } }
                 }
                 Button(allForSale ? String(localized: "Nicht mehr zum Verkauf") : String(localized: "Als „zu verkaufen“ markieren"), systemImage: "tag") {
                     if allForSale { confirmUnmark = true } else {
                         SafetySnapshot.take(allItems, reason: "Verkauf")
-                        items.forEach { $0.forSale = true }
+                        ItemUndo.shared.change(String(localized: "Verkaufsmarkierung"), items) { items.forEach { $0.forSale = true } }
                     }
                 }
             }
@@ -139,7 +140,7 @@ struct BulkInspector: View {
         .confirmationDialog("Markierung bei \(items.count) Artikeln entfernen?", isPresented: $confirmUnmark, titleVisibility: .visible) {
             Button("Nicht mehr zum Verkauf", role: .destructive) {
                 SafetySnapshot.take(allItems, reason: "Verkauf")
-                items.forEach { $0.forSale = false }
+                ItemUndo.shared.change(String(localized: "Verkaufsmarkierung"), items) { items.forEach { $0.forSale = false } }
             }
             Button("Abbrechen", role: .cancel) {}
         } message: {

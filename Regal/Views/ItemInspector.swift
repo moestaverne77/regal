@@ -173,7 +173,7 @@ struct ItemInspector: View {
                     }
                 }
                 if item.isWishlist {
-                    Button("In Besitz übernehmen", systemImage: "checkmark.circle") { item.isWishlist = false }
+                    Button("In Besitz übernehmen", systemImage: "checkmark.circle") { ItemUndo.shared.change(String(localized: "In Besitz übernehmen"), [item]) { item.isWishlist = false } }
                 }
             }
 
@@ -182,7 +182,7 @@ struct ItemInspector: View {
             Section("Details") {
                 TextField("Titel", text: $item.title, axis: .vertical)
                 TextField(item.kind == .book ? String(localized: "Autor") : String(localized: "Interpret / Regie"), text: $item.creator)
-                Picker("Typ", selection: $item.kind) {
+                Picker("Typ", selection: Binding(get: { item.kind }, set: { new in ItemUndo.shared.change(String(localized: "Typ ändern"), [item]) { item.kind = new } })) {
                     ForEach(MediaKind.allCases) { Text($0.singular).tag($0) }
                 }
                 TextField("Genre", text: $item.genre)
@@ -246,7 +246,7 @@ struct ItemInspector: View {
 
             if item.isOwned {
                 Section(item.kind == .book ? String(localized: "Lesen") : String(localized: "Nutzung")) {
-                    Picker("Status", selection: Binding(get: { item.status }, set: { item.apply(status: $0) })) {
+                    Picker("Status", selection: Binding(get: { item.status }, set: { new in ItemUndo.shared.change(String(localized: "Status ändern"), [item]) { item.apply(status: new) } })) {
                         ForEach(ReadStatus.allCases) { Text($0.label(for: item.kind)).tag($0) }
                     }
                     if item.startedAt != nil {
@@ -318,11 +318,11 @@ struct ItemInspector: View {
                     }
                     Button("Zurückgegeben – entfernen", systemImage: "arrow.uturn.backward", role: .destructive) {
                         Reminders.cancelBorrowed(item)
-                        item.moveToTrash()
+                        ItemUndo.shared.change(String(localized: "In den Papierkorb legen"), [item]) { item.moveToTrash() }
                     }
                     Button("Behalten (in Besitz übernehmen)", systemImage: "checkmark.circle") {
                         Reminders.cancelBorrowed(item)
-                        item.isBorrowed = false
+                        ItemUndo.shared.change(String(localized: "In Besitz übernehmen"), [item]) { item.isBorrowed = false }
                     }
                 }
             }
@@ -347,7 +347,7 @@ struct ItemInspector: View {
                             }
                         }
                         ShareLink("Erinnerung senden …", item: loan.reminderText, subject: Text("Rückgabe"))
-                        Button("Zurückgegeben", systemImage: "arrow.uturn.backward") { loan.markReturned() }
+                        Button("Zurückgegeben", systemImage: "arrow.uturn.backward") { ItemUndo.shared.markReturned(loan) }
                     } else {
                         Button("Verleihen …", systemImage: "person.crop.circle.badge.plus", action: onLend)
                     }

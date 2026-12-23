@@ -73,7 +73,7 @@ struct BuybackListSheet: View {
         }
         .frame(minWidth: 720, minHeight: 480)
         .confirmationDialog("Als verkauft eintragen?", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }), titleVisibility: .visible, presenting: pending) { p in
-            Button("Als an \(p.offer.name) verkauft eintragen") { p.item.sell(to: p.offer) }
+            Button("Als an \(p.offer.name) verkauft eintragen") { ItemUndo.shared.change(String(localized: "Verkauf"), [p.item]) { p.item.sell(to: p.offer) } }
             Button("Abbrechen", role: .cancel) {}
         } message: { p in
             Text("„\(p.item.title)“ für \(p.offer.price.formatted(.currency(code: "EUR"))) an \(p.offer.name).")

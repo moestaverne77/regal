@@ -98,12 +98,13 @@ struct LendScanSheet: View {
             let due = days > 0 ? Calendar.current.date(byAdding: .day, value: days, to: .now) : nil
             let loan = Loan(item: item, contactName: who, contactID: contactID, lentAt: .now, dueAt: due)
             context.insert(loan)
+            ItemUndo.shared.lent(loan)
             if due != nil { Reminders.requestAuthorization(); Reminders.schedule(for: loan) }
             add("„\(item.title)“ → \(who)", ok: true)
         case .back:
             if let loan = item.activeLoan {
                 let who = loan.contactName
-                loan.markReturned()
+                ItemUndo.shared.markReturned(loan)
                 add(String(localized: "„\(item.title)“ ist zurück von \(who)"), ok: true)
             } else {
                 add(String(localized: "„\(item.title)“ war nicht verliehen."), ok: false)

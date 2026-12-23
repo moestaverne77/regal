@@ -28,7 +28,7 @@ private extension View {
                 return p.dropFirst(ItemDrag.prefix.count).split(separator: ",").map(String.init)
             })
             let hits = items.filter { uids.contains($0.uid) }
-            hits.forEach(apply)
+            ItemUndo.shared.change(String(localized: "Verschieben"), hits) { hits.forEach(apply) }
             return !hits.isEmpty
         }
     }

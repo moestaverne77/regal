@@ -244,6 +244,7 @@ struct RootView: View {
         .sheet(item: $photoCoverTarget) { PhotoCaptureSheet(coverFor: $0) }
         .sheet(item: Bindable(WebPreview.shared).request) { WebPreviewSheet(request: $0) }
         .focusedSceneValue(\.menuActions, menuActions)
+        .modifier(MenuSync(actions: menuActions, selected: selectedItems, showsLayout: showsLayoutControls, perform: perform))
         .onChange(of: visibleItems.map(\.id), initial: true) { _, ids in
             menuActions.selectAll = { selection = Set(ids) }
         }
@@ -264,14 +265,19 @@ struct RootView: View {
         .confirmationDialog(deleteTitle,
                             isPresented: Binding(get: { !deleteTargets.isEmpty }, set: { if !$0 { deleteTargets = [] } }),
                             titleVisibility: .visible) {
-            Button(filter == .trash ? String(localized: "Endgültig löschen") : String(localized: "In den Papierkorb legen"), role: .destructive) {
-                if deleteTargets.count > 1 { SafetySnapshot.take(allItems, reason: filter == .trash ? "Loeschen" : "Papierkorb") }
+            Button(deletesForGood ? String(localized: "Endgültig löschen") : String(localized: "In den Papierkorb legen"), role: .destructive) {
+                if deleteTargets.count > 1 { SafetySnapshot.take(allItems, reason: deletesForGood ? "Loeschen" : "Papierkorb") }
                 for t in deleteTargets {
                     selection.remove(t.id)
                     Reminders.cancelBorrowed(t)
                     t.loans.forEach(Reminders.cancel)
                     CSSearchableIndex.default().deleteSearchableItems(withIdentifiers: [t.uid])
-                    if filter == .trash { context.delete(t) } else { t.moveToTrash() }
+                }
+                if deletesForGood {
+                    ItemUndo.shared.forget()
+                    deleteTargets.forEach { context.delete($0) }
+                } else {
+                    ItemUndo.shared.change(String(localized: "In den Papierkorb legen"), deleteTargets) { deleteTargets.forEach { $0.moveToTrash() } }
                 }
                 deleteTargets = []
             }
@@ -398,7 +404,7 @@ struct RootView: View {
             Text("Hier liegen entfernte Artikel. Endgültig gelöscht werden sie nur von hier aus.")
                 .font(.callout).foregroundStyle(.secondary)
             Spacer()
-            Button("Alle wiederherstellen") { trashed.forEach { $0.restoreFromTrash() } }
+            Button("Alle wiederherstellen") { ItemUndo.shared.change(String(localized: "Wiederherstellen"), trashed) { trashed.forEach { $0.restoreFromTrash() } } }
                 .disabled(trashed.isEmpty)
             Button("Papierkorb leeren …", role: .destructive) { deleteTargets = trashed }
                 .disabled(trashed.isEmpty)
@@ -490,10 +496,6 @@ struct RootView: View {
                     }
                     .help("Größe der Darstellung (auch mit Zwei-Finger-Zoom auf dem Trackpad, ⌘+ und ⌘−)")
                     .onTapGesture(count: 2) { shelfZoom = 1 }
-                    Button("Größer") { shelfZoom = ShelfZoom.clamp(shelfZoom + 0.15) }
-                        .keyboardShortcut("+", modifiers: .command).frame(width: 0, height: 0).opacity(0)
-                    Button("Kleiner") { shelfZoom = ShelfZoom.clamp(shelfZoom - 0.15) }
-                        .keyboardShortcut("-", modifiers: .command).frame(width: 0, height: 0).opacity(0)
                 }
                 Menu("Sortieren", systemImage: "arrow.up.arrow.down") {
                     Picker("Sortieren nach", selection: $sortKey) {
@@ -542,12 +544,7 @@ struct RootView: View {
                 }
                 LastReportButton { workDetail = WorkDetailRequest(outcome: nil) }
                 Button("Alle Preise aktualisieren") { Task { await refreshValues(onlyStale: false) } }
-                Button("Wunschlisten-Preise prüfen") {
-                    Task {
-                        let n = await work.checkWishPrices(items)
-                        infoMessage = n == 0 ? String(localized: "Kein Zielpreis erreicht.") : String(localized: "\(n) Wunschlisten-Artikel haben den Zielpreis erreicht.")
-                    }
-                }
+                Button("Wunschlisten-Preise prüfen") { Task { await checkWishPrices() } }
                 Button("Speicher optimieren (Cover verkleinern)") { shrinkCovers() }
             }
             .labelStyle(.iconOnly)
@@ -618,6 +615,10 @@ struct RootView: View {
     private func commitOrder(_ order: [String]) {
         guard sortKey == .manual else { return }
         let list = visibleItems
+        ItemUndo.shared.change(String(localized: "Reihenfolge ändern"), items) { reorder(order, list) }
+    }
+
+    private func reorder(_ order: [String], _ list: [Item]) {
         // Eindeutige Plätze sicherstellen (ältere Artikel haben noch keine Reihenfolge).
         let global = items.sorted(by: SortKey.manual.areInIncreasingOrder)
         if Set(global.map(\.manualOrder)).count != global.count {
@@ -633,9 +634,12 @@ struct RootView: View {
 
     private var selectedItems: [Item] { allItems.filter { selection.contains($0.id) } }
 
+    /// Nur was schon im Papierkorb liegt, wird endgültig gelöscht.
+    private var deletesForGood: Bool { !deleteTargets.isEmpty && deleteTargets.allSatisfy(\.isTrashed) }
+
     private var deleteTitle: String {
         let n = deleteTargets.count
-        if filter == .trash {
+        if deletesForGood {
             return n == 1 ? String(localized: "„\(deleteTargets[0].title)“ endgültig löschen? Das lässt sich nicht rückgängig machen.")
                           : String(localized: "\(n) Artikel endgültig löschen? Das lässt sich nicht rückgängig machen.")
         }
@@ -776,6 +780,40 @@ struct RootView: View {
 
     // MARK: Aktionen
 
+    private func checkWishPrices() async {
+        let n = await work.checkWishPrices(items)
+        infoMessage = n == 0 ? String(localized: "Kein Zielpreis erreicht.") : String(localized: "\(n) Wunschlisten-Artikel haben den Zielpreis erreicht.")
+    }
+
+    private func perform(_ command: MenuCommand) {
+        switch command {
+        case .addManual: addMode = .manual; showAdd = true
+        case .photoBook: showPhoto = true
+        case .photoAlbum: showAlbum = true
+        case .importLink: showLink = true
+        case .lendScan: showLendScan = true
+        case .importFile: showImporter = true
+        case .exportJSON: export(json: true)
+        case .exportCSV: export(json: false)
+        case .exportHTML: exportPublished(html: true)
+        case .exportPDF: exportPublished(html: false)
+        case .exportTemplate: showTemplateExport = true
+        case .insurance: showInsurance = true
+        case .labels: showLabels = true
+        case .enrich: Task { await enrich() }
+        case .catalogFill(let p): Task { await updateCatalog(p, overwrite: false) }
+        case .catalogPreview(let p): catalogPreview = p
+        case .lastReport: workDetail = WorkDetailRequest(outcome: nil)
+        case .refreshPrices: Task { await refreshValues(onlyStale: false) }
+        case .checkWishPrices: Task { await checkWishPrices() }
+        case .shrinkCovers: shrinkCovers()
+        case .iosPromo: showIOSPromo = true
+        case .lend: loanTarget = selectedItems.first
+        case .findCover: coverTarget = selectedItems.first
+        case .trash: deleteTargets = selectedItems
+        }
+    }
+
     private func export(json: Bool) {
         let owned = items
         do {
@@ -874,5 +912,27 @@ struct RootView: View {
         let cutoff = Date.now.addingTimeInterval(-Double(days) * 86_400)
         let todo = items.filter { $0.isOwned && !$0.hasManualValue && (!onlyStale || ($0.valueUpdatedAt ?? .distantPast) < cutoff) }
         await work.refreshValues(Array(todo.prefix(onlyStale ? batch : 200)), pauseMs: onlyStale ? 3000 : 1100)
+    }
+}
+
+/// Hält das Menü auf dem Stand des Fensters und führt seine Befehle aus. Eigener Modifier, damit der ohnehin
+/// große `body` übersetzbar bleibt; hier landet auch der Widerrufen-Stapel des Fensters bei `ItemUndo`.
+private struct MenuSync: ViewModifier {
+    let actions: MenuActions
+    let selected: [Item]
+    let showsLayout: Bool
+    let perform: @MainActor (MenuCommand) -> Void
+    @Environment(\.undoManager) private var undoManager
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: selected.map(\.persistentModelID), initial: true) { actions.selected = selected }
+            .onChange(of: showsLayout, initial: true) { _, on in actions.showsLayout = on }
+            .onChange(of: actions.pending) { _, request in
+                guard let request else { return }
+                actions.pending = nil
+                perform(request.command)
+            }
+            .onChange(of: undoManager, initial: true) { _, manager in ItemUndo.shared.manager = manager }
     }
 }
