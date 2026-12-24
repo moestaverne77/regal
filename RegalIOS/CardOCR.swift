@@ -140,6 +140,12 @@ enum CardIdentifier {
             if found.count > 1 { found = await CardRanker.rank(photo: photo, drafts: found, number: ocr.number) }
             if let first = found.first { return (found, first.title) }
         }
+        // Yu-Gi-Oh!, One Piece, Riftbound: Die aufgedruckte Kennung bestimmt die Karte.
+        var coded = await CardGames.identify(allText)
+        if !coded.isEmpty {
+            if coded.count > 1 { coded = await CardRanker.rank(photo: photo, drafts: coded, number: ocr.number) }
+            return (coded, coded[0].title)
+        }
         func merge(_ found: [ItemDraft]) {
             for d in found where seen.insert("\(d.source)|\(d.title)|\(d.creator)").inserted { all.append(d) }
         }

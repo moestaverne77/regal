@@ -119,6 +119,7 @@ targets:
           - HitFinder.swift
           - AlbumRecognizer.swift
           - Lorcana.swift
+          - CardGames.swift
       - path: Regal/Views
         includes:
           - StatsView.swift
