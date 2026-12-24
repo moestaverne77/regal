@@ -35,6 +35,21 @@ APPS = [
            dict(label="Für den Mac laden", sub="kostenlos, direkt von GitHub", url="https://github.com/moestaverne77/regal/releases/latest", kind="primary"),
            dict(label="Mac App Store", sub="wird bald veröffentlicht", url=None, kind="soon")],
   links=[("Quelltext und Releases","https://github.com/moestaverne77/regal"),("Datenschutz","https://github.com/moestaverne77/regal/blob/main/PRIVACY.md")]),
+ dict(slug="spaceglance", name="SpaceGlance", accent=("#0ea5e9", "#16a34a"), glyph="square.grid.3x3",
+  slogan="Sieh auf einen Blick, was Speicherplatz belegt.",
+  short="SpaceGlance zeigt als Kachelansicht, Ordnerliste und nach Dateiarten, was auf deinem Mac Platz braucht. Kostenlos und quelloffen.",
+  intro="SpaceGlance liest ein Laufwerk oder einen Ordner ein und zeigt, was wie viel Platz belegt: als Kachelansicht, als Ordnerliste und als Übersicht nach Dateiarten. Beim Löschen einer App werden auch die zugehörigen Dateien angezeigt. Für ein vollständiges Ergebnis braucht SpaceGlance den Festplattenvollzugriff. Die App liest dafür Namen und Größen der Dateien und sendet nichts ins Netz. Kostenlos und quelloffen (MIT-Lizenz), signiert und von Apple notarisiert.",
+  platforms="Mac (macOS 27 oder neuer)", price="Kostenlos, quelloffen", version="1.0.0",
+  features=[("Kachelansicht","Jede Datei als Fläche in ihrer Größe. Ein Doppelklick vergrößert."),
+            ("Ordnerliste","Nach Größe sortiert und mit der Kachelansicht verknüpft."),
+            ("Dateiarten","Mit Farben, ein Klick hebt eine Art in den Kacheln hervor."),
+            ("Apps restlos entfernen","Zugehörige Dateien einer App ansehen und mit in den Papierkorb legen."),
+            ("Pakete geschützt","Apps und die Fotomediathek erscheinen als ein Objekt, ihr Inhalt ist vor dem Löschen geschützt."),
+            ("Direkt handeln","Laufwerk oder Ordner hineinziehen, Vorschau, im Finder zeigen, Pfad kopieren.")],
+  shots=[("overview","Kachelansicht, Ordnerliste und Dateiarten"),("remove-app","Zugehörige Dateien beim Entfernen einer App"),("scanning","Fortschritt beim Einlesen")],
+  icon="spaceglance/icon.png",
+  buttons=[dict(label="Download für den Mac", sub="kostenlos, von GitHub", url="https://github.com/moestaverne77/SpaceGlance/releases/latest", kind="primary")],
+  links=[("Quelltext und Releases","https://github.com/moestaverne77/SpaceGlance")]),
  dict(slug="nucleon", name="Nucleon", accent=("#ea580c", "#db2777"), glyph="text.cursor",
   slogan="Ein Editor für den Mac.",
   short="Nucleon ist ein Texteditor für den Mac.",
@@ -52,6 +67,15 @@ APPS = [
   buttons=[dict(label="Download für den Mac", sub="kostenlos, von GitHub", url="https://github.com/moestaverne77/sd-flasher/releases/latest", kind="primary")],
   links=[("Quelltext und Releases","https://github.com/moestaverne77/sd-flasher")]),
 ]
+# Neues aus Regal 1.3.1: erst online stellen, wenn 1.3.1 im Store ist. Bauen mit  python3 website/build.py --regal-131
+if "--regal-131" in sys.argv:
+    regal = APPS[0]
+    regal["version"] = "1.3.1"
+    regal["features"] += [
+        ("Platte fotografieren","LPs und CDs am Cover oder an der Rückseite erkennen, auch ältere Pressungen über die Katalognummer."),
+        ("Sechs Sammelkartenspiele","Magic, Pokémon, Disney Lorcana, Yu-Gi-Oh!, One Piece und Riftbound finden, auf iPhone und iPad auch per Foto."),
+        ("Am Mac noch schneller","Mehrere Artikel mit einem Rahmen markieren, alle Befehle in der Menüleiste und Änderungen widerrufen.")]
+
 # Optionale Überschreibungen aus apps.json (Texte der anderen Apps), falls vorhanden.
 ov = os.path.join(HERE, "apps.json")
 if os.path.exists(ov):
@@ -151,7 +175,7 @@ def index():
 <section id="apps"><div class="grid">{cards}</div></section>
 <section class="support" id="unterstuetzen"><div><h2>Wenn dir eine App gefällt</h2><p>Alle Apps sind kostenlos. Wenn sie dir nützen, freue ich mich über einen Kaffee. Das hilft mir, sie weiterzuentwickeln.</p></div>
 <a class="btn paypal" href="{PAYPAL}" rel="noopener">Per PayPal unterstützen<small>paypal.me/moestaverne</small></a></section>'''
-    return page(SITE, "Mac- und iPhone-Apps von Moestaverne: Regal, Nucleon, SD-Flasher.", body, "")
+    return page(SITE, "Mac- und iPhone-Apps von Moestaverne: Regal, SpaceGlance, Nucleon, SD-Flasher.", body, "")
 
 def app_page(a):
     btns = ""
@@ -178,7 +202,7 @@ def privacy():
 <p>Diese Seite ist statisch und setzt <strong>keine Cookies</strong>, nutzt <strong>keine Statistik- oder Werbedienste</strong> und lädt <strong>keine Schriften oder Skripte von Dritten</strong>. Die Wahl der Darstellung (Hell/Dunkel) speichert dein Browser lokal, sie wird nicht übertragen.</p>
 <h2>Server-Protokolle</h2><p>Beim Aufruf speichert der Webserver des Hosters technisch notwendige Daten, etwa die IP-Adresse, Datum und Uhrzeit sowie die aufgerufene Seite, kurzzeitig in Protokolldateien. Sie dienen dem sicheren Betrieb der Seite und werden nicht mit anderen Daten zusammengeführt.</p>
 <h2>Externe Links</h2><p>Links zu GitHub, dem App Store und PayPal verlassen diese Seite. Dort gelten die Datenschutzbestimmungen der jeweiligen Anbieter.</p>
-<h2>Datenschutz der Apps</h2><p>Die Hinweise zu den Apps stehen auf deren Seiten. Regal erhebt keine Daten über dich, siehe <a href="https://github.com/moestaverne77/regal/blob/main/PRIVACY.md">Datenschutzerklärung von Regal</a>. SD-Flasher sendet keine eigenen Daten; nur die abschaltbare Updatesuche ruft die öffentliche Release-Seite auf GitHub ab, wobei GitHub deine IP-Adresse sieht.</p>
+<h2>Datenschutz der Apps</h2><p>Die Hinweise zu den Apps stehen auf deren Seiten. Regal erhebt keine Daten über dich, siehe <a href="https://github.com/moestaverne77/regal/blob/main/PRIVACY.md">Datenschutzerklärung von Regal</a>. SpaceGlance sendet nichts ins Netz. SD-Flasher sendet keine eigenen Daten; nur die abschaltbare Updatesuche ruft die öffentliche Release-Seite auf GitHub ab, wobei GitHub deine IP-Adresse sieht.</p>
 <h2>Verantwortlich</h2><p>Siehe <a href="''' + IMPRESSUM + '''">Impressum</a>.</p></div>'''
     return page("Datenschutz · " + SITE, "Datenschutz dieser Webseite", body, "datenschutz")
 
