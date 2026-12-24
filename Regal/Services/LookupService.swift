@@ -109,6 +109,8 @@ struct LookupService {
             async let tmdbFilms: [ItemDraft] = (kind == nil || kind == .dvd || kind == .bluray) ? Catalogs.tmdb(q, kind: kind) : []
             async let magic: [ItemDraft] = (kind == nil || kind == .card) ? Catalogs.magicCards(q, number: cardNumber, set: cardSet) : []
             async let pokemon: [ItemDraft] = (kind == nil || kind == .card) ? Catalogs.pokemonCards(q, number: cardNumber) : []
+            // Lorcana nur bei gewähltem Typ „Sammelkarte“: dafür wird einmal die Kartendatenbank geladen.
+            async let lorcana: [ItemDraft] = kind == .card ? Lorcana.shared.search(q) : []
             async let lego: [ItemDraft] = (kind == nil || kind == .lego) ? Catalogs.legoSets(q) : []
             async let comics: [ItemDraft] = (kind == nil || kind == .comic) ? Catalogs.comics(q) : []
             async let music: [ItemDraft] = (kind == nil || kind == .cd || kind == .lp) ? musicSearch(q, kind: kind) : []
@@ -124,7 +126,7 @@ struct LookupService {
             // Bei gewähltem Typ „Spiel“ stehen die Spiele-Treffer vorn.
             let filmList = (await tmdbFilms) + (await films)
             if kind == .card {
-                found = (await magic) + (await pokemon)
+                found = (await magic) + (await pokemon) + (await lorcana)
             } else if kind == .lego {
                 found = await lego
             } else if kind == .comic {

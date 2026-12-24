@@ -5,6 +5,8 @@ import Vision
 struct CardOCR {
     struct Line { var text: String; var top: CGFloat; var height: CGFloat }
     var lines: [Line] = []
+    /// Zweiter, genauerer Durchgang über den unteren Kartenrand (klein gedruckte Nummer und Set).
+    var footer: [String] = []
     var number: String?
     var setCode: String?
     /// Mögliche Suchbegriffe für den Namen, wahrscheinlichste zuerst.
@@ -31,19 +33,23 @@ enum CardOCRReader {
             }
         }
         var ocr = CardOCR(lines: best)
+        if let card = CardRanker.prepared(photo, cropToCard: true),
+           let bottom = card.cropping(to: CGRect(x: 0, y: card.height * 65 / 100, width: card.width, height: card.height * 35 / 100)) {
+            ocr.footer = recognize(bottom, minimumTextHeight: 0).map(\.text)
+        }
         ocr.number = number(in: best.map(\.text))
         ocr.setCode = setCode(in: best.map(\.text))
         ocr.nameCandidates = nameCandidates(best)
         return ocr
     }
 
-    private static func recognize(_ cg: CGImage?) -> [CardOCR.Line] {
+    private static func recognize(_ cg: CGImage?, minimumTextHeight: Float = 0.012) -> [CardOCR.Line] {
         guard let cg else { return [] }
         let req = VNRecognizeTextRequest()
         req.recognitionLevel = .accurate
         req.usesLanguageCorrection = false
         req.automaticallyDetectsLanguage = true
-        req.minimumTextHeight = 0.012
+        req.minimumTextHeight = minimumTextHeight
         try? VNImageRequestHandler(cgImage: cg).perform([req])
         return (req.results ?? []).compactMap { o in
             guard let c = o.topCandidates(1).first, !c.string.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
@@ -127,6 +133,13 @@ enum CardIdentifier {
         var seen = Set<String>()
         var used: String?
         var tried = Set<String>()
+        // Lorcana zuerst: Die Fußzeile bestimmt die Karte eindeutig, der Name steht dort nicht oben wie bei anderen Spielen.
+        let allText = ocr.texts + ocr.footer
+        if Lorcana.looksLikeLorcana(allText) {
+            var found = await Lorcana.shared.identify(allText)
+            if found.count > 1 { found = await CardRanker.rank(photo: photo, drafts: found, number: ocr.number) }
+            if let first = found.first { return (found, first.title) }
+        }
         func merge(_ found: [ItemDraft]) {
             for d in found where seen.insert("\(d.source)|\(d.title)|\(d.creator)").inserted { all.append(d) }
         }
@@ -150,6 +163,11 @@ enum CardIdentifier {
         if all.isEmpty, let set = ocr.setCode, ocr.number != nil {
             let found = await LookupService().search("set:\(set)", kind: .card, cardNumber: ocr.number, cardSet: nil)
             if !found.isEmpty { used = "set:\(set)"; merge(found) }
+        }
+        // Letzter Versuch: Lorcana-Karte, deren Fußzeile nicht lesbar war.
+        if all.isEmpty {
+            let found = await Lorcana.shared.identify(allText)
+            if let first = found.first { used = first.title; merge(found) }
         }
         if all.count > 1 { all = await CardRanker.rank(photo: photo, drafts: all, number: ocr.number) }
         return (all, used)

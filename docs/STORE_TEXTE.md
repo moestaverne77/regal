@@ -390,6 +390,7 @@ Hello, thank you for the review. Regal runs without any sign-in; all third-party
 ```
 • Neu: Platte fotografieren – LPs und CDs am Cover oder an der Rückseite erkennen
 • Bessere Treffer bei alten Platten, auch über die Katalognummer
+• Sammelkarten: Disney Lorcana wird jetzt erkannt
 • „Verleihen“ in der Seitenleiste
 ```
 
@@ -398,6 +399,7 @@ Hello, thank you for the review. Regal runs without any sign-in; all third-party
 ```
 • New: Photograph a record – identify LPs and CDs from the front or back cover
 • Better results for older records, including search by catalogue number
+• Trading cards: Disney Lorcana is now recognised
 • Small wording fix for lending
 ```
 
@@ -408,6 +410,7 @@ Hello, thank you for the review. Regal runs without any sign-in; all third-party
 • Bessere Treffer bei alten Platten: Discogs und MusicBrainz werden gemeinsam durchsucht
 • Suche auch über Katalognummer und ASIN
 • Mehrere Artikel mit einem Auswahlrahmen markieren
+• Sammelkarten: Disney Lorcana wird jetzt erkannt
 • „Verleihen“ in der Seitenleiste
 ```
 
@@ -418,6 +421,7 @@ Hello, thank you for the review. Regal runs without any sign-in; all third-party
 • Better results for older records: Discogs and MusicBrainz are searched together
 • Search by catalogue number and ASIN
 • Select several items by dragging a selection rectangle
+• Trading cards: Disney Lorcana is now recognised
 • Small wording fix for lending
 ```
 
