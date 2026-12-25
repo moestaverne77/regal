@@ -15,8 +15,9 @@ Sobald eine App im Store ist: `url` eintragen, `kind="primary"`, neu bauen, hoch
 Texte weiterer Apps können in `website/apps.json` stehen (überschreibt die Felder gleichen Namens).
 Icons: `assets-src/<app>/icon.png` (256×256) ablegen, dann wird es automatisch genutzt (Nucleon: `Assets/AppIcon.png`, SD-Flasher: `Icon/icon_1024.png` aus deren Repos).
 
-## Stand (24.12.2026)
+## Stand (25.12.2026)
 - Online unter `moestaverne.eu/apps/`: Startseite, Regal, Nucleon, SD-Flasher, Datenschutz.
-- Neu gebaut, noch hochzuladen: SpaceGlance.
-- Neues aus Regal 1.3.1 ist absichtlich versteckt. Wenn 1.3.1 im Store ist: `python3 website/build.py --regal-131` und `dist/` neu hochladen.
+- Neu gebaut, noch hochzuladen: SpaceGlance 1.1.0.
+- Neues aus Regal 1.3.1 und 1.4 ist absichtlich versteckt. Wenn 1.4.0 im Store ist: `python3 website/build.py --regal-140` und `dist/` neu hochladen.
 - Offen: Icons von Nucleon und SD-Flasher nach `assets-src/<app>/icon.png`, Store-Links.
+- Wenn Regal 1.4 auch für den Mac erscheint: „der Mac folgt“ streichen und Auswahlrahmen, Menübefehle und Widerrufen ergänzen.
