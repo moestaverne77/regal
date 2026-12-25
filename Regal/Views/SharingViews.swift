@@ -211,6 +211,11 @@ struct FriendsView: View {
         Form {
             friendsSection
             if share.share == nil { setupSection } else { shareSection }
+            Section {
+                ShareLink(item: AppStoreLink.url) { Label("Link zu Regal im App Store senden …", systemImage: "arrow.down.app") }
+            } footer: {
+                Text("Für Freunde, die Regal noch nicht haben. Ohne die App lassen sich gesendete Artikel und Einladungen nicht öffnen.")
+            }
         }
     }
 

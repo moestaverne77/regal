@@ -195,6 +195,22 @@ final class ShareInbox {
     }
 }
 
+/// Regal im App Store, für alle, die die App noch nicht haben (Mac, iPhone und iPad; ohne Land, damit überall der richtige Store kommt).
+enum AppStoreLink {
+    static let url = URL(string: "https://apps.apple.com/app/id6843759386")!
+    static var hint: String { String(localized: "Zum Öffnen brauchst du die kostenlose App Regal: \(url.absoluteString)") }
+}
+
+#if os(iOS)
+/// Hängt bei Nachrichten und Mail den Link zur App an. AirDrop bekommt nur die Datei.
+private final class AppHintSource: NSObject, UIActivityItemSource {
+    func activityViewControllerPlaceholderItem(_ controller: UIActivityViewController) -> Any { AppStoreLink.hint }
+    func activityViewController(_ controller: UIActivityViewController, itemForActivityType type: UIActivity.ActivityType?) -> Any? {
+        type == .message || type == .mail ? AppStoreLink.hint : nil
+    }
+}
+#endif
+
 /// Öffnet das Teilen-Menü des Systems (AirDrop, Nachrichten, Mail …) mit den Artikeln als Datei.
 @MainActor
 enum ItemSender {
@@ -224,7 +240,7 @@ enum ItemSender {
     }
     #else
     private static func present(_ url: URL) {
-        TopController.present(UIActivityViewController(activityItems: [url], applicationActivities: nil))
+        TopController.present(UIActivityViewController(activityItems: [url, AppHintSource()], applicationActivities: nil))
     }
     #endif
 }
