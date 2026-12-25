@@ -23,6 +23,8 @@ struct AddItemView: View {
     @State private var cardFail = false
     @State private var recognizing = false
     @State private var ocrLines: [String] = []
+    /// Eigenes Foto für Treffer, zu denen die Datenbank kein Bild hat.
+    @State private var cardPhotos: [UUID: Data] = [:]
     @State private var serial = false
     @State private var pending: [ItemDraft] = []
     @State private var collecting = 0
@@ -38,13 +40,13 @@ struct AddItemView: View {
             Group {
                 if scanningCard {
                     ZStack(alignment: .bottom) {
-                        CardScannerView(handle: cardHandle)
+                        CardScannerView(handle: cardHandle, closeUp: true)
                             .ignoresSafeArea()
                         VStack(spacing: 12) {
                             Text(cardFail ? "Das Foto konnte nicht aufgenommen werden. Prüfe den Kamera-Zugriff in den iOS-Einstellungen und versuche es noch einmal."
                                  : cardMiss ? "Nichts gefunden. Karte näher heran, Spiegelungen vermeiden und noch einmal aufnehmen."
                                  : (serial ? "Eine Karte nach der anderen fotografieren. Regal sammelt die Treffer."
-                                    : "Die ganze Karte ins Bild legen, ruhig halten und aufnehmen"))
+                                    : "Die ganze Karte ins Bild legen und aufnehmen. Antippen stellt scharf, mit zwei Fingern zoomst du."))
                                 .font(.headline).multilineTextAlignment(.center)
                                 .padding(10).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
                             if serial && !pending.isEmpty {
@@ -72,7 +74,7 @@ struct AddItemView: View {
                             .frame(maxHeight: .infinity)
                         }
                     }
-                    .onAppear { cardHandle.start() }
+                    .onAppear { cardHandle.start(closeUp: true) }
                     .onDisappear { cardHandle.stop() }
                 } else if scanning {
                     ZStack(alignment: .bottom) {
@@ -191,7 +193,8 @@ struct AddItemView: View {
     private func row(_ d: ItemDraft) -> some View {
         HStack(spacing: 12) {
             AsyncImage(url: d.coverURL) { phase in
-                if let image = phase.image { image.resizable().scaledToFit() } else {
+                if let image = phase.image { image.resizable().scaledToFit() }
+                else if let own = cardPhotos[d.id].flatMap(UIImage.init(data:)) { Image(uiImage: own).resizable().scaledToFit() } else {
                     Image(systemName: d.kind.symbol).foregroundStyle(.secondary)
                 }
             }
@@ -243,6 +246,11 @@ struct AddItemView: View {
         let ocr = await CardOCRReader.read(photo)
         ocrLines = ocr.texts
         let (found, used) = await CardIdentifier.identify(ocr, photo: photo)
+        let withoutCover = found.filter { $0.coverURL == nil }
+        if !withoutCover.isEmpty, let cg = CardRanker.prepared(photo, cropToCard: true, maxSide: 1600),
+           let jpeg = UIImage(cgImage: cg).jpegData(compressionQuality: 0.85) {
+            for d in withoutCover { cardPhotos[d.id] = jpeg }
+        }
         if serial {
             guard let best = found.first else { cardMiss = true; return }
             cardMiss = false
@@ -264,6 +272,7 @@ struct AddItemView: View {
         for d in pending {
             var cover: Data?
             if let url = d.coverURL { cover = await LookupService().coverData(from: url) }
+            if cover == nil { cover = cardPhotos[d.id] }
             let item = Item.make(from: d, kind: d.kind, cover: cover)
             item.isWishlist = asWishlist
             context.insert(item)
@@ -280,6 +289,7 @@ struct AddItemView: View {
         adding = draft.id
         var cover: Data?
         if let url = draft.coverURL { cover = await LookupService().coverData(from: url) }
+        if cover == nil { cover = cardPhotos[draft.id] }
         let item = Item.make(from: draft, kind: draft.kind, cover: cover)
         item.isWishlist = asWishlist
         context.insert(item)

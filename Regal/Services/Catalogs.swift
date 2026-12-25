@@ -209,8 +209,10 @@ enum Catalogs {
         // Karten mit Bild zuerst; Einzelheiten (Set, Seltenheit) für die ersten Treffer nachladen.
         // Passt die erkannte Sammlernummer, steht die Karte zuerst (und fällt nicht aus den ersten 12 heraus).
         let wanted = number.map { normNumber($0.split(separator: "/").first.map(String.init) ?? $0) }
-        let matches = wanted.map { w in list.filter { $0.localId.map(normNumber) == w } } ?? []
-        let rest = list.filter { b in !matches.contains { $0.id == b.id } }
+        // Genau dieser Name geht vor längeren („Milo“ vor „Milotic“).
+        func exactFirst(_ l: [TCGdexBrief]) -> [TCGdexBrief] { l.filter { sameName($0.name, q) } + l.filter { !sameName($0.name, q) } }
+        let matches = exactFirst(wanted.map { w in list.filter { $0.localId.map(normNumber) == w } } ?? [])
+        let rest = exactFirst(list.filter { b in !matches.contains { $0.id == b.id } })
         let top = (matches + rest.filter { $0.image != nil } + rest.filter { $0.image == nil }).prefix(12)
         var details: [String: TCGdexCard] = [:]
         await withTaskGroup(of: (String, TCGdexCard?).self) { group in
@@ -224,17 +226,80 @@ enum Catalogs {
             for await (id, c) in group { if let c { details[id] = c } }
         }
         return top.map { b in
-            let c = details[b.id]
-            var d = ItemDraft(title: b.name, kind: .card)
-            let number = (c?.localId ?? b.localId).map { "#\($0)" }
-            d.creator = [c?.set?.name, number].compactMap { $0 }.joined(separator: " ")
-            d.publisher = "Pokémon TCG"
-            d.genre = [c?.category, c?.rarity].compactMap { $0 }.joined(separator: " · ")
-            d.language = lang
-            if let img = c?.image ?? b.image { d.coverURL = URL(string: img + "/high.png") }
-            d.source = "TCGdex"
-            return d
+            tcgdexDraft(name: b.name, localId: b.localId, image: b.image, details: details[b.id], lang: lang)
         }
+    }
+
+    private static func tcgdexDraft(name: String, localId: String?, image: String?, details c: TCGdexCard?, lang: String) -> ItemDraft {
+        var d = ItemDraft(title: name, kind: .card)
+        let number = (c?.localId ?? localId).map { "#\($0)" }
+        d.creator = [c?.set?.name, number].compactMap { $0 }.joined(separator: " ")
+        d.publisher = "Pokémon TCG"
+        d.genre = [c?.category, c?.rarity].compactMap { $0 }.joined(separator: " · ")
+        d.language = lang
+        if let img = c?.image ?? image { d.coverURL = URL(string: img + "/high.png") }
+        d.source = "TCGdex"
+        return d
+    }
+
+    /// Nur Buchstaben und Ziffern, ohne Akzente und Großschreibung.
+    private static func plain(_ s: String) -> String {
+        s.folding(options: [.diacriticInsensitive, .caseInsensitive, .widthInsensitive], locale: nil).filter { $0.isLetter || $0.isNumber }
+    }
+    private static func sameName(_ a: String, _ b: String) -> Bool { plain(a) == plain(b) }
+
+    private struct TCGdexSet: Decodable {
+        struct Count: Decodable { let official: Int? }
+        let id: String
+        let cardCount: Count?
+    }
+    private actor TCGdexSets {
+        static let shared = TCGdexSets()
+        private var sets: [TCGdexSet] = []
+        func all() async -> [TCGdexSet] {
+            if sets.isEmpty, let url = URL(string: "https://api.tcgdex.net/v2/en/sets") {
+                let loaded: [TCGdexSet]? = await Catalogs.get(url, timeout: 10)
+                sets = loaded ?? []
+            }
+            return sets
+        }
+    }
+
+    /// Findet eine Pokémon-Karte über die aufgedruckte Nummer und den Umfang ihres Sets („006/015“).
+    /// Zurück kommen nur Karten, deren Name auch im gelesenen Text steht.
+    static func pokemonByNumber(_ fractions: [(number: String, total: String)], texts: [String]) async -> [ItemDraft] {
+        let words = texts.map(plain)
+        let german = texts.contains { $0.range(of: #"\bKP\b|Illustr|Schwäche|Rückzug|Unterstützer"#, options: .regularExpression) != nil }
+        let english = texts.contains { $0.range(of: #"\bHP\b|weakness|retreat|your turn"#, options: [.regularExpression, .caseInsensitive]) != nil }
+        let appGerman = Locale.current.language.languageCode?.identifier == "de"
+        let main = (german || (appGerman && !english)) ? ["de", "en"] : ["en", "de"]
+        for f in fractions.prefix(3) {
+            guard let total = Int(f.total), let number = Int(f.number) else { continue }
+            let sets = await TCGdexSets.shared.all().filter { $0.cardCount?.official == total }.prefix(8)
+            guard !sets.isEmpty else { continue }
+            for languages in [main, ["fr", "it", "es", "pt"]] {
+                var found: [(set: Int, lang: Int, draft: ItemDraft)] = []
+                await withTaskGroup(of: (Int, Int, ItemDraft)?.self) { group in
+                    for (s, set) in sets.enumerated() {
+                        for (l, lang) in languages.enumerated() {
+                            group.addTask {
+                                guard let u = URL(string: "https://api.tcgdex.net/v2/\(lang)/sets/\(set.id)/\(number)"),
+                                      let c: TCGdexCard = await get(u, timeout: 10) else { return nil }
+                                let name = plain(c.name)
+                                guard name.count >= 3, words.contains(where: { $0.contains(name) }) else { return nil }
+                                return (s, l, tcgdexDraft(name: c.name, localId: c.localId, image: nil, details: c, lang: lang))
+                            }
+                        }
+                    }
+                    for await hit in group { if let hit { found.append((hit.0, hit.1, hit.2)) } }
+                }
+                // Je Set nur die passendste Sprache.
+                var seen = Set<Int>()
+                let best = found.sorted { ($0.lang, $0.set) < ($1.lang, $1.set) }.filter { seen.insert($0.set).inserted }
+                if !best.isEmpty { return best.map(\.draft) }
+            }
+        }
+        return []
     }
 
     static func pokemonCards(_ raw: String, number: String? = nil) async -> [ItemDraft] {
@@ -242,7 +307,11 @@ enum Catalogs {
         guard !term.isEmpty else { return [] }
         let lang = Locale.current.language.languageCode?.identifier == "de" ? "de" : "en"
         var hits = await tcgdex(term, lang: lang, number: number)
-        if hits.isEmpty, lang != "en" { hits = await tcgdex(term, lang: "en", number: number) }
+        // Kein Treffer mit genau diesem Namen: Vielleicht ist es eine englische Karte („Milo“ heißt auf Deutsch „Yarro“).
+        if lang != "en", !hits.contains(where: { sameName($0.title, term) }) {
+            let english = await tcgdex(term, lang: "en", number: number)
+            if hits.isEmpty { hits = english } else { hits = english.filter { sameName($0.title, term) } + hits }
+        }
         // Karten in anderen Sprachen (Französisch, Italienisch, Spanisch, Japanisch …) tragen dort ihren eigenen Namen.
         if hits.isEmpty {
             for other in ["fr", "it", "es", "pt", "ja", "ko", "zh-tw"] where other != lang {

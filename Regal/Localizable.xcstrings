@@ -22959,16 +22959,6 @@
         }
       }
     },
-    "Die ganze Karte ins Bild legen, ruhig halten und aufnehmen": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fit the whole card in the frame, hold steady and shoot"
-          }
-        }
-      }
-    },
     "Foto aufnehmen": {
       "localizations": {
         "en": {
@@ -24637,6 +24627,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zum Öffnen brauchst du die kostenlose App Regal ab Version 1.4: %@"
+          }
+        }
+      }
+    },
+    "Die ganze Karte ins Bild legen und aufnehmen. Antippen stellt scharf, mit zwei Fingern zoomst du.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fit the whole card in the frame and take the photo. Tap to focus, pinch to zoom."
           }
         }
       }
