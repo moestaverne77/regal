@@ -24593,22 +24593,6 @@
         }
       }
     },
-    "Zum Öffnen brauchst du die kostenlose App Regal: %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "To open this you need the free app Regal: %@"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zum Öffnen brauchst du die kostenlose App Regal: %@"
-          }
-        }
-      }
-    },
     "Link zu Regal im App Store senden …": {
       "localizations": {
         "en": {
@@ -24637,6 +24621,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Für Freunde, die Regal noch nicht haben. Ohne die App lassen sich gesendete Artikel und Einladungen nicht öffnen."
+          }
+        }
+      }
+    },
+    "Zum Öffnen brauchst du die kostenlose App Regal ab Version 1.4: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To open this you need the free app Regal, version 1.4 or later: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Öffnen brauchst du die kostenlose App Regal ab Version 1.4: %@"
           }
         }
       }

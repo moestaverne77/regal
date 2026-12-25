@@ -198,7 +198,7 @@ final class ShareInbox {
 /// Regal im App Store, für alle, die die App noch nicht haben (Mac, iPhone und iPad; ohne Land, damit überall der richtige Store kommt).
 enum AppStoreLink {
     static let url = URL(string: "https://apps.apple.com/app/id6843759386")!
-    static var hint: String { String(localized: "Zum Öffnen brauchst du die kostenlose App Regal: \(url.absoluteString)") }
+    static var hint: String { String(localized: "Zum Öffnen brauchst du die kostenlose App Regal ab Version 1.4: \(url.absoluteString)") }
 }
 
 #if os(iOS)

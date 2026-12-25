@@ -457,3 +457,17 @@ New in this version: "Platte fotografieren" (Photograph record) in the + menu. T
 ```
 New in this version: "Senden …" (Send) in the item context menu exports items as a .regalitems file via the system share sheet. "Freunde" (Friends) in the sidebar lets users share a read-only copy of their collection with invited people using Apple's CloudKit sharing (CKShare). There is no developer server, no public directory and no in-app messaging; borrow requests are sent by the user through the system share sheet. An iCloud account is needed for "Freunde" only.
 ```
+
+## Zusatz, falls 1.3.1 übersprungen wurde (unter die Punkte von 1.4.0 setzen)
+
+```
+• Platte fotografieren: LPs und CDs am Cover oder an der Rückseite erkennen
+• Sammelkarten: Lorcana, Yu-Gi-Oh!, One Piece und Riftbound werden erkannt
+• Bessere Treffer bei alten Platten, auch über die Katalognummer
+```
+
+```
+• Photograph a record: identify LPs and CDs from the front or back cover
+• Trading cards: Lorcana, Yu-Gi-Oh!, One Piece and Riftbound are recognised
+• Better results for older records, including search by catalogue number
+```
