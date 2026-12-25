@@ -14,6 +14,7 @@ Notizen zur Weiterentwicklung (Stand: Dezember 2026). Noch nichts davon ist umge
 - Datenmodell: Item hat schon Wunschlisten-Status? Prüfen; zusätzlich Felder für Zielpreis, letzter Fund, Preisverlauf.
 
 ## 2. Teilen mit Freunden und Ausleihanfragen
+Ausgearbeitetes Konzept, auch zum Senden per AirDrop: [TEILEN.md](TEILEN.md).
 **Ziel:** Freunde sehen meine Bibliothek und fragen Ausleihen an.
 
 **Varianten**
