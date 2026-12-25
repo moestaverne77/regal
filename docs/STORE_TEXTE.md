@@ -471,3 +471,21 @@ New in this version: "Senden …" (Send) in the item context menu exports items 
 • Trading cards: Lorcana, Yu-Gi-Oh!, One Piece and Riftbound are recognised
 • Better results for older records, including search by catalogue number
 ```
+
+## iOS 1.4.0 – endgültiger Text (Mac folgt später)
+
+```
+• Neu: Artikel senden – einen oder mehrere Artikel per AirDrop, Nachrichten oder Mail an Freunde schicken
+• Neu: Freunde – deine Sammlung oder eine Auswahl über iCloud freigeben, nur zum Ansehen (iPhone und iPad, Mac folgt)
+• Im Regal von Freunden stöbern und eine Ausleihe anfragen
+• Neue Sammelkarten: Disney Lorcana, Yu-Gi-Oh!, One Piece und Riftbound werden per Name oder Foto erkannt
+• Preise, Standort und Notizen bleiben beim Teilen immer privat
+```
+
+```
+• New: Send items – share one or more items with friends via AirDrop, Messages or Mail
+• New: Friends – share your collection or a selection via iCloud, view only (iPhone and iPad, Mac to follow)
+• Browse your friends' shelves and ask to borrow something
+• New trading cards: Disney Lorcana, Yu-Gi-Oh!, One Piece and Riftbound are recognised by name or photo
+• Prices, location and notes always stay private when sharing
+```
