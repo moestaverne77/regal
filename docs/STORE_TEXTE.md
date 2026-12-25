@@ -455,7 +455,7 @@ New in this version: "Platte fotografieren" (Photograph record) in the + menu. T
 ## Review Notes (1.4.0)
 
 ```
-New in this version: "Senden …" (Send) in the item context menu exports items as a .regalitems file via the system share sheet. "Freunde" (Friends) in the sidebar lets users share a read-only copy of their collection with invited people using Apple's CloudKit sharing (CKShare). There is no developer server, no public directory and no in-app messaging; borrow requests are sent by the user through the system share sheet. An iCloud account is needed for "Freunde" only.
+New in this version: "Senden …" (Send) in the item context menu exports items as a .regalitems file via the system share sheet. "Freunde" (Friends) in the sidebar lets users share a read-only copy of their collection with invited people using Apple's CloudKit sharing (CKShare). Shared collections are stored in the user's own iCloud account, not on a developer server. There is no public directory and no in-app messaging; borrow requests are sent by the user through the system share sheet. An iCloud account is needed for "Freunde" only.
 ```
 
 ## Zusatz, falls 1.3.1 übersprungen wurde (unter die Punkte von 1.4.0 setzen)
@@ -493,7 +493,7 @@ New in this version: "Senden …" (Send) in the item context menu exports items 
 ## Review Notes iOS 1.4.0 (endgültig)
 
 ```
-No login is required. Regal has no user accounts and no developer server.
+No login is required. Regal has no user accounts, and collections are never sent to the developer. The only data the developer can receive is an optional bug report that the user reviews and sends.
 
 NEW: Send items
 1. Tap + > "Search by title", search for any book (e.g. "Dune") and add it.
@@ -501,7 +501,7 @@ NEW: Send items
 3. Opening this file on a device with this version shows a preview. Nothing is imported until the user chooses "Add to my shelf" or "Add to wishlist".
 
 NEW: Friends (sidebar > "Friends")
-Users can share a read-only copy of their own collection with people they invite, using Apple's CloudKit sharing (CKShare) and the system invitation screen. This requires the device to be signed in to iCloud. Tap "Set up sharing", then "Invite or manage people …". Viewing a shared shelf requires a second Apple Account that opens the invitation link; without one, the list of friends' shelves is empty, which is expected.
+Users can share a read-only copy of their own collection using Apple's CloudKit sharing (CKShare) and the system invitation screen: with invited people only (default) or, if the user chooses so there, with anyone who has the link. This requires the device to be signed in to iCloud. Tap "Set up sharing", then "Invite or manage people …". Viewing a shared shelf requires a second Apple Account that opens the invitation link; without one, the list of friends' shelves is empty, which is expected.
 There is no public directory, no user search and no in-app chat. "Ask to borrow" only opens the system share sheet with a prepared text that the user sends. Users can stop sharing, or remove a friend's shelf, at any time. Prices, storage location, notes and contact names are never shared.
 
 NEW: Trading cards
