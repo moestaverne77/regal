@@ -17,7 +17,7 @@ Icons: `assets-src/<app>/icon.png` (256×256) ablegen, dann wird es automatisch 
 
 ## Stand (25.12.2026)
 - Online unter `moestaverne.eu/apps/`: Startseite, Regal, Nucleon, SD-Flasher, Datenschutz.
-- Neu gebaut, noch hochzuladen: SpaceGlance 1.1.0.
+- Neu gebaut, noch hochzuladen: SpaceGlance 1.2.0.
 - Neues aus Regal 1.3.1 und 1.4 ist absichtlich versteckt. Wenn 1.4.0 im Store ist: `python3 website/build.py --regal-140` und `dist/` neu hochladen.
 - Offen: Icons von Nucleon und SD-Flasher nach `assets-src/<app>/icon.png`, Store-Links.
 - Wenn Regal 1.4 auch für den Mac erscheint: „der Mac folgt“ streichen und Auswahlrahmen, Menübefehle und Widerrufen ergänzen.

@@ -37,14 +37,14 @@ APPS = [
   links=[("Quelltext und Releases","https://github.com/moestaverne77/regal"),("Datenschutz","https://github.com/moestaverne77/regal/blob/main/PRIVACY.md")]),
  dict(slug="spaceglance", name="SpaceGlance", accent=("#0ea5e9", "#16a34a"), glyph="square.grid.3x3",
   slogan="Sieh auf einen Blick, was Speicherplatz belegt.",
-  short="SpaceGlance zeigt, was auf deinem Mac Platz braucht, räumt typische Platzfresser auf und entfernt Apps vollständig. Kostenlos und quelloffen.",
-  intro="SpaceGlance liest ein Laufwerk oder einen Ordner ein und zeigt, was wie viel Platz belegt: als Kachelansicht, Ordnerliste und nach Dateiarten. Das Fenster „Aufräumen“ sammelt typische Platzfresser, und beim Löschen einer App findet SpaceGlance auch die zugehörigen Dateien. Für ein vollständiges Ergebnis braucht die App den Festplattenvollzugriff. Sie liest dafür Namen und Größen der Dateien und überträgt nichts davon. Einzige Netzwerkverbindung ist die Suche nach Updates auf GitHub, sie lässt sich abschalten. Auf Deutsch und Englisch, kostenlos und quelloffen (MIT-Lizenz), signiert und von Apple notarisiert.",
-  platforms="Mac (macOS 27 oder neuer)", price="Kostenlos, quelloffen", version="1.1.0",
+  short="SpaceGlance zeigt, was auf deinem Mac Platz braucht, hilft beim Aufräumen und entfernt Apps vollständig. Kostenlos und quelloffen.",
+  intro="SpaceGlance liest ein Laufwerk oder einen Ordner ein und zeigt, was wie viel Platz belegt: als Kachelansicht, Ordnerliste und nach Dateiarten. Das Fenster „Aufräumen“ sammelt typische Platzfresser, und beim Löschen einer App findet SpaceGlance auch die zugehörigen Dateien. Für ein vollständiges Ergebnis braucht die App den Festplattenvollzugriff. Sie liest dafür Namen und Größen der Dateien und überträgt nichts davon. Ins Netz geht SpaceGlance nur, um auf GitHub nach Updates zu suchen und sie nach deiner Bestätigung zu laden; die Suche beim Start lässt sich abschalten. Zugriff auf deine Fotos erfragt macOS erst, wenn du ein Foto löschen willst. Auf Deutsch und Englisch, kostenlos und quelloffen (MIT-Lizenz), signiert und von Apple notarisiert.",
+  platforms="Mac (macOS 27 oder neuer)", price="Kostenlos, quelloffen", version="1.2.0",
   features=[("Kachelansicht und Ordnerliste","Jede Datei als Fläche in ihrer Größe, daneben alle Ordner nach Größe sortiert. Ein Doppelklick vergrößert."),
-            ("Dateiarten","Größe und Anzahl je Dateiart. Ein Klick hebt eine Art in den Kacheln hervor."),
+            ("Dateiarten","Ein Klick zeigt nur die Dateien dieser Art, vergrößert auf die ganze Fläche, auch einzelne Dateien in der Fotomediathek."),
             ("Speicherbalken","Zeigt, wie voll das Volume ist und welche Dateiarten es füllen."),
-            ("Aufräumen","Installationsdateien, Xcode-Daten, Caches, Protokolle, Gerätebackups und Papierkorb an einem Ort. Nichts ist vorausgewählt."),
-            ("Lokale Schnappschüsse","Findet Time-Machine-Schnappschüsse, die in keinem Ordner erscheinen, und löscht sie nach Rückfrage."),
+            ("Aufräumen","Time-Machine-Schnappschüsse, Installationsdateien, Xcode-Daten, Caches, Protokolle, Gerätebackups und Papierkorb. Nichts ist vorausgewählt."),
+            ("Fotos","Einzelne Fotos in der Fotos-App zeigen oder löschen und sehen, wie viel unter „Zuletzt gelöscht“ noch Platz belegt."),
             ("Apps vollständig entfernen","Zeigt Einstellungen, Caches und Container einer App. Vorausgewählt ist nur, was eindeutig dazugehört."),
             ("Sicher löschen","Dateien kommen in den Papierkorb. Der Inhalt von Apps und Fotomediathek ist geschützt."),
             ("Direkt handeln","Laufwerk oder Ordner hineinziehen, Vorschau mit der Leertaste, im Finder zeigen."),
@@ -206,7 +206,7 @@ def privacy():
 <p>Diese Seite ist statisch und setzt <strong>keine Cookies</strong>, nutzt <strong>keine Statistik- oder Werbedienste</strong> und lädt <strong>keine Schriften oder Skripte von Dritten</strong>. Die Wahl der Darstellung (Hell/Dunkel) speichert dein Browser lokal, sie wird nicht übertragen.</p>
 <h2>Server-Protokolle</h2><p>Beim Aufruf speichert der Webserver des Hosters technisch notwendige Daten, etwa die IP-Adresse, Datum und Uhrzeit sowie die aufgerufene Seite, kurzzeitig in Protokolldateien. Sie dienen dem sicheren Betrieb der Seite und werden nicht mit anderen Daten zusammengeführt.</p>
 <h2>Externe Links</h2><p>Links zu GitHub, dem App Store und PayPal verlassen diese Seite. Dort gelten die Datenschutzbestimmungen der jeweiligen Anbieter.</p>
-<h2>Datenschutz der Apps</h2><p>Die Hinweise zu den Apps stehen auf deren Seiten. Regal erhebt keine Daten über dich, siehe <a href="https://github.com/moestaverne77/regal/blob/main/PRIVACY.md">Datenschutzerklärung von Regal</a>. SpaceGlance überträgt nichts über deine Dateien, es fragt nur GitHub nach Updates (abschaltbar). SD-Flasher sendet keine eigenen Daten; nur die abschaltbare Updatesuche ruft die öffentliche Release-Seite auf GitHub ab, wobei GitHub deine IP-Adresse sieht.</p>
+<h2>Datenschutz der Apps</h2><p>Die Hinweise zu den Apps stehen auf deren Seiten. Regal erhebt keine Daten über dich, siehe <a href="https://github.com/moestaverne77/regal/blob/main/PRIVACY.md">Datenschutzerklärung von Regal</a>. SpaceGlance überträgt nichts über deine Dateien. Es sucht nur auf GitHub nach Updates (beim Start abschaltbar) und lädt sie nach deiner Bestätigung. Für die Anzeige von „Zuletzt gelöscht“ liest es auf deinem Mac eine kurzlebige Kopie der Fotos-Datenbank. SD-Flasher sendet keine eigenen Daten; nur die abschaltbare Updatesuche ruft die öffentliche Release-Seite auf GitHub ab, wobei GitHub deine IP-Adresse sieht.</p>
 <h2>Verantwortlich</h2><p>Siehe <a href="''' + IMPRESSUM + '''">Impressum</a>.</p></div>'''
     return page("Datenschutz · " + SITE, "Datenschutz dieser Webseite", body, "datenschutz")
 
