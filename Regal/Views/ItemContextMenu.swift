@@ -49,6 +49,11 @@ struct ItemContextMenu: View {
                 Task { _ = await WorkTracker.shared.enrich(targets) }
             }
         }
+        if !targets.contains(where: \.isTrashed) {
+            Button(targets.count > 1 ? String(localized: "\(targets.count) Artikel senden …") : String(localized: "Senden …"), systemImage: "paperplane") {
+                ItemSender.send(targets)
+            }
+        }
         if targets.allSatisfy({ $0.isOwned && !$0.isSold }) {
             Button("Verkaufen", systemImage: "tag") { SellRouter.shared.sell(targets) }
         }

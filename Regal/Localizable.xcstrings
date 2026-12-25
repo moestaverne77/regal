@@ -23808,6 +23808,790 @@
           }
         }
       }
+    },
+    "Auf diesem Gerät weiterführen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue on this device"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Gerät weiterführen"
+          }
+        }
+      }
+    },
+    "Auf meine Wunschliste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to my wishlist"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf meine Wunschliste"
+          }
+        }
+      }
+    },
+    "Ausleihen anfragen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask to borrow"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausleihen anfragen"
+          }
+        }
+      }
+    },
+    "Auswahl": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selection"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auswahl"
+          }
+        }
+      }
+    },
+    "Auswahl übernehmen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply selection"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auswahl übernehmen"
+          }
+        }
+      }
+    },
+    "Dabei sind": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joined"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dabei sind"
+          }
+        }
+      }
+    },
+    "Dein Regal ist freigegeben, aktuell gehalten wird es von einem anderen deiner Geräte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your shelf is shared and kept up to date by another of your devices."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Regal ist freigegeben, aktuell gehalten wird es von einem anderen deiner Geräte."
+          }
+        }
+      }
+    },
+    "Dein iCloud-Speicher ist voll.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your iCloud storage is full."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein iCloud-Speicher ist voll."
+          }
+        }
+      }
+    },
+    "Deine Freunde sehen dein Regal dann nicht mehr. Deine eigene Sammlung bleibt unverändert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your friends will no longer see your shelf. Your own collection stays unchanged."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Freunde sehen dein Regal dann nicht mehr. Deine eigene Sammlung bleibt unverändert."
+          }
+        }
+      }
+    },
+    "Die Datei enthält keine lesbaren Regal-Artikel.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file contains no readable Regal items."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei enthält keine lesbaren Regal-Artikel."
+          }
+        }
+      }
+    },
+    "Die Datei stammt aus einer neueren Version von Regal. Bitte aktualisiere die App.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file comes from a newer version of Regal. Please update the app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei stammt aus einer neueren Version von Regal. Bitte aktualisiere die App."
+          }
+        }
+      }
+    },
+    "Die Einladung konnte nicht angenommen werden: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The invitation could not be accepted: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Einladung konnte nicht angenommen werden: %@"
+          }
+        }
+      }
+    },
+    "Einen Moment …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One moment …"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einen Moment …"
+          }
+        }
+      }
+    },
+    "Eingeladene Freunde können dein Regal in der App Regal ansehen, aber nichts ändern. Preise, Standort, Notizen, Tags und die Namen deiner Kontakte werden nicht geteilt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invited friends can view your shelf in the Regal app but not change anything. Prices, location, notes, tags and the names of your contacts are not shared."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingeladene Freunde können dein Regal in der App Regal ansehen, aber nichts ändern. Preise, Standort, Notizen, Tags und die Namen deiner Kontakte werden nicht geteilt."
+          }
+        }
+      }
+    },
+    "Freigabe beenden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop sharing"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freigabe beenden"
+          }
+        }
+      }
+    },
+    "Freigabe beenden …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop sharing …"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freigabe beenden …"
+          }
+        }
+      }
+    },
+    "Freigabe beenden?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop sharing?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freigabe beenden?"
+          }
+        }
+      }
+    },
+    "Freigabe einrichten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up sharing"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freigabe einrichten"
+          }
+        }
+      }
+    },
+    "Freunde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Friends"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freunde"
+          }
+        }
+      }
+    },
+    "Freunde und Freigabe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Friends and Sharing"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freunde und Freigabe"
+          }
+        }
+      }
+    },
+    "Ganze Sammlung": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entire collection"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganze Sammlung"
+          }
+        }
+      }
+    },
+    "Gerade verliehen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Currently lent"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerade verliehen"
+          }
+        }
+      }
+    },
+    "Hallo, ich habe „%@“ in deinem Regal gesehen. Darf ich mir das ausleihen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hi, I saw “%@” on your shelf. May I borrow it?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hallo, ich habe „%@“ in deinem Regal gesehen. Darf ich mir das ausleihen?"
+          }
+        }
+      }
+    },
+    "In mein Regal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to my shelf"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In mein Regal"
+          }
+        }
+      }
+    },
+    "Jetzt aktualisieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update now"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt aktualisieren"
+          }
+        }
+      }
+    },
+    "Keine Verbindung zu iCloud.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No connection to iCloud."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Verbindung zu iCloud."
+          }
+        }
+      }
+    },
+    "Mein Regal freigeben": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share my shelf"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Regal freigeben"
+          }
+        }
+      }
+    },
+    "Mein Regal ist freigegeben": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My shelf is shared"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Regal ist freigegeben"
+          }
+        }
+      }
+    },
+    "Melde dich in den Systemeinstellungen bei iCloud an, um Regale zu teilen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to iCloud in the system settings to share shelves."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich in den Systemeinstellungen bei iCloud an, um Regale zu teilen."
+          }
+        }
+      }
+    },
+    "Noch hat niemand ein Regal für dich freigegeben. Öffne dazu den Einladungslink, den du bekommen hast.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nobody has shared a shelf with you yet. Open the invitation link you received to add one."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch hat niemand ein Regal für dich freigegeben. Öffne dazu den Einladungslink, den du bekommen hast."
+          }
+        }
+      }
+    },
+    "Ohne Namen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No name"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Namen"
+          }
+        }
+      }
+    },
+    "Personen einladen oder verwalten …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite or manage people …"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personen einladen oder verwalten …"
+          }
+        }
+      }
+    },
+    "Regal von %@ entfernen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@’s shelf?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal von %@ entfernen?"
+          }
+        }
+      }
+    },
+    "Regal – %lld Artikel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal – %lld items"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal – %lld Artikel"
+          }
+        }
+      }
+    },
+    "Regale von Freunden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Friends’ shelves"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regale von Freunden"
+          }
+        }
+      }
+    },
+    "Schon vorhanden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already in your collection"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schon vorhanden"
+          }
+        }
+      }
+    },
+    "Sende %lld von %lld Artikeln …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending %1$lld of %2$lld items …"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sende %lld von %lld Artikeln …"
+          }
+        }
+      }
+    },
+    "Suche nach freigegebenen Regalen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for shared shelves …"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suche nach freigegebenen Regalen …"
+          }
+        }
+      }
+    },
+    "Teilen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sharing"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilen"
+          }
+        }
+      }
+    },
+    "Teilen über iCloud gibt es nur in der App-Store-Version von Regal.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sharing via iCloud is only available in the App Store version of Regal."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilen über iCloud gibt es nur in der App-Store-Version von Regal."
+          }
+        }
+      }
+    },
+    "Um es wieder zu sehen, brauchst du den Einladungslink.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You will need the invitation link to see it again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um es wieder zu sehen, brauchst du den Einladungslink."
+          }
+        }
+      }
+    },
+    "Vergleiche mit iCloud …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparing with iCloud …"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergleiche mit iCloud …"
+          }
+        }
+      }
+    },
+    "Wähle aus, was du übernehmen möchtest. Schon Vorhandenes ist abgewählt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose what you want to add. Items you already have are deselected."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle aus, was du übernehmen möchtest. Schon Vorhandenes ist abgewählt."
+          }
+        }
+      }
+    },
+    "Zuletzt übertragen: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last sent: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt übertragen: %@"
+          }
+        }
+      }
+    },
+    "%lld Artikel empfangen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items received"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Artikel empfangen"
+          }
+        }
+      }
+    },
+    "Änderungen überträgt Regal, wenn die App geöffnet ist. Preise, Standort, Notizen, Tags und die Namen deiner Kontakte werden nicht geteilt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regal sends changes while the app is open. Prices, location, notes, tags and the names of your contacts are not shared."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderungen überträgt Regal, wenn die App geöffnet ist. Preise, Standort, Notizen, Tags und die Namen deiner Kontakte werden nicht geteilt."
+          }
+        }
+      }
+    },
+    "Senden …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send …"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senden …"
+          }
+        }
+      }
+    },
+    "%lld Artikel senden …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send %lld items …"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Artikel senden …"
+          }
+        }
+      }
+    },
+    "Senden (AirDrop, Nachrichten, Mail) …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send (AirDrop, Messages, Mail) …"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senden (AirDrop, Nachrichten, Mail) …"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

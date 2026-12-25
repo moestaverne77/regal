@@ -36,6 +36,7 @@ enum IOSSidebarConfig {
         case .recommendations: "recommendations"
         case .hitFinder: "hitFinder"
         case .ebayOnline: "ebayOnline"
+        case .friends: "friends"
         case .trash: "trash"
         default: nil
         }
@@ -226,6 +227,7 @@ struct IOSSidebarView: View {
             if shown("stats") { Label("Statistik", systemImage: "chart.bar.xaxis").tag(IOSFilter.stats) }
             if shown("recommendations") { Label("Empfehlungen", systemImage: "sparkles").tag(IOSFilter.recommendations) }
             if shown("hitFinder") { Label("Hit-Finder", systemImage: "music.note.list").padding(.leading, 18).tag(IOSFilter.hitFinder) }
+            if shown("friends") { Label("Freunde", systemImage: "person.2").tag(IOSFilter.friends) }
             Label("Berichte und Etiketten", systemImage: "doc.richtext").tag(IOSFilter.reports)
             if shown("ebayOnline") { Label("Bei eBay online", systemImage: "cart").badge(items.filter { $0.ebayListingID != nil }.count).tag(IOSFilter.ebayOnline) }
             if shown("trash") { Label("Papierkorb", systemImage: "trash").badge(trashed.count).tag(IOSFilter.trash) }
@@ -282,6 +284,7 @@ struct IOSSidebarCustomizeView: View {
                     Toggle("Statistik", isOn: binding("stats"))
                     Toggle("Empfehlungen", isOn: binding("recommendations"))
                     Toggle("Hit-Finder", isOn: binding("hitFinder"))
+                    Toggle("Freunde", isOn: binding("friends"))
                 }
                 Section {
                     Button("Alles einblenden") { hiddenRaw = "" }

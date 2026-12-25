@@ -104,6 +104,12 @@ struct LibraryView: View {
                 Button("\(selected.count) bearbeiten …", systemImage: "slider.horizontal.3") { showBulk = true }
                     .disabled(selected.isEmpty)
             }
+            if filter != .trash {
+                ToolbarItem(placement: .bottomBar) {
+                    Button("Senden …", systemImage: "paperplane") { ItemSender.send(visible.filter { selected.contains($0.id) }) }
+                        .disabled(selected.isEmpty)
+                }
+            }
         } else {
             normalToolbar
         }
@@ -286,6 +292,7 @@ struct LibraryView: View {
                 item.forSale.toggle()
             }
         }
+        Button("Senden …", systemImage: "paperplane") { ItemSender.send([item]) }
         Button("Entfernen", systemImage: "trash", role: .destructive) { remove(item) }
     }
 
@@ -310,6 +317,7 @@ struct IOSDetailView: View {
         case .hitFinder: IOSHitFinderScreen()
         case .reports: ReportsView()
         case .ebayOnline: IOSEbayOnlineView()
+        case .friends: FriendsView()
         case .settings: IOSSettingsView()
         case .lent: LoansView()
         default: LibraryView(filter: filter)

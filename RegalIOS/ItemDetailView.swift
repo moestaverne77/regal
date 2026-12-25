@@ -56,6 +56,7 @@ struct ItemDetailView: View {
                 Text("Daten von [BoardGameGeek](https://boardgamegeek.com)").font(.caption).foregroundStyle(.secondary)
             }
             Section {
+                Button("Senden …", systemImage: "paperplane") { ItemSender.send([item]) }
                 Button("Artikel löschen", role: .destructive) { confirmDelete = true }
             }
         }

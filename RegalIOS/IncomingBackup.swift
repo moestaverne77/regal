@@ -15,6 +15,7 @@ struct IncomingBackupModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onOpenURL { url in
+                if ShareInbox.accepts(url) { ShareInbox.shared.open(url); return }
                 guard url.isFileURL, url.pathExtension.lowercased() == "json" else { return }
                 let scoped = url.startAccessingSecurityScopedResource()
                 defer { if scoped { url.stopAccessingSecurityScopedResource() } }

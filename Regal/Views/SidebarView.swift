@@ -246,6 +246,11 @@ struct SidebarView: View {
                     }
                 }
             }
+            if shown("friends") {
+                Section("Teilen") {
+                    Label("Freunde", systemImage: "person.2").tag(ShelfFilter.friends)
+                }
+            }
             Section("Auswertung") {
                 if shown("stats") { Label("Statistik", systemImage: "chart.bar.xaxis").tag(ShelfFilter.stats) }
                 if shown("recommendations") { Label("Empfehlungen", systemImage: "sparkles").tag(ShelfFilter.recommendations) }
@@ -351,6 +356,7 @@ struct SidebarCustomizeSheet: View {
                     Toggle("Statistik", isOn: binding("stats"))
                     Toggle("Empfehlungen", isOn: binding("recommendations"))
                     Toggle("Hit-Finder", isOn: binding("hitFinder"))
+                    Toggle("Freunde", isOn: binding("friends"))
                 }
             }
             .formStyle(.grouped)

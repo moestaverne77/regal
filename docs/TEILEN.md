@@ -1,6 +1,6 @@
 # Teilen – Konzept
 
-Stand: 25.12.2026. Noch nichts davon ist gebaut oder ausprobiert. Zwei Stufen, die unabhängig voneinander sind:
+Stand: 25.12.2026. Der Stand der Umsetzung steht am Ende. Zwei Stufen, die unabhängig voneinander sind:
 
 1. **Artikel senden** (AirDrop, Nachrichten, Mail): einmalige Kopie, klein.
 2. **Regal freigeben** (iCloud): Freunde sehen die Sammlung laufend und fragen Ausleihen an, groß.
@@ -17,7 +17,6 @@ Stand: 25.12.2026. Noch nichts davon ist gebaut oder ausprobiert. Zwei Stufen, d
 - Eigener Dateityp `de.moestaverne.Regal.items`, Endung `.regalitems`, Inhalt JSON mit Versionsnummer.
 - **Dabei:** Titel, Typ, Autor/Interpret, Verlag/Label, Genre, Jahr, Strichcode, Sprache, Titelliste, Reihe, Beschreibung, Cover (verkleinert).
 - **Nie dabei:** Preise, Wert, Standort, Notizen, Tags, Verleih, Verkaufsdaten, Zugangsschlüssel.
-- Bewertung und Kurzkritik nur, wenn man sie beim Senden anhakt.
 - Das Backup-Format wird dafür **nicht** verwendet, weil es genau diese privaten Angaben enthält.
 
 ### Technik
@@ -73,7 +72,16 @@ Vorschlag: mit **Nur lesen und Anfrage per Nachricht** beginnen, Anfragen in der
 | 2 | Freigabe zum Ansehen, Anfrage per Nachricht | 1.5 |
 | 3 | Anfragen in der App, Verbindung zum Verleih | später, wenn Schritt 2 genutzt wird |
 
-## Offene Fragen
-1. Sollen Empfänger standardmäßig auf die Wunschliste oder ins Regal übernehmen?
-2. Freigabe nur für die ganze Sammlung oder gleich je Regal?
-3. Darf ein Freund den Zustand (z. B. „sehr gut“) sehen?
+## Umgesetzt für 1.4.0
+- Stufe 1 und Schritt 2 der Tabelle sind gebaut, aber noch nicht übersetzt oder getestet.
+- **Senden:** `Regal/Services/SharedItems.swift`. Bewertung und Kurzkritik werden nie mitgeschickt (statt „auf Wunsch“).
+- **Freigabe:** `Regal/Services/FriendShare.swift`, Zone `RegalFreunde`, Datensatztyp `SharedItem` (Felder `payload`, `fingerprint`, `cover`). Eine Freigabe, Umfang wählbar: alles, nach Typ oder eigene Regale.
+- **Oberfläche:** `Regal/Views/SharingViews.swift`.
+- Nur das Gerät, auf dem die Freigabe eingerichtet wurde, überträgt Änderungen: beim Öffnen der App, höchstens alle zehn Minuten, oder von Hand.
+- Der Zustand eines Artikels ist für Freunde nicht sichtbar.
+
+## Vor der Veröffentlichung
+1. Mit einem Debug-Build eine Freigabe einrichten; dabei entsteht das Schema in der Umgebung „Development“.
+2. In der CloudKit Console beim Container `iCloud.de.moestaverne.Regal` **Deploy Schema Changes** ausführen. Sonst scheitert das Freigeben in TestFlight und Store.
+3. Mit einem zweiten Apple-Konto den Einladungslink öffnen, einmal bei laufender und einmal bei beendeter App.
+4. Freigabe beenden und prüfen, dass das Regal beim Freund verschwindet.

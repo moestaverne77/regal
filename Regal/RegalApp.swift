@@ -7,7 +7,7 @@ enum MenuCommand: Equatable {
     case importFile, exportJSON, exportCSV, exportHTML, exportPDF, exportTemplate, insurance, labels
     case enrich, catalogFill(CatalogProvider), catalogPreview(CatalogProvider), lastReport
     case refreshPrices, checkWishPrices, shrinkCovers, iosPromo
-    case lend, findCover, trash
+    case lend, findCover, trash, friends
 }
 
 /// Jede Auswahl im Menü ist ein neuer Auftrag, auch wenn derselbe Befehl zweimal hintereinander kommt.
@@ -166,6 +166,7 @@ struct CollectionCommands: Commands {
                 Divider()
                 Button("Ergebnisse des letzten Durchlaufs …") { actions?.send(.lastReport) }
                     .disabled(WorkTracker.shared.lastReport == nil && WorkTracker.shared.progress == nil)
+                Button("Freunde und Freigabe") { actions?.send(.friends) }
                 Button("Regal für iPhone und iPad …") { actions?.send(.iosPromo) }
             }
             .disabled(actions == nil)
@@ -197,6 +198,8 @@ private struct ArticleMenu: View {
         }
         .disabled(!live || single?.activeLoan == nil)
         Divider()
+        Button("Senden (AirDrop, Nachrichten, Mail) …") { ItemSender.send(targets) }
+            .disabled(!live)
         Button("Cover suchen …") { actions?.send(.findCover) }
             .disabled(!live || single == nil)
         Menu("Typ ändern") {
@@ -328,6 +331,8 @@ struct HelpCommands: Commands {
 
 @main
 struct RegalApp: App {
+    @NSApplicationDelegateAdaptor(ShareAppDelegate.self) private var shareDelegate
+
     init() {
         SyncMonitor.shared.start()
         ClickLog.shared.install()
@@ -339,6 +344,10 @@ struct RegalApp: App {
         WindowGroup("Regal", id: "main") {
             RootView()
                 .frame(minWidth: 1140, minHeight: 520)
+                .modifier(SharingHost())
+                .onOpenURL { if ShareInbox.accepts($0) { ShareInbox.shared.open($0) } }
+                // Empfangene Dateien im vorhandenen Fenster öffnen, nicht in einem neuen.
+                .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
         }
         .modelContainer(Store.container)
         .commands {

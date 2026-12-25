@@ -3,6 +3,8 @@ import SwiftUI
 
 @main
 struct RegalIOSApp: App {
+    @UIApplicationDelegateAdaptor(ShareAppDelegate.self) private var shareDelegate
+
     init() { SyncMonitor.shared.start() }
 
     var body: some Scene {
@@ -50,6 +52,10 @@ struct IOSRootView: View {
         }
         .donationPrompts()
         .acceptsBackupFiles()
+        .modifier(SharingHost())
+        .onChange(of: FriendStore.shared.openRequest, initial: true) { _, n in
+            if n > 0 { selection = .friends; column = .detail }
+        }
         .task { ClickLog.shared.install() }
         .task {
             Item.normalizeBarcodes(in: context)

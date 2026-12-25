@@ -5,7 +5,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum ShelfFilter: Hashable {
-    case all, kind(MediaKind), lent, borrowed, wishlist, forSale, sold, valuable, noValue, tag(String), language(String), series(String), readStatus(ReadStatus), smart(String), stats, recommendations, hitFinder, sell, trash, ebayOnline, discogsOnline
+    case all, kind(MediaKind), lent, borrowed, wishlist, forSale, sold, valuable, noValue, tag(String), language(String), series(String), readStatus(ReadStatus), smart(String), stats, recommendations, hitFinder, sell, trash, ebayOnline, discogsOnline, friends
 }
 
 extension ShelfFilter {
@@ -33,6 +33,7 @@ extension ShelfFilter {
         case .trash: "trash"
         case .ebayOnline: "ebayOnline"
         case .discogsOnline: "discogsOnline"
+        case .friends: "friends"
         }
     }
 
@@ -61,6 +62,7 @@ extension ShelfFilter {
         case "trash": self = .trash
         case "ebayOnline": self = .ebayOnline
         case "discogsOnline": self = .discogsOnline
+        case "friends": self = .friends
         default: return nil
         }
     }
@@ -381,6 +383,8 @@ struct RootView: View {
             EbayOnlineView(items: items.filter { $0.ebayListingID != nil }, search: query)
         } else if filter == .discogsOnline {
             DiscogsOnlineView(items: items.filter { $0.discogsListingID != nil }, search: query)
+        } else if filter == .friends {
+            FriendsView(search: query)
         } else if filter == .sell {
             SellView(items: items.filter(\.isOwned))
         } else if filter == .trash {
@@ -454,7 +458,7 @@ struct RootView: View {
             }
     }
 
-    private var showsLayoutControls: Bool { filter != .stats && filter != .recommendations && filter != .hitFinder && filter != .sell && filter != .ebayOnline && filter != .discogsOnline }
+    private var showsLayoutControls: Bool { filter != .stats && filter != .recommendations && filter != .hitFinder && filter != .sell && filter != .ebayOnline && filter != .discogsOnline && filter != .friends }
 
     /// Immer sichtbare Leiste über dem Inhalt (die System-Toolbar blendet Symbole sonst ins Überlaufmenü aus).
     private var viewBar: some View {
@@ -665,7 +669,7 @@ struct RootView: View {
         case .language(let code): base = owned.filter { $0.language == code }
         case .series(let name): base = items.filter { SeriesInfo.same($0.series, name) && !$0.isSold && !$0.isBorrowed }
         case .readStatus(let st): base = owned.filter { $0.status == st }
-        case .stats, .recommendations, .hitFinder, .sell, .ebayOnline, .discogsOnline: base = []
+        case .stats, .recommendations, .hitFinder, .sell, .ebayOnline, .discogsOnline, .friends: base = []
         case .trash: base = trashed
         }
         let q = query.trimmingCharacters(in: .whitespaces)
@@ -694,6 +698,7 @@ struct RootView: View {
         case .sell: String(localized: "Verkaufssuche")
         case .ebayOnline: String(localized: "Bei eBay online")
         case .discogsOnline: String(localized: "Bei Discogs online")
+        case .friends: String(localized: "Freunde")
         case .wishlist: String(localized: "Wunschliste")
         case .forSale: String(localized: "Zu verkaufen")
         case .sold: String(localized: "Verkauft")
@@ -772,7 +777,7 @@ struct RootView: View {
     }
 
     private var subtitle: String {
-        if filter == .stats || filter == .recommendations || filter == .hitFinder || filter == .sell || filter == .ebayOnline || filter == .discogsOnline { return "" }
+        if filter == .stats || filter == .recommendations || filter == .hitFinder || filter == .sell || filter == .ebayOnline || filter == .discogsOnline || filter == .friends { return "" }
         let total = visibleItems.compactMap(\.valueMedian).reduce(0, +)
         let count = String(localized: "\(visibleItems.count) Artikel")
         return total > 0 ? String(localized: "\(count) · ca. \(total.formatted(.currency(code: "EUR").precision(.fractionLength(0))))") : count
@@ -811,6 +816,7 @@ struct RootView: View {
         case .lend: loanTarget = selectedItems.first
         case .findCover: coverTarget = selectedItems.first
         case .trash: deleteTargets = selectedItems
+        case .friends: filter = .friends
         }
     }
 
@@ -933,6 +939,7 @@ private struct MenuSync: ViewModifier {
                 actions.pending = nil
                 perform(request.command)
             }
+            .onChange(of: FriendStore.shared.openRequest, initial: true) { _, n in if n > 0 { perform(.friends) } }
             .onChange(of: undoManager, initial: true) { _, manager in ItemUndo.shared.manager = manager }
     }
 }

@@ -430,3 +430,30 @@ Hello, thank you for the review. Regal runs without any sign-in; all third-party
 ```
 New in this version: "Platte fotografieren" (Photograph record) in the + menu. The camera photo of an LP/CD cover or back is read with on-device text recognition (Vision). Photos are not stored or uploaded; only the recognised search terms are sent to Discogs and MusicBrainz. To test without a record: + menu > "Titel suchen", choose type LP and search for "Kind of Blue". No account needed.
 ```
+
+
+# Update 1.4.0 (iOS und Mac)
+
+## Was ist neu (Deutsch)
+
+```
+• Neu: Artikel senden – einen oder mehrere Artikel per AirDrop, Nachrichten oder Mail an Freunde schicken
+• Neu: Freunde – deine Sammlung oder eine Auswahl über iCloud freigeben, nur zum Ansehen
+• Im Regal von Freunden stöbern und eine Ausleihe anfragen
+• Preise, Standort und Notizen bleiben immer privat
+```
+
+## What's New (English)
+
+```
+• New: Send items – share one or more items with friends via AirDrop, Messages or Mail
+• New: Friends – share your collection or a selection via iCloud, view only
+• Browse your friends' shelves and ask to borrow something
+• Prices, location and notes always stay private
+```
+
+## Review Notes (1.4.0)
+
+```
+New in this version: "Senden …" (Send) in the item context menu exports items as a .regalitems file via the system share sheet. "Freunde" (Friends) in the sidebar lets users share a read-only copy of their collection with invited people using Apple's CloudKit sharing (CKShare). There is no developer server, no public directory and no in-app messaging; borrow requests are sent by the user through the system share sheet. An iCloud account is needed for "Freunde" only.
+```
