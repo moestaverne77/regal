@@ -489,3 +489,21 @@ New in this version: "Senden …" (Send) in the item context menu exports items 
 • New trading cards: Disney Lorcana, Yu-Gi-Oh!, One Piece and Riftbound are recognised by name or photo
 • Prices, location and notes always stay private when sharing
 ```
+
+## Review Notes iOS 1.4.0 (endgültig)
+
+```
+No login is required. Regal has no user accounts and no developer server.
+
+NEW: Send items
+1. Tap + > "Search by title", search for any book (e.g. "Dune") and add it.
+2. Touch and hold the item and choose "Send …". The system share sheet opens with a .regalitems file (AirDrop, Messages, Mail).
+3. Opening this file on a device with this version shows a preview. Nothing is imported until the user chooses "Add to my shelf" or "Add to wishlist".
+
+NEW: Friends (sidebar > "Friends")
+Users can share a read-only copy of their own collection with people they invite, using Apple's CloudKit sharing (CKShare) and the system invitation screen. This requires the device to be signed in to iCloud. Tap "Set up sharing", then "Invite or manage people …". Viewing a shared shelf requires a second Apple Account that opens the invitation link; without one, the list of friends' shelves is empty, which is expected.
+There is no public directory, no user search and no in-app chat. "Ask to borrow" only opens the system share sheet with a prepared text that the user sends. Users can stop sharing, or remove a friend's shelf, at any time. Prices, storage location, notes and contact names are never shared.
+
+NEW: Trading cards
+Disney Lorcana, Yu-Gi-Oh!, One Piece and Riftbound cards can be found by name (+ > "Search by title", type "Trading Card") or with the camera (+ > "Scan card"). Text recognition runs on the device; photos are not uploaded.
+```
