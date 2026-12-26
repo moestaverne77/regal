@@ -479,6 +479,7 @@ New in this version: "Senden …" (Send) in the item context menu exports items 
 • Neu: Freunde – deine Sammlung oder eine Auswahl über iCloud freigeben, nur zum Ansehen (iPhone und iPad, Mac folgt)
 • Im Regal von Freunden stöbern und eine Ausleihe anfragen
 • Neue Sammelkarten: Disney Lorcana, Yu-Gi-Oh!, One Piece und Riftbound werden per Name oder Foto erkannt
+• Karten fotografieren: schärfere Nahaufnahmen und bessere Treffer bei Pokémon-Karten
 • Preise, Standort und Notizen bleiben beim Teilen immer privat
 ```
 
@@ -487,6 +488,7 @@ New in this version: "Senden …" (Send) in the item context menu exports items 
 • New: Friends – share your collection or a selection via iCloud, view only (iPhone and iPad, Mac to follow)
 • Browse your friends' shelves and ask to borrow something
 • New trading cards: Disney Lorcana, Yu-Gi-Oh!, One Piece and Riftbound are recognised by name or photo
+• Scanning cards: sharper close-ups and better matches for Pokémon cards
 • Prices, location and notes always stay private when sharing
 ```
 
@@ -506,4 +508,12 @@ There is no public directory, no user search and no in-app chat. "Ask to borrow"
 
 NEW: Trading cards
 Disney Lorcana, Yu-Gi-Oh!, One Piece and Riftbound cards can be found by name (+ > "Search by title", type "Trading Card") or with the camera (+ > "Scan card"). Text recognition runs on the device; photos are not uploaded.
+```
+
+## Zusatz zu den Review Notes für Build 49 (ganz oben einfügen)
+
+Nach dem Absturz beim automatischen Starttest von Build 48. Nur angeben, was wirklich getestet wurde.
+
+```
+Regarding the reported crash after launch of build 48: we could not reproduce it. We tested a clean installation on a physical iPhone and in the iPhone and iPad simulators (iOS/iPadOS 27.2, without an iCloud account), and the app launched and kept running normally. If build 49 crashes on your side, please attach the crash log and tell us the device model and OS version.
 ```
