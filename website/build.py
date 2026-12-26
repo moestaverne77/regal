@@ -160,10 +160,14 @@ def tile(a, big=False):
     return f'<div class="tile" style="{st}" aria-hidden="true">{inner}</div>'
 
 def page(title, desc, body, path, accent=None):
+    # Appseiten zeigen ihr Symbol im Browser-Tab, Startseite und Datenschutz das der Domain.
+    fav = "".join(f'<link rel="{rel}" href="{url("img/"+path+"/"+f)}"{x}>' for rel, f, x in
+                  (("icon", "favicon.png", ' type="image/png" sizes="64x64"'), ("apple-touch-icon", "touch.png", ""))
+                  if path and os.path.exists(os.path.join(HERE, "assets-src", path, f)))
     st = f' style="--a1:{accent[0]};--a2:{accent[1]}"' if accent else ""
     return f"""<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="{url('style.css')}"></head><body{st}>
+{fav}<link rel="stylesheet" href="{url('style.css')}"></head><body{st}>
 <div class="wrap"><header class="top"><a class="brand" href="{url('')}"><span>Moestaverne</span> Apps</a>
 <nav><a href="{url('')}#apps">Apps</a><a href="{url('')}#unterstuetzen">Unterstützen</a><a href="{HOME}">Startseite</a><button class="theme" id="theme" type="button" aria-label="Darstellung wechseln">Auto</button></nav></header>
 {body}
