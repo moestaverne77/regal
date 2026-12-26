@@ -112,4 +112,8 @@ Regal gibt es auf Deutsch und Englisch. Beim Start gilt die Systemsprache des Ma
 
 ## Lizenz
 
-[MIT](LICENSE). Die in den Screenshots gezeigten Cover gehören den jeweiligen Rechteinhabern und sind nicht Teil der Lizenz.
+[MIT-Lizenz mit Commons Clause](LICENSE): Du darfst den Code ansehen, nutzen, ändern und weitergeben, aber Regal oder ein im Wesentlichen darauf beruhendes Produkt nicht verkaufen. Bis zum 26.12.2026 veröffentlichte Versionen stehen weiterhin unter der reinen MIT-Lizenz.
+
+*License: MIT with Commons Clause. You may view, use, modify and share the code, but you may not sell Regal or a product substantially based on it.*
+
+Die in den Screenshots gezeigten Cover gehören den jeweiligen Rechteinhabern und sind nicht Teil der Lizenz.

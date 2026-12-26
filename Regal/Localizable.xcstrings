@@ -8719,22 +8719,22 @@
         }
       }
     },
-    "Regal ist kostenlos und quelloffen und wird in der Freizeit gepflegt. Wenn dir die App gefällt, freue ich mich über einen Kaffee.": {
+    "Regal ist kostenlos, der Quellcode ist einsehbar, und gepflegt wird es in der Freizeit. Wenn dir die App gefällt, freue ich mich über einen Kaffee.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Regal is free and open source and maintained in my spare time. If you like the app, I would be happy about a coffee."
+            "value": "Regal is free, its source code is available to view, and it is maintained in my spare time. If you like the app, I would be happy about a coffee."
           }
         }
       }
     },
-    "Regal ist kostenlos und quelloffen. Wenn es dir gefällt, freue ich mich über einen Kaffee: Hilfe › **Regal unterstützen** (PayPal).\n\n**Updates:** Regal › Nach Updates suchen … Neue Versionen erscheinen als Download auf GitHub. Du musst nichts selbst bauen.\n\n**Datenschutz:** Siehe PRIVACY.md im Projekt. Regal sammelt keine Daten über dich.\n\n**Impressum:** Hilfe › Impressum.": {
+    "Regal ist kostenlos, der Quellcode ist einsehbar. Wenn es dir gefällt, freue ich mich über einen Kaffee: Hilfe › **Regal unterstützen** (PayPal).\n\n**Updates:** Regal › Nach Updates suchen … Neue Versionen erscheinen als Download auf GitHub. Du musst nichts selbst bauen.\n\n**Datenschutz:** Siehe PRIVACY.md im Projekt. Regal sammelt keine Daten über dich.\n\n**Impressum:** Hilfe › Impressum.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Regal is free and open source. If you like it, I would be happy about a coffee: Help › **Support Regal** (PayPal).\n\n**Updates:** Regal › Check for updates … New versions are published as a download on GitHub. You don't have to build anything yourself.\n\n**Privacy:** See PRIVACY.md in the project. Regal collects no data about you.\n\n**Legal notice:** Help › Legal notice."
+            "value": "Regal is free, and its source code is available to view. If you like it, I would be happy about a coffee: Help › **Support Regal** (PayPal).\n\n**Updates:** Regal › Check for updates … New versions are published as a download on GitHub. You don't have to build anything yourself.\n\n**Privacy:** See PRIVACY.md in the project. Regal collects no data about you.\n\n**Legal notice:** Help › Legal notice."
           }
         }
       }

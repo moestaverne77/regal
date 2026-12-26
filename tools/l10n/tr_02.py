@@ -22,7 +22,7 @@ T = {
 2319:"List on eBay", 2321:"Enter a price above to enable the button.", 2322:"Disconnect from eBay", 2323:"Disconnected.",
 2325:"Connected to eBay.", 2326:"eBay: preparing …", 2327:"eBay: {}", 2328:"Published on eBay.",
 2651:"Enjoying Regal?",
-2653:"Regal is free and open source and maintained in my spare time. If you like the app, I would be happy about a coffee.",
+2653:"Regal is free, its source code is available to view, and it is maintained in my spare time. If you like the app, I would be happy about a coffee.",
 2654:"PayPal", 2655:" – Buy me a coffee",
 2657:"Guide: all accounts step by step",
 2659:"Regal also works without these accounts. The free accounts below add games, board games, prices and more covers. The guide is also in Help › Regal Help.",

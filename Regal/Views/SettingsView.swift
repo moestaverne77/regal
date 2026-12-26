@@ -101,7 +101,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Label("Gefällt dir Regal?", systemImage: "heart.fill")
                         .font(.title3.bold()).foregroundStyle(.pink)
-                    Text("Regal ist kostenlos und quelloffen und wird in der Freizeit gepflegt. Wenn dir die App gefällt, freue ich mich über einen Kaffee.")
+                    Text("Regal ist kostenlos, der Quellcode ist einsehbar, und gepflegt wird es in der Freizeit. Wenn dir die App gefällt, freue ich mich über einen Kaffee.")
                         .font(.callout).foregroundStyle(.secondary)
                     HStack {
                         ForEach(Support.links) { link in
