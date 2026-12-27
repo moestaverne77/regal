@@ -517,3 +517,11 @@ Nach dem Absturz beim automatischen Starttest von Build 48. Nur angeben, was wir
 ```
 Regarding the reported crash after launch of build 48: we could not reproduce it. We tested a clean installation on a physical iPhone and in the iPhone and iPad simulators (iOS/iPadOS 27.2, without an iCloud account), and the app launched and kept running normally. If build 49 crashes on your side, please attach the crash log and tell us the device model and OS version.
 ```
+
+## Zusatz zu den Review Notes für Build 50 (In-App-Käufe)
+
+Ersetzt den Zusatz für Build 49. Die drei Trinkgelder müssen zusammen mit der Version eingereicht werden.
+
+```
+IN-APP PURCHASES: The three consumable tips (de.moestaverne.Regal.tip.small, .medium, .large) are submitted together with this version. To find them: open the sidebar > "Settings" > "Support Regal". Tips are voluntary and do not unlock any content or features.
+```
