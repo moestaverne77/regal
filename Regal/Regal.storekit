@@ -24,7 +24,7 @@
       "localizations": [
         {
           "description": "Ein Trinkgeld für Regal",
-          "displayName": "Großer Kaffee",
+          "displayName": "Ein Kaffee",
           "locale": "de"
         }
       ],
@@ -39,7 +39,7 @@
       "localizations": [
         {
           "description": "Ein Trinkgeld für Regal",
-          "displayName": "Kaffee und Kuchen",
+          "displayName": "Großer Kaffee",
           "locale": "de"
         }
       ],

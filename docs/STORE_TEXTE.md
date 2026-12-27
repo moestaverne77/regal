@@ -520,8 +520,8 @@ Regarding the reported crash after launch of build 48: we could not reproduce it
 
 ## Zusatz zu den Review Notes für Build 50 (In-App-Käufe)
 
-Ersetzt den Zusatz für Build 49. Die drei Trinkgelder müssen zusammen mit der Version eingereicht werden.
+Ersetzt den Zusatz für Build 49. Die drei Trinkgelder sind schon mit der Mac-Version eingereicht („Warten auf Prüfung“). Werden sie doch mit iOS eingereicht, den ersten Satz anpassen.
 
 ```
-IN-APP PURCHASES: The three consumable tips (de.moestaverne.Regal.tip.small, .medium, .large) are submitted together with this version. To find them: open the sidebar > "Settings" > "Support Regal". Tips are voluntary and do not unlock any content or features.
+IN-APP PURCHASES: The three consumable tips (de.moestaverne.Regal.tip.small, .medium, .large) are already submitted and waiting for review as part of the macOS submission of this app. To find them: open the sidebar > "Settings" > "Support Regal". Tips are voluntary and do not unlock any content or features.
 ```

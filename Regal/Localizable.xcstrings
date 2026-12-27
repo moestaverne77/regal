@@ -14103,12 +14103,12 @@
         }
       }
     },
-    "Kaffee und Kuchen": {
+    "Ein Kaffee": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coffee and cake"
+            "value": "A coffee"
           }
         }
       }

@@ -58,11 +58,12 @@ final class TipJar: ObservableObject {
 
     func reset() { if state != .loading { state = products.isEmpty ? .unavailable : .ready } }
 
+    /// Dieselben Namen wie in App Store Connect, damit App und Kaufdialog übereinstimmen.
     static func title(for product: Product) -> String {
         switch product.id {
         case productIDs[0]: String(localized: "Kleiner Kaffee")
-        case productIDs[1]: String(localized: "Großer Kaffee")
-        default: String(localized: "Kaffee und Kuchen")
+        case productIDs[1]: String(localized: "Ein Kaffee")
+        default: String(localized: "Großer Kaffee")
         }
     }
 
@@ -70,7 +71,7 @@ final class TipJar: ObservableObject {
         switch product.id {
         case productIDs[0]: "cup.and.saucer"
         case productIDs[1]: "cup.and.saucer.fill"
-        default: "birthday.cake"
+        default: "mug.fill"
         }
     }
 }
