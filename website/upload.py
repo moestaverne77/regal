@@ -3,7 +3,7 @@
 Überträgt nur, löscht nie etwas auf dem Server. Server, Benutzer und Ordner stehen in ~/.config/moestaverne-apps/ftp.json,
 das Passwort liegt im Schlüsselbund. Beides gehört nicht ins öffentliche Repository. Neu eingeben: --ftp-setup
 """
-import ftplib, json, os, re, ssl, subprocess, sys
+import ftplib, hashlib, json, os, re, ssl, subprocess, sys
 
 CONFIG = os.path.expanduser("~/.config/moestaverne-apps/ftp.json")
 SERVICE = "moestaverne-apps-ftp"
@@ -33,18 +33,40 @@ def password(user, host):
     return text
 
 
-def connect(host, user):
+def secure(host, context):
+    ftp = FTPS(context=context, timeout=30)
+    ftp.connect(host, 21)
+    ftp.auth()
+    return ftp
+
+
+def connect(host, user, pin=None, first=False):
+    """Liefert die Verbindung und den Fingerabdruck eines selbst ausgestellten Zertifikats, sonst None.
+
+    So ein Zertifikat wird beim Einrichten angenommen. Danach muss es dasselbe bleiben, sonst könnte sich
+    ein fremder Server als dieser ausgeben und das Passwort abgreifen.
+    """
     secret = password(user, host)
     if secret is None: sys.exit("Kein Passwort im Schlüsselbund. Neu eingeben: python3 website/build.py --ftp-setup")
     try:
-        ftp = FTPS(context=ssl.create_default_context(), timeout=30)
-        ftp.connect(host, 21)
-        ftp.login(user, secret)     # verschlüsselt die Verbindung vor dem Passwort
+        try:
+            ftp, seen = secure(host, ssl.create_default_context()), None
+        except ssl.SSLCertVerificationError:
+            context = ssl.create_default_context()
+            context.check_hostname = False
+            context.verify_mode = ssl.CERT_NONE
+            ftp = secure(host, context)
+            seen = hashlib.sha256(ftp.sock.getpeercert(binary_form=True)).hexdigest()
+            if first:
+                print(f"Das Zertifikat von „{host}“ ist selbst ausgestellt. Es wird gemerkt und muss ab jetzt gleich bleiben.\n"
+                      f"Fingerabdruck (SHA-256): {seen}")
+            elif seen != pin:
+                ftp.close()
+                sys.exit(f"Das Zertifikat von „{host}“ hat sich geändert. Das Passwort wurde nicht gesendet.\n"
+                         "Hat dein Hoster es erneuert, dann neu einrichten: python3 website/build.py --ftp-setup")
+        ftp.login(user, secret)
         ftp.prot_p()
-        return ftp
-    except ssl.SSLCertVerificationError as error:
-        sys.exit(f"Das Zertifikat passt nicht zu „{host}“ ({error.verify_message}).\n"
-                 "Nimm den FTP-Servernamen, den dein Hoster angibt, statt der eigenen Domain.")
+        return ftp, seen
     except ftplib.error_perm as error:
         if str(error).startswith("530"): sys.exit(f"Anmeldung abgelehnt: {error}\nNeu eingeben: python3 website/build.py --ftp-setup")
         sys.exit(f"Der Server bietet keine verschlüsselte Verbindung (FTPS) an: {error}")
@@ -68,13 +90,13 @@ def setup():
     print("Das Passwort fragt jetzt der Schlüsselbund ab, zweimal und ohne es anzuzeigen.")
     if subprocess.run(["security", "add-generic-password", "-U", "-s", SERVICE, "-a", f"{user}@{host}", "-w"]).returncode:
         sys.exit("Das Passwort wurde nicht gespeichert.")
-    ftp = connect(host, user)
+    ftp, pin = connect(host, user, first=True)
     print(f"Angemeldet in „{ftp.pwd()}“. Dort liegt:", ", ".join(sorted(names(ftp))[:40]) or "nichts")
     folder = input("Ordner der Apps-Seite auf dem Server, z. B. /apps: ").strip()
     if not folder: sys.exit("Abgebrochen.")
     open_folder(ftp, folder)
     os.makedirs(os.path.dirname(CONFIG), exist_ok=True)
-    with open(CONFIG, "w") as f: json.dump({"host": host, "user": user, "folder": folder}, f, indent=1)
+    with open(CONFIG, "w") as f: json.dump({"host": host, "user": user, "folder": folder, "certificate": pin}, f, indent=1)
     return ftp
 
 
@@ -93,7 +115,7 @@ def upload(dist, new_setup=False):
         ftp = setup()
     else:
         with open(CONFIG) as f: c = json.load(f)
-        ftp = connect(c["host"], c["user"])
+        ftp, _ = connect(c["host"], c["user"], c.get("certificate"))
         open_folder(ftp, c["folder"])
     files = [os.path.relpath(os.path.join(d, n), dist) for d, _, ns in os.walk(dist) for n in ns if not n.startswith(".")]
     # Seiten zuletzt, damit sie nie auf Bilder verweisen, die noch fehlen.

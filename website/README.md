@@ -11,6 +11,7 @@ python3 website/build.py --ftp-setup  # Zugangsdaten neu eingeben, dann hochlade
 
 Beim ersten `--upload` fragt das Skript nach Server, Benutzer, Passwort und Ordner. Das Passwort liegt danach im Schlüsselbund,
 der Rest in `~/.config/moestaverne-apps/ftp.json`. Nichts davon gehört ins Repository. Hochgeladen wird nur verschlüsselt (FTPS).
+Ein selbst ausgestelltes Zertifikat des Hosters merkt sich das Skript beim Einrichten. Ändert es sich, bricht es ab.
 Gelöscht wird auf dem Server nie etwas, und in einen Ordner mit WordPress lädt das Skript nichts.
 
 Anpassen: Texte, Status („wird bald veröffentlicht“ = Button ohne `url`) und Links stehen oben in `build.py` (Liste `APPS`).
