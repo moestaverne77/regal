@@ -82,17 +82,28 @@ def names(ftp):
     return {os.path.basename(n.rstrip("/")) for n in found} - {".", ".."}
 
 
+def load():
+    if not os.path.exists(CONFIG): return {}
+    with open(CONFIG) as f: return json.load(f)
+
+
+def ask(question, saved):
+    """Return übernimmt die Angabe vom letzten Mal."""
+    return input(f"{question} [{saved}]: " if saved else f"{question}: ").strip() or saved or ""
+
+
 def setup():
+    old = load()
     print("Zugangsdaten für den Webserver. Sie bleiben auf diesem Mac.")
-    host = re.sub(r"^\w+://|/.*$", "", input("FTP-Server: ").strip())
-    user = input("Benutzer: ").strip()
+    host = re.sub(r"^\w+://|/.*$", "", ask("FTP-Server", old.get("host")))
+    user = ask("Benutzer", old.get("user"))
     if not host or not user: sys.exit("Abgebrochen.")
     print("Das Passwort fragt jetzt der Schlüsselbund ab, zweimal und ohne es anzuzeigen.")
     if subprocess.run(["security", "add-generic-password", "-U", "-s", SERVICE, "-a", f"{user}@{host}", "-w"]).returncode:
         sys.exit("Das Passwort wurde nicht gespeichert.")
     ftp, pin = connect(host, user, first=True)
     print(f"Angemeldet in „{ftp.pwd()}“. Dort liegt:", ", ".join(sorted(names(ftp))[:40]) or "nichts")
-    folder = input("Ordner der Apps-Seite auf dem Server, z. B. /apps: ").strip()
+    folder = ask("Ordner der Apps-Seite auf dem Server", old.get("folder"))
     if not folder: sys.exit("Abgebrochen.")
     open_folder(ftp, folder)
     os.makedirs(os.path.dirname(CONFIG), exist_ok=True)
@@ -111,10 +122,10 @@ def open_folder(ftp, folder):
 
 
 def upload(dist, new_setup=False):
-    if new_setup or not os.path.exists(CONFIG):
+    c = load()
+    if new_setup or not c:
         ftp = setup()
     else:
-        with open(CONFIG) as f: c = json.load(f)
         ftp, _ = connect(c["host"], c["user"], c.get("certificate"))
         open_folder(ftp, c["folder"])
     files = [os.path.relpath(os.path.join(d, n), dist) for d, _, ns in os.walk(dist) for n in ns if not n.startswith(".")]
