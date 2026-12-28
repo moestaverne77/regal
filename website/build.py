@@ -227,3 +227,7 @@ def main():
     open(os.path.join(OUT, "robots.txt"), "w").write("User-agent: *\nAllow: /\n")
     print("fertig:", OUT, "Basis", BASE)
 main()
+if "--upload" in sys.argv or "--ftp-setup" in sys.argv:
+    if BASE != "/apps": sys.exit("Hochgeladen wird nur die Seite für /apps, ohne --base.")
+    import upload
+    upload.upload(OUT, new_setup="--ftp-setup" in sys.argv)
