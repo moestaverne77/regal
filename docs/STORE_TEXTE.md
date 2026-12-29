@@ -547,7 +547,7 @@ Den letzten Absatz an den Status der In-App-Käufe anpassen (hier: „Warten auf
 ```
 No login is required. Regal has no user accounts, and collections are never sent to the developer.
 
-This is a small update to version 1.4.0.
+Version 1.4.1 is a small update. It follows version 1.4.0, which is already approved.
 
 CHANGED: Name shown to friends (sidebar > "Friends")
 When sharing a read-only copy of their collection through Apple's CloudKit sharing, users now enter the name that invited people see. Previously the recipient could see "No name". To test: open "Friends", enter a name under "Your name", then tap "Set up sharing". The device must be signed in to iCloud. The name is only visible to people who can open the share. There is no public directory, no user search and no in-app chat.
