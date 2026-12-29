@@ -525,3 +525,17 @@ Ersetzt den Zusatz für Build 49. Die drei Trinkgelder sind schon mit der Mac-Ve
 ```
 IN-APP PURCHASES: The three consumable tips (de.moestaverne.Regal.tip.small, .medium, .large) are already submitted and waiting for review as part of the macOS submission of this app. To find them: open the sidebar > "Settings" > "Support Regal". Tips are voluntary and do not unlock any content or features.
 ```
+
+## iOS 1.4.1 – Neue Funktionen in dieser Version
+
+Deutsch:
+```
+- Freunde sehen jetzt den Namen, den du für dein Regal festlegst, statt „Ohne Namen“.
+- Die Trinkgelder heißen in der App wie im Kaufdialog.
+```
+
+Englisch:
+```
+- Friends now see the name you choose for your shelf instead of “No name”.
+- Tips have the same names in the app and in the purchase dialog.
+```

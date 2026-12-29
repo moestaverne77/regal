@@ -24640,6 +24640,36 @@
           }
         }
       }
+    },
+    "Dein Name": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your name"
+          }
+        }
+      }
+    },
+    "Für Freunde sichtbar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visible to friends"
+          }
+        }
+      }
+    },
+    "Namen übernehmen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply name"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

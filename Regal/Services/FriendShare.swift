@@ -64,6 +64,24 @@ struct FriendScope: Codable, Equatable, Sendable {
     var isEmpty: Bool { !everything && kinds.isEmpty && shelves.isEmpty }
 }
 
+/// Der Name, unter dem Freunde ein Regal sehen, steht im Titel der Freigabe („Moritz – Regal“). iCloud liefert den
+/// Namen des Besitzers nicht zuverlässig mit, und ein eigenes Feld würde ein neues CloudKit-Schema verlangen.
+enum FriendTitle {
+    private static let suffix = " – Regal"
+
+    static func clean(_ name: String) -> String {
+        let line = name.components(separatedBy: .newlines).joined(separator: " ").trimmingCharacters(in: .whitespaces)
+        return String(line.prefix(60)).trimmingCharacters(in: .whitespaces)
+    }
+    static func title(for name: String) -> String { clean(name) + suffix }
+    /// Name aus dem Titel; nil bei Freigaben aus Version 1.4.0 („Mein Regal“).
+    static func name(in share: CKShare) -> String? {
+        guard let title = share[CKShare.SystemFieldKey.title] as? String, title.hasSuffix(suffix) else { return nil }
+        let name = clean(String(title.dropLast(suffix.count)))
+        return name.isEmpty ? nil : name
+    }
+}
+
 /// Lesbare Kopie eines Artikels für die Freigabe, mit Prüfsumme zum Erkennen von Änderungen.
 private struct FriendSnapshot: Sendable {
     let uid: String
@@ -151,6 +169,9 @@ final class FriendShare {
             .map { FriendStore.name(of: $0.userIdentity) }
     }
 
+    /// Der Name, den Freunde sehen; leer, solange keiner festgelegt ist.
+    var publicName: String { share.flatMap(FriendTitle.name(in:)) ?? "" }
+
     private func setPublishing(_ on: Bool) {
         publishesHere = on
         UserDefaults.standard.set(on, forKey: Self.enabledKey)
@@ -192,7 +213,7 @@ final class FriendShare {
     }
 
     /// Richtet die Freigabe ein oder übernimmt sie auf dieses Gerät, danach können Personen eingeladen werden.
-    func start(_ newScope: FriendScope, in container: ModelContainer) async {
+    func start(_ newScope: FriendScope, name: String, in container: ModelContainer) async {
         await run {
             _ = try await self.database.save(CKRecordZone(zoneID: self.zoneID))
             try await self.upload(newScope, from: container)
@@ -202,11 +223,28 @@ final class FriendShare {
                 target[CKShare.SystemFieldKey.title] = String(localized: "Mein Regal") as CKRecordValue
                 target.publicPermission = .none
             }
+            if !FriendTitle.clean(name).isEmpty {
+                target[CKShare.SystemFieldKey.title] = FriendTitle.title(for: name) as CKRecordValue
+            }
             target[Self.publisherField] = Self.deviceID as CKRecordValue
-            let result = try await self.database.modifyRecords(saving: [target], deleting: [])
-            self.share = try result.saveResults.values.first?.get() as? CKShare
+            try await self.save(target)
             self.setScope(newScope)
             self.setPublishing(true)
+        }
+    }
+
+    private func save(_ target: CKShare) async throws {
+        let result = try await database.modifyRecords(saving: [target], deleting: [])
+        share = try result.saveResults.values.first?.get() as? CKShare
+    }
+
+    /// Ändert den Namen, den Freunde sehen.
+    func rename(_ name: String) async {
+        guard !FriendTitle.clean(name).isEmpty else { return }
+        await run {
+            guard let target = try await self.fetchShare() else { self.share = nil; return }
+            target[CKShare.SystemFieldKey.title] = FriendTitle.title(for: name) as CKRecordValue
+            try await self.save(target)
         }
     }
 
@@ -367,12 +405,19 @@ final class FriendStore {
         SHA256.hash(data: Data(s.utf8)).prefix(16).map { String(format: "%02x", $0) }.joined()
     }
 
+    nonisolated static var unnamed: String { String(localized: "Ohne Namen") }
+
+    /// Name des Besitzers: zuerst der selbst gewählte, dann der von iCloud.
+    nonisolated static func ownerName(in share: CKShare) -> String {
+        FriendTitle.name(in: share) ?? name(of: share.owner.userIdentity)
+    }
+
     nonisolated static func name(of identity: CKUserIdentity) -> String {
         if let parts = identity.nameComponents {
             let name = PersonNameComponentsFormatter.localizedString(from: parts, style: .default)
             if !name.isEmpty { return name }
         }
-        return identity.lookupInfo?.emailAddress ?? identity.lookupInfo?.phoneNumber ?? String(localized: "Ohne Namen")
+        return identity.lookupInfo?.emailAddress ?? identity.lookupInfo?.phoneNumber ?? unnamed
     }
 
     private var database: CKDatabase { FriendCloud.container.sharedCloudDatabase }
@@ -432,7 +477,7 @@ final class FriendStore {
     }
 
     private func changes(_ zone: CKRecordZone.ID, id: String, old: FriendLibrary?) async throws -> FriendLibrary {
-        var library = FriendLibrary(id: id, name: old?.name ?? String(localized: "Ohne Namen"),
+        var library = FriendLibrary(id: id, name: old?.name ?? Self.unnamed,
                                     zoneName: zone.zoneName, ownerName: zone.ownerName, updatedAt: .now)
         var items = Dictionary((old?.items ?? []).map { ($0.uid, $0) }, uniquingKeysWith: { a, _ in a })
         var token = old?.token.flatMap { try? NSKeyedUnarchiver.unarchivedObject(ofClass: CKServerChangeToken.self, from: $0) }
@@ -446,7 +491,9 @@ final class FriendStore {
             for (recordID, result) in page.modificationResultsByID {
                 let record = try result.get().record
                 if let share = record as? CKShare {
-                    library.name = Self.name(of: share.owner.userIdentity)
+                    let name = Self.ownerName(in: share)
+                    // Einen schon bekannten Namen nicht wieder verlieren.
+                    if name != Self.unnamed { library.name = name }
                     continue
                 }
                 guard record.recordType == FriendCloud.recordType, let payload = record["payload"] as? Data,
@@ -466,6 +513,11 @@ final class FriendStore {
             }
             token = page.changeToken
             more = page.moreComing
+        }
+        // Der Name kann schon mit einer älteren App-Version übertragen worden sein, dann kommt er nicht noch einmal.
+        if library.name == Self.unnamed {
+            let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: zone)
+            if let share = try? await database.record(for: shareID) as? CKShare { library.name = Self.ownerName(in: share) }
         }
         library.items = items.values.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         library.token = token.flatMap { try? NSKeyedArchiver.archivedData(withRootObject: $0, requiringSecureCoding: true) }
@@ -549,7 +601,10 @@ extension ShareInviter: NSCloudSharingServiceDelegate {
 #else
 extension ShareInviter: UICloudSharingControllerDelegate {
     func cloudSharingController(_ csc: UICloudSharingController, failedToSaveShareWithError error: Error) { failed(error) }
-    func itemTitle(for csc: UICloudSharingController) -> String? { String(localized: "Mein Regal") }
+    // Den vorhandenen Titel behalten, er enthält den Namen für Freunde.
+    func itemTitle(for csc: UICloudSharingController) -> String? {
+        csc.share?[CKShare.SystemFieldKey.title] as? String ?? String(localized: "Mein Regal")
+    }
     func cloudSharingControllerDidSaveShare(_ csc: UICloudSharingController) { saved() }
     func cloudSharingControllerDidStopSharing(_ csc: UICloudSharingController) { stopped() }
 }

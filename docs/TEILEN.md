@@ -77,6 +77,7 @@ Vorschlag: mit **Nur lesen und Anfrage per Nachricht** beginnen, Anfragen in der
 - **Senden:** `Regal/Services/SharedItems.swift`. Bewertung und Kurzkritik werden nie mitgeschickt (statt „auf Wunsch“).
 - **Freigabe:** `Regal/Services/FriendShare.swift`, Zone `RegalFreunde`, Datensatztyp `SharedItem` (Felder `payload`, `fingerprint`, `cover`). Eine Freigabe, Umfang wählbar: alles, nach Typ oder eigene Regale.
 - **Oberfläche:** `Regal/Views/SharingViews.swift`.
+- **Name für Freunde:** steht seit 1.4.1 im Titel der Freigabe („Moritz – Regal“), weil iCloud den Namen des Besitzers nicht zuverlässig liefert. Kein eigenes Feld, also kein neues Schema.
 - Nur das Gerät, auf dem die Freigabe eingerichtet wurde, überträgt Änderungen: beim Öffnen der App, höchstens alle zehn Minuten, oder von Hand.
 - Der Zustand eines Artikels ist für Freunde nicht sichtbar.
 

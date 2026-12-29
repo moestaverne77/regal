@@ -150,6 +150,7 @@ struct FriendsView: View {
     @Query(sort: \SmartShelf.createdAt) private var shelves: [SmartShelf]
     @Query(filter: #Predicate<Item> { $0.trashedAt == nil }) private var items: [Item]
     @State private var draft = FriendScope()
+    @State private var draftName = ""
     @State private var openID: String?
     @State private var confirmStop = false
     @State private var leaving: FriendLibrary?
@@ -164,6 +165,7 @@ struct FriendsView: View {
                 await store.loadCache()
                 draft = share.scope
                 await share.refresh()
+                if draftName.isEmpty { draftName = share.publicName }
                 await store.refresh()
             }
             .confirmationDialog("Freigabe beenden?", isPresented: $confirmStop, titleVisibility: .visible) {
@@ -258,9 +260,10 @@ struct FriendsView: View {
 
     private var setupSection: some View {
         Section {
+            nameField
             scopeControls
-            Button("Freigabe einrichten") { Task { await share.start(draft, in: context.container) } }
-                .disabled(share.busy || draft.isEmpty)
+            Button("Freigabe einrichten") { Task { await share.start(draft, name: draftName, in: context.container) } }
+                .disabled(share.busy || draft.isEmpty || cleanName.isEmpty)
             status
         } header: { Text("Mein Regal freigeben") } footer: {
             Text("Eingeladene Freunde können dein Regal in der App Regal ansehen, aber nichts ändern. Preise, Standort, Notizen, Tags und die Namen deiner Kontakte werden nicht geteilt.")
@@ -277,6 +280,10 @@ struct FriendsView: View {
                 if !share.participantNames.isEmpty {
                     LabeledContent("Dabei sind", value: share.participantNames.joined(separator: ", "))
                 }
+                nameField
+                if !cleanName.isEmpty, cleanName != share.publicName {
+                    Button("Namen übernehmen") { Task { await share.rename(draftName) } }.disabled(share.busy)
+                }
                 scopeControls
                 if draft != share.scope {
                     Button("Auswahl übernehmen") { Task { await share.change(draft, in: context.container) } }
@@ -288,13 +295,23 @@ struct FriendsView: View {
                 Text("Dein Regal ist freigegeben, aktuell gehalten wird es von einem anderen deiner Geräte.")
                     .foregroundStyle(.secondary)
                 scopeControls
-                Button("Auf diesem Gerät weiterführen") { Task { await share.start(draft, in: context.container) } }
+                Button("Auf diesem Gerät weiterführen") { Task { await share.start(draft, name: draftName, in: context.container) } }
                     .disabled(share.busy || draft.isEmpty)
             }
             Button("Freigabe beenden …", role: .destructive) { confirmStop = true }.disabled(share.busy)
             status
         } header: { Text("Mein Regal ist freigegeben") } footer: {
             Text("Änderungen überträgt Regal, wenn die App geöffnet ist. Preise, Standort, Notizen, Tags und die Namen deiner Kontakte werden nicht geteilt.")
+        }
+    }
+
+    private var cleanName: String { FriendTitle.clean(draftName) }
+
+    private var nameField: some View {
+        LabeledContent("Dein Name") {
+            TextField("Dein Name", text: $draftName, prompt: Text("Für Freunde sichtbar"))
+                .labelsHidden()
+                .multilineTextAlignment(.trailing)
         }
     }
 
