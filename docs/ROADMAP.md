@@ -36,3 +36,22 @@ Ausgearbeitetes Konzept, auch zum Senden per AirDrop: [TEILEN.md](TEILEN.md).
 ## 4. 3D-Darstellung verbessern
 - **DVD-/Blu-ray-Hüllen detailreicher:** Hüllenform mit Rücken, Falz, Logo-Balken, Reflexion, Rückseite mit Text; Material (Glanz) und Kanten.
 - **Mac:** In großer und kleiner Ansicht soll sich das Objekt leicht bewegen (Wippen) wie in der iOS-App. Nachschauen, wie die iOS-Animation umgesetzt ist (SceneKit oder SwiftUI), und die Mac-Ansicht angleichen; in der kleinen Ansicht (Regalzelle) sparsam, damit es flüssig bleibt (Performance).
+
+## 5. Zeitschriften erfassen
+**Status: zurückgestellt. Erst bauen, wenn Nutzer danach fragen.** (Notiert am 29.12.2026)
+
+**Anlass:** Zeitschriften-Barcodes werden nicht gefunden. Beispiel `4193942715005` mit Zusatzcode `01` bzw. `02`: `419` = deutscher Pressecode, `39427` = Nummer der Zeitschrift, `1500` = Preis (15,00 €), `5` = Prüfziffer, Zusatzcode = Heftnummer.
+
+**Problem**
+- Keine ISBN im Code, kein frei nutzbares Verzeichnis der Zeitschriftennummern bekannt. Probe bei der Deutschen Nationalbibliothek: kein Treffer.
+- Alle Hefte haben bei gleichem Preis denselben Hauptcode. Der Serienscan überspringt Heft 2 deshalb als „Schon im Regal“. Den Zusatzcode wertet Regal nicht aus.
+
+**Idee**
+1. Pressecode erkennen, „Das ist eine Zeitschrift“ melden, Preis eintragen.
+2. Titel und Heftnummer einmal eingeben, Cover fotografieren. Beim nächsten Heft derselben Zeitschriftennummer den Titel vorschlagen.
+3. Hefte mit gleichem Code nur bei gleicher Heftnummer als doppelt behandeln.
+4. Eigene Kategorie „Zeitschriften“.
+
+**Vor dem Bauen klären:** Liest der Scanner den zweistelligen Zusatzcode mit? Weitere Pressecodes neben `419`. Eine neue Kategorie oder ein neues Feld für die Heftnummer betrifft auch iCloud-Abgleich, Export und Freigabe.
+
+**Bis dahin:** von Hand anlegen (z. B. unter „Sonstiges“), Heftnummer in den Titel, Cover fotografieren.
