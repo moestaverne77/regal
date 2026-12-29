@@ -21,12 +21,16 @@ APPS = [
   slogan="Dein virtuelles Regal für alles, was du sammelst.",
   short="Bücher, LPs, CDs, DVDs, Spiele und Brettspiele als schönes 3D-Regal. Per Strichcode erfassen, bewerten, verleihen und verkaufen.",
   intro="Regal ist dein virtuelles Regal für Bücher, Schallplatten, CDs, DVDs, Blu-rays, Videospiele, Brettspiele, Sammelkarten und mehr. Du erfasst Artikel per Strichcode, Titelsuche oder von Hand, siehst sie als Regal mit Buchrücken, Cover-Ansicht, Liste oder drehbarem 3D-Objekt und behältst im Blick, was verliehen, gesucht oder zu verkaufen ist. Regal läuft ohne Konto und ohne Tracking, deine Sammlung bleibt bei dir und gleicht sich auf Wunsch über iCloud ab.",
-  platforms="Mac (macOS 26 oder neuer), iPhone und iPad", price="Kostenlos", version="1.2.13",
+  platforms="Mac (macOS 26 oder neuer), iPhone und iPad", price="Kostenlos", version="1.4.0 (iPhone und iPad), 1.2.13 (Mac)",
   features=[("Schnell erfassen","Strichcode per Kamera (oder das iPhone als Scanner für den Mac), Titelsuche oder von Hand. Sammelkarten lassen sich auf dem iPhone per Kamera erkennen."),
             ("Ein Regal, viele Ansichten","Regal mit Buchrücken, Cover-Raster, Liste, Tabelle und 3D-Regal. Große Ansicht mit drehbarem Objekt, auch für DVD- und Blu-ray-Hüllen."),
             ("Daten aus vielen Quellen","Cover und Angaben ohne Anmeldung, mit kostenlosen Zugängen zusätzlich Spiele, Filme, LEGO, Comics und Preise. Ein Einrichtungsassistent führt Schritt für Schritt."),
             ("Verleihen, wünschen, verkaufen","Verleih mit Erinnerung, Wunschliste mit Zielpreis, Marktwert und Verkaufshilfe, Inserate bei eBay und Discogs."),
             ("Auswerten und sichern","Statistik mit Wert im Zeitverlauf, Export als Tabelle, PDF und Webseite, verschlüsseltes Backup zwischen Mac und iPhone."),
+            ("Mit Freunden teilen","Deine Sammlung oder eine Auswahl über iCloud zum Ansehen freigeben. Freunde stöbern darin und fragen Ausleihen an. Zuerst auf iPhone und iPad, der Mac folgt."),
+            ("Artikel senden","Einzelne oder mehrere Artikel per AirDrop, Nachrichten oder Mail schicken, ohne Preise, Standort und Notizen. Zuerst auf iPhone und iPad, der Mac folgt."),
+            ("Platte fotografieren","LPs und CDs am Cover oder an der Rückseite erkennen, auch ältere Pressungen über die Katalognummer. Zuerst auf iPhone und iPad, der Mac folgt."),
+            ("Sechs Sammelkartenspiele","Magic, Pokémon, Disney Lorcana, Yu-Gi-Oh!, One Piece und Riftbound auf iPhone und iPad per Name oder Foto finden."),
             ("Deine Daten bleiben bei dir","Kein Konto, kein Tracking. Abgleich zwischen den Geräten optional über iCloud. Deutsch und Englisch.")],
   shots=[("shelf-grid","Das Regal im Cover-Raster"),("shelf-3d","3D-Regal mit Schallplatten"),("book-viewer","Große 3D-Ansicht mit Angaben"),
          ("table-filters","Tabelle mit Spaltensuche und Sortierung"),("sell-search","Verkaufssuche mit Preisvergleich"),("statistics","Statistik mit Wert im Zeitverlauf")],
@@ -73,16 +77,6 @@ APPS = [
   buttons=[dict(label="Download für den Mac", sub="kostenlos, von GitHub", url="https://github.com/moestaverne77/sd-flasher/releases/latest", kind="primary")],
   links=[("Quelltext und Releases","https://github.com/moestaverne77/sd-flasher")]),
 ]
-# Neues aus Regal 1.3.1 und 1.4: erst online stellen, wenn 1.4.0 im Store ist. Bauen mit  python3 website/build.py --regal-140
-if "--regal-140" in sys.argv:
-    regal = APPS[0]
-    regal["version"] = "1.4.0"
-    regal["features"] += [
-        ("Mit Freunden teilen","Deine Sammlung oder eine Auswahl über iCloud zum Ansehen freigeben. Freunde stöbern darin und fragen Ausleihen an. Zuerst auf iPhone und iPad, der Mac folgt."),
-        ("Artikel senden","Einzelne oder mehrere Artikel per AirDrop, Nachrichten oder Mail schicken, ohne Preise, Standort und Notizen."),
-        ("Platte fotografieren","LPs und CDs am Cover oder an der Rückseite erkennen, auch ältere Pressungen über die Katalognummer."),
-        ("Sechs Sammelkartenspiele","Magic, Pokémon, Disney Lorcana, Yu-Gi-Oh!, One Piece und Riftbound finden, auf iPhone und iPad auch per Foto.")]
-
 # Optionale Überschreibungen aus apps.json (Texte der anderen Apps), falls vorhanden.
 ov = os.path.join(HERE, "apps.json")
 if os.path.exists(ov):
