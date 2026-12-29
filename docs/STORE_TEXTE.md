@@ -539,3 +539,19 @@ Englisch:
 - Friends now see the name you choose for your shelf instead of “No name”.
 - Tips have the same names in the app and in the purchase dialog.
 ```
+
+## Review Notes iOS 1.4.1
+
+Den letzten Absatz an den Status der In-App-Käufe anpassen (hier: „Warten auf Prüfung“ mit der Mac-Version).
+
+```
+No login is required. Regal has no user accounts, and collections are never sent to the developer.
+
+This is a small update to version 1.4.0.
+
+CHANGED: Name shown to friends (sidebar > "Friends")
+When sharing a read-only copy of their collection through Apple's CloudKit sharing, users now enter the name that invited people see. Previously the recipient could see "No name". To test: open "Friends", enter a name under "Your name", then tap "Set up sharing". The device must be signed in to iCloud. The name is only visible to people who can open the share. There is no public directory, no user search and no in-app chat.
+Viewing a shared shelf requires a second Apple Account that opens the invitation link; without one, the list of friends' shelves is empty, which is expected.
+
+IN-APP PURCHASES: The three consumable tips (de.moestaverne.Regal.tip.small, .medium, .large) are already submitted and waiting for review as part of the macOS submission of this app. To find them: sidebar > "Settings" > "Support Regal". Tips are voluntary and do not unlock any content or features.
+```
