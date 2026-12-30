@@ -55,3 +55,24 @@ Ausgearbeitetes Konzept, auch zum Senden per AirDrop: [TEILEN.md](TEILEN.md).
 **Vor dem Bauen klären:** Liest der Scanner den zweistelligen Zusatzcode mit? Weitere Pressecodes neben `419`. Eine neue Kategorie oder ein neues Feld für die Heftnummer betrifft auch iCloud-Abgleich, Export und Freigabe.
 
 **Bis dahin:** von Hand anlegen (z. B. unter „Sonstiges“), Heftnummer in den Titel, Cover fotografieren.
+
+## 6. Kleidung und Handtaschen
+**Status: zurückgestellt. Erst bauen, wenn mehr Nutzer danach fragen.** (Notiert am 30.12.2026, bisher eine Anfrage)
+
+**Problem:** Keine freie, umfassende Datenbank gefunden. Jede Größe und Farbe hat einen eigenen Strichcode, der meist nur auf dem Anhänger steht. Artikelnummern auf Etiketten sind je Marke verschieden.
+
+**Quellen (Stand der Recherche, nichts davon getestet)**
+- UPCitemdb: fragt Regal schon ab, kennt Farbe und Größe. Abdeckung bei europäischer Mode unklar.
+- Barcode Lookup: allgemeine Strichcode-Datenbank, Abdeckung und Kosten prüfen.
+- Price Hero (`trendful.com/catalog-api-docs`): Luxusartikel per Foto, laut Anbieter über 70.000 Produkte mit Preisen. Kommerziell, Kosten prüfen.
+- Rebag Clair: Designertaschen per Foto, aber keine Schnittstelle für andere Apps gefunden.
+- eBay-Bildersuche (Browse API, `searchByImage`): ähnliche Angebote und Preise, eBay muss die Nutzung freigeben.
+- Digitaler Produktpass der EU für Textilien: Regeln für Ende 2027 geplant, Pflicht erst nach einer Übergangsfrist. Dann neu bewerten.
+
+**Idee**
+1. Kategorien „Kleidung“ und „Taschen“ mit Marke, Größe, Farbe und Material; hilft auch ohne Datenbank.
+2. Später Erkennung per Foto. Dabei würden Fotos an einen Anbieter gesendet: Einwilligung, Datenschutzerklärung und App-Store-Angaben anpassen.
+
+**Vor dem Bauen klären:** Neue Kategorien und Felder betreffen auch iCloud-Abgleich (Schema), Export und Freigabe. Am besten zusammen mit Punkt 5 (Zeitschriften) angehen.
+
+**Bis dahin:** unter „Sonstiges“ von Hand anlegen, mit Foto, Kaufpreis und Standort.
