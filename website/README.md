@@ -20,7 +20,7 @@ Texte weiterer Apps können in `website/apps.json` stehen (überschreibt die Fel
 Icons: `assets-src/<app>/icon.png` (256×256) ablegen, dann wird es automatisch genutzt (Nucleon: `Assets/AppIcon.png`, SD-Flasher: `Icon/icon_1024.png` aus deren Repos).
 
 ## Stand (29.12.2026)
-- Online unter `moestaverne.eu/apps/`: Startseite, Regal, SpaceGlance 1.5.0, Nucleon, SD-Flasher, Datenschutz.
+- Online unter `moestaverne.eu/apps/`: Startseite, Regal, SpaceGlance 1.5.1, Nucleon, SD-Flasher, Datenschutz.
 - Regal 1.4.0 ist für iPhone und iPad im Store, die Neuerungen stehen auf der Seite. Der Mac steht bei 1.2.13 (GitHub).
 - Offen: Icons von Nucleon und SD-Flasher nach `assets-src/<app>/icon.png`, Store-Links.
 - Wenn Regal 1.4 auch für den Mac erscheint: Version anpassen, „Zuerst auf iPhone und iPad, der Mac folgt.“ streichen und Auswahlrahmen, Menübefehle und Widerrufen ergänzen.
