@@ -577,3 +577,48 @@ All three are voluntary, consumable tips. They do not unlock any content or feat
 
 A screenshot is attached. Thank you.
 ```
+
+## Mac 1.4.1 (52) – Ergänzungen zur Produktseite
+
+Grundlage sind die Texte „Mac App Store 1.3.0“. Die Zeile zu den Sammelkarten ersetzen, den Abschnitt TEILEN vor WERT UND VERKAUF einfügen.
+
+Deutsch:
+```
+• LPs und CDs am Cover oder an der Rückseite per Foto erkennen, auch ältere Pressungen
+• Sammelkarten (Magic, Pokémon, Disney Lorcana, Yu-Gi-Oh!, One Piece, Riftbound) per Kartenname
+
+TEILEN
+• Sammlung oder Auswahl über iCloud für Freunde zum Ansehen freigeben, Ausleihen per Nachricht anfragen
+• Einzelne oder mehrere Artikel per AirDrop, Nachrichten oder Mail senden
+• Preise, Standort und Notizen werden nie geteilt
+```
+
+Englisch:
+```
+• Identify LPs and CDs from a photo of the front or back cover, including older pressings
+• Trading cards (Magic, Pokémon, Disney Lorcana, Yu-Gi-Oh!, One Piece, Riftbound) by card name
+
+SHARE
+• Share your collection or a selection with friends via iCloud, view-only, and ask to borrow by message
+• Send one or several items by AirDrop, Messages or Mail
+• Prices, storage location and notes are never shared
+```
+
+### Review Notes Mac 1.4.1 (ersetzen die alten Prüfhinweise)
+
+```
+No login is required. Regal has no user accounts, and collections are never sent to the developer. All third-party accounts (eBay, Discogs, IGDB, TMDB, ...) are optional and not needed to test the app.
+
+IN-APP PURCHASES
+1. Launch Regal and close the welcome or setup window if one appears.
+2. At the bottom of the sidebar on the left, click the pink button "Support Regal". If the sidebar is hidden, click the sidebar button at the top left.
+3. The window lists the three consumable tips with their prices. Tips are voluntary and do not unlock any content or features.
+
+NEW: Friends (sidebar > "Friends")
+Users can share a read-only copy of their collection using Apple's CloudKit sharing (CKShare) and the system invitation window. This requires the Mac to be signed in to iCloud. Enter a name, click "Set up sharing", then "Invite or manage people …". Viewing a shared shelf requires a second Apple Account that opens the invitation link; without one, the list of friends' shelves is empty, which is expected. There is no public directory, no user search and no in-app chat. Prices, storage location, notes and contact names are never shared. Users can stop sharing at any time.
+
+NEW: Send items
+Select one or more items, right-click and choose "Send …". The system share menu opens with a .regalitems file. Opening it on a device with this version shows a preview; nothing is imported until the user confirms.
+
+WINDOW: The main window can be reopened after closing via Window > "Regal Main Window" (Cmd-0).
+```
