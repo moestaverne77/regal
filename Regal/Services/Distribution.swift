@@ -11,7 +11,9 @@ enum Distribution {
         // Zum Testen des Store-Verhaltens (Trinkgeld, kein Updater): Schema „Regal-AppStore“ starten.
         UserDefaults.standard.bool(forKey: "forceAppStore")
         #else
-        false
+        // Sicherheitsnetz: Aus dem Store oder TestFlight geladene Apps tragen eine Quittung, auch wenn sie versehentlich
+        // mit der falschen Konfiguration gebaut wurden.
+        FileManager.default.fileExists(atPath: Bundle.main.bundleURL.appendingPathComponent("Contents/_MASReceipt/receipt").path)
         #endif
     }()
 }

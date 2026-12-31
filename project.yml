@@ -19,7 +19,7 @@ settings:
     ENABLE_HARDENED_RUNTIME: YES
     DEVELOPMENT_TEAM: "64L64HAPWZ"
     MARKETING_VERSION: "1.4.1"
-    CURRENT_PROJECT_VERSION: "51"
+    CURRENT_PROJECT_VERSION: "52"
     # Die String-Kataloge werden von tools/l10n erzeugt; Xcode soll sie beim Bauen nicht umschreiben.
     SWIFT_EMIT_LOC_STRINGS: NO
 targets:
@@ -209,8 +209,10 @@ schemes:
       config: Release
     analyze:
       config: Debug
+    # Archiviert wird nur für den App Store (die GitHub-Version baut tools/release.sh ohne Archiv). So landet auch aus
+    # diesem Schema kein Build mit PayPal-Knopf und ohne In-App-Käufe bei Apple.
     archive:
-      config: Release
+      config: Release-AppStore
   RegalScanner:
     build:
       targets:

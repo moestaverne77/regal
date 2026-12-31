@@ -556,29 +556,24 @@ Viewing a shared shelf requires a second Apple Account that opens the invitation
 IN-APP PURCHASES: The three consumable tips (de.moestaverne.Regal.tip.small, .medium, .large) are already submitted and waiting for review as part of the macOS submission of this app. To find them: sidebar > "Settings" > "Support Regal". Tips are voluntary and do not unlock any content or features.
 ```
 
-## Mac 1.3.0 (45) – Antwort zu Guideline 2.1(b), Trinkgelder finden
+## Mac 1.4.1 (52) – Antwort zu Guideline 2.1(b), Trinkgelder
 
-Auch in die Prüfhinweise der Mac-Version aufnehmen. Vor dem Senden prüfen: Vertrag für kostenpflichtige Apps aktiv, Trinkgelder in TestFlight für den Mac sichtbar.
+Build 45 führte beim Test zu PayPal statt zu den In-App-Käufen (vermutlich mit dem Schema „Regal“ statt „Regal-AppStore“ archiviert). Erst antworten, wenn Build 52 in TestFlight die drei Preise zeigt. Schritte 1 bis 4 auch in die Prüfhinweise der Mac-Version übernehmen.
 
 ```
 Hello,
 
-thank you for the review. The In-App Purchases can be found as follows:
+thank you for the review. You were right: build 45 was built with the wrong configuration, so the In-App Purchases were not available in it. We have corrected this and uploaded a new build, version 1.4.1 (52).
 
+How to find the In-App Purchases:
 1. Launch Regal. If a welcome or setup window appears, close it.
 2. In the main window, make sure the sidebar on the left is visible. If it is hidden, click the sidebar button at the top left of the window.
 3. At the bottom of the sidebar, click the pink button with the heart, "Support Regal" (German: "Regal unterstützen").
-4. A window titled "Enjoying Regal?" opens and lists the three In-App Purchases with their prices. Click one to buy it.
+4. A window titled "Enjoying Regal?" opens and lists the three In-App Purchases with their prices: "Small coffee", "A coffee" and "Large coffee". Click one to buy it.
 
 Alternative: menu bar > Regal > Settings (Cmd-,), then click "Support Regal".
 
-In version 1.3.0 the labels in this window differ slightly from the names in App Store Connect:
-- de.moestaverne.Regal.tip.small ($1.99): "Small coffee"
-- de.moestaverne.Regal.tip.medium ($3.99): "Large coffee"
-- de.moestaverne.Regal.tip.large ($8.99): "Coffee and cake"
-The labels will match in the next update.
-
 All three are voluntary, consumable tips. They do not unlock any content or features. Access is not restricted by storefront, device configuration or account, and no sign-in to the app is required.
 
-A screenshot is attached. Please let us know if you need anything else.
+A screenshot is attached. Thank you.
 ```
